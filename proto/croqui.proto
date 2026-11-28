@@ -418,7 +418,7 @@ message MalhaEstradaPico {
 }
 
 // Representa um pico de escalada completo (ex: Serra do Cipó, Gruta da Lapinha).
-// NEXT_ID: 16
+// NEXT_ID: 17
 message Pico {
   option (aresta.mensagem_formato_na_ui) = SEPARADO;
   // Nome oficial do pico de escalada.
@@ -463,7 +463,313 @@ message Pico {
   // Malha de nós rodoviários do OpenStreetMap pré-computada para a localização do pico (malha_estrada.yaml).
   ArquivoMalhaEstrada malha_estrada = 15 [(aresta.formato_na_ui) = INVISIVEL];
 
+  // Grafo topológico unificado de navegação offline do pico (mapa_navegacao.yaml).
+  ArquivoMapaNavegacao mapa_navegacao = 16 [(aresta.texto_na_ui) = "Mapa de Navegação"];
+
   reserved 10;
+}
+
+// Arquivo externo que contém o MapaNavegacaoPico em formato YAML (mapa_navegacao.yaml).
+message ArquivoMapaNavegacao {
+  option (aresta.mensagem_formato_na_ui) = ONEOF_CONTEUDO;
+
+  oneof arquivo {
+    string caminho = 1 [(aresta.tipo_conteudo) = CAMINHO, (aresta.mime_type) = "application/x-yaml", (aresta.oneof_default) = true, (aresta.mensagem) = "aresta.MapaNavegacaoPico"];
+    MapaNavegacaoPico conteudo = 2 [(aresta.tipo_conteudo) = INLINE];
+  }
+
+  extensions 1000 to max;
+  extend ArquivoMapaNavegacao {
+    MetadadosArquivoNoEditor ext_metadados_arquivo = 1000;
+  }
+}
+
+// Grafo topológico unificado de navegação offline de um Pico.
+message MapaNavegacaoPico {
+  option (aresta.mensagem_formato_na_ui) = MAPA;
+
+  // Arestas de navegação conectadas por igualdade exata E7 nas extremidades.
+  repeated TrechoNavegacao trechos = 1 [(aresta.texto_na_ui) = "Trechos"];
+
+  // Pontos canônicos de estacionamento e início de caminhada do pico.
+  repeated EstacionamentoPico estacionamentos = 2 [(aresta.texto_na_ui) = "Estacionamentos"];
+
+  // Destinos de escalada vinculados a Grupo, Setor ou Escalada via alvo_uid.
+  repeated PontoDestinoEscalada destinos = 3 [(aresta.texto_na_ui) = "Destinos de Escalada"];
+
+  // Marcos intermediários de orientação, bifurcação, água, porteira, perigo ou ancoragem de rapel.
+  repeated MarcoNavegacao marcos = 4 [(aresta.texto_na_ui) = "Marcos de Navegação"];
+
+  // Camada base vetorial e topográfica pré-computada (OSM + curvas de nível SRTM 10m/50m).
+  ArquivoBaseVetorial base_vetorial = 5 [(aresta.formato_na_ui) = INVISIVEL];
+}
+
+// Modalidade física de locomoção de um trecho de navegação.
+message ModalidadeTrecho {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  enum Enum {
+    INDEFINIDO = 0;
+    ESTRADA_PAVIMENTADA = 1 [(aresta.enum_texto_na_ui) = "Estrada Pavimentada"];
+    ESTRADA_TERRA = 2 [(aresta.enum_texto_na_ui) = "Estrada de Terra"];
+    ESTRADA_4X4 = 3 [(aresta.enum_texto_na_ui) = "Estrada 4x4"];
+    TRILHA_FACIL = 4 [(aresta.enum_texto_na_ui) = "Trilha Fácil / Caminhada"];
+    TRILHA_INGREME = 5 [(aresta.enum_texto_na_ui) = "Trilha Íngreme"];
+    TREPA_PEDRA_CABO = 6 [(aresta.enum_texto_na_ui) = "Trepa-Pedra / Cabo Fixo"];
+    RAPEL = 7 [(aresta.enum_texto_na_ui) = "Rapel"];
+  }
+}
+
+// Restrição direcional de travessia de um trecho no grafo.
+message SentidoTrecho {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  enum Enum {
+    BIDIRECIONAL = 0 [(aresta.enum_texto_na_ui) = "Bidirecional (Ida e Volta)"];
+    APENAS_ORIGEM_DESTINO = 1 [(aresta.enum_texto_na_ui) = "Unidirecional (Apenas Origem -> Destino)"];
+  }
+}
+
+// Métricas altimétricas e durações bidirecionais pré-computadas pela função de Tobler sobre SRTM z=14.
+message PrecomputadosTrecho {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  // Comprimento geodésico acumulado do trecho em metros.
+  int32 extensao_metros = 1;
+
+  // Ganho altimétrico acumulado na direção pontos[0] -> pontos[-1] em metros.
+  int32 subida_ida_metros = 2;
+
+  // Perda altimétrica acumulada na direção pontos[0] -> pontos[-1] em metros.
+  int32 descida_ida_metros = 3;
+
+  // Tempo estimado de travessia na direção pontos[0] -> pontos[-1] em segundos.
+  int32 duracao_ida_segundos = 4;
+
+  // Tempo estimado de travessia na direção pontos[-1] -> pontos[0] em segundos (0 quando unidirecional).
+  int32 duracao_volta_segundos = 5;
+
+  // Cotas em metros (SRTM z=14) correspondentes a cada vértice de pontos.
+  repeated sint32 cotas_metros = 6 [features.repeated_field_encoding = PACKED];
+}
+
+// Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7).
+message TrechoNavegacao {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // Nome opcional do trecho (ex: "Trilha Principal", "Descida do Cume").
+  string nome = 1 [(aresta.titulo_na_ui) = true, (aresta.texto_na_ui) = "Nome"];
+
+  // Modalidade do trecho.
+  ModalidadeTrecho.Enum modalidade = 2 [(aresta.texto_na_ui) = "Modalidade"];
+
+  // Direcionalidade permitida no roteamento.
+  SentidoTrecho.Enum sentido = 3 [(aresta.texto_na_ui) = "Sentido"];
+
+  // Polilinha ordenada de coordenadas E7 do trecho (extremidades definem a conectividade do grafo).
+  repeated Coordenada pontos = 4 [(aresta.texto_na_ui) = "Pontos"];
+
+  // Indica se o trecho deve ser omitido em futuras exportações públicas para o OpenStreetMap.
+  bool ocultar_exportacao_osm = 5 [(aresta.texto_na_ui) = "Ocultar na Exportação OSM"];
+
+  // Perfil altimétrico e tempos de caminhada pré-calculados na compilação.
+  PrecomputadosTrecho precomputados = 6 [(aresta.formato_na_ui) = INVISIVEL];
+}
+
+// Exigência de veículo para chegar a um estacionamento do pico.
+message TipoAcessoVeiculo {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  enum Enum {
+    INDEFINIDO = 0;
+    PASSEIO = 1 [(aresta.enum_texto_na_ui) = "Carro de Passeio Comum"];
+    ALTO = 2 [(aresta.enum_texto_na_ui) = "Veículo Alto"];
+    QUATRO_POR_QUATRO = 3 [(aresta.enum_texto_na_ui) = "Tração 4x4"];
+  }
+}
+
+// Ponto canônico de estacionamento e origem de caminhada no pico.
+message EstacionamentoPico {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // Nome identificador do estacionamento (ex: "Estacionamento Principal").
+  string nome = 1 [(aresta.titulo_na_ui) = true, (aresta.texto_na_ui) = "Nome"];
+
+  // Coordenada geográfica E7 do estacionamento.
+  Coordenada localizacao = 2 [(aresta.texto_na_ui) = "Localização"];
+
+  // Tipo de veículo recomendado para acesso até este ponto.
+  TipoAcessoVeiculo.Enum tipo_veiculo = 3 [(aresta.texto_na_ui) = "Tipo de Veículo"];
+
+  // Link opcional para navegação rodoviária externa (Google Maps / Waze).
+  string url_google_maps = 4 [(aresta.texto_na_ui) = "URL Google Maps"];
+
+  // Observações sobre vagas, segurança, portaria ou taxas.
+  string descricao = 5 [(aresta.texto_na_ui) = "Descrição", (aresta.formato_na_ui) = TEXTO_LONGO];
+}
+
+// Ponto ou área de chegada vinculada a um Grupo, Setor ou Escalada do catálogo via alvo_uid.
+message PontoDestinoEscalada {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // UID NanoID 14c da entidade referenciada (Grupo, Setor ou Escalada).
+  string alvo_uid = 1 [(aresta.texto_na_ui) = "UID do Alvo", (aresta.formato_na_ui) = INVISIVEL];
+
+  // Coordenada E7 de ancoragem do destino na malha de trilhas.
+  Coordenada localizacao = 2 [(aresta.texto_na_ui) = "Localização"];
+
+  // Polígono opcional delimitando o perímetro espacial do setor ou bloco.
+  repeated Coordenada poligono_area = 3 [(aresta.texto_na_ui) = "Polígono da Área"];
+
+  // Variantes temporárias de waypoints conflitantes pendentes de curadoria.
+  repeated VarianteConflitoWaypoint variantes_conflito = 4 [(aresta.texto_na_ui) = "Variantes em Conflito"];
+}
+
+// Categoria semântica de um marco intermediário na trilha.
+message TipoMarco {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  enum Enum {
+    INDEFINIDO = 0;
+    ORIENTACAO_BIFURCACAO = 1 [(aresta.enum_texto_na_ui) = "Orientação / Bifurcação"];
+    ANCORAGEM_RAPEL = 2 [(aresta.enum_texto_na_ui) = "Ancoragem de Rapel"];
+    TRECHO_TECNICO = 3 [(aresta.enum_texto_na_ui) = "Trecho Técnico / Cabo"];
+    PORTEIRA = 4 [(aresta.enum_texto_na_ui) = "Porteira / Cancela"];
+    AGUA = 5 [(aresta.enum_texto_na_ui) = "Ponto de Água"];
+    PERIGO = 6 [(aresta.enum_texto_na_ui) = "Atenção / Perigo (Abelhas, Queda)"];
+    SINAL_CELULAR = 7 [(aresta.enum_texto_na_ui) = "Ponto de Sinal de Celular"];
+  }
+}
+
+// Variante original de um waypoint GPX preservada enquanto houver conflito textual no mesmo ponto.
+message VarianteConflitoWaypoint {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // Nome do arquivo GPX de origem.
+  string arquivo_origem = 1 [(aresta.texto_na_ui) = "Arquivo de Origem"];
+
+  // Título original do waypoint (<name>).
+  string titulo = 2 [(aresta.titulo_na_ui) = true, (aresta.texto_na_ui) = "Título"];
+
+  // Descrição original do waypoint (<desc> / <cmt>).
+  string descricao = 3 [(aresta.texto_na_ui) = "Descrição", (aresta.formato_na_ui) = TEXTO_LONGO];
+
+  // Coordenada bruta original antes do snap na trilha.
+  Coordenada localizacao_original = 4 [(aresta.texto_na_ui) = "Localização Original"];
+}
+
+// Marco intermediário posicionado sobre bifurcações ou trechos da malha de navegação.
+message MarcoNavegacao {
+  option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // Coordenada E7 do marco (ancorada na trilha ou nó de bifurcação).
+  Coordenada localizacao = 1 [(aresta.texto_na_ui) = "Localização"];
+
+  // Categoria semântica do marco.
+  TipoMarco.Enum tipo = 2 [(aresta.texto_na_ui) = "Tipo de Marco"];
+
+  // Título curto de exibição no mapa.
+  string titulo = 3 [(aresta.titulo_na_ui) = true, (aresta.texto_na_ui) = "Título"];
+
+  // Instruções detalhadas de orientação ou segurança no ponto.
+  string descricao = 4 [(aresta.texto_na_ui) = "Descrição", (aresta.formato_na_ui) = TEXTO_LONGO];
+
+  // Foto de referência em campo (ex.: bifurcação ou ancoragem de rapel) em WebP.
+  string caminho_foto = 5 [
+    (aresta.tipo_conteudo) = CAMINHO,
+    (aresta.mime_type) = "image/webp",
+    (aresta.formato_na_ui) = IMAGEM,
+    (aresta.texto_na_ui) = "Foto do Marco"
+  ];
+
+  // Lista temporária de variantes conflitantes quando múltiplos GPXs divergem neste ponto.
+  repeated VarianteConflitoWaypoint variantes_conflito = 6 [(aresta.texto_na_ui) = "Variantes em Conflito"];
+}
+
+// Arquivo externo que contém a BaseContextoVetorial em formato YAML (base_navegacao.yaml).
+message ArquivoBaseVetorial {
+  option (aresta.mensagem_formato_na_ui) = ONEOF_CONTEUDO;
+
+  oneof arquivo {
+    string caminho = 1 [(aresta.tipo_conteudo) = CAMINHO, (aresta.mime_type) = "application/x-yaml", (aresta.oneof_default) = true, (aresta.mensagem) = "aresta.BaseContextoVetorial"];
+    BaseContextoVetorial conteudo = 2 [(aresta.tipo_conteudo) = INLINE];
+  }
+
+  extensions 1000 to max;
+  extend ArquivoBaseVetorial {
+    MetadadosArquivoNoEditor ext_metadados_arquivo = 1000;
+  }
+}
+
+// Caixa delimitadora geográfica em coordenadas E7.
+message CaixaGeografica {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  sint32 min_latitude_e7 = 1;
+  sint32 min_longitude_e7 = 2;
+  sint32 max_latitude_e7 = 3;
+  sint32 max_longitude_e7 = 4;
+}
+
+// Categorias cartográficas extraídas do OpenStreetMap para o fundo vetorial offline.
+message CategoriaFeicaoOsm {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  enum Enum {
+    INDEFINIDO = 0;
+    HIDROGRAFIA = 1;
+    AGUA = 2;
+    ROCHA_FALECIA = 3;
+    MATA_VEGETACAO = 4;
+    LIMITE_PARQUE = 5;
+    VIA_PAVIMENTADA = 6;
+    VIA_TERRA = 7;
+    CAMINHO_TRILHA = 8;
+  }
+}
+
+// Feição linear do contexto OSM compactada por deltas inteiros E7.
+message FeicaoLinearCompacta {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  CategoriaFeicaoOsm.Enum categoria = 1;
+  string nome = 2;
+  sint32 lat_inicial_e7 = 3;
+  sint32 lon_inicial_e7 = 4;
+  repeated sint32 deltas_lat_lon_e7 = 5 [features.repeated_field_encoding = PACKED];
+}
+
+// Polígono de cobertura natural/água/parque do contexto OSM compactado por deltas inteiros E7.
+message PoligonoCompacto {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  CategoriaFeicaoOsm.Enum categoria = 1;
+  string nome = 2;
+  sint32 lat_inicial_e7 = 3;
+  sint32 lon_inicial_e7 = 4;
+  repeated sint32 deltas_lat_lon_e7 = 5 [features.repeated_field_encoding = PACKED];
+}
+
+// Isolinha topográfica (10m secundária / 50m mestra) extraída do SRTM z=14 e compactada por deltas E7.
+message CurvaNivelCompacta {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  sint32 cota_metros = 1;
+  bool mestra = 2;
+  sint32 lat_inicial_e7 = 3;
+  sint32 lon_inicial_e7 = 4;
+  repeated sint32 deltas_lat_lon_e7 = 5 [features.repeated_field_encoding = PACKED];
+}
+
+// Camada vetorial e topográfica pré-computada para renderização 100% offline do mapa de navegação.
+message BaseContextoVetorial {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  CaixaGeografica envelope = 1;
+  int32 versao = 2;
+  repeated FeicaoLinearCompacta feicoes_lineares = 3;
+  repeated PoligonoCompacto poligonos = 4;
+  repeated CurvaNivelCompacta curvas_nivel = 5;
 }
 
 // Arquivo externo que contém a MalhaEstradaPico em formato YAML.
@@ -579,12 +885,6 @@ message Grupo {
 
   // Características do grupo, acesso, etc.
   string descricao = 2 [(aresta.texto_na_ui) = "Descrição", (aresta.conteudo_markdown) = true];
-
-  // Coordenada do estacionamento.
-  Coordenada localizacao_estacionamento = 6 [(aresta.texto_na_ui) = "Localização Estacionamento"];
-
-  // Coordenada da escalada do setor.
-  Coordenada localizacao_escalada = 7 [(aresta.texto_na_ui) = "Localização Escalada"];
   
   // Mapas do grupo para detalhar os setores (geralmente mapas de acesso ou visão geral).
   repeated Mapa mapas = 3;
@@ -592,7 +892,8 @@ message Grupo {
   // Setores que compõem este grupo.
   repeated ArquivoSetor setores = 4;
 
-  reserved 8;
+  reserved 6, 7, 8;
+  reserved localizacao_estacionamento, localizacao_escalada;
   
   // Estatísticas pré-computadas do grupo, geradas na compilação.
   PrecomputadosGrupo precomputados = 9 [(aresta.formato_na_ui) = INVISIVEL];
@@ -620,15 +921,6 @@ message Setor {
 
   // Características da escalada no setor, insolação, qualidade da rocha, etc.
   string descricao = 9 [(aresta.texto_na_ui) = "Descrição", (aresta.conteudo_markdown) = true];
-
-  // Coordenada do estacionamento.
-  Coordenada localizacao_estacionamento = 2 [(aresta.texto_na_ui) = "Localização Estacionamento"];
-
-  // Coordenada da escalada do setor.
-  Coordenada localizacao_escalada = 3 [(aresta.texto_na_ui) = "Localização Escalada"];
-  
-  // Trilhas que vão do estacionamento ao setor.
-  repeated Trilha trilhas = 4 [(aresta.avancado) = true]; 
 
   // Possível sinal de celular no setor.
   bool sinal_de_celular = 6 [
@@ -663,8 +955,9 @@ message Setor {
   // Todas as escaladas deste setor.
   repeated Escalada escaladas = 11;
 
-  // Reservado. Anteriormente sub_setores (12) e indice_mapa_padrao (14).
-  reserved 12, 14;
+  // Reservado. Anteriormente localizacao_estacionamento (2), localizacao_escalada (3), trilhas (4), sub_setores (12) e indice_mapa_padrao (14).
+  reserved 2, 3, 4, 12, 14;
+  reserved localizacao_estacionamento, localizacao_escalada, trilhas;
   
   // Estatísticas pré-computadas do setor, geradas na compilação.
   PrecomputadosSetor precomputados = 15 [(aresta.formato_na_ui) = INVISIVEL];
@@ -1334,36 +1627,6 @@ message Patrocinador {
   
   // Link para o site oficial ou Instagram do patrocinador.
   string url_link = 4 [(aresta.texto_na_ui) = "URL do Link"];
-}
-
-// Dados de uma trilha de aproximação.
-message Trilha {
-  // Nome dessa trilha.
-  string nome = 1;
-
-  // Descrição dessa trilha.
-  string descricao = 2 [(aresta.texto_na_ui) = "Descrição", (aresta.conteudo_markdown) = true];
-
-  // Tempo estimado de caminhada da trilha.
-  string tempo_aproximacao = 3 [(aresta.texto_na_ui) = "Tempo Estimado de Caminhada"];
-
-  // Cada ponto de interesse da trilha em sequência, do início ao fim.
-  repeated PontoDeInteresse pontos = 4;
-}
-
-// Ponto de interesse de uma trilha.
-message PontoDeInteresse {
-  option (aresta.mensagem_formato_na_ui) = INLINE;
-
-  // Nome do ponto de interesse.
-  string nome = 1;
-
-  // Descrição do ponto de interesse.
-  string descricao = 2 [(aresta.texto_na_ui) = "Descrição", (aresta.conteudo_markdown) = true];
-
-  // Localização do ponto de interesse.
-  Coordenada localizacao = 3 [(aresta.texto_na_ui) = "Localização"];
-
 }
 
 // Estrutura de geolocalização.

@@ -634,6 +634,15 @@ const Pico$json = {
       '8': {},
       '10': 'malhaEstrada'
     },
+    {
+      '1': 'mapa_navegacao',
+      '3': 16,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.ArquivoMapaNavegacao',
+      '8': {},
+      '10': 'mapaNavegacao'
+    },
   ],
   '7': {},
   '9': [
@@ -657,8 +666,766 @@ final $typed_data.Uint8List picoDescriptor = $convert.base64Decode(
     'BvcxJJCgxtYXBhc19nZXJhaXMYDCABKAsyFC5hcmVzdGEuQXJxdWl2b01hcGFzQhCStRgMTWFw'
     'YXMgR2VyYWlzUgttYXBhc0dlcmFpcxJFCg1wcmVjb21wdXRhZG9zGA0gASgLMhkuYXJlc3RhLl'
     'ByZWNvbXB1dGFkb3NQaWNvQgSwtRgCUg1wcmVjb21wdXRhZG9zEkYKDW1hbGhhX2VzdHJhZGEY'
-    'DyABKAsyGy5hcmVzdGEuQXJxdWl2b01hbGhhRXN0cmFkYUIEsLUYAlIMbWFsaGFFc3RyYWRhOg'
-    'SQtRgBSgQIChAL');
+    'DyABKAsyGy5hcmVzdGEuQXJxdWl2b01hbGhhRXN0cmFkYUIEsLUYAlIMbWFsaGFFc3RyYWRhEl'
+    'wKDm1hcGFfbmF2ZWdhY2FvGBAgASgLMhwuYXJlc3RhLkFycXVpdm9NYXBhTmF2ZWdhY2FvQheS'
+    'tRgTTWFwYSBkZSBOYXZlZ2HDp8Ojb1INbWFwYU5hdmVnYWNhbzoEkLUYAUoECAoQCw==');
+
+@$core.Deprecated('Use arquivoMapaNavegacaoDescriptor instead')
+const ArquivoMapaNavegacao$json = {
+  '1': 'ArquivoMapaNavegacao',
+  '2': [
+    {'1': 'caminho', '3': 1, '4': 1, '5': 9, '8': {}, '9': 0, '10': 'caminho'},
+    {
+      '1': 'conteudo',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.MapaNavegacaoPico',
+      '8': {},
+      '9': 0,
+      '10': 'conteudo'
+    },
+  ],
+  '5': [
+    {'1': 1000, '2': 536870912},
+  ],
+  '6': [
+    {
+      '1': 'ext_metadados_arquivo',
+      '2': '.aresta.ArquivoMapaNavegacao',
+      '3': 1000,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.MetadadosArquivoNoEditor',
+      '10': 'extMetadadosArquivo'
+    },
+  ],
+  '7': {},
+  '8': [
+    {'1': 'arquivo'},
+  ],
+};
+
+/// Descriptor for `ArquivoMapaNavegacao`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List arquivoMapaNavegacaoDescriptor = $convert.base64Decode(
+    'ChRBcnF1aXZvTWFwYU5hdmVnYWNhbxJWCgdjYW1pbmhvGAEgASgJQjqKtRgSYXBwbGljYXRpb2'
+    '4veC15YW1smLUYAqK1GBhhcmVzdGEuTWFwYU5hdmVnYWNhb1BpY2+4tRgBSABSB2NhbWluaG8S'
+    'PQoIY29udGV1ZG8YAiABKAsyGS5hcmVzdGEuTWFwYU5hdmVnYWNhb1BpY29CBJi1GAFIAFIIY2'
+    '9udGV1ZG8qCQjoBxCAgICAAjJzChVleHRfbWV0YWRhZG9zX2FycXVpdm8SHC5hcmVzdGEuQXJx'
+    'dWl2b01hcGFOYXZlZ2FjYW8Y6AcgASgLMiAuYXJlc3RhLk1ldGFkYWRvc0FycXVpdm9Ob0VkaX'
+    'RvclITZXh0TWV0YWRhZG9zQXJxdWl2bzoEkLUYBUIJCgdhcnF1aXZv');
+
+@$core.Deprecated('Use mapaNavegacaoPicoDescriptor instead')
+const MapaNavegacaoPico$json = {
+  '1': 'MapaNavegacaoPico',
+  '2': [
+    {
+      '1': 'trechos',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.TrechoNavegacao',
+      '8': {},
+      '10': 'trechos'
+    },
+    {
+      '1': 'estacionamentos',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.EstacionamentoPico',
+      '8': {},
+      '10': 'estacionamentos'
+    },
+    {
+      '1': 'destinos',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.PontoDestinoEscalada',
+      '8': {},
+      '10': 'destinos'
+    },
+    {
+      '1': 'marcos',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.MarcoNavegacao',
+      '8': {},
+      '10': 'marcos'
+    },
+    {
+      '1': 'base_vetorial',
+      '3': 5,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.ArquivoBaseVetorial',
+      '8': {},
+      '10': 'baseVetorial'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `MapaNavegacaoPico`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List mapaNavegacaoPicoDescriptor = $convert.base64Decode(
+    'ChFNYXBhTmF2ZWdhY2FvUGljbxI+Cgd0cmVjaG9zGAEgAygLMhcuYXJlc3RhLlRyZWNob05hdm'
+    'VnYWNhb0ILkrUYB1RyZWNob3NSB3RyZWNob3MSWQoPZXN0YWNpb25hbWVudG9zGAIgAygLMhou'
+    'YXJlc3RhLkVzdGFjaW9uYW1lbnRvUGljb0ITkrUYD0VzdGFjaW9uYW1lbnRvc1IPZXN0YWNpb2'
+    '5hbWVudG9zElIKCGRlc3Rpbm9zGAMgAygLMhwuYXJlc3RhLlBvbnRvRGVzdGlub0VzY2FsYWRh'
+    'QhiStRgURGVzdGlub3MgZGUgRXNjYWxhZGFSCGRlc3Rpbm9zEkkKBm1hcmNvcxgEIAMoCzIWLm'
+    'FyZXN0YS5NYXJjb05hdmVnYWNhb0IZkrUYFU1hcmNvcyBkZSBOYXZlZ2HDp8Ojb1IGbWFyY29z'
+    'EkYKDWJhc2VfdmV0b3JpYWwYBSABKAsyGy5hcmVzdGEuQXJxdWl2b0Jhc2VWZXRvcmlhbEIEsL'
+    'UYAlIMYmFzZVZldG9yaWFsOgSQtRgG');
+
+@$core.Deprecated('Use modalidadeTrechoDescriptor instead')
+const ModalidadeTrecho$json = {
+  '1': 'ModalidadeTrecho',
+  '4': [ModalidadeTrecho_Enum$json],
+  '7': {},
+};
+
+@$core.Deprecated('Use modalidadeTrechoDescriptor instead')
+const ModalidadeTrecho_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'ESTRADA_PAVIMENTADA', '2': 1, '3': {}},
+    {'1': 'ESTRADA_TERRA', '2': 2, '3': {}},
+    {'1': 'ESTRADA_4X4', '2': 3, '3': {}},
+    {'1': 'TRILHA_FACIL', '2': 4, '3': {}},
+    {'1': 'TRILHA_INGREME', '2': 5, '3': {}},
+    {'1': 'TREPA_PEDRA_CABO', '2': 6, '3': {}},
+    {'1': 'RAPEL', '2': 7, '3': {}},
+  ],
+};
+
+/// Descriptor for `ModalidadeTrecho`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List modalidadeTrechoDescriptor = $convert.base64Decode(
+    'ChBNb2RhbGlkYWRlVHJlY2hvIrYCCgRFbnVtEg4KCklOREVGSU5JRE8QABIwChNFU1RSQURBX1'
+    'BBVklNRU5UQURBEAEaF4q1GBNFc3RyYWRhIFBhdmltZW50YWRhEicKDUVTVFJBREFfVEVSUkEQ'
+    'AhoUirUYEEVzdHJhZGEgZGUgVGVycmESIAoLRVNUUkFEQV80WDQQAxoPirUYC0VzdHJhZGEgNH'
+    'g0Ei8KDFRSSUxIQV9GQUNJTBAEGh2KtRgZVHJpbGhhIEbDoWNpbCAvIENhbWluaGFkYRInCg5U'
+    'UklMSEFfSU5HUkVNRRAFGhOKtRgPVHJpbGhhIMONbmdyZW1lEjEKEFRSRVBBX1BFRFJBX0NBQk'
+    '8QBhobirUYF1RyZXBhLVBlZHJhIC8gQ2FibyBGaXhvEhQKBVJBUEVMEAcaCYq1GAVSYXBlbDoE'
+    'kLUYAg==');
+
+@$core.Deprecated('Use sentidoTrechoDescriptor instead')
+const SentidoTrecho$json = {
+  '1': 'SentidoTrecho',
+  '4': [SentidoTrecho_Enum$json],
+  '7': {},
+};
+
+@$core.Deprecated('Use sentidoTrechoDescriptor instead')
+const SentidoTrecho_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'BIDIRECIONAL', '2': 0, '3': {}},
+    {'1': 'APENAS_ORIGEM_DESTINO', '2': 1, '3': {}},
+  ],
+};
+
+/// Descriptor for `SentidoTrecho`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sentidoTrechoDescriptor = $convert.base64Decode(
+    'Cg1TZW50aWRvVHJlY2hvIoEBCgRFbnVtEjAKDEJJRElSRUNJT05BTBAAGh6KtRgaQmlkaXJlY2'
+    'lvbmFsIChJZGEgZSBWb2x0YSkSRwoVQVBFTkFTX09SSUdFTV9ERVNUSU5PEAEaLIq1GChVbmlk'
+    'aXJlY2lvbmFsIChBcGVuYXMgT3JpZ2VtIC0+IERlc3Rpbm8pOgSQtRgC');
+
+@$core.Deprecated('Use precomputadosTrechoDescriptor instead')
+const PrecomputadosTrecho$json = {
+  '1': 'PrecomputadosTrecho',
+  '2': [
+    {'1': 'extensao_metros', '3': 1, '4': 1, '5': 5, '10': 'extensaoMetros'},
+    {'1': 'subida_ida_metros', '3': 2, '4': 1, '5': 5, '10': 'subidaIdaMetros'},
+    {
+      '1': 'descida_ida_metros',
+      '3': 3,
+      '4': 1,
+      '5': 5,
+      '10': 'descidaIdaMetros'
+    },
+    {
+      '1': 'duracao_ida_segundos',
+      '3': 4,
+      '4': 1,
+      '5': 5,
+      '10': 'duracaoIdaSegundos'
+    },
+    {
+      '1': 'duracao_volta_segundos',
+      '3': 5,
+      '4': 1,
+      '5': 5,
+      '10': 'duracaoVoltaSegundos'
+    },
+    {
+      '1': 'cotas_metros',
+      '3': 6,
+      '4': 3,
+      '5': 17,
+      '8': {
+        '21': {'3': 1},
+      },
+      '10': 'cotasMetros',
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `PrecomputadosTrecho`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List precomputadosTrechoDescriptor = $convert.base64Decode(
+    'ChNQcmVjb21wdXRhZG9zVHJlY2hvEicKD2V4dGVuc2FvX21ldHJvcxgBIAEoBVIOZXh0ZW5zYW'
+    '9NZXRyb3MSKgoRc3ViaWRhX2lkYV9tZXRyb3MYAiABKAVSD3N1YmlkYUlkYU1ldHJvcxIsChJk'
+    'ZXNjaWRhX2lkYV9tZXRyb3MYAyABKAVSEGRlc2NpZGFJZGFNZXRyb3MSMAoUZHVyYWNhb19pZG'
+    'Ffc2VndW5kb3MYBCABKAVSEmR1cmFjYW9JZGFTZWd1bmRvcxI0ChZkdXJhY2FvX3ZvbHRhX3Nl'
+    'Z3VuZG9zGAUgASgFUhRkdXJhY2FvVm9sdGFTZWd1bmRvcxIoCgxjb3Rhc19tZXRyb3MYBiADKB'
+    'FCBaoBAhgBUgtjb3Rhc01ldHJvczoEkLUYBA==');
+
+@$core.Deprecated('Use trechoNavegacaoDescriptor instead')
+const TrechoNavegacao$json = {
+  '1': 'TrechoNavegacao',
+  '2': [
+    {'1': 'nome', '3': 1, '4': 1, '5': 9, '8': {}, '10': 'nome'},
+    {
+      '1': 'modalidade',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.ModalidadeTrecho.Enum',
+      '8': {},
+      '10': 'modalidade'
+    },
+    {
+      '1': 'sentido',
+      '3': 3,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.SentidoTrecho.Enum',
+      '8': {},
+      '10': 'sentido'
+    },
+    {
+      '1': 'pontos',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.Coordenada',
+      '8': {},
+      '10': 'pontos'
+    },
+    {
+      '1': 'ocultar_exportacao_osm',
+      '3': 5,
+      '4': 1,
+      '5': 8,
+      '8': {},
+      '10': 'ocultarExportacaoOsm'
+    },
+    {
+      '1': 'precomputados',
+      '3': 6,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.PrecomputadosTrecho',
+      '8': {},
+      '10': 'precomputados'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `TrechoNavegacao`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List trechoNavegacaoDescriptor = $convert.base64Decode(
+    'Cg9UcmVjaG9OYXZlZ2FjYW8SIAoEbm9tZRgBIAEoCUIMkrUYBE5vbWXAtRgBUgRub21lEk0KCm'
+    '1vZGFsaWRhZGUYAiABKA4yHS5hcmVzdGEuTW9kYWxpZGFkZVRyZWNoby5FbnVtQg6StRgKTW9k'
+    'YWxpZGFkZVIKbW9kYWxpZGFkZRJBCgdzZW50aWRvGAMgASgOMhouYXJlc3RhLlNlbnRpZG9Ucm'
+    'VjaG8uRW51bUILkrUYB1NlbnRpZG9SB3NlbnRpZG8SNgoGcG9udG9zGAQgAygLMhIuYXJlc3Rh'
+    'LkNvb3JkZW5hZGFCCpK1GAZQb250b3NSBnBvbnRvcxJVChZvY3VsdGFyX2V4cG9ydGFjYW9fb3'
+    'NtGAUgASgIQh+StRgbT2N1bHRhciBuYSBFeHBvcnRhw6fDo28gT1NNUhRvY3VsdGFyRXhwb3J0'
+    'YWNhb09zbRJHCg1wcmVjb21wdXRhZG9zGAYgASgLMhsuYXJlc3RhLlByZWNvbXB1dGFkb3NUcm'
+    'VjaG9CBLC1GAJSDXByZWNvbXB1dGFkb3M6BJC1GAI=');
+
+@$core.Deprecated('Use tipoAcessoVeiculoDescriptor instead')
+const TipoAcessoVeiculo$json = {
+  '1': 'TipoAcessoVeiculo',
+  '4': [TipoAcessoVeiculo_Enum$json],
+  '7': {},
+};
+
+@$core.Deprecated('Use tipoAcessoVeiculoDescriptor instead')
+const TipoAcessoVeiculo_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'PASSEIO', '2': 1, '3': {}},
+    {'1': 'ALTO', '2': 2, '3': {}},
+    {'1': 'QUATRO_POR_QUATRO', '2': 3, '3': {}},
+  ],
+};
+
+/// Descriptor for `TipoAcessoVeiculo`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tipoAcessoVeiculoDescriptor = $convert.base64Decode(
+    'ChFUaXBvQWNlc3NvVmVpY3VsbyKFAQoERW51bRIOCgpJTkRFRklOSURPEAASJwoHUEFTU0VJTx'
+    'ABGhqKtRgWQ2Fycm8gZGUgUGFzc2VpbyBDb211bRIbCgRBTFRPEAIaEYq1GA1WZcOtY3VsbyBB'
+    'bHRvEicKEVFVQVRST19QT1JfUVVBVFJPEAMaEIq1GAxUcmHDp8OjbyA0eDQ6BJC1GAI=');
+
+@$core.Deprecated('Use estacionamentoPicoDescriptor instead')
+const EstacionamentoPico$json = {
+  '1': 'EstacionamentoPico',
+  '2': [
+    {'1': 'nome', '3': 1, '4': 1, '5': 9, '8': {}, '10': 'nome'},
+    {
+      '1': 'localizacao',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.Coordenada',
+      '8': {},
+      '10': 'localizacao'
+    },
+    {
+      '1': 'tipo_veiculo',
+      '3': 3,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.TipoAcessoVeiculo.Enum',
+      '8': {},
+      '10': 'tipoVeiculo'
+    },
+    {
+      '1': 'url_google_maps',
+      '3': 4,
+      '4': 1,
+      '5': 9,
+      '8': {},
+      '10': 'urlGoogleMaps'
+    },
+    {'1': 'descricao', '3': 5, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
+  ],
+  '7': {},
+};
+
+/// Descriptor for `EstacionamentoPico`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List estacionamentoPicoDescriptor = $convert.base64Decode(
+    'ChJFc3RhY2lvbmFtZW50b1BpY28SIAoEbm9tZRgBIAEoCUIMkrUYBE5vbWXAtRgBUgRub21lEk'
+    'cKC2xvY2FsaXphY2FvGAIgASgLMhIuYXJlc3RhLkNvb3JkZW5hZGFCEZK1GA1Mb2NhbGl6YcOn'
+    'w6NvUgtsb2NhbGl6YWNhbxJXCgx0aXBvX3ZlaWN1bG8YAyABKA4yHi5hcmVzdGEuVGlwb0FjZX'
+    'Nzb1ZlaWN1bG8uRW51bUIUkrUYEFRpcG8gZGUgVmXDrWN1bG9SC3RpcG9WZWljdWxvEjsKD3Vy'
+    'bF9nb29nbGVfbWFwcxgEIAEoCUITkrUYD1VSTCBHb29nbGUgTWFwc1INdXJsR29vZ2xlTWFwcx'
+    'IxCglkZXNjcmljYW8YBSABKAlCE5K1GAtEZXNjcmnDp8Ojb7C1GARSCWRlc2NyaWNhbzoEkLUY'
+    'Ag==');
+
+@$core.Deprecated('Use pontoDestinoEscaladaDescriptor instead')
+const PontoDestinoEscalada$json = {
+  '1': 'PontoDestinoEscalada',
+  '2': [
+    {'1': 'alvo_uid', '3': 1, '4': 1, '5': 9, '8': {}, '10': 'alvoUid'},
+    {
+      '1': 'localizacao',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.Coordenada',
+      '8': {},
+      '10': 'localizacao'
+    },
+    {
+      '1': 'poligono_area',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.Coordenada',
+      '8': {},
+      '10': 'poligonoArea'
+    },
+    {
+      '1': 'variantes_conflito',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.VarianteConflitoWaypoint',
+      '8': {},
+      '10': 'variantesConflito'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `PontoDestinoEscalada`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List pontoDestinoEscaladaDescriptor = $convert.base64Decode(
+    'ChRQb250b0Rlc3Rpbm9Fc2NhbGFkYRIuCghhbHZvX3VpZBgBIAEoCUITkrUYC1VJRCBkbyBBbH'
+    'ZvsLUYAlIHYWx2b1VpZBJHCgtsb2NhbGl6YWNhbxgCIAEoCzISLmFyZXN0YS5Db29yZGVuYWRh'
+    'QhGStRgNTG9jYWxpemHDp8Ojb1ILbG9jYWxpemFjYW8STwoNcG9saWdvbm9fYXJlYRgDIAMoCz'
+    'ISLmFyZXN0YS5Db29yZGVuYWRhQhaStRgSUG9sw61nb25vIGRhIMOBcmVhUgxwb2xpZ29ub0Fy'
+    'ZWESagoSdmFyaWFudGVzX2NvbmZsaXRvGAQgAygLMiAuYXJlc3RhLlZhcmlhbnRlQ29uZmxpdG'
+    '9XYXlwb2ludEIZkrUYFVZhcmlhbnRlcyBlbSBDb25mbGl0b1IRdmFyaWFudGVzQ29uZmxpdG86'
+    'BJC1GAI=');
+
+@$core.Deprecated('Use tipoMarcoDescriptor instead')
+const TipoMarco$json = {
+  '1': 'TipoMarco',
+  '4': [TipoMarco_Enum$json],
+  '7': {},
+};
+
+@$core.Deprecated('Use tipoMarcoDescriptor instead')
+const TipoMarco_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'ORIENTACAO_BIFURCACAO', '2': 1, '3': {}},
+    {'1': 'ANCORAGEM_RAPEL', '2': 2, '3': {}},
+    {'1': 'TRECHO_TECNICO', '2': 3, '3': {}},
+    {'1': 'PORTEIRA', '2': 4, '3': {}},
+    {'1': 'AGUA', '2': 5, '3': {}},
+    {'1': 'PERIGO', '2': 6, '3': {}},
+    {'1': 'SINAL_CELULAR', '2': 7, '3': {}},
+  ],
+};
+
+/// Descriptor for `TipoMarco`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tipoMarcoDescriptor = $convert.base64Decode(
+    'CglUaXBvTWFyY28i2gIKBEVudW0SDgoKSU5ERUZJTklETxAAEjoKFU9SSUVOVEFDQU9fQklGVV'
+    'JDQUNBTxABGh+KtRgbT3JpZW50YcOnw6NvIC8gQmlmdXJjYcOnw6NvEisKD0FOQ09SQUdFTV9S'
+    'QVBFTBACGhaKtRgSQW5jb3JhZ2VtIGRlIFJhcGVsEi4KDlRSRUNIT19URUNOSUNPEAMaGoq1GB'
+    'ZUcmVjaG8gVMOpY25pY28gLyBDYWJvEiQKCFBPUlRFSVJBEAQaFoq1GBJQb3J0ZWlyYSAvIENh'
+    'bmNlbGESHAoEQUdVQRAFGhKKtRgOUG9udG8gZGUgw4FndWESMwoGUEVSSUdPEAYaJ4q1GCNBdG'
+    'Vuw6fDo28gLyBQZXJpZ28gKEFiZWxoYXMsIFF1ZWRhKRIwCg1TSU5BTF9DRUxVTEFSEAcaHYq1'
+    'GBlQb250byBkZSBTaW5hbCBkZSBDZWx1bGFyOgSQtRgC');
+
+@$core.Deprecated('Use varianteConflitoWaypointDescriptor instead')
+const VarianteConflitoWaypoint$json = {
+  '1': 'VarianteConflitoWaypoint',
+  '2': [
+    {
+      '1': 'arquivo_origem',
+      '3': 1,
+      '4': 1,
+      '5': 9,
+      '8': {},
+      '10': 'arquivoOrigem'
+    },
+    {'1': 'titulo', '3': 2, '4': 1, '5': 9, '8': {}, '10': 'titulo'},
+    {'1': 'descricao', '3': 3, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
+    {
+      '1': 'localizacao_original',
+      '3': 4,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.Coordenada',
+      '8': {},
+      '10': 'localizacaoOriginal'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `VarianteConflitoWaypoint`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List varianteConflitoWaypointDescriptor = $convert.base64Decode(
+    'ChhWYXJpYW50ZUNvbmZsaXRvV2F5cG9pbnQSPAoOYXJxdWl2b19vcmlnZW0YASABKAlCFZK1GB'
+    'FBcnF1aXZvIGRlIE9yaWdlbVINYXJxdWl2b09yaWdlbRInCgZ0aXR1bG8YAiABKAlCD5K1GAdU'
+    'w610dWxvwLUYAVIGdGl0dWxvEjEKCWRlc2NyaWNhbxgDIAEoCUITkrUYC0Rlc2NyacOnw6NvsL'
+    'UYBFIJZGVzY3JpY2FvEmEKFGxvY2FsaXphY2FvX29yaWdpbmFsGAQgASgLMhIuYXJlc3RhLkNv'
+    'b3JkZW5hZGFCGpK1GBZMb2NhbGl6YcOnw6NvIE9yaWdpbmFsUhNsb2NhbGl6YWNhb09yaWdpbm'
+    'FsOgSQtRgC');
+
+@$core.Deprecated('Use marcoNavegacaoDescriptor instead')
+const MarcoNavegacao$json = {
+  '1': 'MarcoNavegacao',
+  '2': [
+    {
+      '1': 'localizacao',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.Coordenada',
+      '8': {},
+      '10': 'localizacao'
+    },
+    {
+      '1': 'tipo',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.TipoMarco.Enum',
+      '8': {},
+      '10': 'tipo'
+    },
+    {'1': 'titulo', '3': 3, '4': 1, '5': 9, '8': {}, '10': 'titulo'},
+    {'1': 'descricao', '3': 4, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
+    {'1': 'caminho_foto', '3': 5, '4': 1, '5': 9, '8': {}, '10': 'caminhoFoto'},
+    {
+      '1': 'variantes_conflito',
+      '3': 6,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.VarianteConflitoWaypoint',
+      '8': {},
+      '10': 'variantesConflito'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `MarcoNavegacao`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List marcoNavegacaoDescriptor = $convert.base64Decode(
+    'Cg5NYXJjb05hdmVnYWNhbxJHCgtsb2NhbGl6YWNhbxgBIAEoCzISLmFyZXN0YS5Db29yZGVuYW'
+    'RhQhGStRgNTG9jYWxpemHDp8Ojb1ILbG9jYWxpemFjYW8SPQoEdGlwbxgCIAEoDjIWLmFyZXN0'
+    'YS5UaXBvTWFyY28uRW51bUIRkrUYDVRpcG8gZGUgTWFyY29SBHRpcG8SJwoGdGl0dWxvGAMgAS'
+    'gJQg+StRgHVMOtdHVsb8C1GAFSBnRpdHVsbxIxCglkZXNjcmljYW8YBCABKAlCE5K1GAtEZXNj'
+    'cmnDp8Ojb7C1GARSCWRlc2NyaWNhbxJKCgxjYW1pbmhvX2ZvdG8YBSABKAlCJ4q1GAppbWFnZS'
+    '93ZWJwkrUYDUZvdG8gZG8gTWFyY2+YtRgCsLUYCFILY2FtaW5ob0ZvdG8SagoSdmFyaWFudGVz'
+    'X2NvbmZsaXRvGAYgAygLMiAuYXJlc3RhLlZhcmlhbnRlQ29uZmxpdG9XYXlwb2ludEIZkrUYFV'
+    'ZhcmlhbnRlcyBlbSBDb25mbGl0b1IRdmFyaWFudGVzQ29uZmxpdG86BJC1GAI=');
+
+@$core.Deprecated('Use arquivoBaseVetorialDescriptor instead')
+const ArquivoBaseVetorial$json = {
+  '1': 'ArquivoBaseVetorial',
+  '2': [
+    {'1': 'caminho', '3': 1, '4': 1, '5': 9, '8': {}, '9': 0, '10': 'caminho'},
+    {
+      '1': 'conteudo',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.BaseContextoVetorial',
+      '8': {},
+      '9': 0,
+      '10': 'conteudo'
+    },
+  ],
+  '5': [
+    {'1': 1000, '2': 536870912},
+  ],
+  '6': [
+    {
+      '1': 'ext_metadados_arquivo',
+      '2': '.aresta.ArquivoBaseVetorial',
+      '3': 1000,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.MetadadosArquivoNoEditor',
+      '10': 'extMetadadosArquivo'
+    },
+  ],
+  '7': {},
+  '8': [
+    {'1': 'arquivo'},
+  ],
+};
+
+/// Descriptor for `ArquivoBaseVetorial`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List arquivoBaseVetorialDescriptor = $convert.base64Decode(
+    'ChNBcnF1aXZvQmFzZVZldG9yaWFsElkKB2NhbWluaG8YASABKAlCPYq1GBJhcHBsaWNhdGlvbi'
+    '94LXlhbWyYtRgCorUYG2FyZXN0YS5CYXNlQ29udGV4dG9WZXRvcmlhbLi1GAFIAFIHY2FtaW5o'
+    'bxJACghjb250ZXVkbxgCIAEoCzIcLmFyZXN0YS5CYXNlQ29udGV4dG9WZXRvcmlhbEIEmLUYAU'
+    'gAUghjb250ZXVkbyoJCOgHEICAgIACMnIKFWV4dF9tZXRhZGFkb3NfYXJxdWl2bxIbLmFyZXN0'
+    'YS5BcnF1aXZvQmFzZVZldG9yaWFsGOgHIAEoCzIgLmFyZXN0YS5NZXRhZGFkb3NBcnF1aXZvTm'
+    '9FZGl0b3JSE2V4dE1ldGFkYWRvc0FycXVpdm86BJC1GAVCCQoHYXJxdWl2bw==');
+
+@$core.Deprecated('Use caixaGeograficaDescriptor instead')
+const CaixaGeografica$json = {
+  '1': 'CaixaGeografica',
+  '2': [
+    {'1': 'min_latitude_e7', '3': 1, '4': 1, '5': 17, '10': 'minLatitudeE7'},
+    {'1': 'min_longitude_e7', '3': 2, '4': 1, '5': 17, '10': 'minLongitudeE7'},
+    {'1': 'max_latitude_e7', '3': 3, '4': 1, '5': 17, '10': 'maxLatitudeE7'},
+    {'1': 'max_longitude_e7', '3': 4, '4': 1, '5': 17, '10': 'maxLongitudeE7'},
+  ],
+  '7': {},
+};
+
+/// Descriptor for `CaixaGeografica`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List caixaGeograficaDescriptor = $convert.base64Decode(
+    'Cg9DYWl4YUdlb2dyYWZpY2ESJgoPbWluX2xhdGl0dWRlX2U3GAEgASgRUg1taW5MYXRpdHVkZU'
+    'U3EigKEG1pbl9sb25naXR1ZGVfZTcYAiABKBFSDm1pbkxvbmdpdHVkZUU3EiYKD21heF9sYXRp'
+    'dHVkZV9lNxgDIAEoEVINbWF4TGF0aXR1ZGVFNxIoChBtYXhfbG9uZ2l0dWRlX2U3GAQgASgRUg'
+    '5tYXhMb25naXR1ZGVFNzoEkLUYBA==');
+
+@$core.Deprecated('Use categoriaFeicaoOsmDescriptor instead')
+const CategoriaFeicaoOsm$json = {
+  '1': 'CategoriaFeicaoOsm',
+  '4': [CategoriaFeicaoOsm_Enum$json],
+  '7': {},
+};
+
+@$core.Deprecated('Use categoriaFeicaoOsmDescriptor instead')
+const CategoriaFeicaoOsm_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'HIDROGRAFIA', '2': 1},
+    {'1': 'AGUA', '2': 2},
+    {'1': 'ROCHA_FALECIA', '2': 3},
+    {'1': 'MATA_VEGETACAO', '2': 4},
+    {'1': 'LIMITE_PARQUE', '2': 5},
+    {'1': 'VIA_PAVIMENTADA', '2': 6},
+    {'1': 'VIA_TERRA', '2': 7},
+    {'1': 'CAMINHO_TRILHA', '2': 8},
+  ],
+};
+
+/// Descriptor for `CategoriaFeicaoOsm`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List categoriaFeicaoOsmDescriptor = $convert.base64Decode(
+    'ChJDYXRlZ29yaWFGZWljYW9Pc20iowEKBEVudW0SDgoKSU5ERUZJTklETxAAEg8KC0hJRFJPR1'
+    'JBRklBEAESCAoEQUdVQRACEhEKDVJPQ0hBX0ZBTEVDSUEQAxISCg5NQVRBX1ZFR0VUQUNBTxAE'
+    'EhEKDUxJTUlURV9QQVJRVUUQBRITCg9WSUFfUEFWSU1FTlRBREEQBhINCglWSUFfVEVSUkEQBx'
+    'ISCg5DQU1JTkhPX1RSSUxIQRAIOgSQtRgE');
+
+@$core.Deprecated('Use feicaoLinearCompactaDescriptor instead')
+const FeicaoLinearCompacta$json = {
+  '1': 'FeicaoLinearCompacta',
+  '2': [
+    {
+      '1': 'categoria',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.CategoriaFeicaoOsm.Enum',
+      '10': 'categoria'
+    },
+    {'1': 'nome', '3': 2, '4': 1, '5': 9, '10': 'nome'},
+    {'1': 'lat_inicial_e7', '3': 3, '4': 1, '5': 17, '10': 'latInicialE7'},
+    {'1': 'lon_inicial_e7', '3': 4, '4': 1, '5': 17, '10': 'lonInicialE7'},
+    {
+      '1': 'deltas_lat_lon_e7',
+      '3': 5,
+      '4': 3,
+      '5': 17,
+      '8': {
+        '21': {'3': 1},
+      },
+      '10': 'deltasLatLonE7',
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `FeicaoLinearCompacta`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List feicaoLinearCompactaDescriptor = $convert.base64Decode(
+    'ChRGZWljYW9MaW5lYXJDb21wYWN0YRI9CgljYXRlZ29yaWEYASABKA4yHy5hcmVzdGEuQ2F0ZW'
+    'dvcmlhRmVpY2FvT3NtLkVudW1SCWNhdGVnb3JpYRISCgRub21lGAIgASgJUgRub21lEiQKDmxh'
+    'dF9pbmljaWFsX2U3GAMgASgRUgxsYXRJbmljaWFsRTcSJAoObG9uX2luaWNpYWxfZTcYBCABKB'
+    'FSDGxvbkluaWNpYWxFNxIwChFkZWx0YXNfbGF0X2xvbl9lNxgFIAMoEUIFqgECGAFSDmRlbHRh'
+    'c0xhdExvbkU3OgSQtRgE');
+
+@$core.Deprecated('Use poligonoCompactoDescriptor instead')
+const PoligonoCompacto$json = {
+  '1': 'PoligonoCompacto',
+  '2': [
+    {
+      '1': 'categoria',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.CategoriaFeicaoOsm.Enum',
+      '10': 'categoria'
+    },
+    {'1': 'nome', '3': 2, '4': 1, '5': 9, '10': 'nome'},
+    {'1': 'lat_inicial_e7', '3': 3, '4': 1, '5': 17, '10': 'latInicialE7'},
+    {'1': 'lon_inicial_e7', '3': 4, '4': 1, '5': 17, '10': 'lonInicialE7'},
+    {
+      '1': 'deltas_lat_lon_e7',
+      '3': 5,
+      '4': 3,
+      '5': 17,
+      '8': {
+        '21': {'3': 1},
+      },
+      '10': 'deltasLatLonE7',
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `PoligonoCompacto`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List poligonoCompactoDescriptor = $convert.base64Decode(
+    'ChBQb2xpZ29ub0NvbXBhY3RvEj0KCWNhdGVnb3JpYRgBIAEoDjIfLmFyZXN0YS5DYXRlZ29yaW'
+    'FGZWljYW9Pc20uRW51bVIJY2F0ZWdvcmlhEhIKBG5vbWUYAiABKAlSBG5vbWUSJAoObGF0X2lu'
+    'aWNpYWxfZTcYAyABKBFSDGxhdEluaWNpYWxFNxIkCg5sb25faW5pY2lhbF9lNxgEIAEoEVIMbG'
+    '9uSW5pY2lhbEU3EjAKEWRlbHRhc19sYXRfbG9uX2U3GAUgAygRQgWqAQIYAVIOZGVsdGFzTGF0'
+    'TG9uRTc6BJC1GAQ=');
+
+@$core.Deprecated('Use curvaNivelCompactaDescriptor instead')
+const CurvaNivelCompacta$json = {
+  '1': 'CurvaNivelCompacta',
+  '2': [
+    {'1': 'cota_metros', '3': 1, '4': 1, '5': 17, '10': 'cotaMetros'},
+    {'1': 'mestra', '3': 2, '4': 1, '5': 8, '10': 'mestra'},
+    {'1': 'lat_inicial_e7', '3': 3, '4': 1, '5': 17, '10': 'latInicialE7'},
+    {'1': 'lon_inicial_e7', '3': 4, '4': 1, '5': 17, '10': 'lonInicialE7'},
+    {
+      '1': 'deltas_lat_lon_e7',
+      '3': 5,
+      '4': 3,
+      '5': 17,
+      '8': {
+        '21': {'3': 1},
+      },
+      '10': 'deltasLatLonE7',
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `CurvaNivelCompacta`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List curvaNivelCompactaDescriptor = $convert.base64Decode(
+    'ChJDdXJ2YU5pdmVsQ29tcGFjdGESHwoLY290YV9tZXRyb3MYASABKBFSCmNvdGFNZXRyb3MSFg'
+    'oGbWVzdHJhGAIgASgIUgZtZXN0cmESJAoObGF0X2luaWNpYWxfZTcYAyABKBFSDGxhdEluaWNp'
+    'YWxFNxIkCg5sb25faW5pY2lhbF9lNxgEIAEoEVIMbG9uSW5pY2lhbEU3EjAKEWRlbHRhc19sYX'
+    'RfbG9uX2U3GAUgAygRQgWqAQIYAVIOZGVsdGFzTGF0TG9uRTc6BJC1GAQ=');
+
+@$core.Deprecated('Use baseContextoVetorialDescriptor instead')
+const BaseContextoVetorial$json = {
+  '1': 'BaseContextoVetorial',
+  '2': [
+    {
+      '1': 'envelope',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.CaixaGeografica',
+      '10': 'envelope'
+    },
+    {'1': 'versao', '3': 2, '4': 1, '5': 5, '10': 'versao'},
+    {
+      '1': 'feicoes_lineares',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.FeicaoLinearCompacta',
+      '10': 'feicoesLineares'
+    },
+    {
+      '1': 'poligonos',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.PoligonoCompacto',
+      '10': 'poligonos'
+    },
+    {
+      '1': 'curvas_nivel',
+      '3': 5,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.CurvaNivelCompacta',
+      '10': 'curvasNivel'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `BaseContextoVetorial`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List baseContextoVetorialDescriptor = $convert.base64Decode(
+    'ChRCYXNlQ29udGV4dG9WZXRvcmlhbBIzCghlbnZlbG9wZRgBIAEoCzIXLmFyZXN0YS5DYWl4YU'
+    'dlb2dyYWZpY2FSCGVudmVsb3BlEhYKBnZlcnNhbxgCIAEoBVIGdmVyc2FvEkcKEGZlaWNvZXNf'
+    'bGluZWFyZXMYAyADKAsyHC5hcmVzdGEuRmVpY2FvTGluZWFyQ29tcGFjdGFSD2ZlaWNvZXNMaW'
+    '5lYXJlcxI2Cglwb2xpZ29ub3MYBCADKAsyGC5hcmVzdGEuUG9saWdvbm9Db21wYWN0b1IJcG9s'
+    'aWdvbm9zEj0KDGN1cnZhc19uaXZlbBgFIAMoCzIaLmFyZXN0YS5DdXJ2YU5pdmVsQ29tcGFjdG'
+    'FSC2N1cnZhc05pdmVsOgSQtRgE');
 
 @$core.Deprecated('Use arquivoMalhaEstradaDescriptor instead')
 const ArquivoMalhaEstrada$json = {
@@ -947,24 +1714,6 @@ const Grupo$json = {
       '10': 'caminhoImagemCapa'
     },
     {'1': 'descricao', '3': 2, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
-    {
-      '1': 'localizacao_estacionamento',
-      '3': 6,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.Coordenada',
-      '8': {},
-      '10': 'localizacaoEstacionamento'
-    },
-    {
-      '1': 'localizacao_escalada',
-      '3': 7,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.Coordenada',
-      '8': {},
-      '10': 'localizacaoEscalada'
-    },
     {'1': 'mapas', '3': 3, '4': 3, '5': 11, '6': '.aresta.Mapa', '10': 'mapas'},
     {
       '1': 'setores',
@@ -986,8 +1735,11 @@ const Grupo$json = {
   ],
   '7': {},
   '9': [
+    {'1': 6, '2': 7},
+    {'1': 7, '2': 8},
     {'1': 8, '2': 9},
   ],
+  '10': ['localizacao_estacionamento', 'localizacao_escalada'],
 };
 
 /// Descriptor for `Grupo`. Decode as a `google.protobuf.DescriptorProto`.
@@ -995,14 +1747,11 @@ final $typed_data.Uint8List grupoDescriptor = $convert.base64Decode(
     'CgVHcnVwbxIWCgN1aWQYCiABKAlCBLC1GAJSA3VpZBIYCgRub21lGAEgASgJQgTAtRgBUgRub2'
     '1lElYKE2NhbWluaG9faW1hZ2VtX2NhcGEYBSABKAlCJoq1GAppbWFnZS93ZWJwkrUYDEZvdG8g'
     'ZGUgQ2FwYZi1GAKwtRgIUhFjYW1pbmhvSW1hZ2VtQ2FwYRIxCglkZXNjcmljYW8YAiABKAlCE5'
-    'K1GAtEZXNjcmnDp8Ojb6i1GAFSCWRlc2NyaWNhbxJzChpsb2NhbGl6YWNhb19lc3RhY2lvbmFt'
-    'ZW50bxgGIAEoCzISLmFyZXN0YS5Db29yZGVuYWRhQiCStRgcTG9jYWxpemHDp8OjbyBFc3RhY2'
-    'lvbmFtZW50b1IZbG9jYWxpemFjYW9Fc3RhY2lvbmFtZW50bxJhChRsb2NhbGl6YWNhb19lc2Nh'
-    'bGFkYRgHIAEoCzISLmFyZXN0YS5Db29yZGVuYWRhQhqStRgWTG9jYWxpemHDp8OjbyBFc2NhbG'
-    'FkYVITbG9jYWxpemFjYW9Fc2NhbGFkYRIiCgVtYXBhcxgDIAMoCzIMLmFyZXN0YS5NYXBhUgVt'
-    'YXBhcxIuCgdzZXRvcmVzGAQgAygLMhQuYXJlc3RhLkFycXVpdm9TZXRvclIHc2V0b3JlcxJGCg'
-    '1wcmVjb21wdXRhZG9zGAkgASgLMhouYXJlc3RhLlByZWNvbXB1dGFkb3NHcnVwb0IEsLUYAlIN'
-    'cHJlY29tcHV0YWRvczoEkLUYAUoECAgQCQ==');
+    'K1GAtEZXNjcmnDp8Ojb6i1GAFSCWRlc2NyaWNhbxIiCgVtYXBhcxgDIAMoCzIMLmFyZXN0YS5N'
+    'YXBhUgVtYXBhcxIuCgdzZXRvcmVzGAQgAygLMhQuYXJlc3RhLkFycXVpdm9TZXRvclIHc2V0b3'
+    'JlcxJGCg1wcmVjb21wdXRhZG9zGAkgASgLMhouYXJlc3RhLlByZWNvbXB1dGFkb3NHcnVwb0IE'
+    'sLUYAlINcHJlY29tcHV0YWRvczoEkLUYAUoECAYQB0oECAcQCEoECAgQCVIabG9jYWxpemFjYW'
+    '9fZXN0YWNpb25hbWVudG9SFGxvY2FsaXphY2FvX2VzY2FsYWRh');
 
 @$core.Deprecated('Use setorDescriptor instead')
 const Setor$json = {
@@ -1019,33 +1768,6 @@ const Setor$json = {
       '10': 'caminhoImagemCapa'
     },
     {'1': 'descricao', '3': 9, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
-    {
-      '1': 'localizacao_estacionamento',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.Coordenada',
-      '8': {},
-      '10': 'localizacaoEstacionamento'
-    },
-    {
-      '1': 'localizacao_escalada',
-      '3': 3,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.Coordenada',
-      '8': {},
-      '10': 'localizacaoEscalada'
-    },
-    {
-      '1': 'trilhas',
-      '3': 4,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.Trilha',
-      '8': {},
-      '10': 'trilhas'
-    },
     {
       '1': 'sinal_de_celular',
       '3': 6,
@@ -1098,9 +1820,13 @@ const Setor$json = {
   ],
   '7': {},
   '9': [
+    {'1': 2, '2': 3},
+    {'1': 3, '2': 4},
+    {'1': 4, '2': 5},
     {'1': 12, '2': 13},
     {'1': 14, '2': 15},
   ],
+  '10': ['localizacao_estacionamento', 'localizacao_escalada', 'trilhas'],
 };
 
 /// Descriptor for `Setor`. Decode as a `google.protobuf.DescriptorProto`.
@@ -1108,23 +1834,19 @@ final $typed_data.Uint8List setorDescriptor = $convert.base64Decode(
     'CgVTZXRvchIWCgN1aWQYECABKAlCBLC1GAJSA3VpZBIYCgRub21lGAEgASgJQgTAtRgBUgRub2'
     '1lElYKE2NhbWluaG9faW1hZ2VtX2NhcGEYBSABKAlCJoq1GAppbWFnZS93ZWJwkrUYDEZvdG8g'
     'ZGUgQ2FwYZi1GAKwtRgIUhFjYW1pbmhvSW1hZ2VtQ2FwYRIxCglkZXNjcmljYW8YCSABKAlCE5'
-    'K1GAtEZXNjcmnDp8Ojb6i1GAFSCWRlc2NyaWNhbxJzChpsb2NhbGl6YWNhb19lc3RhY2lvbmFt'
-    'ZW50bxgCIAEoCzISLmFyZXN0YS5Db29yZGVuYWRhQiCStRgcTG9jYWxpemHDp8OjbyBFc3RhY2'
-    'lvbmFtZW50b1IZbG9jYWxpemFjYW9Fc3RhY2lvbmFtZW50bxJhChRsb2NhbGl6YWNhb19lc2Nh'
-    'bGFkYRgDIAEoCzISLmFyZXN0YS5Db29yZGVuYWRhQhqStRgWTG9jYWxpemHDp8OjbyBFc2NhbG'
-    'FkYVITbG9jYWxpemFjYW9Fc2NhbGFkYRIuCgd0cmlsaGFzGAQgAygLMg4uYXJlc3RhLlRyaWxo'
-    'YUIE6LUYAVIHdHJpbGhhcxJxChBzaW5hbF9kZV9jZWx1bGFyGAYgASgIQkeStRgQU2luYWwgZG'
-    'UgQ2VsdWxhcsq1GA5Ow6NvIGluZm9ybWFkb9K1GAxQb3NzdWkgc2luYWzatRgJU2VtIHNpbmFs'
-    '6LUYAVIOc2luYWxEZUNlbHVsYXISnQEKE2FtaWdhdmVsX2FfY3JpYW5jYXMYByABKAhCbZK1GB'
-    'VBbWlnw6F2ZWwgYSBDcmlhbsOnYXPKtRgOTsOjbyBpbmZvcm1hZG/StRgXQWRlcXVhZG8gcGFy'
-    'YSBjcmlhbsOnYXPatRgfTsOjbyByZWNvbWVuZGFkbyBwYXJhIGNyaWFuw6dhc+i1GAFSEWFtaW'
-    'dhdmVsQUNyaWFuY2FzEo4BChBhbWlnYXZlbF9hX2JlYmVzGAggASgIQmSStRgSQW1pZ8OhdmVs'
-    'IGEgQmViw6pzyrUYDk7Do28gaW5mb3JtYWRv0rUYFEFkZXF1YWRvIHBhcmEgYmViw6pz2rUYHE'
-    '7Do28gcmVjb21lbmRhZG8gcGFyYSBiZWLDqnPotRgBUg5hbWlnYXZlbEFCZWJlcxIiCgVtYXBh'
-    'cxgNIAMoCzIMLmFyZXN0YS5NYXBhUgVtYXBhcxIuCgllc2NhbGFkYXMYCyADKAsyEC5hcmVzdG'
-    'EuRXNjYWxhZGFSCWVzY2FsYWRhcxJGCg1wcmVjb21wdXRhZG9zGA8gASgLMhouYXJlc3RhLlBy'
-    'ZWNvbXB1dGFkb3NTZXRvckIEsLUYAlINcHJlY29tcHV0YWRvczoEkLUYAUoECAwQDUoECA4QDw'
-    '==');
+    'K1GAtEZXNjcmnDp8Ojb6i1GAFSCWRlc2NyaWNhbxJxChBzaW5hbF9kZV9jZWx1bGFyGAYgASgI'
+    'QkeStRgQU2luYWwgZGUgQ2VsdWxhcsq1GA5Ow6NvIGluZm9ybWFkb9K1GAxQb3NzdWkgc2luYW'
+    'zatRgJU2VtIHNpbmFs6LUYAVIOc2luYWxEZUNlbHVsYXISnQEKE2FtaWdhdmVsX2FfY3JpYW5j'
+    'YXMYByABKAhCbZK1GBVBbWlnw6F2ZWwgYSBDcmlhbsOnYXPKtRgOTsOjbyBpbmZvcm1hZG/StR'
+    'gXQWRlcXVhZG8gcGFyYSBjcmlhbsOnYXPatRgfTsOjbyByZWNvbWVuZGFkbyBwYXJhIGNyaWFu'
+    'w6dhc+i1GAFSEWFtaWdhdmVsQUNyaWFuY2FzEo4BChBhbWlnYXZlbF9hX2JlYmVzGAggASgIQm'
+    'SStRgSQW1pZ8OhdmVsIGEgQmViw6pzyrUYDk7Do28gaW5mb3JtYWRv0rUYFEFkZXF1YWRvIHBh'
+    'cmEgYmViw6pz2rUYHE7Do28gcmVjb21lbmRhZG8gcGFyYSBiZWLDqnPotRgBUg5hbWlnYXZlbE'
+    'FCZWJlcxIiCgVtYXBhcxgNIAMoCzIMLmFyZXN0YS5NYXBhUgVtYXBhcxIuCgllc2NhbGFkYXMY'
+    'CyADKAsyEC5hcmVzdGEuRXNjYWxhZGFSCWVzY2FsYWRhcxJGCg1wcmVjb21wdXRhZG9zGA8gAS'
+    'gLMhouYXJlc3RhLlByZWNvbXB1dGFkb3NTZXRvckIEsLUYAlINcHJlY29tcHV0YWRvczoEkLUY'
+    'AUoECAIQA0oECAMQBEoECAQQBUoECAwQDUoECA4QD1IabG9jYWxpemFjYW9fZXN0YWNpb25hbW'
+    'VudG9SFGxvY2FsaXphY2FvX2VzY2FsYWRhUgd0cmlsaGFz');
 
 @$core.Deprecated('Use mapaDescriptor instead')
 const Mapa$json = {
@@ -2420,64 +3142,6 @@ final $typed_data.Uint8List patrocinadorDescriptor = $convert.base64Decode(
     'CgxQYXRyb2NpbmFkb3ISEgoEbm9tZRgBIAEoCVIEbm9tZRIaCghtZW5zYWdlbRgCIAEoCVIIbW'
     'Vuc2FnZW0SKgoIdXJsX2xvZ28YAyABKAlCD5K1GAtVUkwgZGEgTG9nb1IHdXJsTG9nbxIqCgh1'
     'cmxfbGluaxgEIAEoCUIPkrUYC1VSTCBkbyBMaW5rUgd1cmxMaW5rOgSQtRgC');
-
-@$core.Deprecated('Use trilhaDescriptor instead')
-const Trilha$json = {
-  '1': 'Trilha',
-  '2': [
-    {'1': 'nome', '3': 1, '4': 1, '5': 9, '10': 'nome'},
-    {'1': 'descricao', '3': 2, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
-    {
-      '1': 'tempo_aproximacao',
-      '3': 3,
-      '4': 1,
-      '5': 9,
-      '8': {},
-      '10': 'tempoAproximacao'
-    },
-    {
-      '1': 'pontos',
-      '3': 4,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.PontoDeInteresse',
-      '10': 'pontos'
-    },
-  ],
-};
-
-/// Descriptor for `Trilha`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List trilhaDescriptor = $convert.base64Decode(
-    'CgZUcmlsaGESEgoEbm9tZRgBIAEoCVIEbm9tZRIxCglkZXNjcmljYW8YAiABKAlCE5K1GAtEZX'
-    'NjcmnDp8Ojb6i1GAFSCWRlc2NyaWNhbxJMChF0ZW1wb19hcHJveGltYWNhbxgDIAEoCUIfkrUY'
-    'G1RlbXBvIEVzdGltYWRvIGRlIENhbWluaGFkYVIQdGVtcG9BcHJveGltYWNhbxIwCgZwb250b3'
-    'MYBCADKAsyGC5hcmVzdGEuUG9udG9EZUludGVyZXNzZVIGcG9udG9z');
-
-@$core.Deprecated('Use pontoDeInteresseDescriptor instead')
-const PontoDeInteresse$json = {
-  '1': 'PontoDeInteresse',
-  '2': [
-    {'1': 'nome', '3': 1, '4': 1, '5': 9, '10': 'nome'},
-    {'1': 'descricao', '3': 2, '4': 1, '5': 9, '8': {}, '10': 'descricao'},
-    {
-      '1': 'localizacao',
-      '3': 3,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.Coordenada',
-      '8': {},
-      '10': 'localizacao'
-    },
-  ],
-  '7': {},
-};
-
-/// Descriptor for `PontoDeInteresse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List pontoDeInteresseDescriptor = $convert.base64Decode(
-    'ChBQb250b0RlSW50ZXJlc3NlEhIKBG5vbWUYASABKAlSBG5vbWUSMQoJZGVzY3JpY2FvGAIgAS'
-    'gJQhOStRgLRGVzY3Jpw6fDo2+otRgBUglkZXNjcmljYW8SRwoLbG9jYWxpemFjYW8YAyABKAsy'
-    'Ei5hcmVzdGEuQ29vcmRlbmFkYUIRkrUYDUxvY2FsaXphw6fDo29SC2xvY2FsaXphY2FvOgSQtR'
-    'gC');
 
 @$core.Deprecated('Use coordenadaDescriptor instead')
 const Coordenada$json = {

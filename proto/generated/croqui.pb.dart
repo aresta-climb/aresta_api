@@ -1464,7 +1464,7 @@ class MalhaEstradaPico extends $pb.GeneratedMessage {
 }
 
 /// Representa um pico de escalada completo (ex: Serra do Cipó, Gruta da Lapinha).
-/// NEXT_ID: 16
+/// NEXT_ID: 17
 class Pico extends $pb.GeneratedMessage {
   factory Pico({
     $core.String? nome,
@@ -1481,6 +1481,7 @@ class Pico extends $pb.GeneratedMessage {
     PrecomputadosPico? precomputados,
     $core.String? cidade,
     ArquivoMalhaEstrada? malhaEstrada,
+    ArquivoMapaNavegacao? mapaNavegacao,
   }) {
     final result = Pico._();
     if (nome != null) result.nome = nome;
@@ -1499,6 +1500,7 @@ class Pico extends $pb.GeneratedMessage {
     if (precomputados != null) result.precomputados = precomputados;
     if (cidade != null) result.cidade = cidade;
     if (malhaEstrada != null) result.malhaEstrada = malhaEstrada;
+    if (mapaNavegacao != null) result.mapaNavegacao = mapaNavegacao;
     return result;
   }
 
@@ -1534,7 +1536,9 @@ class Pico extends $pb.GeneratedMessage {
         subBuilder: PrecomputadosPico.$_createMessage)
     ..aOS(14, _omitFieldNames ? '' : 'cidade')
     ..aOM<ArquivoMalhaEstrada>(15, _omitFieldNames ? '' : 'malhaEstrada',
-        subBuilder: ArquivoMalhaEstrada.$_createMessage);
+        subBuilder: ArquivoMalhaEstrada.$_createMessage)
+    ..aOM<ArquivoMapaNavegacao>(16, _omitFieldNames ? '' : 'mapaNavegacao',
+        subBuilder: ArquivoMapaNavegacao.$_createMessage);
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Pico clone() => deepCopy();
@@ -1691,6 +1695,1705 @@ class Pico extends $pb.GeneratedMessage {
   void clearMalhaEstrada() => $_clearField(15);
   @$pb.TagNumber(15)
   ArquivoMalhaEstrada ensureMalhaEstrada() => $_ensure(13);
+
+  /// Grafo topológico unificado de navegação offline do pico (mapa_navegacao.yaml).
+  @$pb.TagNumber(16)
+  ArquivoMapaNavegacao get mapaNavegacao => $_getN(14);
+  @$pb.TagNumber(16)
+  set mapaNavegacao(ArquivoMapaNavegacao value) => $_setField(16, value);
+  @$pb.TagNumber(16)
+  $core.bool hasMapaNavegacao() => $_has(14);
+  @$pb.TagNumber(16)
+  void clearMapaNavegacao() => $_clearField(16);
+  @$pb.TagNumber(16)
+  ArquivoMapaNavegacao ensureMapaNavegacao() => $_ensure(14);
+}
+
+enum ArquivoMapaNavegacao_Arquivo { caminho, conteudo, notSet }
+
+/// Arquivo externo que contém o MapaNavegacaoPico em formato YAML (mapa_navegacao.yaml).
+class ArquivoMapaNavegacao extends $pb.GeneratedMessage {
+  factory ArquivoMapaNavegacao({
+    $core.String? caminho,
+    MapaNavegacaoPico? conteudo,
+  }) {
+    final result = ArquivoMapaNavegacao._();
+    if (caminho != null) result.caminho = caminho;
+    if (conteudo != null) result.conteudo = conteudo;
+    return result;
+  }
+
+  ArquivoMapaNavegacao._();
+
+  factory ArquivoMapaNavegacao.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ArquivoMapaNavegacao()..mergeFromBuffer(data, registry);
+  factory ArquivoMapaNavegacao.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ArquivoMapaNavegacao()..mergeFromJson(json, registry);
+
+  static const $core.Map<$core.int, ArquivoMapaNavegacao_Arquivo>
+      _ArquivoMapaNavegacao_ArquivoByTag = {
+    1: ArquivoMapaNavegacao_Arquivo.caminho,
+    2: ArquivoMapaNavegacao_Arquivo.conteudo,
+    0: ArquivoMapaNavegacao_Arquivo.notSet
+  };
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ArquivoMapaNavegacao',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ArquivoMapaNavegacao.$_createMessage)
+    ..oo(0, [1, 2])
+    ..aOS(1, _omitFieldNames ? '' : 'caminho')
+    ..aOM<MapaNavegacaoPico>(2, _omitFieldNames ? '' : 'conteudo',
+        subBuilder: MapaNavegacaoPico.$_createMessage)
+    ..hasExtensions = true;
+  static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
+      _omitMessageNames ? '' : 'aresta.ArquivoMapaNavegacao',
+      _omitFieldNames ? '' : 'extMetadadosArquivo',
+      1000,
+      $pb.PbFieldType.OM,
+      defaultOrMaker: MetadadosArquivoNoEditor.getDefault,
+      subBuilder: MetadadosArquivoNoEditor.$_createMessage);
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ArquivoMapaNavegacao clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ArquivoMapaNavegacao copyWith(void Function(ArquivoMapaNavegacao) updates) =>
+      super.copyWith((message) => updates(message as ArquivoMapaNavegacao))
+          as ArquivoMapaNavegacao;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ArquivoMapaNavegacao() / ArquivoMapaNavegacao.new instead')
+  static ArquivoMapaNavegacao create() => ArquivoMapaNavegacao._();
+  static $pb.GeneratedMessage $_createMessage() => ArquivoMapaNavegacao._();
+  @$core.override
+  ArquivoMapaNavegacao createEmptyInstance() => ArquivoMapaNavegacao._();
+  @$core.pragma('dart2js:noInline')
+  static ArquivoMapaNavegacao getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ArquivoMapaNavegacao>(
+          ArquivoMapaNavegacao.$_createMessage);
+  static ArquivoMapaNavegacao? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  ArquivoMapaNavegacao_Arquivo whichArquivo() =>
+      _ArquivoMapaNavegacao_ArquivoByTag[$_whichOneof(0)]!;
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  void clearArquivo() => $_clearField($_whichOneof(0));
+
+  @$pb.TagNumber(1)
+  $core.String get caminho => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set caminho($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCaminho() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCaminho() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  MapaNavegacaoPico get conteudo => $_getN(1);
+  @$pb.TagNumber(2)
+  set conteudo(MapaNavegacaoPico value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasConteudo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearConteudo() => $_clearField(2);
+  @$pb.TagNumber(2)
+  MapaNavegacaoPico ensureConteudo() => $_ensure(1);
+}
+
+/// Grafo topológico unificado de navegação offline de um Pico.
+class MapaNavegacaoPico extends $pb.GeneratedMessage {
+  factory MapaNavegacaoPico({
+    $core.Iterable<TrechoNavegacao>? trechos,
+    $core.Iterable<EstacionamentoPico>? estacionamentos,
+    $core.Iterable<PontoDestinoEscalada>? destinos,
+    $core.Iterable<MarcoNavegacao>? marcos,
+    ArquivoBaseVetorial? baseVetorial,
+  }) {
+    final result = MapaNavegacaoPico._();
+    if (trechos != null) result.trechos.addAll(trechos);
+    if (estacionamentos != null) result.estacionamentos.addAll(estacionamentos);
+    if (destinos != null) result.destinos.addAll(destinos);
+    if (marcos != null) result.marcos.addAll(marcos);
+    if (baseVetorial != null) result.baseVetorial = baseVetorial;
+    return result;
+  }
+
+  MapaNavegacaoPico._();
+
+  factory MapaNavegacaoPico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MapaNavegacaoPico()..mergeFromBuffer(data, registry);
+  factory MapaNavegacaoPico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MapaNavegacaoPico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'MapaNavegacaoPico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: MapaNavegacaoPico.$_createMessage)
+    ..pPM<TrechoNavegacao>(1, _omitFieldNames ? '' : 'trechos',
+        subBuilder: TrechoNavegacao.$_createMessage)
+    ..pPM<EstacionamentoPico>(2, _omitFieldNames ? '' : 'estacionamentos',
+        subBuilder: EstacionamentoPico.$_createMessage)
+    ..pPM<PontoDestinoEscalada>(3, _omitFieldNames ? '' : 'destinos',
+        subBuilder: PontoDestinoEscalada.$_createMessage)
+    ..pPM<MarcoNavegacao>(4, _omitFieldNames ? '' : 'marcos',
+        subBuilder: MarcoNavegacao.$_createMessage)
+    ..aOM<ArquivoBaseVetorial>(5, _omitFieldNames ? '' : 'baseVetorial',
+        subBuilder: ArquivoBaseVetorial.$_createMessage);
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MapaNavegacaoPico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MapaNavegacaoPico copyWith(void Function(MapaNavegacaoPico) updates) =>
+      super.copyWith((message) => updates(message as MapaNavegacaoPico))
+          as MapaNavegacaoPico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MapaNavegacaoPico() / MapaNavegacaoPico.new instead')
+  static MapaNavegacaoPico create() => MapaNavegacaoPico._();
+  static $pb.GeneratedMessage $_createMessage() => MapaNavegacaoPico._();
+  @$core.override
+  MapaNavegacaoPico createEmptyInstance() => MapaNavegacaoPico._();
+  @$core.pragma('dart2js:noInline')
+  static MapaNavegacaoPico getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MapaNavegacaoPico>(
+          MapaNavegacaoPico.$_createMessage);
+  static MapaNavegacaoPico? _defaultInstance;
+
+  /// Arestas de navegação conectadas por igualdade exata E7 nas extremidades.
+  @$pb.TagNumber(1)
+  $pb.PbList<TrechoNavegacao> get trechos => $_getList(0);
+
+  /// Pontos canônicos de estacionamento e início de caminhada do pico.
+  @$pb.TagNumber(2)
+  $pb.PbList<EstacionamentoPico> get estacionamentos => $_getList(1);
+
+  /// Destinos de escalada vinculados a Grupo, Setor ou Escalada via alvo_uid.
+  @$pb.TagNumber(3)
+  $pb.PbList<PontoDestinoEscalada> get destinos => $_getList(2);
+
+  /// Marcos intermediários de orientação, bifurcação, água, porteira, perigo ou ancoragem de rapel.
+  @$pb.TagNumber(4)
+  $pb.PbList<MarcoNavegacao> get marcos => $_getList(3);
+
+  /// Camada base vetorial e topográfica pré-computada (OSM + curvas de nível SRTM 10m/50m).
+  @$pb.TagNumber(5)
+  ArquivoBaseVetorial get baseVetorial => $_getN(4);
+  @$pb.TagNumber(5)
+  set baseVetorial(ArquivoBaseVetorial value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasBaseVetorial() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearBaseVetorial() => $_clearField(5);
+  @$pb.TagNumber(5)
+  ArquivoBaseVetorial ensureBaseVetorial() => $_ensure(4);
+}
+
+/// Modalidade física de locomoção de um trecho de navegação.
+class ModalidadeTrecho extends $pb.GeneratedMessage {
+  factory ModalidadeTrecho() => ModalidadeTrecho._();
+
+  ModalidadeTrecho._();
+
+  factory ModalidadeTrecho.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ModalidadeTrecho()..mergeFromBuffer(data, registry);
+  factory ModalidadeTrecho.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ModalidadeTrecho()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ModalidadeTrecho',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ModalidadeTrecho.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ModalidadeTrecho clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ModalidadeTrecho copyWith(void Function(ModalidadeTrecho) updates) =>
+      super.copyWith((message) => updates(message as ModalidadeTrecho))
+          as ModalidadeTrecho;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ModalidadeTrecho() / ModalidadeTrecho.new instead')
+  static ModalidadeTrecho create() => ModalidadeTrecho._();
+  static $pb.GeneratedMessage $_createMessage() => ModalidadeTrecho._();
+  @$core.override
+  ModalidadeTrecho createEmptyInstance() => ModalidadeTrecho._();
+  @$core.pragma('dart2js:noInline')
+  static ModalidadeTrecho getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ModalidadeTrecho>(
+          ModalidadeTrecho.$_createMessage);
+  static ModalidadeTrecho? _defaultInstance;
+}
+
+/// Restrição direcional de travessia de um trecho no grafo.
+class SentidoTrecho extends $pb.GeneratedMessage {
+  factory SentidoTrecho() => SentidoTrecho._();
+
+  SentidoTrecho._();
+
+  factory SentidoTrecho.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SentidoTrecho()..mergeFromBuffer(data, registry);
+  factory SentidoTrecho.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SentidoTrecho()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SentidoTrecho',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: SentidoTrecho.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SentidoTrecho clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SentidoTrecho copyWith(void Function(SentidoTrecho) updates) =>
+      super.copyWith((message) => updates(message as SentidoTrecho))
+          as SentidoTrecho;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SentidoTrecho() / SentidoTrecho.new instead')
+  static SentidoTrecho create() => SentidoTrecho._();
+  static $pb.GeneratedMessage $_createMessage() => SentidoTrecho._();
+  @$core.override
+  SentidoTrecho createEmptyInstance() => SentidoTrecho._();
+  @$core.pragma('dart2js:noInline')
+  static SentidoTrecho getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SentidoTrecho>(
+          SentidoTrecho.$_createMessage);
+  static SentidoTrecho? _defaultInstance;
+}
+
+/// Métricas altimétricas e durações bidirecionais pré-computadas pela função de Tobler sobre SRTM z=14.
+class PrecomputadosTrecho extends $pb.GeneratedMessage {
+  factory PrecomputadosTrecho({
+    $core.int? extensaoMetros,
+    $core.int? subidaIdaMetros,
+    $core.int? descidaIdaMetros,
+    $core.int? duracaoIdaSegundos,
+    $core.int? duracaoVoltaSegundos,
+    $core.Iterable<$core.int>? cotasMetros,
+  }) {
+    final result = PrecomputadosTrecho._();
+    if (extensaoMetros != null) result.extensaoMetros = extensaoMetros;
+    if (subidaIdaMetros != null) result.subidaIdaMetros = subidaIdaMetros;
+    if (descidaIdaMetros != null) result.descidaIdaMetros = descidaIdaMetros;
+    if (duracaoIdaSegundos != null)
+      result.duracaoIdaSegundos = duracaoIdaSegundos;
+    if (duracaoVoltaSegundos != null)
+      result.duracaoVoltaSegundos = duracaoVoltaSegundos;
+    if (cotasMetros != null) result.cotasMetros.addAll(cotasMetros);
+    return result;
+  }
+
+  PrecomputadosTrecho._();
+
+  factory PrecomputadosTrecho.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PrecomputadosTrecho()..mergeFromBuffer(data, registry);
+  factory PrecomputadosTrecho.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PrecomputadosTrecho()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PrecomputadosTrecho',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: PrecomputadosTrecho.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'extensaoMetros')
+    ..aI(2, _omitFieldNames ? '' : 'subidaIdaMetros')
+    ..aI(3, _omitFieldNames ? '' : 'descidaIdaMetros')
+    ..aI(4, _omitFieldNames ? '' : 'duracaoIdaSegundos')
+    ..aI(5, _omitFieldNames ? '' : 'duracaoVoltaSegundos')
+    ..p<$core.int>(6, _omitFieldNames ? '' : 'cotasMetros', $pb.PbFieldType.KS3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PrecomputadosTrecho clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PrecomputadosTrecho copyWith(void Function(PrecomputadosTrecho) updates) =>
+      super.copyWith((message) => updates(message as PrecomputadosTrecho))
+          as PrecomputadosTrecho;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use PrecomputadosTrecho() / PrecomputadosTrecho.new instead')
+  static PrecomputadosTrecho create() => PrecomputadosTrecho._();
+  static $pb.GeneratedMessage $_createMessage() => PrecomputadosTrecho._();
+  @$core.override
+  PrecomputadosTrecho createEmptyInstance() => PrecomputadosTrecho._();
+  @$core.pragma('dart2js:noInline')
+  static PrecomputadosTrecho getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PrecomputadosTrecho>(
+          PrecomputadosTrecho.$_createMessage);
+  static PrecomputadosTrecho? _defaultInstance;
+
+  /// Comprimento geodésico acumulado do trecho em metros.
+  @$pb.TagNumber(1)
+  $core.int get extensaoMetros => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set extensaoMetros($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasExtensaoMetros() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearExtensaoMetros() => $_clearField(1);
+
+  /// Ganho altimétrico acumulado na direção pontos[0] -> pontos[-1] em metros.
+  @$pb.TagNumber(2)
+  $core.int get subidaIdaMetros => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set subidaIdaMetros($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSubidaIdaMetros() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSubidaIdaMetros() => $_clearField(2);
+
+  /// Perda altimétrica acumulada na direção pontos[0] -> pontos[-1] em metros.
+  @$pb.TagNumber(3)
+  $core.int get descidaIdaMetros => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set descidaIdaMetros($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDescidaIdaMetros() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDescidaIdaMetros() => $_clearField(3);
+
+  /// Tempo estimado de travessia na direção pontos[0] -> pontos[-1] em segundos.
+  @$pb.TagNumber(4)
+  $core.int get duracaoIdaSegundos => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set duracaoIdaSegundos($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDuracaoIdaSegundos() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDuracaoIdaSegundos() => $_clearField(4);
+
+  /// Tempo estimado de travessia na direção pontos[-1] -> pontos[0] em segundos (0 quando unidirecional).
+  @$pb.TagNumber(5)
+  $core.int get duracaoVoltaSegundos => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set duracaoVoltaSegundos($core.int value) => $_setSignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDuracaoVoltaSegundos() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDuracaoVoltaSegundos() => $_clearField(5);
+
+  /// Cotas em metros (SRTM z=14) correspondentes a cada vértice de pontos.
+  @$pb.TagNumber(6)
+  $pb.PbList<$core.int> get cotasMetros => $_getList(5);
+}
+
+/// Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7).
+class TrechoNavegacao extends $pb.GeneratedMessage {
+  factory TrechoNavegacao({
+    $core.String? nome,
+    ModalidadeTrecho_Enum? modalidade,
+    SentidoTrecho_Enum? sentido,
+    $core.Iterable<Coordenada>? pontos,
+    $core.bool? ocultarExportacaoOsm,
+    PrecomputadosTrecho? precomputados,
+  }) {
+    final result = TrechoNavegacao._();
+    if (nome != null) result.nome = nome;
+    if (modalidade != null) result.modalidade = modalidade;
+    if (sentido != null) result.sentido = sentido;
+    if (pontos != null) result.pontos.addAll(pontos);
+    if (ocultarExportacaoOsm != null)
+      result.ocultarExportacaoOsm = ocultarExportacaoOsm;
+    if (precomputados != null) result.precomputados = precomputados;
+    return result;
+  }
+
+  TrechoNavegacao._();
+
+  factory TrechoNavegacao.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TrechoNavegacao()..mergeFromBuffer(data, registry);
+  factory TrechoNavegacao.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TrechoNavegacao()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TrechoNavegacao',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: TrechoNavegacao.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'nome')
+    ..aE<ModalidadeTrecho_Enum>(2, _omitFieldNames ? '' : 'modalidade',
+        enumValues: ModalidadeTrecho_Enum.values)
+    ..aE<SentidoTrecho_Enum>(3, _omitFieldNames ? '' : 'sentido',
+        enumValues: SentidoTrecho_Enum.values)
+    ..pPM<Coordenada>(4, _omitFieldNames ? '' : 'pontos',
+        subBuilder: Coordenada.$_createMessage)
+    ..aOB(5, _omitFieldNames ? '' : 'ocultarExportacaoOsm')
+    ..aOM<PrecomputadosTrecho>(6, _omitFieldNames ? '' : 'precomputados',
+        subBuilder: PrecomputadosTrecho.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TrechoNavegacao clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TrechoNavegacao copyWith(void Function(TrechoNavegacao) updates) =>
+      super.copyWith((message) => updates(message as TrechoNavegacao))
+          as TrechoNavegacao;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TrechoNavegacao() / TrechoNavegacao.new instead')
+  static TrechoNavegacao create() => TrechoNavegacao._();
+  static $pb.GeneratedMessage $_createMessage() => TrechoNavegacao._();
+  @$core.override
+  TrechoNavegacao createEmptyInstance() => TrechoNavegacao._();
+  @$core.pragma('dart2js:noInline')
+  static TrechoNavegacao getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TrechoNavegacao>(
+          TrechoNavegacao.$_createMessage);
+  static TrechoNavegacao? _defaultInstance;
+
+  /// Nome opcional do trecho (ex: "Trilha Principal", "Descida do Cume").
+  @$pb.TagNumber(1)
+  $core.String get nome => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set nome($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasNome() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearNome() => $_clearField(1);
+
+  /// Modalidade do trecho.
+  @$pb.TagNumber(2)
+  ModalidadeTrecho_Enum get modalidade => $_getN(1);
+  @$pb.TagNumber(2)
+  set modalidade(ModalidadeTrecho_Enum value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasModalidade() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearModalidade() => $_clearField(2);
+
+  /// Direcionalidade permitida no roteamento.
+  @$pb.TagNumber(3)
+  SentidoTrecho_Enum get sentido => $_getN(2);
+  @$pb.TagNumber(3)
+  set sentido(SentidoTrecho_Enum value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSentido() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSentido() => $_clearField(3);
+
+  /// Polilinha ordenada de coordenadas E7 do trecho (extremidades definem a conectividade do grafo).
+  @$pb.TagNumber(4)
+  $pb.PbList<Coordenada> get pontos => $_getList(3);
+
+  /// Indica se o trecho deve ser omitido em futuras exportações públicas para o OpenStreetMap.
+  @$pb.TagNumber(5)
+  $core.bool get ocultarExportacaoOsm => $_getBF(4);
+  @$pb.TagNumber(5)
+  set ocultarExportacaoOsm($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasOcultarExportacaoOsm() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearOcultarExportacaoOsm() => $_clearField(5);
+
+  /// Perfil altimétrico e tempos de caminhada pré-calculados na compilação.
+  @$pb.TagNumber(6)
+  PrecomputadosTrecho get precomputados => $_getN(5);
+  @$pb.TagNumber(6)
+  set precomputados(PrecomputadosTrecho value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPrecomputados() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPrecomputados() => $_clearField(6);
+  @$pb.TagNumber(6)
+  PrecomputadosTrecho ensurePrecomputados() => $_ensure(5);
+}
+
+/// Exigência de veículo para chegar a um estacionamento do pico.
+class TipoAcessoVeiculo extends $pb.GeneratedMessage {
+  factory TipoAcessoVeiculo() => TipoAcessoVeiculo._();
+
+  TipoAcessoVeiculo._();
+
+  factory TipoAcessoVeiculo.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoAcessoVeiculo()..mergeFromBuffer(data, registry);
+  factory TipoAcessoVeiculo.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoAcessoVeiculo()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TipoAcessoVeiculo',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: TipoAcessoVeiculo.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoAcessoVeiculo clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoAcessoVeiculo copyWith(void Function(TipoAcessoVeiculo) updates) =>
+      super.copyWith((message) => updates(message as TipoAcessoVeiculo))
+          as TipoAcessoVeiculo;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TipoAcessoVeiculo() / TipoAcessoVeiculo.new instead')
+  static TipoAcessoVeiculo create() => TipoAcessoVeiculo._();
+  static $pb.GeneratedMessage $_createMessage() => TipoAcessoVeiculo._();
+  @$core.override
+  TipoAcessoVeiculo createEmptyInstance() => TipoAcessoVeiculo._();
+  @$core.pragma('dart2js:noInline')
+  static TipoAcessoVeiculo getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TipoAcessoVeiculo>(
+          TipoAcessoVeiculo.$_createMessage);
+  static TipoAcessoVeiculo? _defaultInstance;
+}
+
+/// Ponto canônico de estacionamento e origem de caminhada no pico.
+class EstacionamentoPico extends $pb.GeneratedMessage {
+  factory EstacionamentoPico({
+    $core.String? nome,
+    Coordenada? localizacao,
+    TipoAcessoVeiculo_Enum? tipoVeiculo,
+    $core.String? urlGoogleMaps,
+    $core.String? descricao,
+  }) {
+    final result = EstacionamentoPico._();
+    if (nome != null) result.nome = nome;
+    if (localizacao != null) result.localizacao = localizacao;
+    if (tipoVeiculo != null) result.tipoVeiculo = tipoVeiculo;
+    if (urlGoogleMaps != null) result.urlGoogleMaps = urlGoogleMaps;
+    if (descricao != null) result.descricao = descricao;
+    return result;
+  }
+
+  EstacionamentoPico._();
+
+  factory EstacionamentoPico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EstacionamentoPico()..mergeFromBuffer(data, registry);
+  factory EstacionamentoPico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EstacionamentoPico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'EstacionamentoPico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: EstacionamentoPico.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'nome')
+    ..aOM<Coordenada>(2, _omitFieldNames ? '' : 'localizacao',
+        subBuilder: Coordenada.$_createMessage)
+    ..aE<TipoAcessoVeiculo_Enum>(3, _omitFieldNames ? '' : 'tipoVeiculo',
+        enumValues: TipoAcessoVeiculo_Enum.values)
+    ..aOS(4, _omitFieldNames ? '' : 'urlGoogleMaps')
+    ..aOS(5, _omitFieldNames ? '' : 'descricao')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EstacionamentoPico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EstacionamentoPico copyWith(void Function(EstacionamentoPico) updates) =>
+      super.copyWith((message) => updates(message as EstacionamentoPico))
+          as EstacionamentoPico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use EstacionamentoPico() / EstacionamentoPico.new instead')
+  static EstacionamentoPico create() => EstacionamentoPico._();
+  static $pb.GeneratedMessage $_createMessage() => EstacionamentoPico._();
+  @$core.override
+  EstacionamentoPico createEmptyInstance() => EstacionamentoPico._();
+  @$core.pragma('dart2js:noInline')
+  static EstacionamentoPico getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<EstacionamentoPico>(
+          EstacionamentoPico.$_createMessage);
+  static EstacionamentoPico? _defaultInstance;
+
+  /// Nome identificador do estacionamento (ex: "Estacionamento Principal").
+  @$pb.TagNumber(1)
+  $core.String get nome => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set nome($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasNome() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearNome() => $_clearField(1);
+
+  /// Coordenada geográfica E7 do estacionamento.
+  @$pb.TagNumber(2)
+  Coordenada get localizacao => $_getN(1);
+  @$pb.TagNumber(2)
+  set localizacao(Coordenada value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLocalizacao() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLocalizacao() => $_clearField(2);
+  @$pb.TagNumber(2)
+  Coordenada ensureLocalizacao() => $_ensure(1);
+
+  /// Tipo de veículo recomendado para acesso até este ponto.
+  @$pb.TagNumber(3)
+  TipoAcessoVeiculo_Enum get tipoVeiculo => $_getN(2);
+  @$pb.TagNumber(3)
+  set tipoVeiculo(TipoAcessoVeiculo_Enum value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTipoVeiculo() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTipoVeiculo() => $_clearField(3);
+
+  /// Link opcional para navegação rodoviária externa (Google Maps / Waze).
+  @$pb.TagNumber(4)
+  $core.String get urlGoogleMaps => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set urlGoogleMaps($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasUrlGoogleMaps() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearUrlGoogleMaps() => $_clearField(4);
+
+  /// Observações sobre vagas, segurança, portaria ou taxas.
+  @$pb.TagNumber(5)
+  $core.String get descricao => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set descricao($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDescricao() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDescricao() => $_clearField(5);
+}
+
+/// Ponto ou área de chegada vinculada a um Grupo, Setor ou Escalada do catálogo via alvo_uid.
+class PontoDestinoEscalada extends $pb.GeneratedMessage {
+  factory PontoDestinoEscalada({
+    $core.String? alvoUid,
+    Coordenada? localizacao,
+    $core.Iterable<Coordenada>? poligonoArea,
+    $core.Iterable<VarianteConflitoWaypoint>? variantesConflito,
+  }) {
+    final result = PontoDestinoEscalada._();
+    if (alvoUid != null) result.alvoUid = alvoUid;
+    if (localizacao != null) result.localizacao = localizacao;
+    if (poligonoArea != null) result.poligonoArea.addAll(poligonoArea);
+    if (variantesConflito != null)
+      result.variantesConflito.addAll(variantesConflito);
+    return result;
+  }
+
+  PontoDestinoEscalada._();
+
+  factory PontoDestinoEscalada.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PontoDestinoEscalada()..mergeFromBuffer(data, registry);
+  factory PontoDestinoEscalada.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PontoDestinoEscalada()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PontoDestinoEscalada',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: PontoDestinoEscalada.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'alvoUid')
+    ..aOM<Coordenada>(2, _omitFieldNames ? '' : 'localizacao',
+        subBuilder: Coordenada.$_createMessage)
+    ..pPM<Coordenada>(3, _omitFieldNames ? '' : 'poligonoArea',
+        subBuilder: Coordenada.$_createMessage)
+    ..pPM<VarianteConflitoWaypoint>(
+        4, _omitFieldNames ? '' : 'variantesConflito',
+        subBuilder: VarianteConflitoWaypoint.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PontoDestinoEscalada clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PontoDestinoEscalada copyWith(void Function(PontoDestinoEscalada) updates) =>
+      super.copyWith((message) => updates(message as PontoDestinoEscalada))
+          as PontoDestinoEscalada;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use PontoDestinoEscalada() / PontoDestinoEscalada.new instead')
+  static PontoDestinoEscalada create() => PontoDestinoEscalada._();
+  static $pb.GeneratedMessage $_createMessage() => PontoDestinoEscalada._();
+  @$core.override
+  PontoDestinoEscalada createEmptyInstance() => PontoDestinoEscalada._();
+  @$core.pragma('dart2js:noInline')
+  static PontoDestinoEscalada getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PontoDestinoEscalada>(
+          PontoDestinoEscalada.$_createMessage);
+  static PontoDestinoEscalada? _defaultInstance;
+
+  /// UID NanoID 14c da entidade referenciada (Grupo, Setor ou Escalada).
+  @$pb.TagNumber(1)
+  $core.String get alvoUid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set alvoUid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAlvoUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAlvoUid() => $_clearField(1);
+
+  /// Coordenada E7 de ancoragem do destino na malha de trilhas.
+  @$pb.TagNumber(2)
+  Coordenada get localizacao => $_getN(1);
+  @$pb.TagNumber(2)
+  set localizacao(Coordenada value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLocalizacao() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLocalizacao() => $_clearField(2);
+  @$pb.TagNumber(2)
+  Coordenada ensureLocalizacao() => $_ensure(1);
+
+  /// Polígono opcional delimitando o perímetro espacial do setor ou bloco.
+  @$pb.TagNumber(3)
+  $pb.PbList<Coordenada> get poligonoArea => $_getList(2);
+
+  /// Variantes temporárias de waypoints conflitantes pendentes de curadoria.
+  @$pb.TagNumber(4)
+  $pb.PbList<VarianteConflitoWaypoint> get variantesConflito => $_getList(3);
+}
+
+/// Categoria semântica de um marco intermediário na trilha.
+class TipoMarco extends $pb.GeneratedMessage {
+  factory TipoMarco() => TipoMarco._();
+
+  TipoMarco._();
+
+  factory TipoMarco.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoMarco()..mergeFromBuffer(data, registry);
+  factory TipoMarco.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoMarco()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TipoMarco',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: TipoMarco.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoMarco clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoMarco copyWith(void Function(TipoMarco) updates) =>
+      super.copyWith((message) => updates(message as TipoMarco)) as TipoMarco;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TipoMarco() / TipoMarco.new instead')
+  static TipoMarco create() => TipoMarco._();
+  static $pb.GeneratedMessage $_createMessage() => TipoMarco._();
+  @$core.override
+  TipoMarco createEmptyInstance() => TipoMarco._();
+  @$core.pragma('dart2js:noInline')
+  static TipoMarco getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TipoMarco>(TipoMarco.$_createMessage);
+  static TipoMarco? _defaultInstance;
+}
+
+/// Variante original de um waypoint GPX preservada enquanto houver conflito textual no mesmo ponto.
+class VarianteConflitoWaypoint extends $pb.GeneratedMessage {
+  factory VarianteConflitoWaypoint({
+    $core.String? arquivoOrigem,
+    $core.String? titulo,
+    $core.String? descricao,
+    Coordenada? localizacaoOriginal,
+  }) {
+    final result = VarianteConflitoWaypoint._();
+    if (arquivoOrigem != null) result.arquivoOrigem = arquivoOrigem;
+    if (titulo != null) result.titulo = titulo;
+    if (descricao != null) result.descricao = descricao;
+    if (localizacaoOriginal != null)
+      result.localizacaoOriginal = localizacaoOriginal;
+    return result;
+  }
+
+  VarianteConflitoWaypoint._();
+
+  factory VarianteConflitoWaypoint.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      VarianteConflitoWaypoint()..mergeFromBuffer(data, registry);
+  factory VarianteConflitoWaypoint.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      VarianteConflitoWaypoint()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'VarianteConflitoWaypoint',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: VarianteConflitoWaypoint.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'arquivoOrigem')
+    ..aOS(2, _omitFieldNames ? '' : 'titulo')
+    ..aOS(3, _omitFieldNames ? '' : 'descricao')
+    ..aOM<Coordenada>(4, _omitFieldNames ? '' : 'localizacaoOriginal',
+        subBuilder: Coordenada.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  VarianteConflitoWaypoint clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  VarianteConflitoWaypoint copyWith(
+          void Function(VarianteConflitoWaypoint) updates) =>
+      super.copyWith((message) => updates(message as VarianteConflitoWaypoint))
+          as VarianteConflitoWaypoint;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use VarianteConflitoWaypoint() / VarianteConflitoWaypoint.new instead')
+  static VarianteConflitoWaypoint create() => VarianteConflitoWaypoint._();
+  static $pb.GeneratedMessage $_createMessage() => VarianteConflitoWaypoint._();
+  @$core.override
+  VarianteConflitoWaypoint createEmptyInstance() =>
+      VarianteConflitoWaypoint._();
+  @$core.pragma('dart2js:noInline')
+  static VarianteConflitoWaypoint getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<VarianteConflitoWaypoint>(
+          VarianteConflitoWaypoint.$_createMessage);
+  static VarianteConflitoWaypoint? _defaultInstance;
+
+  /// Nome do arquivo GPX de origem.
+  @$pb.TagNumber(1)
+  $core.String get arquivoOrigem => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set arquivoOrigem($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasArquivoOrigem() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearArquivoOrigem() => $_clearField(1);
+
+  /// Título original do waypoint (<name>).
+  @$pb.TagNumber(2)
+  $core.String get titulo => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set titulo($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTitulo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTitulo() => $_clearField(2);
+
+  /// Descrição original do waypoint (<desc> / <cmt>).
+  @$pb.TagNumber(3)
+  $core.String get descricao => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set descricao($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDescricao() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDescricao() => $_clearField(3);
+
+  /// Coordenada bruta original antes do snap na trilha.
+  @$pb.TagNumber(4)
+  Coordenada get localizacaoOriginal => $_getN(3);
+  @$pb.TagNumber(4)
+  set localizacaoOriginal(Coordenada value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasLocalizacaoOriginal() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLocalizacaoOriginal() => $_clearField(4);
+  @$pb.TagNumber(4)
+  Coordenada ensureLocalizacaoOriginal() => $_ensure(3);
+}
+
+/// Marco intermediário posicionado sobre bifurcações ou trechos da malha de navegação.
+class MarcoNavegacao extends $pb.GeneratedMessage {
+  factory MarcoNavegacao({
+    Coordenada? localizacao,
+    TipoMarco_Enum? tipo,
+    $core.String? titulo,
+    $core.String? descricao,
+    $core.String? caminhoFoto,
+    $core.Iterable<VarianteConflitoWaypoint>? variantesConflito,
+  }) {
+    final result = MarcoNavegacao._();
+    if (localizacao != null) result.localizacao = localizacao;
+    if (tipo != null) result.tipo = tipo;
+    if (titulo != null) result.titulo = titulo;
+    if (descricao != null) result.descricao = descricao;
+    if (caminhoFoto != null) result.caminhoFoto = caminhoFoto;
+    if (variantesConflito != null)
+      result.variantesConflito.addAll(variantesConflito);
+    return result;
+  }
+
+  MarcoNavegacao._();
+
+  factory MarcoNavegacao.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarcoNavegacao()..mergeFromBuffer(data, registry);
+  factory MarcoNavegacao.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarcoNavegacao()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'MarcoNavegacao',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: MarcoNavegacao.$_createMessage)
+    ..aOM<Coordenada>(1, _omitFieldNames ? '' : 'localizacao',
+        subBuilder: Coordenada.$_createMessage)
+    ..aE<TipoMarco_Enum>(2, _omitFieldNames ? '' : 'tipo',
+        enumValues: TipoMarco_Enum.values)
+    ..aOS(3, _omitFieldNames ? '' : 'titulo')
+    ..aOS(4, _omitFieldNames ? '' : 'descricao')
+    ..aOS(5, _omitFieldNames ? '' : 'caminhoFoto')
+    ..pPM<VarianteConflitoWaypoint>(
+        6, _omitFieldNames ? '' : 'variantesConflito',
+        subBuilder: VarianteConflitoWaypoint.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarcoNavegacao clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarcoNavegacao copyWith(void Function(MarcoNavegacao) updates) =>
+      super.copyWith((message) => updates(message as MarcoNavegacao))
+          as MarcoNavegacao;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MarcoNavegacao() / MarcoNavegacao.new instead')
+  static MarcoNavegacao create() => MarcoNavegacao._();
+  static $pb.GeneratedMessage $_createMessage() => MarcoNavegacao._();
+  @$core.override
+  MarcoNavegacao createEmptyInstance() => MarcoNavegacao._();
+  @$core.pragma('dart2js:noInline')
+  static MarcoNavegacao getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MarcoNavegacao>(
+          MarcoNavegacao.$_createMessage);
+  static MarcoNavegacao? _defaultInstance;
+
+  /// Coordenada E7 do marco (ancorada na trilha ou nó de bifurcação).
+  @$pb.TagNumber(1)
+  Coordenada get localizacao => $_getN(0);
+  @$pb.TagNumber(1)
+  set localizacao(Coordenada value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLocalizacao() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLocalizacao() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Coordenada ensureLocalizacao() => $_ensure(0);
+
+  /// Categoria semântica do marco.
+  @$pb.TagNumber(2)
+  TipoMarco_Enum get tipo => $_getN(1);
+  @$pb.TagNumber(2)
+  set tipo(TipoMarco_Enum value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTipo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTipo() => $_clearField(2);
+
+  /// Título curto de exibição no mapa.
+  @$pb.TagNumber(3)
+  $core.String get titulo => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set titulo($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTitulo() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTitulo() => $_clearField(3);
+
+  /// Instruções detalhadas de orientação ou segurança no ponto.
+  @$pb.TagNumber(4)
+  $core.String get descricao => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set descricao($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDescricao() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDescricao() => $_clearField(4);
+
+  /// Foto de referência em campo (ex.: bifurcação ou ancoragem de rapel) em WebP.
+  @$pb.TagNumber(5)
+  $core.String get caminhoFoto => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set caminhoFoto($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCaminhoFoto() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCaminhoFoto() => $_clearField(5);
+
+  /// Lista temporária de variantes conflitantes quando múltiplos GPXs divergem neste ponto.
+  @$pb.TagNumber(6)
+  $pb.PbList<VarianteConflitoWaypoint> get variantesConflito => $_getList(5);
+}
+
+enum ArquivoBaseVetorial_Arquivo { caminho, conteudo, notSet }
+
+/// Arquivo externo que contém a BaseContextoVetorial em formato YAML (base_navegacao.yaml).
+class ArquivoBaseVetorial extends $pb.GeneratedMessage {
+  factory ArquivoBaseVetorial({
+    $core.String? caminho,
+    BaseContextoVetorial? conteudo,
+  }) {
+    final result = ArquivoBaseVetorial._();
+    if (caminho != null) result.caminho = caminho;
+    if (conteudo != null) result.conteudo = conteudo;
+    return result;
+  }
+
+  ArquivoBaseVetorial._();
+
+  factory ArquivoBaseVetorial.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ArquivoBaseVetorial()..mergeFromBuffer(data, registry);
+  factory ArquivoBaseVetorial.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ArquivoBaseVetorial()..mergeFromJson(json, registry);
+
+  static const $core.Map<$core.int, ArquivoBaseVetorial_Arquivo>
+      _ArquivoBaseVetorial_ArquivoByTag = {
+    1: ArquivoBaseVetorial_Arquivo.caminho,
+    2: ArquivoBaseVetorial_Arquivo.conteudo,
+    0: ArquivoBaseVetorial_Arquivo.notSet
+  };
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ArquivoBaseVetorial',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ArquivoBaseVetorial.$_createMessage)
+    ..oo(0, [1, 2])
+    ..aOS(1, _omitFieldNames ? '' : 'caminho')
+    ..aOM<BaseContextoVetorial>(2, _omitFieldNames ? '' : 'conteudo',
+        subBuilder: BaseContextoVetorial.$_createMessage)
+    ..hasExtensions = true;
+  static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
+      _omitMessageNames ? '' : 'aresta.ArquivoBaseVetorial',
+      _omitFieldNames ? '' : 'extMetadadosArquivo',
+      1000,
+      $pb.PbFieldType.OM,
+      defaultOrMaker: MetadadosArquivoNoEditor.getDefault,
+      subBuilder: MetadadosArquivoNoEditor.$_createMessage);
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ArquivoBaseVetorial clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ArquivoBaseVetorial copyWith(void Function(ArquivoBaseVetorial) updates) =>
+      super.copyWith((message) => updates(message as ArquivoBaseVetorial))
+          as ArquivoBaseVetorial;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use ArquivoBaseVetorial() / ArquivoBaseVetorial.new instead')
+  static ArquivoBaseVetorial create() => ArquivoBaseVetorial._();
+  static $pb.GeneratedMessage $_createMessage() => ArquivoBaseVetorial._();
+  @$core.override
+  ArquivoBaseVetorial createEmptyInstance() => ArquivoBaseVetorial._();
+  @$core.pragma('dart2js:noInline')
+  static ArquivoBaseVetorial getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ArquivoBaseVetorial>(
+          ArquivoBaseVetorial.$_createMessage);
+  static ArquivoBaseVetorial? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  ArquivoBaseVetorial_Arquivo whichArquivo() =>
+      _ArquivoBaseVetorial_ArquivoByTag[$_whichOneof(0)]!;
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  void clearArquivo() => $_clearField($_whichOneof(0));
+
+  @$pb.TagNumber(1)
+  $core.String get caminho => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set caminho($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCaminho() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCaminho() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  BaseContextoVetorial get conteudo => $_getN(1);
+  @$pb.TagNumber(2)
+  set conteudo(BaseContextoVetorial value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasConteudo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearConteudo() => $_clearField(2);
+  @$pb.TagNumber(2)
+  BaseContextoVetorial ensureConteudo() => $_ensure(1);
+}
+
+/// Caixa delimitadora geográfica em coordenadas E7.
+class CaixaGeografica extends $pb.GeneratedMessage {
+  factory CaixaGeografica({
+    $core.int? minLatitudeE7,
+    $core.int? minLongitudeE7,
+    $core.int? maxLatitudeE7,
+    $core.int? maxLongitudeE7,
+  }) {
+    final result = CaixaGeografica._();
+    if (minLatitudeE7 != null) result.minLatitudeE7 = minLatitudeE7;
+    if (minLongitudeE7 != null) result.minLongitudeE7 = minLongitudeE7;
+    if (maxLatitudeE7 != null) result.maxLatitudeE7 = maxLatitudeE7;
+    if (maxLongitudeE7 != null) result.maxLongitudeE7 = maxLongitudeE7;
+    return result;
+  }
+
+  CaixaGeografica._();
+
+  factory CaixaGeografica.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CaixaGeografica()..mergeFromBuffer(data, registry);
+  factory CaixaGeografica.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CaixaGeografica()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CaixaGeografica',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: CaixaGeografica.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'minLatitudeE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..aI(2, _omitFieldNames ? '' : 'minLongitudeE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..aI(3, _omitFieldNames ? '' : 'maxLatitudeE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..aI(4, _omitFieldNames ? '' : 'maxLongitudeE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CaixaGeografica clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CaixaGeografica copyWith(void Function(CaixaGeografica) updates) =>
+      super.copyWith((message) => updates(message as CaixaGeografica))
+          as CaixaGeografica;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CaixaGeografica() / CaixaGeografica.new instead')
+  static CaixaGeografica create() => CaixaGeografica._();
+  static $pb.GeneratedMessage $_createMessage() => CaixaGeografica._();
+  @$core.override
+  CaixaGeografica createEmptyInstance() => CaixaGeografica._();
+  @$core.pragma('dart2js:noInline')
+  static CaixaGeografica getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CaixaGeografica>(
+          CaixaGeografica.$_createMessage);
+  static CaixaGeografica? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get minLatitudeE7 => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set minLatitudeE7($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasMinLatitudeE7() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearMinLatitudeE7() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get minLongitudeE7 => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set minLongitudeE7($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMinLongitudeE7() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMinLongitudeE7() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get maxLatitudeE7 => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set maxLatitudeE7($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasMaxLatitudeE7() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMaxLatitudeE7() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get maxLongitudeE7 => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set maxLongitudeE7($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasMaxLongitudeE7() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearMaxLongitudeE7() => $_clearField(4);
+}
+
+/// Categorias cartográficas extraídas do OpenStreetMap para o fundo vetorial offline.
+class CategoriaFeicaoOsm extends $pb.GeneratedMessage {
+  factory CategoriaFeicaoOsm() => CategoriaFeicaoOsm._();
+
+  CategoriaFeicaoOsm._();
+
+  factory CategoriaFeicaoOsm.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CategoriaFeicaoOsm()..mergeFromBuffer(data, registry);
+  factory CategoriaFeicaoOsm.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CategoriaFeicaoOsm()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CategoriaFeicaoOsm',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: CategoriaFeicaoOsm.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CategoriaFeicaoOsm clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CategoriaFeicaoOsm copyWith(void Function(CategoriaFeicaoOsm) updates) =>
+      super.copyWith((message) => updates(message as CategoriaFeicaoOsm))
+          as CategoriaFeicaoOsm;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CategoriaFeicaoOsm() / CategoriaFeicaoOsm.new instead')
+  static CategoriaFeicaoOsm create() => CategoriaFeicaoOsm._();
+  static $pb.GeneratedMessage $_createMessage() => CategoriaFeicaoOsm._();
+  @$core.override
+  CategoriaFeicaoOsm createEmptyInstance() => CategoriaFeicaoOsm._();
+  @$core.pragma('dart2js:noInline')
+  static CategoriaFeicaoOsm getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CategoriaFeicaoOsm>(
+          CategoriaFeicaoOsm.$_createMessage);
+  static CategoriaFeicaoOsm? _defaultInstance;
+}
+
+/// Feição linear do contexto OSM compactada por deltas inteiros E7.
+class FeicaoLinearCompacta extends $pb.GeneratedMessage {
+  factory FeicaoLinearCompacta({
+    CategoriaFeicaoOsm_Enum? categoria,
+    $core.String? nome,
+    $core.int? latInicialE7,
+    $core.int? lonInicialE7,
+    $core.Iterable<$core.int>? deltasLatLonE7,
+  }) {
+    final result = FeicaoLinearCompacta._();
+    if (categoria != null) result.categoria = categoria;
+    if (nome != null) result.nome = nome;
+    if (latInicialE7 != null) result.latInicialE7 = latInicialE7;
+    if (lonInicialE7 != null) result.lonInicialE7 = lonInicialE7;
+    if (deltasLatLonE7 != null) result.deltasLatLonE7.addAll(deltasLatLonE7);
+    return result;
+  }
+
+  FeicaoLinearCompacta._();
+
+  factory FeicaoLinearCompacta.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FeicaoLinearCompacta()..mergeFromBuffer(data, registry);
+  factory FeicaoLinearCompacta.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FeicaoLinearCompacta()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FeicaoLinearCompacta',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: FeicaoLinearCompacta.$_createMessage)
+    ..aE<CategoriaFeicaoOsm_Enum>(1, _omitFieldNames ? '' : 'categoria',
+        enumValues: CategoriaFeicaoOsm_Enum.values)
+    ..aOS(2, _omitFieldNames ? '' : 'nome')
+    ..aI(3, _omitFieldNames ? '' : 'latInicialE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..aI(4, _omitFieldNames ? '' : 'lonInicialE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..p<$core.int>(
+        5, _omitFieldNames ? '' : 'deltasLatLonE7', $pb.PbFieldType.KS3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FeicaoLinearCompacta clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FeicaoLinearCompacta copyWith(void Function(FeicaoLinearCompacta) updates) =>
+      super.copyWith((message) => updates(message as FeicaoLinearCompacta))
+          as FeicaoLinearCompacta;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use FeicaoLinearCompacta() / FeicaoLinearCompacta.new instead')
+  static FeicaoLinearCompacta create() => FeicaoLinearCompacta._();
+  static $pb.GeneratedMessage $_createMessage() => FeicaoLinearCompacta._();
+  @$core.override
+  FeicaoLinearCompacta createEmptyInstance() => FeicaoLinearCompacta._();
+  @$core.pragma('dart2js:noInline')
+  static FeicaoLinearCompacta getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<FeicaoLinearCompacta>(
+          FeicaoLinearCompacta.$_createMessage);
+  static FeicaoLinearCompacta? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  CategoriaFeicaoOsm_Enum get categoria => $_getN(0);
+  @$pb.TagNumber(1)
+  set categoria(CategoriaFeicaoOsm_Enum value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCategoria() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCategoria() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get nome => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nome($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNome() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNome() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get latInicialE7 => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set latInicialE7($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLatInicialE7() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLatInicialE7() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get lonInicialE7 => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set lonInicialE7($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasLonInicialE7() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLonInicialE7() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<$core.int> get deltasLatLonE7 => $_getList(4);
+}
+
+/// Polígono de cobertura natural/água/parque do contexto OSM compactado por deltas inteiros E7.
+class PoligonoCompacto extends $pb.GeneratedMessage {
+  factory PoligonoCompacto({
+    CategoriaFeicaoOsm_Enum? categoria,
+    $core.String? nome,
+    $core.int? latInicialE7,
+    $core.int? lonInicialE7,
+    $core.Iterable<$core.int>? deltasLatLonE7,
+  }) {
+    final result = PoligonoCompacto._();
+    if (categoria != null) result.categoria = categoria;
+    if (nome != null) result.nome = nome;
+    if (latInicialE7 != null) result.latInicialE7 = latInicialE7;
+    if (lonInicialE7 != null) result.lonInicialE7 = lonInicialE7;
+    if (deltasLatLonE7 != null) result.deltasLatLonE7.addAll(deltasLatLonE7);
+    return result;
+  }
+
+  PoligonoCompacto._();
+
+  factory PoligonoCompacto.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PoligonoCompacto()..mergeFromBuffer(data, registry);
+  factory PoligonoCompacto.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PoligonoCompacto()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PoligonoCompacto',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: PoligonoCompacto.$_createMessage)
+    ..aE<CategoriaFeicaoOsm_Enum>(1, _omitFieldNames ? '' : 'categoria',
+        enumValues: CategoriaFeicaoOsm_Enum.values)
+    ..aOS(2, _omitFieldNames ? '' : 'nome')
+    ..aI(3, _omitFieldNames ? '' : 'latInicialE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..aI(4, _omitFieldNames ? '' : 'lonInicialE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..p<$core.int>(
+        5, _omitFieldNames ? '' : 'deltasLatLonE7', $pb.PbFieldType.KS3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PoligonoCompacto clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PoligonoCompacto copyWith(void Function(PoligonoCompacto) updates) =>
+      super.copyWith((message) => updates(message as PoligonoCompacto))
+          as PoligonoCompacto;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PoligonoCompacto() / PoligonoCompacto.new instead')
+  static PoligonoCompacto create() => PoligonoCompacto._();
+  static $pb.GeneratedMessage $_createMessage() => PoligonoCompacto._();
+  @$core.override
+  PoligonoCompacto createEmptyInstance() => PoligonoCompacto._();
+  @$core.pragma('dart2js:noInline')
+  static PoligonoCompacto getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PoligonoCompacto>(
+          PoligonoCompacto.$_createMessage);
+  static PoligonoCompacto? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  CategoriaFeicaoOsm_Enum get categoria => $_getN(0);
+  @$pb.TagNumber(1)
+  set categoria(CategoriaFeicaoOsm_Enum value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCategoria() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCategoria() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get nome => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nome($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNome() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNome() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get latInicialE7 => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set latInicialE7($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLatInicialE7() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLatInicialE7() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get lonInicialE7 => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set lonInicialE7($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasLonInicialE7() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLonInicialE7() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<$core.int> get deltasLatLonE7 => $_getList(4);
+}
+
+/// Isolinha topográfica (10m secundária / 50m mestra) extraída do SRTM z=14 e compactada por deltas E7.
+class CurvaNivelCompacta extends $pb.GeneratedMessage {
+  factory CurvaNivelCompacta({
+    $core.int? cotaMetros,
+    $core.bool? mestra,
+    $core.int? latInicialE7,
+    $core.int? lonInicialE7,
+    $core.Iterable<$core.int>? deltasLatLonE7,
+  }) {
+    final result = CurvaNivelCompacta._();
+    if (cotaMetros != null) result.cotaMetros = cotaMetros;
+    if (mestra != null) result.mestra = mestra;
+    if (latInicialE7 != null) result.latInicialE7 = latInicialE7;
+    if (lonInicialE7 != null) result.lonInicialE7 = lonInicialE7;
+    if (deltasLatLonE7 != null) result.deltasLatLonE7.addAll(deltasLatLonE7);
+    return result;
+  }
+
+  CurvaNivelCompacta._();
+
+  factory CurvaNivelCompacta.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CurvaNivelCompacta()..mergeFromBuffer(data, registry);
+  factory CurvaNivelCompacta.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CurvaNivelCompacta()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CurvaNivelCompacta',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: CurvaNivelCompacta.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'cotaMetros', fieldType: $pb.PbFieldType.OS3)
+    ..aOB(2, _omitFieldNames ? '' : 'mestra')
+    ..aI(3, _omitFieldNames ? '' : 'latInicialE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..aI(4, _omitFieldNames ? '' : 'lonInicialE7',
+        fieldType: $pb.PbFieldType.OS3)
+    ..p<$core.int>(
+        5, _omitFieldNames ? '' : 'deltasLatLonE7', $pb.PbFieldType.KS3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CurvaNivelCompacta clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CurvaNivelCompacta copyWith(void Function(CurvaNivelCompacta) updates) =>
+      super.copyWith((message) => updates(message as CurvaNivelCompacta))
+          as CurvaNivelCompacta;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CurvaNivelCompacta() / CurvaNivelCompacta.new instead')
+  static CurvaNivelCompacta create() => CurvaNivelCompacta._();
+  static $pb.GeneratedMessage $_createMessage() => CurvaNivelCompacta._();
+  @$core.override
+  CurvaNivelCompacta createEmptyInstance() => CurvaNivelCompacta._();
+  @$core.pragma('dart2js:noInline')
+  static CurvaNivelCompacta getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CurvaNivelCompacta>(
+          CurvaNivelCompacta.$_createMessage);
+  static CurvaNivelCompacta? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get cotaMetros => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set cotaMetros($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCotaMetros() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCotaMetros() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get mestra => $_getBF(1);
+  @$pb.TagNumber(2)
+  set mestra($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMestra() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMestra() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get latInicialE7 => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set latInicialE7($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLatInicialE7() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLatInicialE7() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get lonInicialE7 => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set lonInicialE7($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasLonInicialE7() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLonInicialE7() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<$core.int> get deltasLatLonE7 => $_getList(4);
+}
+
+/// Camada vetorial e topográfica pré-computada para renderização 100% offline do mapa de navegação.
+class BaseContextoVetorial extends $pb.GeneratedMessage {
+  factory BaseContextoVetorial({
+    CaixaGeografica? envelope,
+    $core.int? versao,
+    $core.Iterable<FeicaoLinearCompacta>? feicoesLineares,
+    $core.Iterable<PoligonoCompacto>? poligonos,
+    $core.Iterable<CurvaNivelCompacta>? curvasNivel,
+  }) {
+    final result = BaseContextoVetorial._();
+    if (envelope != null) result.envelope = envelope;
+    if (versao != null) result.versao = versao;
+    if (feicoesLineares != null) result.feicoesLineares.addAll(feicoesLineares);
+    if (poligonos != null) result.poligonos.addAll(poligonos);
+    if (curvasNivel != null) result.curvasNivel.addAll(curvasNivel);
+    return result;
+  }
+
+  BaseContextoVetorial._();
+
+  factory BaseContextoVetorial.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BaseContextoVetorial()..mergeFromBuffer(data, registry);
+  factory BaseContextoVetorial.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BaseContextoVetorial()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'BaseContextoVetorial',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: BaseContextoVetorial.$_createMessage)
+    ..aOM<CaixaGeografica>(1, _omitFieldNames ? '' : 'envelope',
+        subBuilder: CaixaGeografica.$_createMessage)
+    ..aI(2, _omitFieldNames ? '' : 'versao')
+    ..pPM<FeicaoLinearCompacta>(3, _omitFieldNames ? '' : 'feicoesLineares',
+        subBuilder: FeicaoLinearCompacta.$_createMessage)
+    ..pPM<PoligonoCompacto>(4, _omitFieldNames ? '' : 'poligonos',
+        subBuilder: PoligonoCompacto.$_createMessage)
+    ..pPM<CurvaNivelCompacta>(5, _omitFieldNames ? '' : 'curvasNivel',
+        subBuilder: CurvaNivelCompacta.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BaseContextoVetorial clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BaseContextoVetorial copyWith(void Function(BaseContextoVetorial) updates) =>
+      super.copyWith((message) => updates(message as BaseContextoVetorial))
+          as BaseContextoVetorial;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use BaseContextoVetorial() / BaseContextoVetorial.new instead')
+  static BaseContextoVetorial create() => BaseContextoVetorial._();
+  static $pb.GeneratedMessage $_createMessage() => BaseContextoVetorial._();
+  @$core.override
+  BaseContextoVetorial createEmptyInstance() => BaseContextoVetorial._();
+  @$core.pragma('dart2js:noInline')
+  static BaseContextoVetorial getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<BaseContextoVetorial>(
+          BaseContextoVetorial.$_createMessage);
+  static BaseContextoVetorial? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  CaixaGeografica get envelope => $_getN(0);
+  @$pb.TagNumber(1)
+  set envelope(CaixaGeografica value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEnvelope() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEnvelope() => $_clearField(1);
+  @$pb.TagNumber(1)
+  CaixaGeografica ensureEnvelope() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  $core.int get versao => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set versao($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasVersao() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearVersao() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<FeicaoLinearCompacta> get feicoesLineares => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<PoligonoCompacto> get poligonos => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<CurvaNivelCompacta> get curvasNivel => $_getList(4);
 }
 
 enum ArquivoMalhaEstrada_Arquivo { caminho, conteudo, notSet }
@@ -2334,8 +4037,6 @@ class Grupo extends $pb.GeneratedMessage {
     $core.Iterable<Mapa>? mapas,
     $core.Iterable<ArquivoSetor>? setores,
     $core.String? caminhoImagemCapa,
-    Coordenada? localizacaoEstacionamento,
-    Coordenada? localizacaoEscalada,
     PrecomputadosGrupo? precomputados,
     $core.String? uid,
   }) {
@@ -2345,10 +4046,6 @@ class Grupo extends $pb.GeneratedMessage {
     if (mapas != null) result.mapas.addAll(mapas);
     if (setores != null) result.setores.addAll(setores);
     if (caminhoImagemCapa != null) result.caminhoImagemCapa = caminhoImagemCapa;
-    if (localizacaoEstacionamento != null)
-      result.localizacaoEstacionamento = localizacaoEstacionamento;
-    if (localizacaoEscalada != null)
-      result.localizacaoEscalada = localizacaoEscalada;
     if (precomputados != null) result.precomputados = precomputados;
     if (uid != null) result.uid = uid;
     return result;
@@ -2374,10 +4071,6 @@ class Grupo extends $pb.GeneratedMessage {
     ..pPM<ArquivoSetor>(4, _omitFieldNames ? '' : 'setores',
         subBuilder: ArquivoSetor.$_createMessage)
     ..aOS(5, _omitFieldNames ? '' : 'caminhoImagemCapa')
-    ..aOM<Coordenada>(6, _omitFieldNames ? '' : 'localizacaoEstacionamento',
-        subBuilder: Coordenada.$_createMessage)
-    ..aOM<Coordenada>(7, _omitFieldNames ? '' : 'localizacaoEscalada',
-        subBuilder: Coordenada.$_createMessage)
     ..aOM<PrecomputadosGrupo>(9, _omitFieldNames ? '' : 'precomputados',
         subBuilder: PrecomputadosGrupo.$_createMessage)
     ..aOS(10, _omitFieldNames ? '' : 'uid');
@@ -2440,49 +4133,25 @@ class Grupo extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   void clearCaminhoImagemCapa() => $_clearField(5);
 
-  /// Coordenada do estacionamento.
-  @$pb.TagNumber(6)
-  Coordenada get localizacaoEstacionamento => $_getN(5);
-  @$pb.TagNumber(6)
-  set localizacaoEstacionamento(Coordenada value) => $_setField(6, value);
-  @$pb.TagNumber(6)
-  $core.bool hasLocalizacaoEstacionamento() => $_has(5);
-  @$pb.TagNumber(6)
-  void clearLocalizacaoEstacionamento() => $_clearField(6);
-  @$pb.TagNumber(6)
-  Coordenada ensureLocalizacaoEstacionamento() => $_ensure(5);
-
-  /// Coordenada da escalada do setor.
-  @$pb.TagNumber(7)
-  Coordenada get localizacaoEscalada => $_getN(6);
-  @$pb.TagNumber(7)
-  set localizacaoEscalada(Coordenada value) => $_setField(7, value);
-  @$pb.TagNumber(7)
-  $core.bool hasLocalizacaoEscalada() => $_has(6);
-  @$pb.TagNumber(7)
-  void clearLocalizacaoEscalada() => $_clearField(7);
-  @$pb.TagNumber(7)
-  Coordenada ensureLocalizacaoEscalada() => $_ensure(6);
-
   /// Estatísticas pré-computadas do grupo, geradas na compilação.
   @$pb.TagNumber(9)
-  PrecomputadosGrupo get precomputados => $_getN(7);
+  PrecomputadosGrupo get precomputados => $_getN(5);
   @$pb.TagNumber(9)
   set precomputados(PrecomputadosGrupo value) => $_setField(9, value);
   @$pb.TagNumber(9)
-  $core.bool hasPrecomputados() => $_has(7);
+  $core.bool hasPrecomputados() => $_has(5);
   @$pb.TagNumber(9)
   void clearPrecomputados() => $_clearField(9);
   @$pb.TagNumber(9)
-  PrecomputadosGrupo ensurePrecomputados() => $_ensure(7);
+  PrecomputadosGrupo ensurePrecomputados() => $_ensure(5);
 
   /// Identificador único descentralizado permanente (NanoID 14c) do grupo.
   @$pb.TagNumber(10)
-  $core.String get uid => $_getSZ(8);
+  $core.String get uid => $_getSZ(6);
   @$pb.TagNumber(10)
-  set uid($core.String value) => $_setString(8, value);
+  set uid($core.String value) => $_setString(6, value);
   @$pb.TagNumber(10)
-  $core.bool hasUid() => $_has(8);
+  $core.bool hasUid() => $_has(6);
   @$pb.TagNumber(10)
   void clearUid() => $_clearField(10);
 }
@@ -2493,9 +4162,6 @@ class Grupo extends $pb.GeneratedMessage {
 class Setor extends $pb.GeneratedMessage {
   factory Setor({
     $core.String? nome,
-    Coordenada? localizacaoEstacionamento,
-    Coordenada? localizacaoEscalada,
-    $core.Iterable<Trilha>? trilhas,
     $core.String? caminhoImagemCapa,
     $core.bool? sinalDeCelular,
     $core.bool? amigavelACriancas,
@@ -2508,11 +4174,6 @@ class Setor extends $pb.GeneratedMessage {
   }) {
     final result = Setor._();
     if (nome != null) result.nome = nome;
-    if (localizacaoEstacionamento != null)
-      result.localizacaoEstacionamento = localizacaoEstacionamento;
-    if (localizacaoEscalada != null)
-      result.localizacaoEscalada = localizacaoEscalada;
-    if (trilhas != null) result.trilhas.addAll(trilhas);
     if (caminhoImagemCapa != null) result.caminhoImagemCapa = caminhoImagemCapa;
     if (sinalDeCelular != null) result.sinalDeCelular = sinalDeCelular;
     if (amigavelACriancas != null) result.amigavelACriancas = amigavelACriancas;
@@ -2539,12 +4200,6 @@ class Setor extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
       createEmptyInstance: Setor.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'nome')
-    ..aOM<Coordenada>(2, _omitFieldNames ? '' : 'localizacaoEstacionamento',
-        subBuilder: Coordenada.$_createMessage)
-    ..aOM<Coordenada>(3, _omitFieldNames ? '' : 'localizacaoEscalada',
-        subBuilder: Coordenada.$_createMessage)
-    ..pPM<Trilha>(4, _omitFieldNames ? '' : 'trilhas',
-        subBuilder: Trilha.$_createMessage)
     ..aOS(5, _omitFieldNames ? '' : 'caminhoImagemCapa')
     ..aOB(6, _omitFieldNames ? '' : 'sinalDeCelular')
     ..aOB(7, _omitFieldNames ? '' : 'amigavelACriancas')
@@ -2589,111 +4244,83 @@ class Setor extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearNome() => $_clearField(1);
 
-  /// Coordenada do estacionamento.
-  @$pb.TagNumber(2)
-  Coordenada get localizacaoEstacionamento => $_getN(1);
-  @$pb.TagNumber(2)
-  set localizacaoEstacionamento(Coordenada value) => $_setField(2, value);
-  @$pb.TagNumber(2)
-  $core.bool hasLocalizacaoEstacionamento() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearLocalizacaoEstacionamento() => $_clearField(2);
-  @$pb.TagNumber(2)
-  Coordenada ensureLocalizacaoEstacionamento() => $_ensure(1);
-
-  /// Coordenada da escalada do setor.
-  @$pb.TagNumber(3)
-  Coordenada get localizacaoEscalada => $_getN(2);
-  @$pb.TagNumber(3)
-  set localizacaoEscalada(Coordenada value) => $_setField(3, value);
-  @$pb.TagNumber(3)
-  $core.bool hasLocalizacaoEscalada() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearLocalizacaoEscalada() => $_clearField(3);
-  @$pb.TagNumber(3)
-  Coordenada ensureLocalizacaoEscalada() => $_ensure(2);
-
-  /// Trilhas que vão do estacionamento ao setor.
-  @$pb.TagNumber(4)
-  $pb.PbList<Trilha> get trilhas => $_getList(3);
-
   /// Foto de capa do setor.
   @$pb.TagNumber(5)
-  $core.String get caminhoImagemCapa => $_getSZ(4);
+  $core.String get caminhoImagemCapa => $_getSZ(1);
   @$pb.TagNumber(5)
-  set caminhoImagemCapa($core.String value) => $_setString(4, value);
+  set caminhoImagemCapa($core.String value) => $_setString(1, value);
   @$pb.TagNumber(5)
-  $core.bool hasCaminhoImagemCapa() => $_has(4);
+  $core.bool hasCaminhoImagemCapa() => $_has(1);
   @$pb.TagNumber(5)
   void clearCaminhoImagemCapa() => $_clearField(5);
 
   /// Possível sinal de celular no setor.
   @$pb.TagNumber(6)
-  $core.bool get sinalDeCelular => $_getBF(5);
+  $core.bool get sinalDeCelular => $_getBF(2);
   @$pb.TagNumber(6)
-  set sinalDeCelular($core.bool value) => $_setBool(5, value);
+  set sinalDeCelular($core.bool value) => $_setBool(2, value);
   @$pb.TagNumber(6)
-  $core.bool hasSinalDeCelular() => $_has(5);
+  $core.bool hasSinalDeCelular() => $_has(2);
   @$pb.TagNumber(6)
   void clearSinalDeCelular() => $_clearField(6);
 
   /// Setor e acesso favorável a crianças.
   @$pb.TagNumber(7)
-  $core.bool get amigavelACriancas => $_getBF(6);
+  $core.bool get amigavelACriancas => $_getBF(3);
   @$pb.TagNumber(7)
-  set amigavelACriancas($core.bool value) => $_setBool(6, value);
+  set amigavelACriancas($core.bool value) => $_setBool(3, value);
   @$pb.TagNumber(7)
-  $core.bool hasAmigavelACriancas() => $_has(6);
+  $core.bool hasAmigavelACriancas() => $_has(3);
   @$pb.TagNumber(7)
   void clearAmigavelACriancas() => $_clearField(7);
 
   /// Setor e acesso favorável a bebês.
   @$pb.TagNumber(8)
-  $core.bool get amigavelABebes => $_getBF(7);
+  $core.bool get amigavelABebes => $_getBF(4);
   @$pb.TagNumber(8)
-  set amigavelABebes($core.bool value) => $_setBool(7, value);
+  set amigavelABebes($core.bool value) => $_setBool(4, value);
   @$pb.TagNumber(8)
-  $core.bool hasAmigavelABebes() => $_has(7);
+  $core.bool hasAmigavelABebes() => $_has(4);
   @$pb.TagNumber(8)
   void clearAmigavelABebes() => $_clearField(8);
 
   /// Características da escalada no setor, insolação, qualidade da rocha, etc.
   @$pb.TagNumber(9)
-  $core.String get descricao => $_getSZ(8);
+  $core.String get descricao => $_getSZ(5);
   @$pb.TagNumber(9)
-  set descricao($core.String value) => $_setString(8, value);
+  set descricao($core.String value) => $_setString(5, value);
   @$pb.TagNumber(9)
-  $core.bool hasDescricao() => $_has(8);
+  $core.bool hasDescricao() => $_has(5);
   @$pb.TagNumber(9)
   void clearDescricao() => $_clearField(9);
 
   /// Todas as escaladas deste setor.
   @$pb.TagNumber(11)
-  $pb.PbList<Escalada> get escaladas => $_getList(9);
+  $pb.PbList<Escalada> get escaladas => $_getList(6);
 
   /// Mapas do setor.
   @$pb.TagNumber(13)
-  $pb.PbList<Mapa> get mapas => $_getList(10);
+  $pb.PbList<Mapa> get mapas => $_getList(7);
 
   /// Estatísticas pré-computadas do setor, geradas na compilação.
   @$pb.TagNumber(15)
-  PrecomputadosSetor get precomputados => $_getN(11);
+  PrecomputadosSetor get precomputados => $_getN(8);
   @$pb.TagNumber(15)
   set precomputados(PrecomputadosSetor value) => $_setField(15, value);
   @$pb.TagNumber(15)
-  $core.bool hasPrecomputados() => $_has(11);
+  $core.bool hasPrecomputados() => $_has(8);
   @$pb.TagNumber(15)
   void clearPrecomputados() => $_clearField(15);
   @$pb.TagNumber(15)
-  PrecomputadosSetor ensurePrecomputados() => $_ensure(11);
+  PrecomputadosSetor ensurePrecomputados() => $_ensure(8);
 
   /// Identificador único descentralizado permanente (NanoID 14c) do setor.
   @$pb.TagNumber(16)
-  $core.String get uid => $_getSZ(12);
+  $core.String get uid => $_getSZ(9);
   @$pb.TagNumber(16)
-  set uid($core.String value) => $_setString(12, value);
+  set uid($core.String value) => $_setString(9, value);
   @$pb.TagNumber(16)
-  $core.bool hasUid() => $_has(12);
+  $core.bool hasUid() => $_has(9);
   @$pb.TagNumber(16)
   void clearUid() => $_clearField(16);
 }
@@ -5723,185 +7350,6 @@ class Patrocinador extends $pb.GeneratedMessage {
   $core.bool hasUrlLink() => $_has(3);
   @$pb.TagNumber(4)
   void clearUrlLink() => $_clearField(4);
-}
-
-/// Dados de uma trilha de aproximação.
-class Trilha extends $pb.GeneratedMessage {
-  factory Trilha({
-    $core.String? nome,
-    $core.String? descricao,
-    $core.String? tempoAproximacao,
-    $core.Iterable<PontoDeInteresse>? pontos,
-  }) {
-    final result = Trilha._();
-    if (nome != null) result.nome = nome;
-    if (descricao != null) result.descricao = descricao;
-    if (tempoAproximacao != null) result.tempoAproximacao = tempoAproximacao;
-    if (pontos != null) result.pontos.addAll(pontos);
-    return result;
-  }
-
-  Trilha._();
-
-  factory Trilha.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      Trilha()..mergeFromBuffer(data, registry);
-  factory Trilha.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      Trilha()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'Trilha',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: Trilha.$_createMessage)
-    ..aOS(1, _omitFieldNames ? '' : 'nome')
-    ..aOS(2, _omitFieldNames ? '' : 'descricao')
-    ..aOS(3, _omitFieldNames ? '' : 'tempoAproximacao')
-    ..pPM<PontoDeInteresse>(4, _omitFieldNames ? '' : 'pontos',
-        subBuilder: PontoDeInteresse.$_createMessage)
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Trilha clone() => deepCopy();
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Trilha copyWith(void Function(Trilha) updates) =>
-      super.copyWith((message) => updates(message as Trilha)) as Trilha;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use Trilha() / Trilha.new instead')
-  static Trilha create() => Trilha._();
-  static $pb.GeneratedMessage $_createMessage() => Trilha._();
-  @$core.override
-  Trilha createEmptyInstance() => Trilha._();
-  @$core.pragma('dart2js:noInline')
-  static Trilha getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<Trilha>(Trilha.$_createMessage);
-  static Trilha? _defaultInstance;
-
-  /// Nome dessa trilha.
-  @$pb.TagNumber(1)
-  $core.String get nome => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set nome($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasNome() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearNome() => $_clearField(1);
-
-  /// Descrição dessa trilha.
-  @$pb.TagNumber(2)
-  $core.String get descricao => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set descricao($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasDescricao() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearDescricao() => $_clearField(2);
-
-  /// Tempo estimado de caminhada da trilha.
-  @$pb.TagNumber(3)
-  $core.String get tempoAproximacao => $_getSZ(2);
-  @$pb.TagNumber(3)
-  set tempoAproximacao($core.String value) => $_setString(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasTempoAproximacao() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearTempoAproximacao() => $_clearField(3);
-
-  /// Cada ponto de interesse da trilha em sequência, do início ao fim.
-  @$pb.TagNumber(4)
-  $pb.PbList<PontoDeInteresse> get pontos => $_getList(3);
-}
-
-/// Ponto de interesse de uma trilha.
-class PontoDeInteresse extends $pb.GeneratedMessage {
-  factory PontoDeInteresse({
-    $core.String? nome,
-    $core.String? descricao,
-    Coordenada? localizacao,
-  }) {
-    final result = PontoDeInteresse._();
-    if (nome != null) result.nome = nome;
-    if (descricao != null) result.descricao = descricao;
-    if (localizacao != null) result.localizacao = localizacao;
-    return result;
-  }
-
-  PontoDeInteresse._();
-
-  factory PontoDeInteresse.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      PontoDeInteresse()..mergeFromBuffer(data, registry);
-  factory PontoDeInteresse.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      PontoDeInteresse()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'PontoDeInteresse',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: PontoDeInteresse.$_createMessage)
-    ..aOS(1, _omitFieldNames ? '' : 'nome')
-    ..aOS(2, _omitFieldNames ? '' : 'descricao')
-    ..aOM<Coordenada>(3, _omitFieldNames ? '' : 'localizacao',
-        subBuilder: Coordenada.$_createMessage)
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PontoDeInteresse clone() => deepCopy();
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PontoDeInteresse copyWith(void Function(PontoDeInteresse) updates) =>
-      super.copyWith((message) => updates(message as PontoDeInteresse))
-          as PontoDeInteresse;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use PontoDeInteresse() / PontoDeInteresse.new instead')
-  static PontoDeInteresse create() => PontoDeInteresse._();
-  static $pb.GeneratedMessage $_createMessage() => PontoDeInteresse._();
-  @$core.override
-  PontoDeInteresse createEmptyInstance() => PontoDeInteresse._();
-  @$core.pragma('dart2js:noInline')
-  static PontoDeInteresse getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PontoDeInteresse>(
-          PontoDeInteresse.$_createMessage);
-  static PontoDeInteresse? _defaultInstance;
-
-  /// Nome do ponto de interesse.
-  @$pb.TagNumber(1)
-  $core.String get nome => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set nome($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasNome() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearNome() => $_clearField(1);
-
-  /// Descrição do ponto de interesse.
-  @$pb.TagNumber(2)
-  $core.String get descricao => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set descricao($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasDescricao() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearDescricao() => $_clearField(2);
-
-  /// Localização do ponto de interesse.
-  @$pb.TagNumber(3)
-  Coordenada get localizacao => $_getN(2);
-  @$pb.TagNumber(3)
-  set localizacao(Coordenada value) => $_setField(3, value);
-  @$pb.TagNumber(3)
-  $core.bool hasLocalizacao() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearLocalizacao() => $_clearField(3);
-  @$pb.TagNumber(3)
-  Coordenada ensureLocalizacao() => $_ensure(2);
 }
 
 /// Estrutura de geolocalização.

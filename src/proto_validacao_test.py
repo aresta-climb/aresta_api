@@ -396,3 +396,229 @@ def test_malha_estrada_pico_possui_versao_serializavel() -> None:
     recuperada = croqui_pb2.MalhaEstradaPico()
     recuperada.ParseFromString(malha.SerializeToString())
     assert recuperada.versao == 2
+
+
+def test_pico_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais() -> None:
+    """
+    Valida o contrato completo de Pico.mapa_navegacao (ArquivoMapaNavegacao ONEOF_CONTEUDO),
+    garantindo ausência de uid em TrechoNavegacao/EstacionamentoPico/MarcoNavegacao,
+    vínculo exclusivo por alvo_uid em PontoDestinoEscalada, suporte a RAPEL unidirecional,
+    PrecomputadosTrecho bidirecionais invisíveis e variantes_conflito em MarcoNavegacao.
+    """
+    desc_pico = croqui_pb2.Pico.DESCRIPTOR
+    assert "mapa_navegacao" in desc_pico.fields_by_name
+    campo_mapa_nav = desc_pico.fields_by_name["mapa_navegacao"]
+    assert campo_mapa_nav.number == 16
+
+    opts_arq_nav = croqui_pb2.ArquivoMapaNavegacao.DESCRIPTOR.GetOptions()
+    assert (
+        opts_arq_nav.Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO
+    )
+
+    # Zero uid interno nas entidades geométricas de navegação
+    for cls_sem_uid in (
+        croqui_pb2.TrechoNavegacao,
+        croqui_pb2.EstacionamentoPico,
+        croqui_pb2.MarcoNavegacao,
+        croqui_pb2.PontoDestinoEscalada,
+    ):
+        assert "uid" not in cls_sem_uid.DESCRIPTOR.fields_by_name, (
+            f"{cls_sem_uid.DESCRIPTOR.name} não deve possuir campo uid próprio"
+        )
+
+    assert "alvo_uid" in croqui_pb2.PontoDestinoEscalada.DESCRIPTOR.fields_by_name
+
+    # PrecomputadosTrecho deve ser INVISIVEL
+    opts_pre = croqui_pb2.PrecomputadosTrecho.DESCRIPTOR.GetOptions()
+    assert (
+        opts_pre.Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.INVISIVEL
+    )
+    campo_pre = croqui_pb2.TrechoNavegacao.DESCRIPTOR.fields_by_name["precomputados"]
+    assert (
+        campo_pre.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+
+    # Referência por caminho YAML externo (ONEOF_CONTEUDO)
+    pico_ref = croqui_pb2.Pico(nome="Pedra Grande")
+    pico_ref.mapa_navegacao.caminho = "mapa_navegacao.yaml"
+    assert pico_ref.mapa_navegacao.WhichOneof("arquivo") == "caminho"
+
+    # Serialização inline completa do grafo de navegação
+    pico = croqui_pb2.Pico(nome="Pedra Grande")
+    mapa_nav = pico.mapa_navegacao.conteudo
+
+    est = mapa_nav.estacionamentos.add(
+        nome="Estacionamento Principal",
+        tipo_veiculo=croqui_pb2.TipoAcessoVeiculo.PASSEIO,
+        url_google_maps="https://maps.google.com/?q=-20.068,-44.316",
+        descricao="Vagas na beira da estrada de terra.",
+    )
+    est.localizacao.latitude = -200681234
+    est.localizacao.longitude = -443165432
+
+    trecho_rapel = mapa_nav.trechos.add(
+        nome="Rapel do Cume",
+        modalidade=croqui_pb2.ModalidadeTrecho.RAPEL,
+        sentido=croqui_pb2.SentidoTrecho.APENAS_ORIGEM_DESTINO,
+        ocultar_exportacao_osm=True,
+    )
+    p_origem = trecho_rapel.pontos.add(latitude=-200650000, longitude=-443150000)
+    p_destino = trecho_rapel.pontos.add(latitude=-200655000, longitude=-443152000)
+    assert p_origem.latitude == -200650000
+    assert p_destino.longitude == -443152000
+
+    trecho_rapel.precomputados.extensao_metros = 85
+    trecho_rapel.precomputados.subida_ida_metros = 0
+    trecho_rapel.precomputados.descida_ida_metros = 60
+    trecho_rapel.precomputados.duracao_ida_segundos = 600
+    trecho_rapel.precomputados.duracao_volta_segundos = 0
+    trecho_rapel.precomputados.cotas_metros.extend([1410, 1350])
+
+    dest = mapa_nav.destinos.add(alvo_uid="setor_totem_14")
+    dest.localizacao.latitude = -200655000
+    dest.localizacao.longitude = -443152000
+    dest.poligono_area.add(latitude=-200654900, longitude=-443151900)
+
+    marco = mapa_nav.marcos.add(
+        tipo=croqui_pb2.TipoMarco.ORIENTACAO_BIFURCACAO,
+        titulo="Bifurcação Totem",
+        descricao="Pegar ramal à direita.",
+        caminho_foto="imagens/bifurcacao_totem.webp",
+    )
+    marco.localizacao.latitude = -200660000
+    marco.localizacao.longitude = -443158000
+    var_conflito = marco.variantes_conflito.add(
+        arquivo_origem="trilha_a.gpx",
+        titulo="Bifurcação Direita",
+        descricao="Entrar na mata fechada.",
+    )
+    var_conflito.localizacao_original.latitude = -200660015
+    var_conflito.localizacao_original.longitude = -443158010
+
+    dados = pico.SerializeToString()
+    rec = croqui_pb2.Pico()
+    rec.ParseFromString(dados)
+
+    assert rec.mapa_navegacao.WhichOneof("arquivo") == "conteudo"
+    nav_rec = rec.mapa_navegacao.conteudo
+    assert len(nav_rec.estacionamentos) == 1
+    assert nav_rec.estacionamentos[0].tipo_veiculo == croqui_pb2.TipoAcessoVeiculo.PASSEIO
+    assert len(nav_rec.trechos) == 1
+    assert nav_rec.trechos[0].modalidade == croqui_pb2.ModalidadeTrecho.RAPEL
+    assert nav_rec.trechos[0].sentido == croqui_pb2.SentidoTrecho.APENAS_ORIGEM_DESTINO
+    assert nav_rec.trechos[0].ocultar_exportacao_osm is True
+    assert nav_rec.trechos[0].precomputados.descida_ida_metros == 60
+    assert list(nav_rec.trechos[0].precomputados.cotas_metros) == [1410, 1350]
+    assert len(nav_rec.destinos) == 1
+    assert nav_rec.destinos[0].alvo_uid == "setor_totem_14"
+    assert len(nav_rec.marcos) == 1
+    assert len(nav_rec.marcos[0].variantes_conflito) == 1
+    assert nav_rec.marcos[0].variantes_conflito[0].arquivo_origem == "trilha_a.gpx"
+
+
+def test_base_contexto_vetorial_invisivel_e_deltas_packed_sint32() -> None:
+    """
+    Valida ArquivoBaseVetorial (ONEOF_CONTEUDO) e BaseContextoVetorial (INVISIVEL) com
+    feições lineares, polígonos e curvas de nível codificados em deltas packed sint32.
+    """
+    campo_base = croqui_pb2.MapaNavegacaoPico.DESCRIPTOR.fields_by_name["base_vetorial"]
+    assert (
+        campo_base.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+
+    opts_arq_base = croqui_pb2.ArquivoBaseVetorial.DESCRIPTOR.GetOptions()
+    assert (
+        opts_arq_base.Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO
+    )
+
+    for cls_invisivel in (
+        croqui_pb2.BaseContextoVetorial,
+        croqui_pb2.CaixaGeografica,
+        croqui_pb2.FeicaoLinearCompacta,
+        croqui_pb2.PoligonoCompacto,
+        croqui_pb2.CurvaNivelCompacta,
+    ):
+        opts = cls_invisivel.DESCRIPTOR.GetOptions()
+        assert (
+            opts.Extensions[croqui_pb2.mensagem_formato_na_ui]
+            == croqui_pb2.MensagemFormatoUi.INVISIVEL
+        )
+
+    for cls_compacta in (
+        croqui_pb2.FeicaoLinearCompacta,
+        croqui_pb2.PoligonoCompacto,
+        croqui_pb2.CurvaNivelCompacta,
+    ):
+        campo_deltas = cls_compacta.DESCRIPTOR.fields_by_name["deltas_lat_lon_e7"]
+        assert campo_deltas.is_repeated is True
+        assert campo_deltas.is_packed is True
+
+    mapa_nav = croqui_pb2.MapaNavegacaoPico()
+    mapa_nav.base_vetorial.caminho = "base_navegacao.yaml"
+    assert mapa_nav.base_vetorial.WhichOneof("arquivo") == "caminho"
+
+    base = croqui_pb2.BaseContextoVetorial(versao=1)
+    base.envelope.min_latitude_e7 = -200800000
+    base.envelope.min_longitude_e7 = -443300000
+    base.envelope.max_latitude_e7 = -200500000
+    base.envelope.max_longitude_e7 = -443000000
+
+    rio = base.feicoes_lineares.add(
+        categoria=croqui_pb2.CategoriaFeicaoOsm.HIDROGRAFIA,
+        nome="Córrego da Serra",
+        lat_inicial_e7=-200700000,
+        lon_inicial_e7=-443200000,
+        deltas_lat_lon_e7=[120, -80, 240, -150],
+    )
+    mata = base.poligonos.add(
+        categoria=croqui_pb2.CategoriaFeicaoOsm.MATA_VEGETACAO,
+        lat_inicial_e7=-200710000,
+        lon_inicial_e7=-443210000,
+        deltas_lat_lon_e7=[500, 0, 0, 500, -500, -500],
+    )
+    curva = base.curvas_nivel.add(
+        cota_metros=1250,
+        mestra=True,
+        lat_inicial_e7=-200650000,
+        lon_inicial_e7=-443150000,
+        deltas_lat_lon_e7=[45, 60, 50, 55],
+    )
+    assert rio.nome == "Córrego da Serra"
+    assert mata.categoria == croqui_pb2.CategoriaFeicaoOsm.MATA_VEGETACAO
+    assert curva.mestra is True
+
+    mapa_inline = croqui_pb2.MapaNavegacaoPico()
+    mapa_inline.base_vetorial.conteudo.CopyFrom(base)
+    rec = croqui_pb2.MapaNavegacaoPico()
+    rec.ParseFromString(mapa_inline.SerializeToString())
+
+    assert rec.base_vetorial.conteudo.versao == 1
+    assert list(rec.base_vetorial.conteudo.curvas_nivel[0].deltas_lat_lon_e7) == [45, 60, 50, 55]
+    assert rec.base_vetorial.conteudo.curvas_nivel[0].cota_metros == 1250
+
+
+def test_remocao_trilha_e_reserva_campos_legados_em_setor_e_grupo() -> None:
+    """
+    Garante corte limpo: mensagem Trilha removida e tags/nomes legados de localização
+    e trilhas reservados em Setor (2, 3, 4) e Grupo (6, 7).
+    """
+    assert not hasattr(croqui_pb2, "Trilha")
+    assert "Trilha" not in croqui_pb2.DESCRIPTOR.message_types_by_name
+
+    desc_setor = croqui_pb2.Setor.DESCRIPTOR
+    for nome_removido in ("localizacao_estacionamento", "localizacao_escalada", "trilhas"):
+        assert nome_removido not in desc_setor.fields_by_name
+    for tag_reservada in (2, 3, 4):
+        assert tag_reservada not in desc_setor.fields_by_number
+
+    desc_grupo = croqui_pb2.Grupo.DESCRIPTOR
+    for nome_removido in ("localizacao_estacionamento", "localizacao_escalada"):
+        assert nome_removido not in desc_grupo.fields_by_name
+    for tag_reservada in (6, 7):
+        assert tag_reservada not in desc_grupo.fields_by_number
+

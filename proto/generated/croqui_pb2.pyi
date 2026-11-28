@@ -722,7 +722,7 @@ Global___MalhaEstradaPico: _TypeAlias = MalhaEstradaPico  # noqa: Y015
 @_typing.final
 class Pico(_message.Message):
     """Representa um pico de escalada completo (ex: Serra do Cipó, Gruta da Lapinha).
-    NEXT_ID: 16
+    NEXT_ID: 17
     """
 
     DESCRIPTOR: _descriptor.Descriptor
@@ -741,6 +741,7 @@ class Pico(_message.Message):
     MAPAS_GERAIS_FIELD_NUMBER: _builtins.int
     PRECOMPUTADOS_FIELD_NUMBER: _builtins.int
     MALHA_ESTRADA_FIELD_NUMBER: _builtins.int
+    MAPA_NAVEGACAO_FIELD_NUMBER: _builtins.int
     nome: _builtins.str
     """Nome oficial do pico de escalada."""
     descricao: _builtins.str
@@ -781,6 +782,10 @@ class Pico(_message.Message):
     def malha_estrada(self) -> Global___ArquivoMalhaEstrada:
         """Malha de nós rodoviários do OpenStreetMap pré-computada para a localização do pico (malha_estrada.yaml)."""
 
+    @_builtins.property
+    def mapa_navegacao(self) -> Global___ArquivoMapaNavegacao:
+        """Grafo topológico unificado de navegação offline do pico (mapa_navegacao.yaml)."""
+
     def __init__(
         self,
         *,
@@ -798,14 +803,734 @@ class Pico(_message.Message):
         mapas_gerais: Global___ArquivoMapas | None = ...,
         precomputados: Global___PrecomputadosPico | None = ...,
         malha_estrada: Global___ArquivoMalhaEstrada | None = ...,
+        mapa_navegacao: Global___ArquivoMapaNavegacao | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "descricao", b"descricao", "estado", b"estado", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "precomputados", b"precomputados", "setores_ou_grupos", b"setores_ou_grupos", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "descricao", b"descricao", "estado", b"estado", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "precomputados", b"precomputados", "setores_ou_grupos", b"setores_ou_grupos", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "descricao", b"descricao", "estado", b"estado", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "precomputados", b"precomputados", "setores_ou_grupos", b"setores_ou_grupos", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "descricao", b"descricao", "estado", b"estado", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "precomputados", b"precomputados", "setores_ou_grupos", b"setores_ou_grupos", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___Pico: _TypeAlias = Pico  # noqa: Y015
+
+@_typing.final
+class ArquivoMapaNavegacao(_message.Message):
+    """Arquivo externo que contém o MapaNavegacaoPico em formato YAML (mapa_navegacao.yaml)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CAMINHO_FIELD_NUMBER: _builtins.int
+    CONTEUDO_FIELD_NUMBER: _builtins.int
+    caminho: _builtins.str
+    @_builtins.property
+    def conteudo(self) -> Global___MapaNavegacaoPico: ...
+    EXT_METADADOS_ARQUIVO_FIELD_NUMBER: _builtins.int
+    ext_metadados_arquivo: _extension_dict._ExtensionFieldDescriptor[Global___ArquivoMapaNavegacao, Global___MetadadosArquivoNoEditor]
+    def __init__(
+        self,
+        *,
+        caminho: _builtins.str | None = ...,
+        conteudo: Global___MapaNavegacaoPico | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivo", b"arquivo", "caminho", b"caminho", "conteudo", b"conteudo"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivo", b"arquivo", "caminho", b"caminho", "conteudo", b"conteudo"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType_arquivo: _TypeAlias = _typing.Literal["caminho", "conteudo"]  # noqa: Y015
+    _WhichOneofArgType_arquivo: _TypeAlias = _typing.Literal["arquivo", b"arquivo"]  # noqa: Y015
+    def WhichOneof(self, oneof_group: _WhichOneofArgType_arquivo) -> _WhichOneofReturnType_arquivo | None: ...
+
+Global___ArquivoMapaNavegacao: _TypeAlias = ArquivoMapaNavegacao  # noqa: Y015
+
+@_typing.final
+class MapaNavegacaoPico(_message.Message):
+    """Grafo topológico unificado de navegação offline de um Pico."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    TRECHOS_FIELD_NUMBER: _builtins.int
+    ESTACIONAMENTOS_FIELD_NUMBER: _builtins.int
+    DESTINOS_FIELD_NUMBER: _builtins.int
+    MARCOS_FIELD_NUMBER: _builtins.int
+    BASE_VETORIAL_FIELD_NUMBER: _builtins.int
+    @_builtins.property
+    def trechos(self) -> _containers.RepeatedCompositeFieldContainer[Global___TrechoNavegacao]:
+        """Arestas de navegação conectadas por igualdade exata E7 nas extremidades."""
+
+    @_builtins.property
+    def estacionamentos(self) -> _containers.RepeatedCompositeFieldContainer[Global___EstacionamentoPico]:
+        """Pontos canônicos de estacionamento e início de caminhada do pico."""
+
+    @_builtins.property
+    def destinos(self) -> _containers.RepeatedCompositeFieldContainer[Global___PontoDestinoEscalada]:
+        """Destinos de escalada vinculados a Grupo, Setor ou Escalada via alvo_uid."""
+
+    @_builtins.property
+    def marcos(self) -> _containers.RepeatedCompositeFieldContainer[Global___MarcoNavegacao]:
+        """Marcos intermediários de orientação, bifurcação, água, porteira, perigo ou ancoragem de rapel."""
+
+    @_builtins.property
+    def base_vetorial(self) -> Global___ArquivoBaseVetorial:
+        """Camada base vetorial e topográfica pré-computada (OSM + curvas de nível SRTM 10m/50m)."""
+
+    def __init__(
+        self,
+        *,
+        trechos: _abc.Iterable[Global___TrechoNavegacao] | None = ...,
+        estacionamentos: _abc.Iterable[Global___EstacionamentoPico] | None = ...,
+        destinos: _abc.Iterable[Global___PontoDestinoEscalada] | None = ...,
+        marcos: _abc.Iterable[Global___MarcoNavegacao] | None = ...,
+        base_vetorial: Global___ArquivoBaseVetorial | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["base_vetorial", b"base_vetorial", "destinos", b"destinos", "estacionamentos", b"estacionamentos", "marcos", b"marcos", "trechos", b"trechos"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["base_vetorial", b"base_vetorial", "destinos", b"destinos", "estacionamentos", b"estacionamentos", "marcos", b"marcos", "trechos", b"trechos"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___MapaNavegacaoPico: _TypeAlias = MapaNavegacaoPico  # noqa: Y015
+
+@_typing.final
+class ModalidadeTrecho(_message.Message):
+    """Modalidade física de locomoção de um trecho de navegação."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[ModalidadeTrecho._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: ModalidadeTrecho._Enum.ValueType  # 0
+        ESTRADA_PAVIMENTADA: ModalidadeTrecho._Enum.ValueType  # 1
+        ESTRADA_TERRA: ModalidadeTrecho._Enum.ValueType  # 2
+        ESTRADA_4X4: ModalidadeTrecho._Enum.ValueType  # 3
+        TRILHA_FACIL: ModalidadeTrecho._Enum.ValueType  # 4
+        TRILHA_INGREME: ModalidadeTrecho._Enum.ValueType  # 5
+        TREPA_PEDRA_CABO: ModalidadeTrecho._Enum.ValueType  # 6
+        RAPEL: ModalidadeTrecho._Enum.ValueType  # 7
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: ModalidadeTrecho.Enum.ValueType  # 0
+    ESTRADA_PAVIMENTADA: ModalidadeTrecho.Enum.ValueType  # 1
+    ESTRADA_TERRA: ModalidadeTrecho.Enum.ValueType  # 2
+    ESTRADA_4X4: ModalidadeTrecho.Enum.ValueType  # 3
+    TRILHA_FACIL: ModalidadeTrecho.Enum.ValueType  # 4
+    TRILHA_INGREME: ModalidadeTrecho.Enum.ValueType  # 5
+    TREPA_PEDRA_CABO: ModalidadeTrecho.Enum.ValueType  # 6
+    RAPEL: ModalidadeTrecho.Enum.ValueType  # 7
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ModalidadeTrecho: _TypeAlias = ModalidadeTrecho  # noqa: Y015
+
+@_typing.final
+class SentidoTrecho(_message.Message):
+    """Restrição direcional de travessia de um trecho no grafo."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[SentidoTrecho._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        BIDIRECIONAL: SentidoTrecho._Enum.ValueType  # 0
+        APENAS_ORIGEM_DESTINO: SentidoTrecho._Enum.ValueType  # 1
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    BIDIRECIONAL: SentidoTrecho.Enum.ValueType  # 0
+    APENAS_ORIGEM_DESTINO: SentidoTrecho.Enum.ValueType  # 1
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___SentidoTrecho: _TypeAlias = SentidoTrecho  # noqa: Y015
+
+@_typing.final
+class PrecomputadosTrecho(_message.Message):
+    """Métricas altimétricas e durações bidirecionais pré-computadas pela função de Tobler sobre SRTM z=14."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    EXTENSAO_METROS_FIELD_NUMBER: _builtins.int
+    SUBIDA_IDA_METROS_FIELD_NUMBER: _builtins.int
+    DESCIDA_IDA_METROS_FIELD_NUMBER: _builtins.int
+    DURACAO_IDA_SEGUNDOS_FIELD_NUMBER: _builtins.int
+    DURACAO_VOLTA_SEGUNDOS_FIELD_NUMBER: _builtins.int
+    COTAS_METROS_FIELD_NUMBER: _builtins.int
+    extensao_metros: _builtins.int
+    """Comprimento geodésico acumulado do trecho em metros."""
+    subida_ida_metros: _builtins.int
+    """Ganho altimétrico acumulado na direção pontos[0] -> pontos[-1] em metros."""
+    descida_ida_metros: _builtins.int
+    """Perda altimétrica acumulada na direção pontos[0] -> pontos[-1] em metros."""
+    duracao_ida_segundos: _builtins.int
+    """Tempo estimado de travessia na direção pontos[0] -> pontos[-1] em segundos."""
+    duracao_volta_segundos: _builtins.int
+    """Tempo estimado de travessia na direção pontos[-1] -> pontos[0] em segundos (0 quando unidirecional)."""
+    @_builtins.property
+    def cotas_metros(self) -> _containers.RepeatedScalarFieldContainer[_builtins.int]:
+        """Cotas em metros (SRTM z=14) correspondentes a cada vértice de pontos."""
+
+    def __init__(
+        self,
+        *,
+        extensao_metros: _builtins.int | None = ...,
+        subida_ida_metros: _builtins.int | None = ...,
+        descida_ida_metros: _builtins.int | None = ...,
+        duracao_ida_segundos: _builtins.int | None = ...,
+        duracao_volta_segundos: _builtins.int | None = ...,
+        cotas_metros: _abc.Iterable[_builtins.int] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["cotas_metros", b"cotas_metros", "descida_ida_metros", b"descida_ida_metros", "duracao_ida_segundos", b"duracao_ida_segundos", "duracao_volta_segundos", b"duracao_volta_segundos", "extensao_metros", b"extensao_metros", "subida_ida_metros", b"subida_ida_metros"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["cotas_metros", b"cotas_metros", "descida_ida_metros", b"descida_ida_metros", "duracao_ida_segundos", b"duracao_ida_segundos", "duracao_volta_segundos", b"duracao_volta_segundos", "extensao_metros", b"extensao_metros", "subida_ida_metros", b"subida_ida_metros"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___PrecomputadosTrecho: _TypeAlias = PrecomputadosTrecho  # noqa: Y015
+
+@_typing.final
+class TrechoNavegacao(_message.Message):
+    """Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    NOME_FIELD_NUMBER: _builtins.int
+    MODALIDADE_FIELD_NUMBER: _builtins.int
+    SENTIDO_FIELD_NUMBER: _builtins.int
+    PONTOS_FIELD_NUMBER: _builtins.int
+    OCULTAR_EXPORTACAO_OSM_FIELD_NUMBER: _builtins.int
+    PRECOMPUTADOS_FIELD_NUMBER: _builtins.int
+    nome: _builtins.str
+    """Nome opcional do trecho (ex: "Trilha Principal", "Descida do Cume")."""
+    modalidade: Global___ModalidadeTrecho.Enum.ValueType
+    """Modalidade do trecho."""
+    sentido: Global___SentidoTrecho.Enum.ValueType
+    """Direcionalidade permitida no roteamento."""
+    ocultar_exportacao_osm: _builtins.bool
+    """Indica se o trecho deve ser omitido em futuras exportações públicas para o OpenStreetMap."""
+    @_builtins.property
+    def pontos(self) -> _containers.RepeatedCompositeFieldContainer[Global___Coordenada]:
+        """Polilinha ordenada de coordenadas E7 do trecho (extremidades definem a conectividade do grafo)."""
+
+    @_builtins.property
+    def precomputados(self) -> Global___PrecomputadosTrecho:
+        """Perfil altimétrico e tempos de caminhada pré-calculados na compilação."""
+
+    def __init__(
+        self,
+        *,
+        nome: _builtins.str | None = ...,
+        modalidade: Global___ModalidadeTrecho.Enum.ValueType | None = ...,
+        sentido: Global___SentidoTrecho.Enum.ValueType | None = ...,
+        pontos: _abc.Iterable[Global___Coordenada] | None = ...,
+        ocultar_exportacao_osm: _builtins.bool | None = ...,
+        precomputados: Global___PrecomputadosTrecho | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["modalidade", b"modalidade", "nome", b"nome", "ocultar_exportacao_osm", b"ocultar_exportacao_osm", "pontos", b"pontos", "precomputados", b"precomputados", "sentido", b"sentido"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["modalidade", b"modalidade", "nome", b"nome", "ocultar_exportacao_osm", b"ocultar_exportacao_osm", "pontos", b"pontos", "precomputados", b"precomputados", "sentido", b"sentido"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___TrechoNavegacao: _TypeAlias = TrechoNavegacao  # noqa: Y015
+
+@_typing.final
+class TipoAcessoVeiculo(_message.Message):
+    """Exigência de veículo para chegar a um estacionamento do pico."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[TipoAcessoVeiculo._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: TipoAcessoVeiculo._Enum.ValueType  # 0
+        PASSEIO: TipoAcessoVeiculo._Enum.ValueType  # 1
+        ALTO: TipoAcessoVeiculo._Enum.ValueType  # 2
+        QUATRO_POR_QUATRO: TipoAcessoVeiculo._Enum.ValueType  # 3
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: TipoAcessoVeiculo.Enum.ValueType  # 0
+    PASSEIO: TipoAcessoVeiculo.Enum.ValueType  # 1
+    ALTO: TipoAcessoVeiculo.Enum.ValueType  # 2
+    QUATRO_POR_QUATRO: TipoAcessoVeiculo.Enum.ValueType  # 3
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___TipoAcessoVeiculo: _TypeAlias = TipoAcessoVeiculo  # noqa: Y015
+
+@_typing.final
+class EstacionamentoPico(_message.Message):
+    """Ponto canônico de estacionamento e origem de caminhada no pico."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    NOME_FIELD_NUMBER: _builtins.int
+    LOCALIZACAO_FIELD_NUMBER: _builtins.int
+    TIPO_VEICULO_FIELD_NUMBER: _builtins.int
+    URL_GOOGLE_MAPS_FIELD_NUMBER: _builtins.int
+    DESCRICAO_FIELD_NUMBER: _builtins.int
+    nome: _builtins.str
+    """Nome identificador do estacionamento (ex: "Estacionamento Principal")."""
+    tipo_veiculo: Global___TipoAcessoVeiculo.Enum.ValueType
+    """Tipo de veículo recomendado para acesso até este ponto."""
+    url_google_maps: _builtins.str
+    """Link opcional para navegação rodoviária externa (Google Maps / Waze)."""
+    descricao: _builtins.str
+    """Observações sobre vagas, segurança, portaria ou taxas."""
+    @_builtins.property
+    def localizacao(self) -> Global___Coordenada:
+        """Coordenada geográfica E7 do estacionamento."""
+
+    def __init__(
+        self,
+        *,
+        nome: _builtins.str | None = ...,
+        localizacao: Global___Coordenada | None = ...,
+        tipo_veiculo: Global___TipoAcessoVeiculo.Enum.ValueType | None = ...,
+        url_google_maps: _builtins.str | None = ...,
+        descricao: _builtins.str | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome", "tipo_veiculo", b"tipo_veiculo", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome", "tipo_veiculo", b"tipo_veiculo", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___EstacionamentoPico: _TypeAlias = EstacionamentoPico  # noqa: Y015
+
+@_typing.final
+class PontoDestinoEscalada(_message.Message):
+    """Ponto ou área de chegada vinculada a um Grupo, Setor ou Escalada do catálogo via alvo_uid."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    ALVO_UID_FIELD_NUMBER: _builtins.int
+    LOCALIZACAO_FIELD_NUMBER: _builtins.int
+    POLIGONO_AREA_FIELD_NUMBER: _builtins.int
+    VARIANTES_CONFLITO_FIELD_NUMBER: _builtins.int
+    alvo_uid: _builtins.str
+    """UID NanoID 14c da entidade referenciada (Grupo, Setor ou Escalada)."""
+    @_builtins.property
+    def localizacao(self) -> Global___Coordenada:
+        """Coordenada E7 de ancoragem do destino na malha de trilhas."""
+
+    @_builtins.property
+    def poligono_area(self) -> _containers.RepeatedCompositeFieldContainer[Global___Coordenada]:
+        """Polígono opcional delimitando o perímetro espacial do setor ou bloco."""
+
+    @_builtins.property
+    def variantes_conflito(self) -> _containers.RepeatedCompositeFieldContainer[Global___VarianteConflitoWaypoint]:
+        """Variantes temporárias de waypoints conflitantes pendentes de curadoria."""
+
+    def __init__(
+        self,
+        *,
+        alvo_uid: _builtins.str | None = ...,
+        localizacao: Global___Coordenada | None = ...,
+        poligono_area: _abc.Iterable[Global___Coordenada] | None = ...,
+        variantes_conflito: _abc.Iterable[Global___VarianteConflitoWaypoint] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["alvo_uid", b"alvo_uid", "localizacao", b"localizacao", "poligono_area", b"poligono_area", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["alvo_uid", b"alvo_uid", "localizacao", b"localizacao", "poligono_area", b"poligono_area", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___PontoDestinoEscalada: _TypeAlias = PontoDestinoEscalada  # noqa: Y015
+
+@_typing.final
+class TipoMarco(_message.Message):
+    """Categoria semântica de um marco intermediário na trilha."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[TipoMarco._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: TipoMarco._Enum.ValueType  # 0
+        ORIENTACAO_BIFURCACAO: TipoMarco._Enum.ValueType  # 1
+        ANCORAGEM_RAPEL: TipoMarco._Enum.ValueType  # 2
+        TRECHO_TECNICO: TipoMarco._Enum.ValueType  # 3
+        PORTEIRA: TipoMarco._Enum.ValueType  # 4
+        AGUA: TipoMarco._Enum.ValueType  # 5
+        PERIGO: TipoMarco._Enum.ValueType  # 6
+        SINAL_CELULAR: TipoMarco._Enum.ValueType  # 7
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: TipoMarco.Enum.ValueType  # 0
+    ORIENTACAO_BIFURCACAO: TipoMarco.Enum.ValueType  # 1
+    ANCORAGEM_RAPEL: TipoMarco.Enum.ValueType  # 2
+    TRECHO_TECNICO: TipoMarco.Enum.ValueType  # 3
+    PORTEIRA: TipoMarco.Enum.ValueType  # 4
+    AGUA: TipoMarco.Enum.ValueType  # 5
+    PERIGO: TipoMarco.Enum.ValueType  # 6
+    SINAL_CELULAR: TipoMarco.Enum.ValueType  # 7
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___TipoMarco: _TypeAlias = TipoMarco  # noqa: Y015
+
+@_typing.final
+class VarianteConflitoWaypoint(_message.Message):
+    """Variante original de um waypoint GPX preservada enquanto houver conflito textual no mesmo ponto."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    ARQUIVO_ORIGEM_FIELD_NUMBER: _builtins.int
+    TITULO_FIELD_NUMBER: _builtins.int
+    DESCRICAO_FIELD_NUMBER: _builtins.int
+    LOCALIZACAO_ORIGINAL_FIELD_NUMBER: _builtins.int
+    arquivo_origem: _builtins.str
+    """Nome do arquivo GPX de origem."""
+    titulo: _builtins.str
+    """Título original do waypoint (<name>)."""
+    descricao: _builtins.str
+    """Descrição original do waypoint (<desc> / <cmt>)."""
+    @_builtins.property
+    def localizacao_original(self) -> Global___Coordenada:
+        """Coordenada bruta original antes do snap na trilha."""
+
+    def __init__(
+        self,
+        *,
+        arquivo_origem: _builtins.str | None = ...,
+        titulo: _builtins.str | None = ...,
+        descricao: _builtins.str | None = ...,
+        localizacao_original: Global___Coordenada | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivo_origem", b"arquivo_origem", "descricao", b"descricao", "localizacao_original", b"localizacao_original", "titulo", b"titulo"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivo_origem", b"arquivo_origem", "descricao", b"descricao", "localizacao_original", b"localizacao_original", "titulo", b"titulo"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___VarianteConflitoWaypoint: _TypeAlias = VarianteConflitoWaypoint  # noqa: Y015
+
+@_typing.final
+class MarcoNavegacao(_message.Message):
+    """Marco intermediário posicionado sobre bifurcações ou trechos da malha de navegação."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    LOCALIZACAO_FIELD_NUMBER: _builtins.int
+    TIPO_FIELD_NUMBER: _builtins.int
+    TITULO_FIELD_NUMBER: _builtins.int
+    DESCRICAO_FIELD_NUMBER: _builtins.int
+    CAMINHO_FOTO_FIELD_NUMBER: _builtins.int
+    VARIANTES_CONFLITO_FIELD_NUMBER: _builtins.int
+    tipo: Global___TipoMarco.Enum.ValueType
+    """Categoria semântica do marco."""
+    titulo: _builtins.str
+    """Título curto de exibição no mapa."""
+    descricao: _builtins.str
+    """Instruções detalhadas de orientação ou segurança no ponto."""
+    caminho_foto: _builtins.str
+    """Foto de referência em campo (ex.: bifurcação ou ancoragem de rapel) em WebP."""
+    @_builtins.property
+    def localizacao(self) -> Global___Coordenada:
+        """Coordenada E7 do marco (ancorada na trilha ou nó de bifurcação)."""
+
+    @_builtins.property
+    def variantes_conflito(self) -> _containers.RepeatedCompositeFieldContainer[Global___VarianteConflitoWaypoint]:
+        """Lista temporária de variantes conflitantes quando múltiplos GPXs divergem neste ponto."""
+
+    def __init__(
+        self,
+        *,
+        localizacao: Global___Coordenada | None = ...,
+        tipo: Global___TipoMarco.Enum.ValueType | None = ...,
+        titulo: _builtins.str | None = ...,
+        descricao: _builtins.str | None = ...,
+        caminho_foto: _builtins.str | None = ...,
+        variantes_conflito: _abc.Iterable[Global___VarianteConflitoWaypoint] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_foto", b"caminho_foto", "descricao", b"descricao", "localizacao", b"localizacao", "tipo", b"tipo", "titulo", b"titulo", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_foto", b"caminho_foto", "descricao", b"descricao", "localizacao", b"localizacao", "tipo", b"tipo", "titulo", b"titulo", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___MarcoNavegacao: _TypeAlias = MarcoNavegacao  # noqa: Y015
+
+@_typing.final
+class ArquivoBaseVetorial(_message.Message):
+    """Arquivo externo que contém a BaseContextoVetorial em formato YAML (base_navegacao.yaml)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CAMINHO_FIELD_NUMBER: _builtins.int
+    CONTEUDO_FIELD_NUMBER: _builtins.int
+    caminho: _builtins.str
+    @_builtins.property
+    def conteudo(self) -> Global___BaseContextoVetorial: ...
+    EXT_METADADOS_ARQUIVO_FIELD_NUMBER: _builtins.int
+    ext_metadados_arquivo: _extension_dict._ExtensionFieldDescriptor[Global___ArquivoBaseVetorial, Global___MetadadosArquivoNoEditor]
+    def __init__(
+        self,
+        *,
+        caminho: _builtins.str | None = ...,
+        conteudo: Global___BaseContextoVetorial | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivo", b"arquivo", "caminho", b"caminho", "conteudo", b"conteudo"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivo", b"arquivo", "caminho", b"caminho", "conteudo", b"conteudo"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType_arquivo: _TypeAlias = _typing.Literal["caminho", "conteudo"]  # noqa: Y015
+    _WhichOneofArgType_arquivo: _TypeAlias = _typing.Literal["arquivo", b"arquivo"]  # noqa: Y015
+    def WhichOneof(self, oneof_group: _WhichOneofArgType_arquivo) -> _WhichOneofReturnType_arquivo | None: ...
+
+Global___ArquivoBaseVetorial: _TypeAlias = ArquivoBaseVetorial  # noqa: Y015
+
+@_typing.final
+class CaixaGeografica(_message.Message):
+    """Caixa delimitadora geográfica em coordenadas E7."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    MIN_LATITUDE_E7_FIELD_NUMBER: _builtins.int
+    MIN_LONGITUDE_E7_FIELD_NUMBER: _builtins.int
+    MAX_LATITUDE_E7_FIELD_NUMBER: _builtins.int
+    MAX_LONGITUDE_E7_FIELD_NUMBER: _builtins.int
+    min_latitude_e7: _builtins.int
+    min_longitude_e7: _builtins.int
+    max_latitude_e7: _builtins.int
+    max_longitude_e7: _builtins.int
+    def __init__(
+        self,
+        *,
+        min_latitude_e7: _builtins.int | None = ...,
+        min_longitude_e7: _builtins.int | None = ...,
+        max_latitude_e7: _builtins.int | None = ...,
+        max_longitude_e7: _builtins.int | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["max_latitude_e7", b"max_latitude_e7", "max_longitude_e7", b"max_longitude_e7", "min_latitude_e7", b"min_latitude_e7", "min_longitude_e7", b"min_longitude_e7"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["max_latitude_e7", b"max_latitude_e7", "max_longitude_e7", b"max_longitude_e7", "min_latitude_e7", b"min_latitude_e7", "min_longitude_e7", b"min_longitude_e7"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___CaixaGeografica: _TypeAlias = CaixaGeografica  # noqa: Y015
+
+@_typing.final
+class CategoriaFeicaoOsm(_message.Message):
+    """Categorias cartográficas extraídas do OpenStreetMap para o fundo vetorial offline."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[CategoriaFeicaoOsm._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: CategoriaFeicaoOsm._Enum.ValueType  # 0
+        HIDROGRAFIA: CategoriaFeicaoOsm._Enum.ValueType  # 1
+        AGUA: CategoriaFeicaoOsm._Enum.ValueType  # 2
+        ROCHA_FALECIA: CategoriaFeicaoOsm._Enum.ValueType  # 3
+        MATA_VEGETACAO: CategoriaFeicaoOsm._Enum.ValueType  # 4
+        LIMITE_PARQUE: CategoriaFeicaoOsm._Enum.ValueType  # 5
+        VIA_PAVIMENTADA: CategoriaFeicaoOsm._Enum.ValueType  # 6
+        VIA_TERRA: CategoriaFeicaoOsm._Enum.ValueType  # 7
+        CAMINHO_TRILHA: CategoriaFeicaoOsm._Enum.ValueType  # 8
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: CategoriaFeicaoOsm.Enum.ValueType  # 0
+    HIDROGRAFIA: CategoriaFeicaoOsm.Enum.ValueType  # 1
+    AGUA: CategoriaFeicaoOsm.Enum.ValueType  # 2
+    ROCHA_FALECIA: CategoriaFeicaoOsm.Enum.ValueType  # 3
+    MATA_VEGETACAO: CategoriaFeicaoOsm.Enum.ValueType  # 4
+    LIMITE_PARQUE: CategoriaFeicaoOsm.Enum.ValueType  # 5
+    VIA_PAVIMENTADA: CategoriaFeicaoOsm.Enum.ValueType  # 6
+    VIA_TERRA: CategoriaFeicaoOsm.Enum.ValueType  # 7
+    CAMINHO_TRILHA: CategoriaFeicaoOsm.Enum.ValueType  # 8
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___CategoriaFeicaoOsm: _TypeAlias = CategoriaFeicaoOsm  # noqa: Y015
+
+@_typing.final
+class FeicaoLinearCompacta(_message.Message):
+    """Feição linear do contexto OSM compactada por deltas inteiros E7."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CATEGORIA_FIELD_NUMBER: _builtins.int
+    NOME_FIELD_NUMBER: _builtins.int
+    LAT_INICIAL_E7_FIELD_NUMBER: _builtins.int
+    LON_INICIAL_E7_FIELD_NUMBER: _builtins.int
+    DELTAS_LAT_LON_E7_FIELD_NUMBER: _builtins.int
+    categoria: Global___CategoriaFeicaoOsm.Enum.ValueType
+    nome: _builtins.str
+    lat_inicial_e7: _builtins.int
+    lon_inicial_e7: _builtins.int
+    @_builtins.property
+    def deltas_lat_lon_e7(self) -> _containers.RepeatedScalarFieldContainer[_builtins.int]: ...
+    def __init__(
+        self,
+        *,
+        categoria: Global___CategoriaFeicaoOsm.Enum.ValueType | None = ...,
+        nome: _builtins.str | None = ...,
+        lat_inicial_e7: _builtins.int | None = ...,
+        lon_inicial_e7: _builtins.int | None = ...,
+        deltas_lat_lon_e7: _abc.Iterable[_builtins.int] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["categoria", b"categoria", "deltas_lat_lon_e7", b"deltas_lat_lon_e7", "lat_inicial_e7", b"lat_inicial_e7", "lon_inicial_e7", b"lon_inicial_e7", "nome", b"nome"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["categoria", b"categoria", "deltas_lat_lon_e7", b"deltas_lat_lon_e7", "lat_inicial_e7", b"lat_inicial_e7", "lon_inicial_e7", b"lon_inicial_e7", "nome", b"nome"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___FeicaoLinearCompacta: _TypeAlias = FeicaoLinearCompacta  # noqa: Y015
+
+@_typing.final
+class PoligonoCompacto(_message.Message):
+    """Polígono de cobertura natural/água/parque do contexto OSM compactado por deltas inteiros E7."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CATEGORIA_FIELD_NUMBER: _builtins.int
+    NOME_FIELD_NUMBER: _builtins.int
+    LAT_INICIAL_E7_FIELD_NUMBER: _builtins.int
+    LON_INICIAL_E7_FIELD_NUMBER: _builtins.int
+    DELTAS_LAT_LON_E7_FIELD_NUMBER: _builtins.int
+    categoria: Global___CategoriaFeicaoOsm.Enum.ValueType
+    nome: _builtins.str
+    lat_inicial_e7: _builtins.int
+    lon_inicial_e7: _builtins.int
+    @_builtins.property
+    def deltas_lat_lon_e7(self) -> _containers.RepeatedScalarFieldContainer[_builtins.int]: ...
+    def __init__(
+        self,
+        *,
+        categoria: Global___CategoriaFeicaoOsm.Enum.ValueType | None = ...,
+        nome: _builtins.str | None = ...,
+        lat_inicial_e7: _builtins.int | None = ...,
+        lon_inicial_e7: _builtins.int | None = ...,
+        deltas_lat_lon_e7: _abc.Iterable[_builtins.int] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["categoria", b"categoria", "deltas_lat_lon_e7", b"deltas_lat_lon_e7", "lat_inicial_e7", b"lat_inicial_e7", "lon_inicial_e7", b"lon_inicial_e7", "nome", b"nome"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["categoria", b"categoria", "deltas_lat_lon_e7", b"deltas_lat_lon_e7", "lat_inicial_e7", b"lat_inicial_e7", "lon_inicial_e7", b"lon_inicial_e7", "nome", b"nome"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___PoligonoCompacto: _TypeAlias = PoligonoCompacto  # noqa: Y015
+
+@_typing.final
+class CurvaNivelCompacta(_message.Message):
+    """Isolinha topográfica (10m secundária / 50m mestra) extraída do SRTM z=14 e compactada por deltas E7."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    COTA_METROS_FIELD_NUMBER: _builtins.int
+    MESTRA_FIELD_NUMBER: _builtins.int
+    LAT_INICIAL_E7_FIELD_NUMBER: _builtins.int
+    LON_INICIAL_E7_FIELD_NUMBER: _builtins.int
+    DELTAS_LAT_LON_E7_FIELD_NUMBER: _builtins.int
+    cota_metros: _builtins.int
+    mestra: _builtins.bool
+    lat_inicial_e7: _builtins.int
+    lon_inicial_e7: _builtins.int
+    @_builtins.property
+    def deltas_lat_lon_e7(self) -> _containers.RepeatedScalarFieldContainer[_builtins.int]: ...
+    def __init__(
+        self,
+        *,
+        cota_metros: _builtins.int | None = ...,
+        mestra: _builtins.bool | None = ...,
+        lat_inicial_e7: _builtins.int | None = ...,
+        lon_inicial_e7: _builtins.int | None = ...,
+        deltas_lat_lon_e7: _abc.Iterable[_builtins.int] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["cota_metros", b"cota_metros", "deltas_lat_lon_e7", b"deltas_lat_lon_e7", "lat_inicial_e7", b"lat_inicial_e7", "lon_inicial_e7", b"lon_inicial_e7", "mestra", b"mestra"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["cota_metros", b"cota_metros", "deltas_lat_lon_e7", b"deltas_lat_lon_e7", "lat_inicial_e7", b"lat_inicial_e7", "lon_inicial_e7", b"lon_inicial_e7", "mestra", b"mestra"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___CurvaNivelCompacta: _TypeAlias = CurvaNivelCompacta  # noqa: Y015
+
+@_typing.final
+class BaseContextoVetorial(_message.Message):
+    """Camada vetorial e topográfica pré-computada para renderização 100% offline do mapa de navegação."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    ENVELOPE_FIELD_NUMBER: _builtins.int
+    VERSAO_FIELD_NUMBER: _builtins.int
+    FEICOES_LINEARES_FIELD_NUMBER: _builtins.int
+    POLIGONOS_FIELD_NUMBER: _builtins.int
+    CURVAS_NIVEL_FIELD_NUMBER: _builtins.int
+    versao: _builtins.int
+    @_builtins.property
+    def envelope(self) -> Global___CaixaGeografica: ...
+    @_builtins.property
+    def feicoes_lineares(self) -> _containers.RepeatedCompositeFieldContainer[Global___FeicaoLinearCompacta]: ...
+    @_builtins.property
+    def poligonos(self) -> _containers.RepeatedCompositeFieldContainer[Global___PoligonoCompacto]: ...
+    @_builtins.property
+    def curvas_nivel(self) -> _containers.RepeatedCompositeFieldContainer[Global___CurvaNivelCompacta]: ...
+    def __init__(
+        self,
+        *,
+        envelope: Global___CaixaGeografica | None = ...,
+        versao: _builtins.int | None = ...,
+        feicoes_lineares: _abc.Iterable[Global___FeicaoLinearCompacta] | None = ...,
+        poligonos: _abc.Iterable[Global___PoligonoCompacto] | None = ...,
+        curvas_nivel: _abc.Iterable[Global___CurvaNivelCompacta] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["curvas_nivel", b"curvas_nivel", "envelope", b"envelope", "feicoes_lineares", b"feicoes_lineares", "poligonos", b"poligonos", "versao", b"versao"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["curvas_nivel", b"curvas_nivel", "envelope", b"envelope", "feicoes_lineares", b"feicoes_lineares", "poligonos", b"poligonos", "versao", b"versao"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___BaseContextoVetorial: _TypeAlias = BaseContextoVetorial  # noqa: Y015
 
 @_typing.final
 class ArquivoMalhaEstrada(_message.Message):
@@ -1014,8 +1739,6 @@ class Grupo(_message.Message):
     NOME_FIELD_NUMBER: _builtins.int
     CAMINHO_IMAGEM_CAPA_FIELD_NUMBER: _builtins.int
     DESCRICAO_FIELD_NUMBER: _builtins.int
-    LOCALIZACAO_ESTACIONAMENTO_FIELD_NUMBER: _builtins.int
-    LOCALIZACAO_ESCALADA_FIELD_NUMBER: _builtins.int
     MAPAS_FIELD_NUMBER: _builtins.int
     SETORES_FIELD_NUMBER: _builtins.int
     PRECOMPUTADOS_FIELD_NUMBER: _builtins.int
@@ -1027,14 +1750,6 @@ class Grupo(_message.Message):
     """Foto de capa do grupo."""
     descricao: _builtins.str
     """Características do grupo, acesso, etc."""
-    @_builtins.property
-    def localizacao_estacionamento(self) -> Global___Coordenada:
-        """Coordenada do estacionamento."""
-
-    @_builtins.property
-    def localizacao_escalada(self) -> Global___Coordenada:
-        """Coordenada da escalada do setor."""
-
     @_builtins.property
     def mapas(self) -> _containers.RepeatedCompositeFieldContainer[Global___Mapa]:
         """Mapas do grupo para detalhar os setores (geralmente mapas de acesso ou visão geral)."""
@@ -1054,15 +1769,13 @@ class Grupo(_message.Message):
         nome: _builtins.str | None = ...,
         caminho_imagem_capa: _builtins.str | None = ...,
         descricao: _builtins.str | None = ...,
-        localizacao_estacionamento: Global___Coordenada | None = ...,
-        localizacao_escalada: Global___Coordenada | None = ...,
         mapas: _abc.Iterable[Global___Mapa] | None = ...,
         setores: _abc.Iterable[Global___ArquivoSetor] | None = ...,
         precomputados: Global___PrecomputadosGrupo | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "localizacao_escalada", b"localizacao_escalada", "localizacao_estacionamento", b"localizacao_estacionamento", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "setores", b"setores", "uid", b"uid"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "setores", b"setores", "uid", b"uid"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "localizacao_escalada", b"localizacao_escalada", "localizacao_estacionamento", b"localizacao_estacionamento", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "setores", b"setores", "uid", b"uid"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "setores", b"setores", "uid", b"uid"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -1081,9 +1794,6 @@ class Setor(_message.Message):
     NOME_FIELD_NUMBER: _builtins.int
     CAMINHO_IMAGEM_CAPA_FIELD_NUMBER: _builtins.int
     DESCRICAO_FIELD_NUMBER: _builtins.int
-    LOCALIZACAO_ESTACIONAMENTO_FIELD_NUMBER: _builtins.int
-    LOCALIZACAO_ESCALADA_FIELD_NUMBER: _builtins.int
-    TRILHAS_FIELD_NUMBER: _builtins.int
     SINAL_DE_CELULAR_FIELD_NUMBER: _builtins.int
     AMIGAVEL_A_CRIANCAS_FIELD_NUMBER: _builtins.int
     AMIGAVEL_A_BEBES_FIELD_NUMBER: _builtins.int
@@ -1105,18 +1815,6 @@ class Setor(_message.Message):
     amigavel_a_bebes: _builtins.bool
     """Setor e acesso favorável a bebês."""
     @_builtins.property
-    def localizacao_estacionamento(self) -> Global___Coordenada:
-        """Coordenada do estacionamento."""
-
-    @_builtins.property
-    def localizacao_escalada(self) -> Global___Coordenada:
-        """Coordenada da escalada do setor."""
-
-    @_builtins.property
-    def trilhas(self) -> _containers.RepeatedCompositeFieldContainer[Global___Trilha]:
-        """Trilhas que vão do estacionamento ao setor."""
-
-    @_builtins.property
     def mapas(self) -> _containers.RepeatedCompositeFieldContainer[Global___Mapa]:
         """Mapas do setor."""
 
@@ -1135,9 +1833,6 @@ class Setor(_message.Message):
         nome: _builtins.str | None = ...,
         caminho_imagem_capa: _builtins.str | None = ...,
         descricao: _builtins.str | None = ...,
-        localizacao_estacionamento: Global___Coordenada | None = ...,
-        localizacao_escalada: Global___Coordenada | None = ...,
-        trilhas: _abc.Iterable[Global___Trilha] | None = ...,
         sinal_de_celular: _builtins.bool | None = ...,
         amigavel_a_criancas: _builtins.bool | None = ...,
         amigavel_a_bebes: _builtins.bool | None = ...,
@@ -1145,9 +1840,9 @@ class Setor(_message.Message):
         escaladas: _abc.Iterable[Global___Escalada] | None = ...,
         precomputados: Global___PrecomputadosSetor | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["amigavel_a_bebes", b"amigavel_a_bebes", "amigavel_a_criancas", b"amigavel_a_criancas", "caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "escaladas", b"escaladas", "localizacao_escalada", b"localizacao_escalada", "localizacao_estacionamento", b"localizacao_estacionamento", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "sinal_de_celular", b"sinal_de_celular", "trilhas", b"trilhas", "uid", b"uid"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["amigavel_a_bebes", b"amigavel_a_bebes", "amigavel_a_criancas", b"amigavel_a_criancas", "caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "escaladas", b"escaladas", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "sinal_de_celular", b"sinal_de_celular", "uid", b"uid"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["amigavel_a_bebes", b"amigavel_a_bebes", "amigavel_a_criancas", b"amigavel_a_criancas", "caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "escaladas", b"escaladas", "localizacao_escalada", b"localizacao_escalada", "localizacao_estacionamento", b"localizacao_estacionamento", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "sinal_de_celular", b"sinal_de_celular", "trilhas", b"trilhas", "uid", b"uid"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["amigavel_a_bebes", b"amigavel_a_bebes", "amigavel_a_criancas", b"amigavel_a_criancas", "caminho_imagem_capa", b"caminho_imagem_capa", "descricao", b"descricao", "escaladas", b"escaladas", "mapas", b"mapas", "nome", b"nome", "precomputados", b"precomputados", "sinal_de_celular", b"sinal_de_celular", "uid", b"uid"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -2346,74 +3041,6 @@ class Patrocinador(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___Patrocinador: _TypeAlias = Patrocinador  # noqa: Y015
-
-@_typing.final
-class Trilha(_message.Message):
-    """Dados de uma trilha de aproximação."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    NOME_FIELD_NUMBER: _builtins.int
-    DESCRICAO_FIELD_NUMBER: _builtins.int
-    TEMPO_APROXIMACAO_FIELD_NUMBER: _builtins.int
-    PONTOS_FIELD_NUMBER: _builtins.int
-    nome: _builtins.str
-    """Nome dessa trilha."""
-    descricao: _builtins.str
-    """Descrição dessa trilha."""
-    tempo_aproximacao: _builtins.str
-    """Tempo estimado de caminhada da trilha."""
-    @_builtins.property
-    def pontos(self) -> _containers.RepeatedCompositeFieldContainer[Global___PontoDeInteresse]:
-        """Cada ponto de interesse da trilha em sequência, do início ao fim."""
-
-    def __init__(
-        self,
-        *,
-        nome: _builtins.str | None = ...,
-        descricao: _builtins.str | None = ...,
-        tempo_aproximacao: _builtins.str | None = ...,
-        pontos: _abc.Iterable[Global___PontoDeInteresse] | None = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "nome", b"nome", "pontos", b"pontos", "tempo_aproximacao", b"tempo_aproximacao"]  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "nome", b"nome", "pontos", b"pontos", "tempo_aproximacao", b"tempo_aproximacao"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___Trilha: _TypeAlias = Trilha  # noqa: Y015
-
-@_typing.final
-class PontoDeInteresse(_message.Message):
-    """Ponto de interesse de uma trilha."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    NOME_FIELD_NUMBER: _builtins.int
-    DESCRICAO_FIELD_NUMBER: _builtins.int
-    LOCALIZACAO_FIELD_NUMBER: _builtins.int
-    nome: _builtins.str
-    """Nome do ponto de interesse."""
-    descricao: _builtins.str
-    """Descrição do ponto de interesse."""
-    @_builtins.property
-    def localizacao(self) -> Global___Coordenada:
-        """Localização do ponto de interesse."""
-
-    def __init__(
-        self,
-        *,
-        nome: _builtins.str | None = ...,
-        descricao: _builtins.str | None = ...,
-        localizacao: Global___Coordenada | None = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome"]  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___PontoDeInteresse: _TypeAlias = PontoDeInteresse  # noqa: Y015
 
 @_typing.final
 class Coordenada(_message.Message):

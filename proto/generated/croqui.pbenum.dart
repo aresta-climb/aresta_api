@@ -208,6 +208,167 @@ class Croqui_StatusDesenhoExtraivel_Enum extends $pb.ProtobufEnum {
   const Croqui_StatusDesenhoExtraivel_Enum._(super.value, super.name);
 }
 
+class ModalidadeTrecho_Enum extends $pb.ProtobufEnum {
+  static const ModalidadeTrecho_Enum INDEFINIDO =
+      ModalidadeTrecho_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const ModalidadeTrecho_Enum ESTRADA_PAVIMENTADA =
+      ModalidadeTrecho_Enum._(1, _omitEnumNames ? '' : 'ESTRADA_PAVIMENTADA');
+  static const ModalidadeTrecho_Enum ESTRADA_TERRA =
+      ModalidadeTrecho_Enum._(2, _omitEnumNames ? '' : 'ESTRADA_TERRA');
+  static const ModalidadeTrecho_Enum ESTRADA_4X4 =
+      ModalidadeTrecho_Enum._(3, _omitEnumNames ? '' : 'ESTRADA_4X4');
+  static const ModalidadeTrecho_Enum TRILHA_FACIL =
+      ModalidadeTrecho_Enum._(4, _omitEnumNames ? '' : 'TRILHA_FACIL');
+  static const ModalidadeTrecho_Enum TRILHA_INGREME =
+      ModalidadeTrecho_Enum._(5, _omitEnumNames ? '' : 'TRILHA_INGREME');
+  static const ModalidadeTrecho_Enum TREPA_PEDRA_CABO =
+      ModalidadeTrecho_Enum._(6, _omitEnumNames ? '' : 'TREPA_PEDRA_CABO');
+  static const ModalidadeTrecho_Enum RAPEL =
+      ModalidadeTrecho_Enum._(7, _omitEnumNames ? '' : 'RAPEL');
+
+  static const $core.List<ModalidadeTrecho_Enum> values =
+      <ModalidadeTrecho_Enum>[
+    INDEFINIDO,
+    ESTRADA_PAVIMENTADA,
+    ESTRADA_TERRA,
+    ESTRADA_4X4,
+    TRILHA_FACIL,
+    TRILHA_INGREME,
+    TREPA_PEDRA_CABO,
+    RAPEL,
+  ];
+
+  static final $core.List<ModalidadeTrecho_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static ModalidadeTrecho_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const ModalidadeTrecho_Enum._(super.value, super.name);
+}
+
+class SentidoTrecho_Enum extends $pb.ProtobufEnum {
+  static const SentidoTrecho_Enum BIDIRECIONAL =
+      SentidoTrecho_Enum._(0, _omitEnumNames ? '' : 'BIDIRECIONAL');
+  static const SentidoTrecho_Enum APENAS_ORIGEM_DESTINO =
+      SentidoTrecho_Enum._(1, _omitEnumNames ? '' : 'APENAS_ORIGEM_DESTINO');
+
+  static const $core.List<SentidoTrecho_Enum> values = <SentidoTrecho_Enum>[
+    BIDIRECIONAL,
+    APENAS_ORIGEM_DESTINO,
+  ];
+
+  static final $core.List<SentidoTrecho_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 1);
+  static SentidoTrecho_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const SentidoTrecho_Enum._(super.value, super.name);
+}
+
+class TipoAcessoVeiculo_Enum extends $pb.ProtobufEnum {
+  static const TipoAcessoVeiculo_Enum INDEFINIDO =
+      TipoAcessoVeiculo_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const TipoAcessoVeiculo_Enum PASSEIO =
+      TipoAcessoVeiculo_Enum._(1, _omitEnumNames ? '' : 'PASSEIO');
+  static const TipoAcessoVeiculo_Enum ALTO =
+      TipoAcessoVeiculo_Enum._(2, _omitEnumNames ? '' : 'ALTO');
+  static const TipoAcessoVeiculo_Enum QUATRO_POR_QUATRO =
+      TipoAcessoVeiculo_Enum._(3, _omitEnumNames ? '' : 'QUATRO_POR_QUATRO');
+
+  static const $core.List<TipoAcessoVeiculo_Enum> values =
+      <TipoAcessoVeiculo_Enum>[
+    INDEFINIDO,
+    PASSEIO,
+    ALTO,
+    QUATRO_POR_QUATRO,
+  ];
+
+  static final $core.List<TipoAcessoVeiculo_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static TipoAcessoVeiculo_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const TipoAcessoVeiculo_Enum._(super.value, super.name);
+}
+
+class TipoMarco_Enum extends $pb.ProtobufEnum {
+  static const TipoMarco_Enum INDEFINIDO =
+      TipoMarco_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const TipoMarco_Enum ORIENTACAO_BIFURCACAO =
+      TipoMarco_Enum._(1, _omitEnumNames ? '' : 'ORIENTACAO_BIFURCACAO');
+  static const TipoMarco_Enum ANCORAGEM_RAPEL =
+      TipoMarco_Enum._(2, _omitEnumNames ? '' : 'ANCORAGEM_RAPEL');
+  static const TipoMarco_Enum TRECHO_TECNICO =
+      TipoMarco_Enum._(3, _omitEnumNames ? '' : 'TRECHO_TECNICO');
+  static const TipoMarco_Enum PORTEIRA =
+      TipoMarco_Enum._(4, _omitEnumNames ? '' : 'PORTEIRA');
+  static const TipoMarco_Enum AGUA =
+      TipoMarco_Enum._(5, _omitEnumNames ? '' : 'AGUA');
+  static const TipoMarco_Enum PERIGO =
+      TipoMarco_Enum._(6, _omitEnumNames ? '' : 'PERIGO');
+  static const TipoMarco_Enum SINAL_CELULAR =
+      TipoMarco_Enum._(7, _omitEnumNames ? '' : 'SINAL_CELULAR');
+
+  static const $core.List<TipoMarco_Enum> values = <TipoMarco_Enum>[
+    INDEFINIDO,
+    ORIENTACAO_BIFURCACAO,
+    ANCORAGEM_RAPEL,
+    TRECHO_TECNICO,
+    PORTEIRA,
+    AGUA,
+    PERIGO,
+    SINAL_CELULAR,
+  ];
+
+  static final $core.List<TipoMarco_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static TipoMarco_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const TipoMarco_Enum._(super.value, super.name);
+}
+
+class CategoriaFeicaoOsm_Enum extends $pb.ProtobufEnum {
+  static const CategoriaFeicaoOsm_Enum INDEFINIDO =
+      CategoriaFeicaoOsm_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const CategoriaFeicaoOsm_Enum HIDROGRAFIA =
+      CategoriaFeicaoOsm_Enum._(1, _omitEnumNames ? '' : 'HIDROGRAFIA');
+  static const CategoriaFeicaoOsm_Enum AGUA =
+      CategoriaFeicaoOsm_Enum._(2, _omitEnumNames ? '' : 'AGUA');
+  static const CategoriaFeicaoOsm_Enum ROCHA_FALECIA =
+      CategoriaFeicaoOsm_Enum._(3, _omitEnumNames ? '' : 'ROCHA_FALECIA');
+  static const CategoriaFeicaoOsm_Enum MATA_VEGETACAO =
+      CategoriaFeicaoOsm_Enum._(4, _omitEnumNames ? '' : 'MATA_VEGETACAO');
+  static const CategoriaFeicaoOsm_Enum LIMITE_PARQUE =
+      CategoriaFeicaoOsm_Enum._(5, _omitEnumNames ? '' : 'LIMITE_PARQUE');
+  static const CategoriaFeicaoOsm_Enum VIA_PAVIMENTADA =
+      CategoriaFeicaoOsm_Enum._(6, _omitEnumNames ? '' : 'VIA_PAVIMENTADA');
+  static const CategoriaFeicaoOsm_Enum VIA_TERRA =
+      CategoriaFeicaoOsm_Enum._(7, _omitEnumNames ? '' : 'VIA_TERRA');
+  static const CategoriaFeicaoOsm_Enum CAMINHO_TRILHA =
+      CategoriaFeicaoOsm_Enum._(8, _omitEnumNames ? '' : 'CAMINHO_TRILHA');
+
+  static const $core.List<CategoriaFeicaoOsm_Enum> values =
+      <CategoriaFeicaoOsm_Enum>[
+    INDEFINIDO,
+    HIDROGRAFIA,
+    AGUA,
+    ROCHA_FALECIA,
+    MATA_VEGETACAO,
+    LIMITE_PARQUE,
+    VIA_PAVIMENTADA,
+    VIA_TERRA,
+    CAMINHO_TRILHA,
+  ];
+
+  static final $core.List<CategoriaFeicaoOsm_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 8);
+  static CategoriaFeicaoOsm_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const CategoriaFeicaoOsm_Enum._(super.value, super.name);
+}
+
 class LinhaTrajeto_EstiloTraco extends $pb.ProtobufEnum {
   /// Linha tracejada (padrão para rota de escalada livre - FEMEMG B3-a).
   static const LinhaTrajeto_EstiloTraco TRACEJADO =
