@@ -17,6 +17,7 @@ ROTA_OBTER_THUMBNAIL_OG: str = "/og/{id_slug}.webp"
 ROTA_LISTAR_VITRINE_CROQUIS: str = "/croquis"
 ROTA_OBTER_INDICE_BUSCA_VITRINE: str = "/croquis/busca.json"
 ROTA_OBTER_SITEMAP_VITRINE: str = "/croquis/sitemap.xml"
+ROTA_PURGAR_CACHE_VITRINE: str = "/croquis/purgar-cache"
 ROTA_REDIRECIONAR_VITRINE_UID: str = "/croquis/{uid}"
 ROTA_EXIBIR_ENTIDADE_VITRINE: str = "/croquis/{uid}/{slug}"
 ROTA_RESOLVER_LINK_UID: str = "/{uid}"
@@ -97,3 +98,16 @@ class MetadadosRotaLink(TypedDict):
     origem_link: Literal["compartilhamento", "qrcode"] | None
     utm_source: str | None
     utm_medium: str | None
+
+
+class RequisicaoPurgarCacheVitrine(TypedDict):
+    """Schema OpenAPI `RequisicaoPurgarCacheVitrine`."""
+
+    tags: list[str]
+
+
+class RespostaPurgarCacheVitrine(TypedDict):
+    """Schema OpenAPI `RespostaPurgarCacheVitrine`."""
+
+    purgado: bool
+    tags: list[str]

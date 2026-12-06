@@ -275,3 +275,52 @@ def test_compilar_contratos_sql_e_openapi_com_fixalog_real(tmp_path: Path) -> No
     assert (dir_openapi / "generated" / "dart" / "fixalog.dart").exists()
     assert (dir_openapi / "generated" / "ts" / "fixalog.ts").exists()
     assert (dir_openapi / "generated" / "python" / "fixalog.py").exists()
+
+
+def test_compilar_contratos_proto_ts_com_cache_e_diretorio_ausente(tmp_path: Path) -> None:
+    # Sem diretório proto: retorna sem erro
+    build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
+
+    # Com diretório proto vazio: retorna sem erro
+    dir_proto = tmp_path / "proto"
+    dir_proto.mkdir()
+    build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
+
+    # Com arquivo .proto válido: gera artefatos TS e cache .protos_ts_hash
+    (dir_proto / "exemplo.proto").write_text(
+        'syntax = "proto3";\nmessage Exemplo { string uid = 1; }\n',
+        encoding="utf-8",
+    )
+    build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
+    dir_ts = dir_proto / "generated" / "ts"
+    assert (dir_ts / "leitor_wire.ts").exists()
+    assert (dir_ts / "exemplo.ts").exists()
+    assert (dir_ts / ".protos_ts_hash").exists()
+
+    # 2ª chamada reutiliza cache; 3ª chamada com forcar=True regera
+    build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
+    build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=True)
+
+
+@patch("build.compilar_contratos_sql_e_openapi")
+@patch("build.compilar_contratos_proto_ts")
+@patch("build.generate_protos")
+def test_main_orquestra_geradores_e_repassa_flag_forcar(
+    mock_protos: Any,
+    mock_proto_ts: Any,
+    mock_sql_openapi: Any,
+) -> None:
+    build.main(argv=[])
+    mock_protos.assert_called_once_with([])
+    mock_proto_ts.assert_called_once_with(forcar=False)
+    mock_sql_openapi.assert_called_once_with(forcar=False)
+
+    mock_protos.reset_mock()
+    mock_proto_ts.reset_mock()
+    mock_sql_openapi.reset_mock()
+
+    build.main(argv=["-f"])
+    mock_protos.assert_called_once_with(["-f"])
+    mock_proto_ts.assert_called_once_with(forcar=True)
+    mock_sql_openapi.assert_called_once_with(forcar=True)
+

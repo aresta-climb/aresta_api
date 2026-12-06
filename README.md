@@ -10,6 +10,7 @@ O repositório organiza os contratos em três pilares:
 
 ## Estrutura de Diretórios
 - **`src/`** – Bibliotecas modulares e testadas (100% de cobertura comportamental) responsáveis pela validação e geração multi-linguagem:
+  - `gerador_proto_ts.py` / `gerador_proto_ts_test.py`: Compila `.proto` (incluindo Protobuf Edition 2023 e proto3) via `FileDescriptorSet` do `protoc` para interfaces TypeScript e decodificadores binários wire (`Uint8Array`) sem dependências externas em `proto/generated/ts/`.
   - `gerador_sql.py` / `gerador_sql_test.py`: Valida `.sql` em SQLite `:memory:`, inspeciona metadados via `PRAGMA table_info` e emite `.py` (`TypedDict`), `.dart` (classes `fromMap`/`toMap`) e `.ts` (`interface`) além das constantes DDL.
   - `gerador_openapi.py` / `gerador_openapi_test.py`: Valida `.yaml` contra o schema oficial OpenAPI 3.1 via `openapi-spec-validator` e emite constantes de URLs, rotas e tipos estruturais em Python, Dart e TypeScript.
   - `validador_paridade.py` / `validador_paridade_test.py`: Garante paridade estrita 1:1 de colunas, tipos e nulabilidade entre tabelas SQL e schemas OpenAPI correspondentes.

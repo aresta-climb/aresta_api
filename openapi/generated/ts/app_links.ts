@@ -13,6 +13,7 @@ export const ROTA_OBTER_THUMBNAIL_OG = "/og/{id_slug}.webp";
 export const ROTA_LISTAR_VITRINE_CROQUIS = "/croquis";
 export const ROTA_OBTER_INDICE_BUSCA_VITRINE = "/croquis/busca.json";
 export const ROTA_OBTER_SITEMAP_VITRINE = "/croquis/sitemap.xml";
+export const ROTA_PURGAR_CACHE_VITRINE = "/croquis/purgar-cache";
 export const ROTA_REDIRECIONAR_VITRINE_UID = "/croquis/{uid}";
 export const ROTA_EXIBIR_ENTIDADE_VITRINE = "/croquis/{uid}/{slug}";
 export const ROTA_RESOLVER_LINK_UID = "/{uid}";
@@ -82,4 +83,13 @@ export interface MetadadosRotaLink {
   origem_link: "compartilhamento" | "qrcode" | null;
   utm_source: string | null;
   utm_medium: string | null;
+}
+
+export interface RequisicaoPurgarCacheVitrine {
+  tags: string[];
+}
+
+export interface RespostaPurgarCacheVitrine {
+  purgado: boolean;
+  tags: string[];
 }

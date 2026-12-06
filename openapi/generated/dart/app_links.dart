@@ -13,6 +13,7 @@ const String rotaObterThumbnailOg = '/og/{id_slug}.webp';
 const String rotaListarVitrineCroquis = '/croquis';
 const String rotaObterIndiceBuscaVitrine = '/croquis/busca.json';
 const String rotaObterSitemapVitrine = '/croquis/sitemap.xml';
+const String rotaPurgarCacheVitrine = '/croquis/purgar-cache';
 const String rotaRedirecionarVitrineUid = '/croquis/{uid}';
 const String rotaExibirEntidadeVitrine = '/croquis/{uid}/{slug}';
 const String rotaResolverLinkUid = '/{uid}';
@@ -298,6 +299,50 @@ class MetadadosRotaLink {
       'origem_link': origemLink,
       'utm_source': utmSource,
       'utm_medium': utmMedium,
+    };
+  }
+}
+
+class RequisicaoPurgarCacheVitrine {
+  final List<String> tags;
+
+  const RequisicaoPurgarCacheVitrine({
+    required this.tags,
+  });
+
+  factory RequisicaoPurgarCacheVitrine.fromJson(Map<String, dynamic> json) {
+    return RequisicaoPurgarCacheVitrine(
+      tags: (json['tags'] as List<dynamic>).map((e) => e as String).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'tags': tags,
+    };
+  }
+}
+
+class RespostaPurgarCacheVitrine {
+  final bool purgado;
+  final List<String> tags;
+
+  const RespostaPurgarCacheVitrine({
+    required this.purgado,
+    required this.tags,
+  });
+
+  factory RespostaPurgarCacheVitrine.fromJson(Map<String, dynamic> json) {
+    return RespostaPurgarCacheVitrine(
+      purgado: json['purgado'] as bool,
+      tags: (json['tags'] as List<dynamic>).map((e) => e as String).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'purgado': purgado,
+      'tags': tags,
     };
   }
 }

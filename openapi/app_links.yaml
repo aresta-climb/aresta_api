@@ -129,6 +129,27 @@ paths:
             application/xml:
               schema:
                 type: string
+  /croquis/purgar-cache:
+    post:
+      operationId: purgar_cache_vitrine
+      summary: Purga entradas específicas por Cache-Tag no Workers Cache da vitrine mediante token Bearer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoPurgarCacheVitrine"
+      responses:
+        "200":
+          description: Tags purgadas com sucesso no Workers Cache.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaPurgarCacheVitrine"
+        "400":
+          description: Lista de tags ausente ou inválida.
+        "401":
+          description: Token de autorização inválido ou ausente.
   /croquis/{uid}:
     get:
       operationId: redirecionar_vitrine_uid
@@ -447,3 +468,26 @@ components:
           type:
             - string
             - "null"
+    RequisicaoPurgarCacheVitrine:
+      type: object
+      description: Payload para invalidação seletiva de tags no Workers Cache da vitrine.
+      required:
+        - tags
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+    RespostaPurgarCacheVitrine:
+      type: object
+      description: Confirmação da purga seletiva no Workers Cache.
+      required:
+        - purgado
+        - tags
+      properties:
+        purgado:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string

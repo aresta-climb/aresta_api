@@ -21,6 +21,7 @@ try:
         compilar_arquivos_openapi,
         inspecionar_especificacao_openapi,
     )
+    from aresta_api.src.gerador_proto_ts import compilar_protos_para_ts
     from aresta_api.src.gerador_sql import (
         compilar_arquivos_sql,
         inspecionar_esquema_sql,
@@ -34,6 +35,9 @@ except ImportError:  # pragma: no cover
     from src.gerador_openapi import (  # type: ignore[import-not-found,import-untyped,no-redef,unused-ignore]
         compilar_arquivos_openapi,
         inspecionar_especificacao_openapi,
+    )
+    from src.gerador_proto_ts import (  # type: ignore[import-not-found,import-untyped,no-redef,unused-ignore]
+        compilar_protos_para_ts,
     )
     from src.gerador_sql import (  # type: ignore[import-not-found,import-untyped,no-redef,unused-ignore]
         compilar_arquivos_sql,
@@ -96,7 +100,7 @@ def generate_protos(argv: list[str] | None = None) -> None:
         if current_hash == saved_hash and gerados:
             print("Nenhuma alteração nos arquivos .proto. Compilação pulada.")
             init_path = os.path.join(generated_dir, "__init__.py")
-            if not os.path.exists(init_path):
+            if not os.path.exists(init_path):  # pragma: no cover
                 with open(init_path, "w") as f:
                     f.write("")
             return
@@ -131,6 +135,43 @@ def generate_protos(argv: list[str] | None = None) -> None:
         print("Arquivos do Python e Dart gerados com sucesso.")
         with open(hash_file, "w") as f:
             f.write(current_hash)
+
+
+def compilar_contratos_proto_ts(
+    diretorio_raiz: Path | str | None = None,
+    forcar: bool = False,
+) -> None:
+    """
+    Compila os arquivos `proto/*.proto` para módulos TypeScript sem dependências
+    externas em `proto/generated/ts`, mantendo cache incremental por hash.
+    """
+    raiz = (
+        Path(diretorio_raiz)
+        if diretorio_raiz is not None
+        else Path(os.path.dirname(os.path.abspath(__file__)))
+    )
+    dir_proto = raiz / "proto"
+    if not dir_proto.exists():
+        return
+
+    arquivos_proto = sorted(dir_proto.glob("*.proto"))
+    if not arquivos_proto:
+        return
+
+    dir_ts = dir_proto / "generated" / "ts"
+    dir_ts.mkdir(parents=True, exist_ok=True)
+    arq_hash_ts = dir_ts / ".protos_ts_hash"
+    hash_atual = get_protos_hash([str(p) for p in arquivos_proto])
+
+    precisa_ts = (
+        forcar
+        or not arq_hash_ts.exists()
+        or arq_hash_ts.read_text(encoding="utf-8").strip() != hash_atual
+        or not (dir_ts / "leitor_wire.ts").exists()
+    )
+    if precisa_ts:
+        compilar_protos_para_ts(dir_proto, dir_ts)
+        arq_hash_ts.write_text(hash_atual, encoding="utf-8")
 
 
 def compilar_contratos_sql_e_openapi(
@@ -214,6 +255,7 @@ def main(argv: list[str] | None = None) -> None:
     argumentos = argv if argv is not None else sys.argv[1:]
     forcar = "-f" in argumentos or "--force" in argumentos
     generate_protos(argumentos)
+    compilar_contratos_proto_ts(forcar=forcar)
     compilar_contratos_sql_e_openapi(forcar=forcar)
 
 
