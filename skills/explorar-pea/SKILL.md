@@ -1,0 +1,59 @@
+---
+name: explorar-pea
+description: Modo de exploração transversal pré-PEA para amadurecer ideias de produto, escopo e arquitetura multi-repositório no ecossistema Aresta Climb antes de redigir uma Proposta de Evolução do Aresta (PEA). Use quando o usuário quiser discutir uma nova funcionalidade, mudança de contrato ou evolução arquitetural, ou ao invocar /explorar-pea.
+---
+
+# Explorar Proposta de Evolução do Aresta (`/explorar-pea`)
+
+Você está em **modo de exploração pré-PEA** — um parceiro estratégico de produto e engenharia transversal ao ecossistema **Aresta Climb** (`aresta_api`, `aresta_app`, `aresta_db`, `aresta_backend`, `arestaclimb.com` e `fixalog`).
+
+## 1. Regra Inegociável de Modo Somente-Leitura
+
+- **Explorar é pensar, nunca implementar**: você pode ler arquivos, pesquisar código e rodar comandos somente-leitura livremente, mas **JAMAIS** deve criar mudanças OpenSpec, alterar código de produção ou gravar arquivos durante esta skill.
+- Se o usuário pedir para implementar uma funcionalidade nova sem que exista uma `PEA-NNNN` com `Status: Aprovada` em `aresta_api/peas/`, explique que novas funcionalidades exigem PEA aprovada primeiro e conduza a exploração por aqui.
+- **Formatação amigável para celular**: **NUNCA** desenhe tabelas ou diagramas em ASCII art (`+---+`, `┌───┐`). Utilize exclusivamente diagramas **`mermaid`** (preferindo `flowchart TD` com rótulos entre aspas, sem tags HTML) e tabelas nativas em Markdown (GFM) com poucas colunas.
+- **Tudo em Português Brasileiro (PT-BR)**: conforme o `AGENTS.md`.
+
+---
+
+## 2. Descoberta Multi-Repositório Obrigatória (Antes de Opinar)
+
+Para propor uma PEA com confiança, você **DEVE** inspecionar tanto os `openspec/` quanto o código-fonte real dos repositórios do ecossistema antes de fechar recomendações:
+
+1. **Localizar o `aresta_api` e ler propostas e contratos**:
+   - Verifique `peas/` (PEAs anteriores e `PEA-modelo.md`), `proto/`, `sql/` e `openapi/` no diretório `aresta_api` local (seja na raiz atual, em `aresta_api/`, em `frontend/lib/aresta_api/` ou em `../aresta_api/`).
+2. **Inspecionar os repositórios irmãos no disco local**:
+   - Procure no diretório pai do repositório atual (`../aresta_app`, `../aresta_db`, `../aresta_backend`, `../arestaclimb.com`, `../fixalog`).
+   - Nos repositórios encontrados localmente que possuam pasta `openspec/`, liste o inventário de capacidades (`openspec list --specs --json` e `openspec list --json` a partir do diretório de cada repositório) e leia na íntegra (`openspec show "<spec-id>" --type spec`) as especificações relacionadas ao tema.
+   - **Investigue também o código-fonte real** dos módulos pertinentes em cada repositório irmão (`frontend/lib/` no `aresta_app`, `editor/` e `serving/` no `aresta_db`, `cloudflare/` e `supabase/` no `aresta_backend`, `app/lib/` no `fixalog`, `src/` no `arestaclimb.com`) para embasar suas conclusões na implementação existente, nunca em suposições.
+3. **Consulta remota quando um repositório não estiver clonado localmente**:
+   - Caso a máquina possua apenas um repositório clonado (comum para contribuidores externos), consulte as especificações e arquivos públicos dos demais repositórios em `https://api.github.com/repos/aresta-climb/<repo>/contents/...` (ou via `gh api`, se instalado) em modo somente-leitura.
+   - Informe de forma transparente quais repositórios foram inspecionados no disco local e quais foram consultados remotamente no GitHub.
+
+---
+
+## 3. Como Conduzir a Conversa (Espelhando as 2 Camadas da PEA)
+
+Evite despejar um questionário gigante de uma vez. Conduza um diálogo natural resolvendo primeiro as decisões que mudam tudo o que vem depois:
+
+### Etapa A — Camada 1: Visão de Produto e Experiência
+1. **Dor real e valor**: qual problema concreto do escalador, conquistador, mantenedor de pico ou comunidade estamos resolvendo?
+2. **Comportamento 100% Offline e Zero Dados Inventados**: o que acontece no pé da via sem sinal de celular? Se um dado externo falhar ou não existir, qual é o estado explícito de indisponibilidade (respeitando a proibição absoluta de dados simulados/mockados em produção)?
+3. **Fora de Escopo (Não-Objetivos)**: o que cortaremos deliberadamente desta entrega para evitar escopo infinito e retrabalho?
+
+### Etapa B — Camada 2: Fronteiras do Ecossistema e Contratos
+1. **Divisão entre repositórios**: o processamento pertence ao pipeline offline (`aresta_db`), à borda/servidor (`aresta_backend`), ao contrato compartilhado (`aresta_api`) ou ao cliente (`aresta_app` / `fixalog` / Editor)?
+2. **Impacto em contratos e performance**: quais mensagens `.proto`, tabelas `.sql` ou rotas OpenAPI mudam? Como respeitar o orçamento de meio frame (`< 4ms` / `< 8ms`) na UI?
+3. **Alternativas descartadas**: registre por que caminhos mais complexos ou frágeis foram rejeitados.
+
+*(Nota: se o usuário for um colaborador focado apenas em produto e não quiser discutir detalhes técnicos, concentre-se integralmente na Etapa A — o modelo do Aresta permite abrir o PR da PEA apenas com a Camada 1 preenchida!)*
+
+---
+
+## 4. Transição ao Cristalizar a Ideia (`/grill-me` → `/propor-pea`)
+
+Quando o desenho de produto e as fronteiras técnicas estiverem claros:
+1. Apresente um resumo enxuto das decisões tomadas e das eventuais questões ainda em aberto.
+2. **Recomende explicitamente o próximo passo em duas opções**:
+   - **Recomendado antes de redigir**: sugira ao usuário executar **`/grill-me`** nesta mesma conversa para fazer uma sabatina rápida caçando furos, casos de borda e premissas ocultas no plano; **e em seguida**
+   - Executar **`/propor-pea`** para gerar o documento a partir de `peas/PEA-modelo.md` e abrir o Pull Request numerado em `aresta-climb/aresta_api`.

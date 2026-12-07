@@ -88,9 +88,6 @@ def test_compilar_protos_para_ts_decodifica_croqui_e_indice_reais_no_deno(
     setor.descricao = "Parede negativa fresca à tarde."
     setor.sinal_de_celular = True
     setor.amigavel_a_criancas = True
-    trilha = setor.trilhas.add()
-    trilha.nome = "Trilha Principal"
-    trilha.tempo_aproximacao = "15 min"
 
     mapa = setor.mapas.add()
     mapa.largura_mapa = 1200

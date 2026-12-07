@@ -1,0 +1,42 @@
+# Propostas de Evolução do Aresta (PEAs)
+
+Este diretório concentra as **Propostas de Evolução do Aresta (PEAs)** — o registro público e versionado de decisões de produto, experiência do usuário e arquitetura transversal do ecossistema **Aresta Climb**.
+
+> Guia completo de participação para a comunidade: **[https://arestaclimb.com/contribuir](https://arestaclimb.com/contribuir)**
+
+---
+
+## O que exige uma PEA aprovada?
+
+| Tipo de Mudança | Precisa de PEA aprovada antes? |
+|---|---|
+| Funcionalidade nova, tela nova, fluxo de UX ou regra de domínio nova | **Sim, obrigatória** |
+| Mudança em contratos compartilhados (`proto/`, `sql/`, `openapi/`) | **Sim, obrigatória** |
+| Correção de bug, issue do Sentry, otimização interna ou ajuste de croquis | **Não** (via rápida direta por PR) |
+| Refatoração interna que preserva 100% do comportamento observável | **Não** (via rápida direta por PR; OpenSpec técnico opcional) |
+
+---
+
+## Ciclo de Vida de uma PEA
+
+```mermaid
+flowchart TD
+    D["1. Ideia aberta opcional no GitHub Discussions (aresta-climb)"] --> E["2. Exploração transversal (/explorar-pea) + sabatina (/grill-me)"]
+    E --> P["3. Abertura do Pull Request em aresta_api/peas/ (/propor-pea)"]
+    P --> R{"4. Revisão e Aprovação de Mantenedor"}
+    R -- "Ajustes solicitados" --> P
+    R -- "Merge na main (Status: Aprovada)" --> O["5. OpenSpec local nos repositórios impactados + Código TDD"]
+```
+
+1. **Numeração sem colisão**: toda PEA recebe os 4 dígitos do seu Pull Request em `aresta-climb/aresta_api` (por exemplo, o PR `#42` origina `PEA-0042-meu-titulo.md`). Durante o rascunho local antes da abertura do PR, utilize `PEA-0000-meu-titulo.md`.
+2. **Modelo em duas camadas (`PEA-modelo.md`)**:
+   - **Camada 1 (Produto)**: escrita em linguagem acessível, sem exigir conhecimento do código interno. Contribuidores externos podem submeter um PR preenchendo apenas até a linha de corte (`Fim da Camada 1 (Produto):`), deixando a Camada 2 em aberto para coautoria técnica na revisão.
+   - **Camada 2 (Engenharia)**: obrigatória para que a proposta alcance `Status: Aprovada` e seja integrada à branch `main`.
+
+---
+
+## Índice de PEAs
+
+| PEA | Título | Status |
+|---|---|---|
+| [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) | Aprovada |

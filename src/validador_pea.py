@@ -1,0 +1,186 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+"""
+Biblioteca validadora das Propostas de Evolução do Aresta (PEAs).
+
+Garante que todo documento `PEA-NNNN-<slug>.md` em `aresta_api/peas/` cumpra
+o contrato de metadados de cabeçalho, a separação explícita em duas camadas
+(Visão de Produto e Arquitetura de Engenharia) e o preenchimento das seções
+exigidas conforme o status da proposta.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+PADRAO_NOME_ARQUIVO_PEA = re.compile(r"^PEA-(\d{4})-[a-z0-9-]+\.md$")
+PADRAO_DATA_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PADRAO_STATUS_SUBSTITUIDA = re.compile(r"^Substituída por PEA-\d{4}$")
+PADRAO_COMENTARIO_HTML = re.compile(r"<!--[\s\S]*?-->")
+
+STATUS_FIXOS_PERMITIDOS = frozenset({"Rascunho", "Em Revisão", "Aprovada", "Rejeitada"})
+ARQUIVOS_AUXILIARES_IGNORADOS = frozenset({"README.md", "PEA-modelo.md"})
+MARCADOR_LINHA_DE_CORTE = "Fim da Camada 1 (Produto):"
+PADRAO_DIVISOR_CORTE = re.compile(
+    r"(?:^---\s*\r?\n+)*^>\s*\*\*Fim da Camada 1 \(Produto\):[^\r\n]*",
+    re.MULTILINE,
+)
+
+CAMPOS_METADADOS_OBRIGATORIOS = (
+    "PEA",
+    "Status",
+    "Autor",
+    "Data",
+    "Repositórios Impactados",
+)
+
+SECOES_CAMADA_1 = (
+    "1. Resumo",
+    "2. Problema e Motivação",
+    "3. Experiência do Usuário e Operação Offline",
+    "4. Fora de Escopo",
+)
+
+SECOES_CAMADA_2 = (
+    "5. Impacto em Contratos e Repositórios",
+    "6. Fluxo de Dados e Arquitetura",
+    "7. Alternativas Descartadas e Riscos",
+)
+
+
+class ErroValidacaoPea(ValueError):
+    """Exceção levantada quando um arquivo ou diretório de PEAs viola regras estruturais."""
+
+
+def _extrair_metadados(bloco_superior: str, nome_arquivo: str) -> dict[str, str]:
+    metadados: dict[str, str] = {}
+    for campo in CAMPOS_METADADOS_OBRIGATORIOS:
+        padrao = re.compile(rf"^-\s+\*\*{re.escape(campo)}\*\*:\s*(.+?)\s*$", re.MULTILINE)
+        encontrado = padrao.search(bloco_superior)
+        if encontrado is None:
+            raise ErroValidacaoPea(
+                f"{nome_arquivo}: metadado obrigatório ausente ou vazio ('{campo}')."
+            )
+        metadados[campo] = encontrado.group(1).strip()
+    return metadados
+
+
+def _validar_secoes_obrigatorias(
+    bloco: str,
+    secoes: tuple[str, ...],
+    *,
+    nome_arquivo: str,
+    rotulo_camada: str,
+) -> None:
+    partes = re.split(r"^##\s+(.+?)\s*$", bloco, flags=re.MULTILINE)
+    mapa_secoes: dict[str, str] = {}
+    for indice in range(1, len(partes), 2):
+        titulo = partes[indice].strip()
+        corpo_limpo = PADRAO_COMENTARIO_HTML.sub("", partes[indice + 1]).strip()
+        mapa_secoes[titulo] = corpo_limpo
+
+    for secao in secoes:
+        if secao not in mapa_secoes or not mapa_secoes[secao]:
+            raise ErroValidacaoPea(
+                f"{nome_arquivo}: seção obrigatória da {rotulo_camada} ausente ou vazia "
+                f"('## {secao}')."
+            )
+
+
+def validar_arquivo_pea(caminho: Path) -> None:
+    """
+    Valida o nome do arquivo, os metadados de cabeçalho, a linha de corte explícita
+    e o preenchimento das camadas de um documento PEA.
+    """
+    nome_arquivo = caminho.name
+    correspondencia_nome = PADRAO_NOME_ARQUIVO_PEA.match(nome_arquivo)
+    if correspondencia_nome is None:
+        raise ErroValidacaoPea(
+            f"{nome_arquivo}: nome do arquivo deve seguir 'PEA-NNNN-slug-kebab.md'."
+        )
+
+    codigo_esperado = f"PEA-{correspondencia_nome.group(1)}"
+    conteudo = caminho.read_text(encoding="utf-8")
+
+    correspondencia_corte = PADRAO_DIVISOR_CORTE.search(conteudo)
+    if correspondencia_corte is None:
+        raise ErroValidacaoPea(
+            f"{nome_arquivo}: linha de corte explícita '{MARCADOR_LINHA_DE_CORTE}' ausente."
+        )
+
+    bloco_camada_1 = conteudo[: correspondencia_corte.start()]
+    bloco_camada_2 = conteudo[correspondencia_corte.end() :]
+    metadados = _extrair_metadados(bloco_camada_1, nome_arquivo)
+
+    if metadados["PEA"] != codigo_esperado:
+        raise ErroValidacaoPea(
+            f"{nome_arquivo}: cabeçalho declara '{metadados['PEA']}', mas o arquivo exige "
+            f"'{codigo_esperado}'."
+        )
+
+    status = metadados["Status"]
+    status_valido = (
+        status in STATUS_FIXOS_PERMITIDOS or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None
+    )
+    if not status_valido:
+        raise ErroValidacaoPea(
+            f"{nome_arquivo}: Status inválido '{status}'. Valores aceitos: "
+            f"{sorted(STATUS_FIXOS_PERMITIDOS)} ou 'Substituída por PEA-NNNN'."
+        )
+
+    if PADRAO_DATA_ISO.match(metadados["Data"]) is None:
+        raise ErroValidacaoPea(
+            f"{nome_arquivo}: Data '{metadados['Data']}' deve seguir o formato ISO YYYY-MM-DD."
+        )
+
+    _validar_secoes_obrigatorias(
+        bloco_camada_1,
+        SECOES_CAMADA_1,
+        nome_arquivo=nome_arquivo,
+        rotulo_camada="Camada 1",
+    )
+
+    if status == "Aprovada" or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None:
+        _validar_secoes_obrigatorias(
+            bloco_camada_2,
+            SECOES_CAMADA_2,
+            nome_arquivo=nome_arquivo,
+            rotulo_camada="Camada 2",
+        )
+
+
+def validar_diretorio_peas(diretorio: Path) -> list[Path]:
+    """
+    Valida todos os documentos PEA presentes em `diretorio`, ignorando apenas
+    `README.md` e `PEA-modelo.md`.
+    """
+    if not diretorio.is_dir():
+        raise ErroValidacaoPea(f"Diretório de PEAs não encontrado: {diretorio}")
+
+    arquivos_pea = sorted(
+        p for p in diretorio.glob("*.md") if p.name not in ARQUIVOS_AUXILIARES_IGNORADOS
+    )
+    if not arquivos_pea:
+        raise ErroValidacaoPea(f"Nenhuma PEA encontrada em: {diretorio}")
+
+    for arquivo in arquivos_pea:
+        validar_arquivo_pea(arquivo)
+
+    return arquivos_pea
+
+
+def executar_cli(argv: list[str]) -> int:
+    """Ponto de entrada de linha de comando para validar um diretório de PEAs."""
+    if len(argv) != 1:
+        raise ErroValidacaoPea("Uso esperado: python -m src.validador_pea <diretorio_peas>")
+
+    validados = validar_diretorio_peas(Path(argv[0]))
+    print(f"OK: {len(validados)} documento(s) PEA validado(s) com sucesso.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(executar_cli(sys.argv[1:]))

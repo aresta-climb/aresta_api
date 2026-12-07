@@ -58,5 +58,10 @@ Os arquivos `.proto` definem o contrato canônico de dados entre todos os sistem
 - **Unicidade de Conteúdo Markdown**: Cada mensagem do `croqui.proto` pode possuir no máximo um campo marcado com a opção `[(aresta.conteudo_markdown) = true]`.
 - **Geração Sincronizada de Stubs**: Qualquer alteração nos arquivos `.proto` deve ser acompanhada pela execução de `python build.py` para atualizar os artefatos gerados de forma determinística.
 
+## X. Governança de Propostas de Evolução do Aresta (PEAs)
+Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Evolução do Aresta (`PEA-NNNN`)** previamente discutida e com `Status: Aprovada` em `peas/`:
+- Utilize `/explorar-pea` (seguido de `/grill-me`) para amadurecer a proposta considerando todos os repositórios do ecossistema, e `/propor-pea` para abrir o Pull Request numerado em `peas/`.
+- Alterações na branch `main` ocorrem exclusivamente via Pull Request (sem `git push` direto na `main`). Correções de bugs internos nos geradores/validadores dispensam PEA, devendo declarar isso no template do Pull Request.
+
 ---
 > **Nota para Agentes Autônomos**: Vocês estão estritamente obrigados a considerar este documento como diretriz de mais alta prioridade ao planejar arquitetura, evoluir schemas `.proto`, sugerir refatorações ou implementar novas rotinas.

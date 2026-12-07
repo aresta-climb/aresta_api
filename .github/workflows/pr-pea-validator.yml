@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+name: Validador de PEAs e Contratos (Pull Request)
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validar:
+    name: Validar PEAs, Contratos, Ruff, Mypy e Pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout do Repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar uv e Python 3.13
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "latest"
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Instalar Dependências Python
+        run: uv sync --frozen
+
+      - name: Validar Estrutura de Todas as PEAs
+        run: uv run python -m src.validador_pea peas/
+
+      - name: Validar Correspondência entre Número do PR e Nova PEA
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch origin "$BASE_REF" --depth=1 || true
+          NOVAS_PEAS=$(git diff --name-only --diff-filter=A "origin/$BASE_REF"...HEAD -- 'peas/PEA-*.md' | grep -v 'peas/PEA-modelo.md' || true)
+          if [ -n "$NOVAS_PEAS" ]; then
+            CODIGO_ESPERADO=$(printf "PEA-%04d" "$PR_NUMBER")
+            for ARQUIVO in $NOVAS_PEAS; do
+              NOME=$(basename "$ARQUIVO")
+              if [[ "$NOME" != "${CODIGO_ESPERADO}-"* ]]; then
+                echo "::error::Nova proposta '$NOME' deve usar o número deste Pull Request: '${CODIGO_ESPERADO}-<slug>.md'."
+                exit 1
+              fi
+            done
+          fi
+
+      - name: Lint e Formatação (Ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Checagem Estática de Tipos (Mypy)
+        run: uv run mypy .
+
+      - name: Suíte de Testes e Contratos (Pytest)
+        run: uv run pytest

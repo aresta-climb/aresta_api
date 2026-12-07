@@ -7,6 +7,7 @@ O repositório organiza os contratos em três pilares:
 1. **`proto/` (Protocol Buffers)** – Mensagens binárias (`.binarypb`) para croquis (`croqui.proto`), índice (`indice.proto`), betas (`beta.proto`), metadados experimentais (`croqui_experimental.proto`) e serving (`serving.proto`).
 2. **`sql/` (SQLite / Cloudflare D1)** – Esquemas relacionais canônicos em SQL puro (`catalogo.sql` para o banco local e borda, `catalogo_d1.sql` para a tabela de deltas na borda e `fixalog_d1.sql` para as tabelas de laudos periciais, versões e chaves do Fixalog no D1 compartilhado `aresta-catalogo`).
 3. **`openapi/` (OpenAPI 3.1)** – Especificações formais das APIs HTTP REST do `aresta_backend` (`catalogo.yaml`, `app_links.yaml`, `previa.yaml`, `colaboracao.yaml`, `feedback.yaml` e `fixalog.yaml`), incluindo URLs de servidores (`servers`), rotas (`paths`), parâmetros e schemas de payload (`components/schemas`).
+4. **`peas/` (Propostas de Evolução do Aresta)** – Registro central e modelo em duas camadas (`PEA-modelo.md`) das propostas de produto e arquitetura transversal aprovadas antes da especificação OpenSpec e da codificação nos repositórios do ecossistema, acompanhado das skills compartilhadas em `skills/` (`/explorar-pea` e `/propor-pea`).
 
 ## Estrutura de Diretórios
 - **`src/`** – Bibliotecas modulares e testadas (100% de cobertura comportamental) responsáveis pela validação e geração multi-linguagem:
@@ -36,6 +37,10 @@ uv run pytest
 uv run ruff check .
 uv run mypy .
 ```
+
+## Como Contribuir
+
+Todas as contribuições seguem o fluxo unificado documentado em **[https://arestaclimb.com/contribuir](https://arestaclimb.com/contribuir)** (com commits assinados via DCO `git commit -s` e submissão via Pull Request; novas funcionalidades ou mudanças de contrato exigem uma `PEA-NNNN` aprovada em [`peas/`](peas/README.md)).
 
 ## Licença
 - O código está licenciado sob **Mozilla Public License 2.0 (MPL-2.0)** (arquivo `LICENSE`).
