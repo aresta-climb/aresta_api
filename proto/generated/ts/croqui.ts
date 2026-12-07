@@ -48,6 +48,57 @@ export const Croqui_StatusDesenhoExtraivel_Enum = {
 } as const;
 export type Croqui_StatusDesenhoExtraivel_Enum = number;
 
+export const ModalidadeTrecho_Enum = {
+  INDEFINIDO: 0,
+  ESTRADA_PAVIMENTADA: 1,
+  ESTRADA_TERRA: 2,
+  ESTRADA_4X4: 3,
+  TRILHA_FACIL: 4,
+  TRILHA_INGREME: 5,
+  TREPA_PEDRA_CABO: 6,
+  RAPEL: 7,
+} as const;
+export type ModalidadeTrecho_Enum = number;
+
+export const SentidoTrecho_Enum = {
+  BIDIRECIONAL: 0,
+  APENAS_ORIGEM_DESTINO: 1,
+} as const;
+export type SentidoTrecho_Enum = number;
+
+export const TipoAcessoVeiculo_Enum = {
+  INDEFINIDO: 0,
+  PASSEIO: 1,
+  ALTO: 2,
+  QUATRO_POR_QUATRO: 3,
+} as const;
+export type TipoAcessoVeiculo_Enum = number;
+
+export const TipoMarco_Enum = {
+  INDEFINIDO: 0,
+  ORIENTACAO_BIFURCACAO: 1,
+  ANCORAGEM_RAPEL: 2,
+  TRECHO_TECNICO: 3,
+  PORTEIRA: 4,
+  AGUA: 5,
+  PERIGO: 6,
+  SINAL_CELULAR: 7,
+} as const;
+export type TipoMarco_Enum = number;
+
+export const CategoriaFeicaoOsm_Enum = {
+  INDEFINIDO: 0,
+  HIDROGRAFIA: 1,
+  AGUA: 2,
+  ROCHA_FALECIA: 3,
+  MATA_VEGETACAO: 4,
+  LIMITE_PARQUE: 5,
+  VIA_PAVIMENTADA: 6,
+  VIA_TERRA: 7,
+  CAMINHO_TRILHA: 8,
+} as const;
+export type CategoriaFeicaoOsm_Enum = number;
+
 export const LinhaTrajeto_EstiloTraco = {
   TRACEJADO: 0,
   SOLIDO: 1,
@@ -907,6 +958,7 @@ export interface Pico {
   mapas_gerais?: ArquivoMapas;
   precomputados?: PrecomputadosPico;
   malha_estrada?: ArquivoMalhaEstrada;
+  mapa_navegacao?: ArquivoMapaNavegacao;
 }
 
 export function decodificarPicoLeitor(leitor: LeitorWire): Pico {
@@ -967,6 +1019,9 @@ export function decodificarPicoLeitor(leitor: LeitorWire): Pico {
       case 15:
         msg.malha_estrada = decodificarArquivoMalhaEstradaLeitor(leitor.criarSubleitor());
         break;
+      case 16:
+        msg.mapa_navegacao = decodificarArquivoMapaNavegacaoLeitor(leitor.criarSubleitor());
+        break;
       default:
         leitor.pularCampo(wireType);
         break;
@@ -977,6 +1032,741 @@ export function decodificarPicoLeitor(leitor: LeitorWire): Pico {
 
 export function decodificarPico(bytes: Uint8Array): Pico {
   return decodificarPicoLeitor(new LeitorWire(bytes));
+}
+
+export interface ArquivoMapaNavegacao {
+  caminho?: string;
+  conteudo?: MapaNavegacaoPico;
+}
+
+export function decodificarArquivoMapaNavegacaoLeitor(leitor: LeitorWire): ArquivoMapaNavegacao {
+  const msg: ArquivoMapaNavegacao = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        delete msg.conteudo;
+        msg.caminho = leitor.lerString();
+        break;
+      case 2:
+        delete msg.caminho;
+        msg.conteudo = decodificarMapaNavegacaoPicoLeitor(leitor.criarSubleitor());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarArquivoMapaNavegacao(bytes: Uint8Array): ArquivoMapaNavegacao {
+  return decodificarArquivoMapaNavegacaoLeitor(new LeitorWire(bytes));
+}
+
+export interface MapaNavegacaoPico {
+  trechos: TrechoNavegacao[];
+  estacionamentos: EstacionamentoPico[];
+  destinos: PontoDestinoEscalada[];
+  marcos: MarcoNavegacao[];
+  base_vetorial?: ArquivoBaseVetorial;
+}
+
+export function decodificarMapaNavegacaoPicoLeitor(leitor: LeitorWire): MapaNavegacaoPico {
+  const msg: MapaNavegacaoPico = {
+    trechos: [],
+    estacionamentos: [],
+    destinos: [],
+    marcos: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.trechos.push(decodificarTrechoNavegacaoLeitor(leitor.criarSubleitor()));
+        break;
+      case 2:
+        msg.estacionamentos.push(decodificarEstacionamentoPicoLeitor(leitor.criarSubleitor()));
+        break;
+      case 3:
+        msg.destinos.push(decodificarPontoDestinoEscaladaLeitor(leitor.criarSubleitor()));
+        break;
+      case 4:
+        msg.marcos.push(decodificarMarcoNavegacaoLeitor(leitor.criarSubleitor()));
+        break;
+      case 5:
+        msg.base_vetorial = decodificarArquivoBaseVetorialLeitor(leitor.criarSubleitor());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarMapaNavegacaoPico(bytes: Uint8Array): MapaNavegacaoPico {
+  return decodificarMapaNavegacaoPicoLeitor(new LeitorWire(bytes));
+}
+
+export interface ModalidadeTrecho {
+
+}
+
+export function decodificarModalidadeTrechoLeitor(leitor: LeitorWire): ModalidadeTrecho {
+  const msg: ModalidadeTrecho = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarModalidadeTrecho(bytes: Uint8Array): ModalidadeTrecho {
+  return decodificarModalidadeTrechoLeitor(new LeitorWire(bytes));
+}
+
+export interface SentidoTrecho {
+
+}
+
+export function decodificarSentidoTrechoLeitor(leitor: LeitorWire): SentidoTrecho {
+  const msg: SentidoTrecho = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarSentidoTrecho(bytes: Uint8Array): SentidoTrecho {
+  return decodificarSentidoTrechoLeitor(new LeitorWire(bytes));
+}
+
+export interface PrecomputadosTrecho {
+  extensao_metros: number;
+  subida_ida_metros: number;
+  descida_ida_metros: number;
+  duracao_ida_segundos: number;
+  duracao_volta_segundos: number;
+  cotas_metros: number[];
+}
+
+export function decodificarPrecomputadosTrechoLeitor(leitor: LeitorWire): PrecomputadosTrecho {
+  const msg: PrecomputadosTrecho = {
+    extensao_metros: 0,
+    subida_ida_metros: 0,
+    descida_ida_metros: 0,
+    duracao_ida_segundos: 0,
+    duracao_volta_segundos: 0,
+    cotas_metros: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.extensao_metros = leitor.lerInt32();
+        break;
+      case 2:
+        msg.subida_ida_metros = leitor.lerInt32();
+        break;
+      case 3:
+        msg.descida_ida_metros = leitor.lerInt32();
+        break;
+      case 4:
+        msg.duracao_ida_segundos = leitor.lerInt32();
+        break;
+      case 5:
+        msg.duracao_volta_segundos = leitor.lerInt32();
+        break;
+      case 6:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.cotas_metros.push(sub.lerSint32());
+        } else {
+          msg.cotas_metros.push(leitor.lerSint32());
+        }
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarPrecomputadosTrecho(bytes: Uint8Array): PrecomputadosTrecho {
+  return decodificarPrecomputadosTrechoLeitor(new LeitorWire(bytes));
+}
+
+export interface TrechoNavegacao {
+  nome: string;
+  modalidade: ModalidadeTrecho_Enum;
+  sentido: SentidoTrecho_Enum;
+  pontos: Coordenada[];
+  ocultar_exportacao_osm: boolean;
+  precomputados?: PrecomputadosTrecho;
+}
+
+export function decodificarTrechoNavegacaoLeitor(leitor: LeitorWire): TrechoNavegacao {
+  const msg: TrechoNavegacao = {
+    nome: "",
+    modalidade: 0,
+    sentido: 0,
+    pontos: [],
+    ocultar_exportacao_osm: false,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.nome = leitor.lerString();
+        break;
+      case 2:
+        msg.modalidade = leitor.lerInt32();
+        break;
+      case 3:
+        msg.sentido = leitor.lerInt32();
+        break;
+      case 4:
+        msg.pontos.push(decodificarCoordenadaLeitor(leitor.criarSubleitor()));
+        break;
+      case 5:
+        msg.ocultar_exportacao_osm = leitor.lerBool();
+        break;
+      case 6:
+        msg.precomputados = decodificarPrecomputadosTrechoLeitor(leitor.criarSubleitor());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarTrechoNavegacao(bytes: Uint8Array): TrechoNavegacao {
+  return decodificarTrechoNavegacaoLeitor(new LeitorWire(bytes));
+}
+
+export interface TipoAcessoVeiculo {
+
+}
+
+export function decodificarTipoAcessoVeiculoLeitor(leitor: LeitorWire): TipoAcessoVeiculo {
+  const msg: TipoAcessoVeiculo = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarTipoAcessoVeiculo(bytes: Uint8Array): TipoAcessoVeiculo {
+  return decodificarTipoAcessoVeiculoLeitor(new LeitorWire(bytes));
+}
+
+export interface EstacionamentoPico {
+  nome: string;
+  localizacao?: Coordenada;
+  tipo_veiculo: TipoAcessoVeiculo_Enum;
+  url_google_maps: string;
+  descricao: string;
+}
+
+export function decodificarEstacionamentoPicoLeitor(leitor: LeitorWire): EstacionamentoPico {
+  const msg: EstacionamentoPico = {
+    nome: "",
+    tipo_veiculo: 0,
+    url_google_maps: "",
+    descricao: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.nome = leitor.lerString();
+        break;
+      case 2:
+        msg.localizacao = decodificarCoordenadaLeitor(leitor.criarSubleitor());
+        break;
+      case 3:
+        msg.tipo_veiculo = leitor.lerInt32();
+        break;
+      case 4:
+        msg.url_google_maps = leitor.lerString();
+        break;
+      case 5:
+        msg.descricao = leitor.lerString();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarEstacionamentoPico(bytes: Uint8Array): EstacionamentoPico {
+  return decodificarEstacionamentoPicoLeitor(new LeitorWire(bytes));
+}
+
+export interface PontoDestinoEscalada {
+  alvo_uid: string;
+  localizacao?: Coordenada;
+  poligono_area: Coordenada[];
+  variantes_conflito: VarianteConflitoWaypoint[];
+}
+
+export function decodificarPontoDestinoEscaladaLeitor(leitor: LeitorWire): PontoDestinoEscalada {
+  const msg: PontoDestinoEscalada = {
+    alvo_uid: "",
+    poligono_area: [],
+    variantes_conflito: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.alvo_uid = leitor.lerString();
+        break;
+      case 2:
+        msg.localizacao = decodificarCoordenadaLeitor(leitor.criarSubleitor());
+        break;
+      case 3:
+        msg.poligono_area.push(decodificarCoordenadaLeitor(leitor.criarSubleitor()));
+        break;
+      case 4:
+        msg.variantes_conflito.push(decodificarVarianteConflitoWaypointLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarPontoDestinoEscalada(bytes: Uint8Array): PontoDestinoEscalada {
+  return decodificarPontoDestinoEscaladaLeitor(new LeitorWire(bytes));
+}
+
+export interface TipoMarco {
+
+}
+
+export function decodificarTipoMarcoLeitor(leitor: LeitorWire): TipoMarco {
+  const msg: TipoMarco = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarTipoMarco(bytes: Uint8Array): TipoMarco {
+  return decodificarTipoMarcoLeitor(new LeitorWire(bytes));
+}
+
+export interface VarianteConflitoWaypoint {
+  arquivo_origem: string;
+  titulo: string;
+  descricao: string;
+  localizacao_original?: Coordenada;
+}
+
+export function decodificarVarianteConflitoWaypointLeitor(leitor: LeitorWire): VarianteConflitoWaypoint {
+  const msg: VarianteConflitoWaypoint = {
+    arquivo_origem: "",
+    titulo: "",
+    descricao: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.arquivo_origem = leitor.lerString();
+        break;
+      case 2:
+        msg.titulo = leitor.lerString();
+        break;
+      case 3:
+        msg.descricao = leitor.lerString();
+        break;
+      case 4:
+        msg.localizacao_original = decodificarCoordenadaLeitor(leitor.criarSubleitor());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarVarianteConflitoWaypoint(bytes: Uint8Array): VarianteConflitoWaypoint {
+  return decodificarVarianteConflitoWaypointLeitor(new LeitorWire(bytes));
+}
+
+export interface MarcoNavegacao {
+  localizacao?: Coordenada;
+  tipo: TipoMarco_Enum;
+  titulo: string;
+  descricao: string;
+  caminho_foto: string;
+  variantes_conflito: VarianteConflitoWaypoint[];
+}
+
+export function decodificarMarcoNavegacaoLeitor(leitor: LeitorWire): MarcoNavegacao {
+  const msg: MarcoNavegacao = {
+    tipo: 0,
+    titulo: "",
+    descricao: "",
+    caminho_foto: "",
+    variantes_conflito: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.localizacao = decodificarCoordenadaLeitor(leitor.criarSubleitor());
+        break;
+      case 2:
+        msg.tipo = leitor.lerInt32();
+        break;
+      case 3:
+        msg.titulo = leitor.lerString();
+        break;
+      case 4:
+        msg.descricao = leitor.lerString();
+        break;
+      case 5:
+        msg.caminho_foto = leitor.lerString();
+        break;
+      case 6:
+        msg.variantes_conflito.push(decodificarVarianteConflitoWaypointLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarMarcoNavegacao(bytes: Uint8Array): MarcoNavegacao {
+  return decodificarMarcoNavegacaoLeitor(new LeitorWire(bytes));
+}
+
+export interface ArquivoBaseVetorial {
+  caminho?: string;
+  conteudo?: BaseContextoVetorial;
+}
+
+export function decodificarArquivoBaseVetorialLeitor(leitor: LeitorWire): ArquivoBaseVetorial {
+  const msg: ArquivoBaseVetorial = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        delete msg.conteudo;
+        msg.caminho = leitor.lerString();
+        break;
+      case 2:
+        delete msg.caminho;
+        msg.conteudo = decodificarBaseContextoVetorialLeitor(leitor.criarSubleitor());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarArquivoBaseVetorial(bytes: Uint8Array): ArquivoBaseVetorial {
+  return decodificarArquivoBaseVetorialLeitor(new LeitorWire(bytes));
+}
+
+export interface CaixaGeografica {
+  min_latitude_e7: number;
+  min_longitude_e7: number;
+  max_latitude_e7: number;
+  max_longitude_e7: number;
+}
+
+export function decodificarCaixaGeograficaLeitor(leitor: LeitorWire): CaixaGeografica {
+  const msg: CaixaGeografica = {
+    min_latitude_e7: 0,
+    min_longitude_e7: 0,
+    max_latitude_e7: 0,
+    max_longitude_e7: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.min_latitude_e7 = leitor.lerSint32();
+        break;
+      case 2:
+        msg.min_longitude_e7 = leitor.lerSint32();
+        break;
+      case 3:
+        msg.max_latitude_e7 = leitor.lerSint32();
+        break;
+      case 4:
+        msg.max_longitude_e7 = leitor.lerSint32();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarCaixaGeografica(bytes: Uint8Array): CaixaGeografica {
+  return decodificarCaixaGeograficaLeitor(new LeitorWire(bytes));
+}
+
+export interface CategoriaFeicaoOsm {
+
+}
+
+export function decodificarCategoriaFeicaoOsmLeitor(leitor: LeitorWire): CategoriaFeicaoOsm {
+  const msg: CategoriaFeicaoOsm = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarCategoriaFeicaoOsm(bytes: Uint8Array): CategoriaFeicaoOsm {
+  return decodificarCategoriaFeicaoOsmLeitor(new LeitorWire(bytes));
+}
+
+export interface FeicaoLinearCompacta {
+  categoria: CategoriaFeicaoOsm_Enum;
+  nome: string;
+  lat_inicial_e7: number;
+  lon_inicial_e7: number;
+  deltas_lat_lon_e7: number[];
+}
+
+export function decodificarFeicaoLinearCompactaLeitor(leitor: LeitorWire): FeicaoLinearCompacta {
+  const msg: FeicaoLinearCompacta = {
+    categoria: 0,
+    nome: "",
+    lat_inicial_e7: 0,
+    lon_inicial_e7: 0,
+    deltas_lat_lon_e7: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.categoria = leitor.lerInt32();
+        break;
+      case 2:
+        msg.nome = leitor.lerString();
+        break;
+      case 3:
+        msg.lat_inicial_e7 = leitor.lerSint32();
+        break;
+      case 4:
+        msg.lon_inicial_e7 = leitor.lerSint32();
+        break;
+      case 5:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.deltas_lat_lon_e7.push(sub.lerSint32());
+        } else {
+          msg.deltas_lat_lon_e7.push(leitor.lerSint32());
+        }
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarFeicaoLinearCompacta(bytes: Uint8Array): FeicaoLinearCompacta {
+  return decodificarFeicaoLinearCompactaLeitor(new LeitorWire(bytes));
+}
+
+export interface PoligonoCompacto {
+  categoria: CategoriaFeicaoOsm_Enum;
+  nome: string;
+  lat_inicial_e7: number;
+  lon_inicial_e7: number;
+  deltas_lat_lon_e7: number[];
+}
+
+export function decodificarPoligonoCompactoLeitor(leitor: LeitorWire): PoligonoCompacto {
+  const msg: PoligonoCompacto = {
+    categoria: 0,
+    nome: "",
+    lat_inicial_e7: 0,
+    lon_inicial_e7: 0,
+    deltas_lat_lon_e7: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.categoria = leitor.lerInt32();
+        break;
+      case 2:
+        msg.nome = leitor.lerString();
+        break;
+      case 3:
+        msg.lat_inicial_e7 = leitor.lerSint32();
+        break;
+      case 4:
+        msg.lon_inicial_e7 = leitor.lerSint32();
+        break;
+      case 5:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.deltas_lat_lon_e7.push(sub.lerSint32());
+        } else {
+          msg.deltas_lat_lon_e7.push(leitor.lerSint32());
+        }
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarPoligonoCompacto(bytes: Uint8Array): PoligonoCompacto {
+  return decodificarPoligonoCompactoLeitor(new LeitorWire(bytes));
+}
+
+export interface CurvaNivelCompacta {
+  cota_metros: number;
+  mestra: boolean;
+  lat_inicial_e7: number;
+  lon_inicial_e7: number;
+  deltas_lat_lon_e7: number[];
+}
+
+export function decodificarCurvaNivelCompactaLeitor(leitor: LeitorWire): CurvaNivelCompacta {
+  const msg: CurvaNivelCompacta = {
+    cota_metros: 0,
+    mestra: false,
+    lat_inicial_e7: 0,
+    lon_inicial_e7: 0,
+    deltas_lat_lon_e7: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.cota_metros = leitor.lerSint32();
+        break;
+      case 2:
+        msg.mestra = leitor.lerBool();
+        break;
+      case 3:
+        msg.lat_inicial_e7 = leitor.lerSint32();
+        break;
+      case 4:
+        msg.lon_inicial_e7 = leitor.lerSint32();
+        break;
+      case 5:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.deltas_lat_lon_e7.push(sub.lerSint32());
+        } else {
+          msg.deltas_lat_lon_e7.push(leitor.lerSint32());
+        }
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarCurvaNivelCompacta(bytes: Uint8Array): CurvaNivelCompacta {
+  return decodificarCurvaNivelCompactaLeitor(new LeitorWire(bytes));
+}
+
+export interface BaseContextoVetorial {
+  envelope?: CaixaGeografica;
+  versao: number;
+  feicoes_lineares: FeicaoLinearCompacta[];
+  poligonos: PoligonoCompacto[];
+  curvas_nivel: CurvaNivelCompacta[];
+}
+
+export function decodificarBaseContextoVetorialLeitor(leitor: LeitorWire): BaseContextoVetorial {
+  const msg: BaseContextoVetorial = {
+    versao: 0,
+    feicoes_lineares: [],
+    poligonos: [],
+    curvas_nivel: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.envelope = decodificarCaixaGeograficaLeitor(leitor.criarSubleitor());
+        break;
+      case 2:
+        msg.versao = leitor.lerInt32();
+        break;
+      case 3:
+        msg.feicoes_lineares.push(decodificarFeicaoLinearCompactaLeitor(leitor.criarSubleitor()));
+        break;
+      case 4:
+        msg.poligonos.push(decodificarPoligonoCompactoLeitor(leitor.criarSubleitor()));
+        break;
+      case 5:
+        msg.curvas_nivel.push(decodificarCurvaNivelCompactaLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarBaseContextoVetorial(bytes: Uint8Array): BaseContextoVetorial {
+  return decodificarBaseContextoVetorialLeitor(new LeitorWire(bytes));
 }
 
 export interface ArquivoMalhaEstrada {
@@ -1190,8 +1980,6 @@ export interface Grupo {
   nome: string;
   caminho_imagem_capa: string;
   descricao: string;
-  localizacao_estacionamento?: Coordenada;
-  localizacao_escalada?: Coordenada;
   mapas: Mapa[];
   setores: ArquivoSetor[];
   precomputados?: PrecomputadosGrupo;
@@ -1221,12 +2009,6 @@ export function decodificarGrupoLeitor(leitor: LeitorWire): Grupo {
       case 2:
         msg.descricao = leitor.lerString();
         break;
-      case 6:
-        msg.localizacao_estacionamento = decodificarCoordenadaLeitor(leitor.criarSubleitor());
-        break;
-      case 7:
-        msg.localizacao_escalada = decodificarCoordenadaLeitor(leitor.criarSubleitor());
-        break;
       case 3:
         msg.mapas.push(decodificarMapaLeitor(leitor.criarSubleitor()));
         break;
@@ -1253,9 +2035,6 @@ export interface Setor {
   nome: string;
   caminho_imagem_capa: string;
   descricao: string;
-  localizacao_estacionamento?: Coordenada;
-  localizacao_escalada?: Coordenada;
-  trilhas: Trilha[];
   sinal_de_celular: boolean;
   amigavel_a_criancas: boolean;
   amigavel_a_bebes: boolean;
@@ -1270,7 +2049,6 @@ export function decodificarSetorLeitor(leitor: LeitorWire): Setor {
     nome: "",
     caminho_imagem_capa: "",
     descricao: "",
-    trilhas: [],
     sinal_de_celular: false,
     amigavel_a_criancas: false,
     amigavel_a_bebes: false,
@@ -1291,15 +2069,6 @@ export function decodificarSetorLeitor(leitor: LeitorWire): Setor {
         break;
       case 9:
         msg.descricao = leitor.lerString();
-        break;
-      case 2:
-        msg.localizacao_estacionamento = decodificarCoordenadaLeitor(leitor.criarSubleitor());
-        break;
-      case 3:
-        msg.localizacao_escalada = decodificarCoordenadaLeitor(leitor.criarSubleitor());
-        break;
-      case 4:
-        msg.trilhas.push(decodificarTrilhaLeitor(leitor.criarSubleitor()));
         break;
       case 6:
         msg.sinal_de_celular = leitor.lerBool();
@@ -2542,82 +3311,6 @@ export function decodificarPatrocinadorLeitor(leitor: LeitorWire): Patrocinador 
 
 export function decodificarPatrocinador(bytes: Uint8Array): Patrocinador {
   return decodificarPatrocinadorLeitor(new LeitorWire(bytes));
-}
-
-export interface Trilha {
-  nome: string;
-  descricao: string;
-  tempo_aproximacao: string;
-  pontos: PontoDeInteresse[];
-}
-
-export function decodificarTrilhaLeitor(leitor: LeitorWire): Trilha {
-  const msg: Trilha = {
-    nome: "",
-    descricao: "",
-    tempo_aproximacao: "",
-    pontos: [],
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.nome = leitor.lerString();
-        break;
-      case 2:
-        msg.descricao = leitor.lerString();
-        break;
-      case 3:
-        msg.tempo_aproximacao = leitor.lerString();
-        break;
-      case 4:
-        msg.pontos.push(decodificarPontoDeInteresseLeitor(leitor.criarSubleitor()));
-        break;
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarTrilha(bytes: Uint8Array): Trilha {
-  return decodificarTrilhaLeitor(new LeitorWire(bytes));
-}
-
-export interface PontoDeInteresse {
-  nome: string;
-  descricao: string;
-  localizacao?: Coordenada;
-}
-
-export function decodificarPontoDeInteresseLeitor(leitor: LeitorWire): PontoDeInteresse {
-  const msg: PontoDeInteresse = {
-    nome: "",
-    descricao: "",
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.nome = leitor.lerString();
-        break;
-      case 2:
-        msg.descricao = leitor.lerString();
-        break;
-      case 3:
-        msg.localizacao = decodificarCoordenadaLeitor(leitor.criarSubleitor());
-        break;
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarPontoDeInteresse(bytes: Uint8Array): PontoDeInteresse {
-  return decodificarPontoDeInteresseLeitor(new LeitorWire(bytes));
 }
 
 export interface Coordenada {
