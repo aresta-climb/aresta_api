@@ -245,9 +245,7 @@ def _coletar_tipos_arquivo(
     ) -> None:
         nome_ts = "_".join([*caminho_ts, enum_desc.name])
         fqn = f"{caminho_fqn}.{enum_desc.name}"
-        registro_global[fqn] = RegistroTipoProto(
-            modulo_ts=modulo_ts, nome_ts=nome_ts, eh_enum=True
-        )
+        registro_global[fqn] = RegistroTipoProto(modulo_ts=modulo_ts, nome_ts=nome_ts, eh_enum=True)
         enums_coletados.append(EnumAchatado(nome_ts=nome_ts, descritor=enum_desc))
 
     def visitar_mensagem(

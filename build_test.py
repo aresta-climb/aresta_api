@@ -323,4 +323,3 @@ def test_main_orquestra_geradores_e_repassa_flag_forcar(
     mock_protos.assert_called_once_with(["-f"])
     mock_proto_ts.assert_called_once_with(forcar=True)
     mock_sql_openapi.assert_called_once_with(forcar=True)
-

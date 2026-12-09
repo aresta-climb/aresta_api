@@ -1,6 +1,6 @@
 # Princípios de Engenharia Aresta (`aresta_api`)
 
-Para garantir que o nosso código e schemas, sejam eles escritos por humanos ou por agentes autônomos de IA (como Google Antigravity e OPSX), se mantenham coesos, testáveis, sustentáveis e simples, adotamos nove princípios basilares e inegociáveis.
+Para garantir que o nosso código e schemas, sejam eles escritos por humanos ou por agentes autônomos de IA (como Google Antigravity e OPSX), se mantenham coesos, testáveis, sustentáveis e simples, adotamos onze princípios basilares e inegociáveis.
 
 Estes princípios devem guiar toda e qualquer nova implementação, evolução de schema Protobuf, revisão ou refatoração no repositório.
 
@@ -62,6 +62,12 @@ Os arquivos `.proto` definem o contrato canônico de dados entre todos os sistem
 Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Evolução do Aresta (`PEA-NNNN`)** previamente discutida e com `Status: Aprovada` em `peas/`:
 - Utilize `/explorar-pea` (seguido de `/grill-me`) para amadurecer a proposta considerando todos os repositórios do ecossistema, e `/propor-pea` para abrir o Pull Request numerado em `peas/`.
 - Alterações na branch `main` ocorrem exclusivamente via Pull Request (sem `git push` direto na `main`). Correções de bugs internos nos geradores/validadores dispensam PEA, devendo declarar isso no template do Pull Request.
+
+## XI. Fronteiras de Repositório e Contratos Canônicos Obrigatórios em `aresta_api`
+Toda comunicação entre processos ou repositórios do ecossistema Aresta e todo schema compartilhado DEVEM obrigatoriamente ser implementados, validados e documentados neste repositório (`aresta_api`):
+- **Zero Comunicação Entre Processos Sem Contrato**: nenhuma rota HTTP, Edge Function, Cloudflare Worker, WebSocket, payload binário na CDN ou superfície de tabelas/RPCs/Storage/Auth (PostgREST / Supabase Auth) consumida por clientes pode existir sem especificação formal em `proto/`, `sql/` ou `openapi/`.
+- **Consumo Direto dos Artefatos Gerados (Zero Duplicação Manual)**: os repositórios consumidores (`aresta_app`, `aresta_backend`, `aresta_db`, `fixalog`) DEVEM importar diretamente as constantes de servidor/rota, tipos e serializadores compilados em `{proto,sql,openapi}/generated/`, sendo proibido recriar DTOs JSON, decodificadores Protobuf ou URLs de endpoints manualmente.
+- **Confinamento de `.proto`, `.sql` e Infraestrutura de Servidor**: 100% dos arquivos `.proto` vivem em `aresta_api/proto/`; `aresta_api/sql/` concentra os esquemas SQLite/Cloudflare D1 compartilhados entre processos; e diretórios `supabase/` e `cloudflare/`, migrations PostgreSQL/RLS/RPCs e regras `powersync` vivem **exclusivamente** no repositório `aresta_backend`.
 
 ---
 > **Nota para Agentes Autônomos**: Vocês estão estritamente obrigados a considerar este documento como diretriz de mais alta prioridade ao planejar arquitetura, evoluir schemas `.proto`, sugerir refatorações ou implementar novas rotinas.

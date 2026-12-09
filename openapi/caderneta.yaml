@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API de Caderneta Esportiva Privada Aresta
+  version: 1.0.0
+  description: |
+    Contrato PostgREST exclusivo do aplicativo móvel (`aresta_app`) para backup e sincronização
+    privada de ascensões e tentativas (`public.cadenas`) isoladas por Row Level Security (`auth.uid() = user_id`).
+servers:
+  - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
+    description: Servidor canônico Supabase do ecossistema Aresta Climb.
+paths:
+  /rest/v1/cadenas:
+    get:
+      operationId: listar_cadenas
+      summary: Lista todas as cadenas e tentativas registradas pelo titular autenticado.
+      responses:
+        "200":
+          description: Lista ordenada de registros da caderneta do usuário.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaCadenaPostgrest"
+    post:
+      operationId: upsert_cadenas
+      summary: Insere ou atualiza em lote (`on_conflict=id`) registros da caderneta privada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/LinhaCadenaPostgrest"
+      responses:
+        "201":
+          description: Lote sincronizado com sucesso.
+    delete:
+      operationId: excluir_cadena
+      summary: Remove permanentemente um registro específico da caderneta do titular autenticado.
+      responses:
+        "204":
+          description: Registro removido com sucesso.
+        "401":
+          description: Sessão JWT ausente ou expirada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroPostgrestCaderneta"
+components:
+  schemas:
+    ErroPostgrestCaderneta:
+      type: object
+      required:
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type:
+            - string
+            - "null"
+        hint:
+          type:
+            - string
+            - "null"
+    LinhaCadenaPostgrest:
+      type: object
+      description: |
+        Representa uma linha da tabela `public.cadenas`. Todas as chaves (incluindo `grau_sugerido`
+        anulável) são marcadas como `required` para garantir homogeneidade de colunas exigida pelo
+        PostgREST (`PGRST102`) em operações de bulk upsert.
+      required:
+        - id
+        - user_id
+        - escalada_uid
+        - data_ascensao
+        - tipo_ascensao
+        - tipo_escalada
+        - tentativas
+        - grau_sugerido
+        - notas_privadas
+        - criado_em
+      properties:
+        id:
+          type: string
+        user_id:
+          type:
+            - string
+            - "null"
+        escalada_uid:
+          type: string
+        data_ascensao:
+          type: string
+        tipo_ascensao:
+          type: integer
+        tipo_escalada:
+          type: integer
+        tentativas:
+          type: integer
+        grau_sugerido:
+          type:
+            - integer
+            - "null"
+        notas_privadas:
+          type: string
+        criado_em:
+          type: string

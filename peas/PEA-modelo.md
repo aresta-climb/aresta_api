@@ -29,7 +29,8 @@
 ## 5. Impacto em Contratos e Repositórios
 
 <!-- Obrigatório antes de mudar Status para Aprovada.
-     Liste quais schemas (.proto, .sql, OpenAPI) mudam no aresta_api e o papel de cada repositório impactado, sem descer a detalhes internos de classes/testes (que pertencem ao OpenSpec local de cada repositório). -->
+     REGRA INEGOCIÁVEL: toda comunicação entre processos (HTTP, Edge Functions, Workers, PostgREST/RPC/Storage/Auth, WebSockets, binários CDN e SQLite/D1 compartilhados) e todo arquivo `.proto` DEVEM residir em `aresta_api` e ser consumidos pelos stubs gerados (`generated/`). Pastas `supabase/` e `cloudflare/` e migrations PostgreSQL residem exclusivamente em `aresta_backend`. -->
+- **Contratos aresta_api**: <!-- ex.: `openapi/clima.yaml`, `proto/croqui.proto`, ou `Nenhum (sem comunicação nova ou alterada entre processos)` -->
 
 ## 6. Fluxo de Dados e Arquitetura
 

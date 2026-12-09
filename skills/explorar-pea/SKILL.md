@@ -42,8 +42,8 @@ Evite despejar um questionário gigante de uma vez. Conduza um diálogo natural 
 3. **Fora de Escopo (Não-Objetivos)**: o que cortaremos deliberadamente desta entrega para evitar escopo infinito e retrabalho?
 
 ### Etapa B — Camada 2: Fronteiras do Ecossistema e Contratos
-1. **Divisão entre repositórios**: o processamento pertence ao pipeline offline (`aresta_db`), à borda/servidor (`aresta_backend`), ao contrato compartilhado (`aresta_api`) ou ao cliente (`aresta_app` / `fixalog` / Editor)?
-2. **Impacto em contratos e performance**: quais mensagens `.proto`, tabelas `.sql` ou rotas OpenAPI mudam? Como respeitar o orçamento de meio frame (`< 4ms` / `< 8ms`) na UI?
+1. **Divisão estrita entre repositórios**: o processamento pertence ao pipeline offline (`aresta_db`), à borda/servidor (`aresta_backend`), ao contrato compartilhado (`aresta_api`) ou ao cliente (`aresta_app` / `fixalog` / Editor)? **Lembre-se**: diretórios `supabase/` e `cloudflare/`, Edge Functions, Workers, migrations PostgreSQL/RLS/RPCs e regras `powersync` pertencem **exclusivamente** ao `aresta_backend` (proibidos em repositórios clientes).
+2. **Contrato obrigatório em `aresta_api` para toda comunicação entre processos**: toda fronteira entre processos ou repositórios (rotas HTTP, Edge Functions, Workers, tabelas/views/RPCs PostgREST, Supabase Auth/Storage, WebSockets, payloads binários CDN e bancos SQLite/D1 compartilhados), bem como 100% dos arquivos `.proto`, **DEVE** ser registrada em `aresta_api` (`proto/`, `sql/` ou `openapi/`) e consumida via artefatos compilados (`generated/`), sem duplicar DTOs JSON, decodificadores Protobuf ou URLs manualmente. Verifique também como respeitar o orçamento de meio frame (`< 4ms` / `< 8ms`) na UI.
 3. **Alternativas descartadas**: registre por que caminhos mais complexos ou frágeis foram rejeitados.
 
 *(Nota: se o usuário for um colaborador focado apenas em produto e não quiser discutir detalhes técnicos, concentre-se integralmente na Etapa A — o modelo do Aresta permite abrir o PR da PEA apenas com a Camada 1 preenchida!)*

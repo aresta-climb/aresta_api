@@ -621,4 +621,3 @@ def test_remocao_trilha_e_reserva_campos_legados_em_setor_e_grupo() -> None:
         assert nome_removido not in desc_grupo.fields_by_name
     for tag_reservada in (6, 7):
         assert tag_reservada not in desc_grupo.fields_by_number
-

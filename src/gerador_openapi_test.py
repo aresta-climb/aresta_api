@@ -106,6 +106,10 @@ components:
         - lista_prim_anulavel
         - lista_ref_obrig
         - lista_ref_anulavel
+        - matriz_coords_obrig
+        - mapa_ref_obrig
+        - mapa_ref_anulavel
+        - mapa_lista_ref_obrig
         - ref_obrig
       properties:
         texto_obrig:
@@ -173,6 +177,40 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FilhoRef"
+        matriz_coords_obrig:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        matriz_ref_opc:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: "#/components/schemas/FilhoRef"
+        mapa_ref_obrig:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/FilhoRef"
+        mapa_ref_anulavel:
+          type: [object, "null"]
+          additionalProperties:
+            $ref: "#/components/schemas/FilhoRef"
+        mapa_ref_opc:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/FilhoRef"
+        mapa_lista_ref_obrig:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/FilhoRef"
+        mapa_prim_opc:
+          type: object
+          additionalProperties:
+            type: number
         ref_obrig:
           $ref: "#/components/schemas/FilhoRef"
         ref_opc:
@@ -343,6 +381,13 @@ def test_gerar_codigo_python_openapi_emite_todos_os_tipos_e_executa_sem_erros() 
         "    lista_ref_obrig: list[FilhoRef]",
         "    lista_ref_anulavel: list[FilhoRef] | None",
         "    lista_ref_opc: NotRequired[list[FilhoRef]]",
+        "    matriz_coords_obrig: list[list[float]]",
+        "    matriz_ref_opc: NotRequired[list[list[FilhoRef]]]",
+        "    mapa_ref_obrig: dict[str, FilhoRef]",
+        "    mapa_ref_anulavel: dict[str, FilhoRef] | None",
+        "    mapa_ref_opc: NotRequired[dict[str, FilhoRef]]",
+        "    mapa_lista_ref_obrig: dict[str, list[FilhoRef]]",
+        "    mapa_prim_opc: NotRequired[dict[str, float]]",
         "    ref_obrig: FilhoRef",
         "    ref_opc: NotRequired[FilhoRef]",
     ]
@@ -399,6 +444,13 @@ def test_gerar_codigo_ts_openapi_emite_servidor_rotas_e_interfaces_completas() -
             "  lista_ref_obrig: FilhoRef[];",
             "  lista_ref_anulavel: FilhoRef[] | null;",
             "  lista_ref_opc?: FilhoRef[];",
+            "  matriz_coords_obrig: number[][];",
+            "  matriz_ref_opc?: FilhoRef[][];",
+            "  mapa_ref_obrig: Record<string, FilhoRef>;",
+            "  mapa_ref_anulavel: Record<string, FilhoRef> | null;",
+            "  mapa_ref_opc?: Record<string, FilhoRef>;",
+            "  mapa_lista_ref_obrig: Record<string, FilhoRef[]>;",
+            "  mapa_prim_opc?: Record<string, number>;",
             "  ref_obrig: FilhoRef;",
             "  ref_opc?: FilhoRef;",
             "}",
@@ -455,6 +507,13 @@ def test_gerar_codigo_dart_openapi_emite_constantes_campos_e_construtor_corretos
             "    required this.listaRefObrig,",
             "    this.listaRefAnulavel,",
             "    this.listaRefOpc,",
+            "    required this.matrizCoordsObrig,",
+            "    this.matrizRefOpc,",
+            "    required this.mapaRefObrig,",
+            "    this.mapaRefAnulavel,",
+            "    this.mapaRefOpc,",
+            "    required this.mapaListaRefObrig,",
+            "    this.mapaPrimOpc,",
             "    required this.refObrig,",
             "    this.refOpc,",
             "  });",
@@ -496,6 +555,13 @@ def test_gerar_codigo_dart_openapi_emite_from_json_e_to_json_para_todas_combinac
             "      listaRefObrig: (json['lista_ref_obrig'] as List<dynamic>).map((e) => FilhoRef.fromJson(e as Map<String, dynamic>)).toList(),",
             "      listaRefAnulavel: json['lista_ref_anulavel'] != null ? (json['lista_ref_anulavel'] as List<dynamic>).map((e) => FilhoRef.fromJson(e as Map<String, dynamic>)).toList() : null,",
             "      listaRefOpc: json['lista_ref_opc'] != null ? (json['lista_ref_opc'] as List<dynamic>).map((e) => FilhoRef.fromJson(e as Map<String, dynamic>)).toList() : null,",
+            "      matrizCoordsObrig: (json['matriz_coords_obrig'] as List<dynamic>).map((e) => (e as List<dynamic>).map((e1) => (e1 as num).toDouble()).toList()).toList(),",
+            "      matrizRefOpc: json['matriz_ref_opc'] != null ? (json['matriz_ref_opc'] as List<dynamic>).map((e) => (e as List<dynamic>).map((e1) => FilhoRef.fromJson(e1 as Map<String, dynamic>)).toList()).toList() : null,",
+            "      mapaRefObrig: (json['mapa_ref_obrig'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, FilhoRef.fromJson(v as Map<String, dynamic>))),",
+            "      mapaRefAnulavel: json['mapa_ref_anulavel'] != null ? (json['mapa_ref_anulavel'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, FilhoRef.fromJson(v as Map<String, dynamic>))) : null,",
+            "      mapaRefOpc: json['mapa_ref_opc'] != null ? (json['mapa_ref_opc'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, FilhoRef.fromJson(v as Map<String, dynamic>))) : null,",
+            "      mapaListaRefObrig: (json['mapa_lista_ref_obrig'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, (v as List<dynamic>).map((e1) => FilhoRef.fromJson(e1 as Map<String, dynamic>)).toList())),",
+            "      mapaPrimOpc: json['mapa_prim_opc'] != null ? (json['mapa_prim_opc'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, (v as num).toDouble())) : null,",
             "      refObrig: FilhoRef.fromJson(json['ref_obrig'] as Map<String, dynamic>),",
             "      refOpc: json['ref_opc'] != null ? FilhoRef.fromJson(json['ref_opc'] as Map<String, dynamic>) : null,",
             "    );",
@@ -510,31 +576,38 @@ def test_gerar_codigo_dart_openapi_emite_from_json_e_to_json_para_todas_combinac
             "    return <String, dynamic>{",
             "      'texto_obrig': textoObrig,",
             "      'texto_anulavel': textoAnulavel,",
-            "      'texto_opc': textoOpc,",
-            "      'texto_opc_anulavel': textoOpcAnulavel,",
+            "      if (textoOpc != null) 'texto_opc': textoOpc,",
+            "      if (textoOpcAnulavel != null) 'texto_opc_anulavel': textoOpcAnulavel,",
             "      'int_obrig': intObrig,",
             "      'int_anulavel': intAnulavel,",
-            "      'int_opc': intOpc,",
+            "      if (intOpc != null) 'int_opc': intOpc,",
             "      'num_obrig': numObrig,",
             "      'num_anulavel': numAnulavel,",
-            "      'num_opc': numOpc,",
+            "      if (numOpc != null) 'num_opc': numOpc,",
             "      'bool_obrig': boolObrig,",
             "      'bool_anulavel': boolAnulavel,",
-            "      'bool_opc': boolOpc,",
+            "      if (boolOpc != null) 'bool_opc': boolOpc,",
             "      'obj_obrig': objObrig,",
             "      'obj_anulavel': objAnulavel,",
-            "      'obj_opc': objOpc,",
+            "      if (objOpc != null) 'obj_opc': objOpc,",
             "      'enum_obrig': enumObrig,",
             "      'enum_anulavel': enumAnulavel,",
-            "      'enum_opc': enumOpc,",
+            "      if (enumOpc != null) 'enum_opc': enumOpc,",
             "      'lista_prim_obrig': listaPrimObrig,",
             "      'lista_prim_anulavel': listaPrimAnulavel,",
-            "      'lista_prim_opc': listaPrimOpc,",
+            "      if (listaPrimOpc != null) 'lista_prim_opc': listaPrimOpc,",
             "      'lista_ref_obrig': listaRefObrig.map((e) => e.toJson()).toList(),",
             "      'lista_ref_anulavel': listaRefAnulavel?.map((e) => e.toJson()).toList(),",
-            "      'lista_ref_opc': listaRefOpc?.map((e) => e.toJson()).toList(),",
+            "      if (listaRefOpc != null) 'lista_ref_opc': listaRefOpc!.map((e) => e.toJson()).toList(),",
+            "      'matriz_coords_obrig': matrizCoordsObrig,",
+            "      if (matrizRefOpc != null) 'matriz_ref_opc': matrizRefOpc!.map((e) => e.map((e1) => e1.toJson()).toList()).toList(),",
+            "      'mapa_ref_obrig': mapaRefObrig.map((k, v) => MapEntry(k, v.toJson())),",
+            "      'mapa_ref_anulavel': mapaRefAnulavel?.map((k, v) => MapEntry(k, v.toJson())),",
+            "      if (mapaRefOpc != null) 'mapa_ref_opc': mapaRefOpc!.map((k, v) => MapEntry(k, v.toJson())),",
+            "      'mapa_lista_ref_obrig': mapaListaRefObrig.map((k, v) => MapEntry(k, v.map((e1) => e1.toJson()).toList())),",
+            "      if (mapaPrimOpc != null) 'mapa_prim_opc': mapaPrimOpc,",
             "      'ref_obrig': refObrig.toJson(),",
-            "      'ref_opc': refOpc?.toJson(),",
+            "      if (refOpc != null) 'ref_opc': refOpc!.toJson(),",
             "    };",
             "  }",
         ]
@@ -571,6 +644,10 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "previa": "https://previa.arestaclimb.com",
         "colaboracao": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "feedback": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "clima": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "perfil": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "caderneta": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "interacoes_comunidade": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
     }
 
     for nome, url_esperada in servidores_esperados.items():
@@ -622,6 +699,10 @@ const matriz: MatrizTipos = {
   lista_prim_anulavel: null,
   lista_ref_obrig: [filho],
   lista_ref_anulavel: null,
+  matriz_coords_obrig: [[-43.5, -20.1]],
+  mapa_ref_obrig: { p1: filho },
+  mapa_ref_anulavel: null,
+  mapa_lista_ref_obrig: { p1: [filho] },
   ref_obrig: filho,
 };
 
@@ -695,6 +776,13 @@ void main() {
     listaRefObrig: <FilhoRef>[const FilhoRef(codigoId: 'r1')],
     listaRefAnulavel: <FilhoRef>[const FilhoRef(codigoId: 'r2')],
     listaRefOpc: <FilhoRef>[const FilhoRef(codigoId: 'r3')],
+    matrizCoordsObrig: <List<double>>[<double>[-43.5, -20.1]],
+    matrizRefOpc: <List<FilhoRef>>[<FilhoRef>[const FilhoRef(codigoId: 'm1')]],
+    mapaRefObrig: <String, FilhoRef>{'p1': const FilhoRef(codigoId: 'mp1')},
+    mapaRefAnulavel: <String, FilhoRef>{'p2': const FilhoRef(codigoId: 'mp2')},
+    mapaRefOpc: <String, FilhoRef>{'p3': const FilhoRef(codigoId: 'mp3')},
+    mapaListaRefObrig: <String, List<FilhoRef>>{'p1': <FilhoRef>[const FilhoRef(codigoId: 'ml1')]},
+    mapaPrimOpc: <String, double>{'altitude': 1250.5},
     refObrig: const FilhoRef(codigoId: 'principal'),
     refOpc: const FilhoRef(codigoId: 'secundario'),
   );
@@ -706,6 +794,11 @@ void main() {
   if (restaurado.objObrig['k'] != 'v') throw StateError('Falha em objObrig');
   if (restaurado.listaRefObrig.first.codigoId != 'r1') throw StateError('Falha em listaRefObrig');
   if (restaurado.listaRefAnulavel?.first.codigoId != 'r2') throw StateError('Falha em listaRefAnulavel');
+  if (restaurado.matrizCoordsObrig.first.first != -43.5) throw StateError('Falha em matrizCoordsObrig');
+  if (restaurado.matrizRefOpc?.first.first.codigoId != 'm1') throw StateError('Falha em matrizRefOpc');
+  if (restaurado.mapaRefObrig['p1']?.codigoId != 'mp1') throw StateError('Falha em mapaRefObrig');
+  if (restaurado.mapaListaRefObrig['p1']?.first.codigoId != 'ml1') throw StateError('Falha em mapaListaRefObrig');
+  if (restaurado.mapaPrimOpc?['altitude'] != 1250.5) throw StateError('Falha em mapaPrimOpc');
   if (restaurado.refObrig.codigoId != 'principal') throw StateError('Falha em refObrig');
   if (restaurado.refOpc?.codigoId != 'secundario') throw StateError('Falha em refOpc');
 
@@ -719,16 +812,28 @@ void main() {
     enumObrig: 'inativo',
     listaPrimObrig: <String>[],
     listaRefObrig: <FilhoRef>[],
+    matrizCoordsObrig: <List<double>>[],
+    mapaRefObrig: <String, FilhoRef>{},
+    mapaListaRefObrig: <String, List<FilhoRef>>{},
     refObrig: const FilhoRef(codigoId: 'unico'),
   );
 
   final jsonNulos = comNulos.toJson();
+  // Opcionais nulos devem ser omitidos do mapa JSON (preservando DEFAULTs do banco)
+  if (jsonNulos.containsKey('texto_opc') || jsonNulos.containsKey('ref_opc') || jsonNulos.containsKey('mapa_ref_opc')) {
+    throw StateError('Chaves opcionais nulas nao deveriam ser emitidas em toJson');
+  }
+  // Obrigatórios anuláveis devem permanecer explícitos com valor null (ex.: PATCH limpando coluna)
+  if (!jsonNulos.containsKey('texto_anulavel') || jsonNulos['texto_anulavel'] != null) {
+    throw StateError('Chaves obrigatorias anulaveis deveriam permanecer com null explicito');
+  }
   final restauradoNulos = MatrizTipos.fromJson(jsonNulos);
   if (restauradoNulos.textoAnulavel != null) throw StateError('Esperava null em textoAnulavel');
   if (restauradoNulos.numAnulavel != null) throw StateError('Esperava null em numAnulavel');
   if (restauradoNulos.objAnulavel != null) throw StateError('Esperava null em objAnulavel');
   if (restauradoNulos.listaPrimAnulavel != null) throw StateError('Esperava null em listaPrimAnulavel');
   if (restauradoNulos.listaRefAnulavel != null) throw StateError('Esperava null em listaRefAnulavel');
+  if (restauradoNulos.mapaRefAnulavel != null) throw StateError('Esperava null em mapaRefAnulavel');
   if (restauradoNulos.refOpc != null) throw StateError('Esperava null em refOpc');
 }
 """,

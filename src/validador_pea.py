@@ -49,6 +49,10 @@ SECOES_CAMADA_2 = (
     "6. Fluxo de Dados e Arquitetura",
     "7. Alternativas Descartadas e Riscos",
 )
+PADRAO_DECLARACAO_CONTRATOS = re.compile(
+    r"^-\s+\*\*Contratos\s+`?aresta_api`?\*\*:\s*(.+?)\s*$",
+    re.MULTILINE,
+)
 
 
 class ErroValidacaoPea(ValueError):
@@ -74,7 +78,7 @@ def _validar_secoes_obrigatorias(
     *,
     nome_arquivo: str,
     rotulo_camada: str,
-) -> None:
+) -> dict[str, str]:
     partes = re.split(r"^##\s+(.+?)\s*$", bloco, flags=re.MULTILINE)
     mapa_secoes: dict[str, str] = {}
     for indice in range(1, len(partes), 2):
@@ -88,6 +92,7 @@ def _validar_secoes_obrigatorias(
                 f"{nome_arquivo}: seção obrigatória da {rotulo_camada} ausente ou vazia "
                 f"('## {secao}')."
             )
+    return mapa_secoes
 
 
 def validar_arquivo_pea(caminho: Path) -> None:
@@ -144,12 +149,18 @@ def validar_arquivo_pea(caminho: Path) -> None:
     )
 
     if status == "Aprovada" or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None:
-        _validar_secoes_obrigatorias(
+        mapa_camada_2 = _validar_secoes_obrigatorias(
             bloco_camada_2,
             SECOES_CAMADA_2,
             nome_arquivo=nome_arquivo,
             rotulo_camada="Camada 2",
         )
+        secao_contratos = mapa_camada_2["5. Impacto em Contratos e Repositórios"]
+        if PADRAO_DECLARACAO_CONTRATOS.search(secao_contratos) is None:
+            raise ErroValidacaoPea(
+                f"{nome_arquivo}: seção '## 5. Impacto em Contratos e Repositórios' exige "
+                "declaração explícita '- **Contratos aresta_api**: <arquivos ou Nenhum>'."
+            )
 
 
 def validar_diretorio_peas(diretorio: Path) -> list[Path]:

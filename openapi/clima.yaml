@@ -1,0 +1,433 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API de Clima Regional, Incêndios, Altimetria SRTM e Malha Viária Aresta
+  version: 1.0.0
+  description: |
+    Contratos HTTP/PostgREST e Edge Function de sincronização hidrometeorológica, focos orbitais
+    de incêndio florestal, altimetria DEM 30m (NASA SRTM) e malha viária pavimentada (OpenStreetMap)
+    com rotação atômica em dois slots (`atual` e `copia_seguranca`).
+servers:
+  - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
+    description: Servidor canônico Supabase do ecossistema Aresta Climb.
+paths:
+  /rest/v1/estado_clima_picos:
+    get:
+      operationId: consultar_estado_clima_picos
+      summary: Consulta o snapshot de clima regional, tempestades ao vivo, incêndios e saúde das fontes por slot.
+      responses:
+        "200":
+          description: Lista contendo o registro do slot solicitado (`atual` ou `copia_seguranca`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaEstadoClimaPicos"
+  /rest/v1/snapshots_altimetria_picos:
+    get:
+      operationId: consultar_snapshots_altimetria_picos
+      summary: Consulta o snapshot incremental de cotas altimétricas e grades DEM 30m dos picos por slot.
+      responses:
+        "200":
+          description: Lista contendo o registro de altimetria do slot solicitado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaSnapshotAltimetriaPicos"
+  /rest/v1/snapshots_malha_viaria_picos:
+    get:
+      operationId: consultar_snapshots_malha_viaria_picos
+      summary: Consulta o snapshot incremental da malha viária pavimentada regional por slot.
+      responses:
+        "200":
+          description: Lista contendo o registro da malha viária do slot solicitado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaSnapshotMalhaViariaPicos"
+  /rest/v1/rpc/rotacionar_estado_clima_picos:
+    post:
+      operationId: rotacionar_estado_clima_picos
+      summary: Rotaciona atomicamente `atual` para `copia_seguranca` em `estado_clima_picos` (restrito a `service_role`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParametrosRotacionarEstadoClima"
+      responses:
+        "204":
+          description: Rotação concluída com sucesso.
+  /rest/v1/rpc/rotacionar_snapshot_altimetria_picos:
+    post:
+      operationId: rotacionar_snapshot_altimetria_picos
+      summary: Rotaciona atomicamente `atual` para `copia_seguranca` em `snapshots_altimetria_picos` (`service_role`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParametrosRotacionarAltimetria"
+      responses:
+        "204":
+          description: Rotação concluída com sucesso.
+  /rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos:
+    post:
+      operationId: rotacionar_snapshot_malha_viaria_picos
+      summary: Rotaciona atomicamente `atual` para `copia_seguranca` em `snapshots_malha_viaria_picos` (`service_role`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParametrosRotacionarMalhaViaria"
+      responses:
+        "204":
+          description: Rotação concluída com sucesso.
+  /functions/v1/sincronizar-clima-picos:
+    post:
+      operationId: sincronizar_clima_picos
+      summary: Aciona o pipeline servidor-a-servidor de coleta meteorológica, incêndios, altimetria e malha viária.
+      responses:
+        "200":
+          description: Sincronização concluída com relatório de saúde das fontes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSincronizarClimaPicos"
+components:
+  schemas:
+    EstadoFonteJson:
+      type: object
+      required:
+        - status
+        - verificado_em
+        - detalhe
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+            - parcial
+            - falha
+        verificado_em:
+          type: string
+        detalhe:
+          type: string
+    CotaAltimetricaDem:
+      type: object
+      required:
+        - altitude_base_m
+        - altitude_pico_m
+      properties:
+        altitude_ponto_m:
+          type: number
+        altitude_base_m:
+          type: number
+        altitude_pico_m:
+          type: number
+        dimensao_grade:
+          type: integer
+        raio_grade_graus:
+          type: number
+        grade_dem_m:
+          type: array
+          items:
+            type: number
+    EventoChuvaJson:
+      type: object
+      required:
+        - data
+        - mm
+      properties:
+        data:
+          type: string
+        mm:
+          type: number
+        bolha_id:
+          type: string
+    RastroPassadoJson:
+      type: object
+      required:
+        - horas_atras
+        - contorno
+      properties:
+        horas_atras:
+          type: integer
+        contorno:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+    BolhaChuvaJson:
+      type: object
+      required:
+        - id
+        - lat
+        - lon
+        - intensidade_mm_h
+        - vento_rumo_graus
+        - vento_kmh
+        - contorno_externo
+      properties:
+        id:
+          type: string
+        lat:
+          type: number
+        lon:
+          type: number
+        intensidade_mm_h:
+          type: number
+        vento_rumo_graus:
+          type: number
+        vento_kmh:
+          type: number
+        contorno_externo:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        nucleos_intensos:
+          type: array
+          items:
+            type: array
+            items:
+              type: array
+              items:
+                type: number
+        rastros_passados:
+          type: array
+          items:
+            $ref: "#/components/schemas/RastroPassadoJson"
+    BolhaIncendioJson:
+      type: object
+      required:
+        - id
+        - lat
+        - lon
+        - potencia_frp_mw
+        - total_focos
+        - vento_rumo_graus
+        - vento_kmh
+        - fonte_satelite
+        - contorno_externo
+      properties:
+        id:
+          type: string
+        lat:
+          type: number
+        lon:
+          type: number
+        potencia_frp_mw:
+          type: number
+        total_focos:
+          type: integer
+        vento_rumo_graus:
+          type: number
+        vento_kmh:
+          type: number
+        fonte_satelite:
+          type: string
+        contorno_externo:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+        nucleos_intensos:
+          type: array
+          items:
+            type: array
+            items:
+              type: array
+              items:
+                type: number
+    RodoviaMalhaViariaJson:
+      type: object
+      required:
+        - classe
+        - nivel
+        - codigo
+        - poligono
+      properties:
+        classe:
+          type: string
+          enum:
+            - principal
+            - secundaria
+        nivel:
+          type: integer
+        codigo:
+          type: string
+        poligono:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+    LinhaEstadoClimaPicos:
+      type: object
+      required:
+        - gerado_em
+      properties:
+        slot:
+          type: string
+          enum:
+            - atual
+            - copia_seguranca
+        gerado_em:
+          type: string
+        bolhas_chuva:
+          type: array
+          items:
+            $ref: "#/components/schemas/BolhaChuvaJson"
+        bolhas_incendio:
+          type: array
+          items:
+            $ref: "#/components/schemas/BolhaIncendioJson"
+        chuva_por_pico:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/EventoChuvaJson"
+        saude_fontes:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/EstadoFonteJson"
+        atualizado_em:
+          type: string
+    LinhaSnapshotAltimetriaPicos:
+      type: object
+      properties:
+        slot:
+          type: string
+          enum:
+            - atual
+            - copia_seguranca
+        gerado_em:
+          type: string
+        altimetria_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/CotaAltimetricaDem"
+        atualizado_em:
+          type: string
+    LinhaSnapshotMalhaViariaPicos:
+      type: object
+      properties:
+        slot:
+          type: string
+          enum:
+            - atual
+            - copia_seguranca
+        gerado_em:
+          type: string
+        versao_hash:
+          type: string
+        rodovias:
+          type: array
+          items:
+            $ref: "#/components/schemas/RodoviaMalhaViariaJson"
+        atualizado_em:
+          type: string
+    ParametrosRotacionarEstadoClima:
+      type: object
+      required:
+        - p_gerado_em
+        - p_bolhas_chuva
+        - p_chuva_por_pico
+        - p_bolhas_incendio
+        - p_saude_fontes
+      properties:
+        p_gerado_em:
+          type: string
+        p_bolhas_chuva:
+          type: array
+          items:
+            $ref: "#/components/schemas/BolhaChuvaJson"
+        p_chuva_por_pico:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/EventoChuvaJson"
+        p_bolhas_incendio:
+          type: array
+          items:
+            $ref: "#/components/schemas/BolhaIncendioJson"
+        p_saude_fontes:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/EstadoFonteJson"
+    ParametrosRotacionarAltimetria:
+      type: object
+      required:
+        - p_gerado_em
+        - p_altimetria_por_pico
+      properties:
+        p_gerado_em:
+          type: string
+        p_altimetria_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/CotaAltimetricaDem"
+    ParametrosRotacionarMalhaViaria:
+      type: object
+      required:
+        - p_gerado_em
+        - p_versao_hash
+        - p_rodovias
+      properties:
+        p_gerado_em:
+          type: string
+        p_versao_hash:
+          type: string
+        p_rodovias:
+          type: array
+          items:
+            $ref: "#/components/schemas/RodoviaMalhaViariaJson"
+    RespostaSincronizarClimaPicos:
+      type: object
+      required:
+        - sucesso
+      properties:
+        sucesso:
+          type: boolean
+        gerado_em:
+          type: string
+        total_picos:
+          type: integer
+        novos_picos_altimetria:
+          type: integer
+        altimetria_rotacionada:
+          type: boolean
+        malha_viaria_rotacionada:
+          type: boolean
+        bolhas_ativas:
+          type: integer
+        bolhas_incendio_ativas:
+          type: integer
+        picos_com_chuva_recente:
+          type: integer
+        fontes_degradadas:
+          type: array
+          items:
+            type: string
+        saude_fontes:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/EstadoFonteJson"
+        erro:
+          type: string
+        detalhe:
+          type: string
