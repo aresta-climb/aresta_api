@@ -29,6 +29,12 @@ jobs:
       - name: Instalar Dependências Python
         run: uv sync --frozen
 
+      - name: Configurar Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: Configurar Deno
+        uses: denoland/setup-deno@v2
+
       - name: Validar Estrutura de Todas as PEAs
         run: uv run python -m src.validador_pea peas/
 
