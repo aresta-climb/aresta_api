@@ -1,0 +1,148 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API da Fila Comunitária de Interações e Alertas de Segurança Aresta
+  version: 1.0.0
+  description: |
+    Contrato PostgREST da tabela `public.fila_interacoes` — buffer transitório de leitura pública e
+    escrita autenticada para votos democráticos de grau, comentários de beta e alertas rápidos de
+    segurança na via/setor.
+servers:
+  - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
+    description: Servidor canônico Supabase do ecossistema Aresta Climb.
+paths:
+  /rest/v1/fila_interacoes:
+    get:
+      operationId: listar_fila_interacoes
+      summary: Consulta interações pendentes de uma via, conjunto de vias ou autor público.
+      responses:
+        "200":
+          description: Lista cronológica de eventos pendentes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaFilaInteracaoPostgrest"
+    post:
+      operationId: inserir_fila_interacao
+      summary: Insere um novo voto de grau, comentário, alerta de segurança ou confirmação de alerta sob RLS.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinhaFilaInteracaoPostgrest"
+      responses:
+        "201":
+          description: Interação registrada na fila.
+    patch:
+      operationId: atualizar_fila_interacao
+      summary: Atualiza texto de comentário ou categoria/detalhe de alerta pendente do próprio autor.
+      responses:
+        "204":
+          description: Interação atualizada com sucesso.
+    delete:
+      operationId: excluir_fila_interacao
+      summary: Exclui comentário ou alerta de segurança pendente do próprio autor.
+      responses:
+        "204":
+          description: Interação excluída com sucesso.
+components:
+  schemas:
+    LinhaFilaInteracaoPostgrest:
+      type: object
+      required:
+        - autor_id_publico
+        - escalada_uid
+        - tipo
+      properties:
+        id:
+          type: string
+        autor_id_publico:
+          type: string
+        autor_nome_publico:
+          type: string
+        autor_avatar_url:
+          type:
+            - string
+            - "null"
+        escalada_uid:
+          type: string
+        tipo:
+          type: string
+          enum:
+            - VOTO_GRAU
+            - COMENTARIO
+            - ALERTA_SEGURANCA
+            - CONFIRMACAO_ALERTA
+        categoria_alerta:
+          type:
+            - string
+            - "null"
+          enum:
+            - FAUNA
+            - ROCHA_AGARRA_INSTAVEL
+            - PROTECAO_PRECARIA
+            - EXPOSICAO_E4_MAIS
+            - null
+        alerta_alvo_uid:
+          type:
+            - string
+            - "null"
+        alerta_ativo:
+          type:
+            - boolean
+            - "null"
+        grau_sugerido:
+          type:
+            - integer
+            - "null"
+        delta_grau:
+          type:
+            - integer
+            - "null"
+        tipo_ascensao:
+          type:
+            - integer
+            - "null"
+        texto_comentario:
+          type:
+            - string
+            - "null"
+        status:
+          type: string
+          enum:
+            - PENDENTE
+            - PROCESSADO
+        criado_em:
+          type: string
+    AtualizacaoComentarioFilaPostgrest:
+      type: object
+      required:
+        - texto_comentario
+      properties:
+        texto_comentario:
+          type: string
+    AtualizacaoAlertaFilaPostgrest:
+      type: object
+      description: |
+        Payload de `PATCH` para edição de alerta pendente; `texto_comentario` é `required` e anulável
+        para permitir limpar explicitamente o detalhe opcional no banco enviando `null`.
+      required:
+        - categoria_alerta
+        - texto_comentario
+      properties:
+        categoria_alerta:
+          type: string
+          enum:
+            - FAUNA
+            - ROCHA_AGARRA_INSTAVEL
+            - PROTECAO_PRECARIA
+            - EXPOSICAO_E4_MAIS
+        texto_comentario:
+          type:
+            - string
+            - "null"

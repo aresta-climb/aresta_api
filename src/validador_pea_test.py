@@ -35,7 +35,8 @@ def _gerar_pea_camada_1_valida(
     if incluir_camada_2:
         camada_2 = (
             "\n## 5. Impacto em Contratos e Repositórios\n"
-            "Adiciona campo opcional em `croqui.proto` e leitura em `aresta_app`.\n\n"
+            "- **Contratos aresta_api**: `proto/croqui.proto` (campo opcional de conquistador).\n"
+            "- **`aresta_app`**: leitura offline do campo compilado.\n\n"
             "## 6. Fluxo de Dados e Arquitetura\n"
             "Dados compilados no `aresta_db` e lidos offline via `.binarypb`.\n\n"
             "## 7. Alternativas Descartadas e Riscos\n"
@@ -103,6 +104,23 @@ def test_rejeita_proposta_aprovada_sem_camada_2_preenchida(tmp_path: Path) -> No
     )
 
     with pytest.raises(ErroValidacaoPea, match="Camada 2"):
+        validar_arquivo_pea(arquivo)
+
+
+def test_rejeita_proposta_aprovada_sem_declaracao_explicita_de_contratos_aresta_api(
+    tmp_path: Path,
+) -> None:
+    arquivo = tmp_path / "PEA-0042-filtro-conquistador.md"
+    texto_sem_contratos = _gerar_pea_camada_1_valida(
+        status="Aprovada",
+        incluir_camada_2=True,
+    ).replace(
+        "- **Contratos aresta_api**: `proto/croqui.proto` (campo opcional de conquistador).\n",
+        "Adiciona campo opcional sem declarar linha explicita de contratos.\n",
+    )
+    arquivo.write_text(texto_sem_contratos, encoding="utf-8")
+
+    with pytest.raises(ErroValidacaoPea, match="Contratos aresta_api"):
         validar_arquivo_pea(arquivo)
 
 

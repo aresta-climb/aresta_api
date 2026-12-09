@@ -33,6 +33,7 @@ Para qualquer pessoa que deseje contribuir com o ecossistema:
 
 ## 5. Impacto em Contratos e Repositórios
 
+- **Contratos aresta_api**: Nenhum schema `.proto`, `.sql` ou `openapi/*.yaml` alterado (institui governança transversal em `peas/` e `skills/`).
 - **`aresta_api`**: hospeda `peas/`, o validador `src/validador_pea.py`, `.github/CODEOWNERS` e as skills transversais `skills/explorar-pea/SKILL.md` e `skills/propor-pea/SKILL.md`.
 - **`aresta-climb/.github`**: hospeda `CONTRIBUTING.md`, guia de GitHub Rulesets e o workflow reutilizável `.github/workflows/validar-governanca-pea.yml`.
 - **`arestaclimb.com`**: publica `https://arestaclimb.com/contribuir` pré-renderizado via SSG no Vite e indexado no `sitemap.xml`.

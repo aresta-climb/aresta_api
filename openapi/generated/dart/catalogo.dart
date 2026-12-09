@@ -47,9 +47,9 @@ class CatalogoCroqui {
       'nome': nome,
       'cidade': cidade,
       'estado': estado,
-      'latitude_e7': latitudeE7,
-      'longitude_e7': longitudeE7,
-      'url_google_maps': urlGoogleMaps,
+      if (latitudeE7 != null) 'latitude_e7': latitudeE7,
+      if (longitudeE7 != null) 'longitude_e7': longitudeE7,
+      if (urlGoogleMaps != null) 'url_google_maps': urlGoogleMaps,
     };
   }
 }
@@ -160,8 +160,8 @@ class CatalogoDistanciaEstrada {
       'croqui_uid': croquiUid,
       'no_osm_id': noOsmId,
       'distancia_metros': distanciaMetros,
-      'na_borda': naBorda,
-      'duracao_minutos': duracaoMinutos,
+      if (naBorda != null) 'na_borda': naBorda,
+      if (duracaoMinutos != null) 'duracao_minutos': duracaoMinutos,
     };
   }
 }
@@ -192,8 +192,8 @@ class UpsertsSyncCatalogo {
     return <String, dynamic>{
       'croquis': croquis.map((e) => e.toJson()).toList(),
       'entidades': entidades.map((e) => e.toJson()).toList(),
-      'nos_estrada': nosEstrada?.map((e) => e.toJson()).toList(),
-      'distancias_estrada': distanciasEstrada?.map((e) => e.toJson()).toList(),
+      if (nosEstrada != null) 'nos_estrada': nosEstrada!.map((e) => e.toJson()).toList(),
+      if (distanciasEstrada != null) 'distancias_estrada': distanciasEstrada!.map((e) => e.toJson()).toList(),
     };
   }
 }
@@ -224,8 +224,8 @@ class DeletesSyncCatalogo {
     return <String, dynamic>{
       'croquis': croquis,
       'entidades': entidades,
-      'nos_estrada': nosEstrada,
-      'distancias_estrada': distanciasEstrada,
+      if (nosEstrada != null) 'nos_estrada': nosEstrada,
+      if (distanciasEstrada != null) 'distancias_estrada': distanciasEstrada,
     };
   }
 }
@@ -267,13 +267,13 @@ class RespostaSyncCatalogo {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'acao': acao,
-      'versao_atual': versaoAtual,
-      'total_deltas': totalDeltas,
-      'versao_local': versaoLocal,
-      'versao_destino': versaoDestino,
-      'upserts': upserts?.toJson(),
-      'deletes': deletes?.toJson(),
-      'motivo': motivo,
+      if (versaoAtual != null) 'versao_atual': versaoAtual,
+      if (totalDeltas != null) 'total_deltas': totalDeltas,
+      if (versaoLocal != null) 'versao_local': versaoLocal,
+      if (versaoDestino != null) 'versao_destino': versaoDestino,
+      if (upserts != null) 'upserts': upserts!.toJson(),
+      if (deletes != null) 'deletes': deletes!.toJson(),
+      if (motivo != null) 'motivo': motivo,
     };
   }
 }

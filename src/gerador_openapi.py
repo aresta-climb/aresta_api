@@ -6,13 +6,15 @@ Biblioteca geradora de contratos OpenAPI 3.1 multi-linguagem (Python, Dart e Typ
 
 Valida especificações `.yaml` contra o schema oficial da OpenAPI 3.1 usando
 `openapi-spec-validator` e emite constantes de URLs de servidores (`servers`),
-constantes de rotas (`paths`) e tipos estruturais (`components/schemas`).
+constantes de rotas (`paths`) e tipos estruturais (`components/schemas`), incluindo
+suporte recursivo a matrizes aninhadas, mapas tipados (`additionalProperties`) e
+omissão de propriedades opcionais ausentes na serialização JSON em Dart.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +47,17 @@ class RotaOpenApi:
 
 
 @dataclass(frozen=True)
+class TipoValorOpenApi:
+    """Descritor recursivo do tipo de um valor definido em `components/schemas`."""
+
+    categoria: str  # "primitivo", "objeto_livre", "ref", "lista", "mapa"
+    tipo_primitivo: str = "object"
+    ref_schema: str | None = None
+    valores_enum: tuple[str, ...] = ()
+    subtipo: TipoValorOpenApi | None = None
+
+
+@dataclass(frozen=True)
 class PropriedadeOpenApi:
     """Metadados de uma propriedade dentro de um `components/schemas`."""
 
@@ -55,6 +68,9 @@ class PropriedadeOpenApi:
     eh_lista: bool = False
     ref_schema: str | None = None
     valores_enum: tuple[str, ...] = ()
+    tipo: TipoValorOpenApi = field(
+        default_factory=lambda: TipoValorOpenApi(categoria="objeto_livre")
+    )
 
 
 @dataclass(frozen=True)
@@ -95,60 +111,92 @@ def _extrair_nome_ref(ref_str: str) -> str:
     return ref_str.rsplit("/", 1)[-1]
 
 
-def _extrair_propriedade(
-    nome_prop: str,
-    definicao: dict[str, Any],
-    obrigatorias: set[str],
-) -> PropriedadeOpenApi:
-    obrigatoria = nome_prop in obrigatorias
-
+def _extrair_tipo_valor(definicao: dict[str, Any]) -> tuple[TipoValorOpenApi, bool]:
+    """Extrai recursivamente o `TipoValorOpenApi` e a flag `anulavel` de um nó de schema."""
     if "$ref" in definicao:
-        return PropriedadeOpenApi(
-            nome=nome_prop,
-            tipo_base="object",
-            obrigatoria=obrigatoria,
-            anulavel=False,
-            eh_lista=False,
-            ref_schema=_extrair_nome_ref(str(definicao["$ref"])),
+        return (
+            TipoValorOpenApi(
+                categoria="ref",
+                ref_schema=_extrair_nome_ref(str(definicao["$ref"])),
+            ),
+            False,
         )
 
     tipo_bruto = definicao.get("type", "object")
     if isinstance(tipo_bruto, list):
         anulavel = "null" in tipo_bruto
         tipos_nao_nulos = [str(t) for t in tipo_bruto if t != "null"]
-        tipo_base = tipos_nao_nulos[0]
+        tipo_principal = tipos_nao_nulos[0]
     else:
         anulavel = False
-        tipo_base = str(tipo_bruto)
+        tipo_principal = str(tipo_bruto)
 
-    if tipo_base == "array":
-        itens_def = definicao.get("items", {})
-        if "$ref" in itens_def:
-            return PropriedadeOpenApi(
-                nome=nome_prop,
-                tipo_base="object",
-                obrigatoria=obrigatoria,
-                anulavel=anulavel,
-                eh_lista=True,
-                ref_schema=_extrair_nome_ref(str(itens_def["$ref"])),
-            )
-        tipo_item = str(itens_def.get("type", "string"))
+    if tipo_principal == "array":
+        itens_def = definicao.get("items", {"type": "string"})
+        subtipo, _ = _extrair_tipo_valor(itens_def)
+        return TipoValorOpenApi(categoria="lista", subtipo=subtipo), anulavel
+
+    if tipo_principal == "object":
+        adicionais = definicao.get("additionalProperties")
+        if isinstance(adicionais, dict) and ("$ref" in adicionais or "type" in adicionais):
+            subtipo, _ = _extrair_tipo_valor(adicionais)
+            return TipoValorOpenApi(categoria="mapa", subtipo=subtipo), anulavel
+        return TipoValorOpenApi(categoria="objeto_livre"), anulavel
+
+    valores_enum = tuple(str(v) for v in definicao.get("enum", []) if v is not None)
+    return (
+        TipoValorOpenApi(
+            categoria="primitivo",
+            tipo_primitivo=tipo_principal,
+            valores_enum=valores_enum,
+        ),
+        anulavel,
+    )
+
+
+def _extrair_propriedade(
+    nome_prop: str,
+    definicao: dict[str, Any],
+    obrigatorias: set[str],
+) -> PropriedadeOpenApi:
+    obrigatoria = nome_prop in obrigatorias
+    tipo_valor, anulavel = _extrair_tipo_valor(definicao)
+
+    if tipo_valor.categoria == "ref":
         return PropriedadeOpenApi(
             nome=nome_prop,
-            tipo_base=tipo_item,
+            tipo_base="object",
+            obrigatoria=obrigatoria,
+            anulavel=False,
+            eh_lista=False,
+            ref_schema=tipo_valor.ref_schema,
+            tipo=tipo_valor,
+        )
+
+    if tipo_valor.categoria == "lista":
+        assert tipo_valor.subtipo is not None
+        sub = tipo_valor.subtipo
+        ref_item = sub.ref_schema if sub.categoria == "ref" else None
+        base_item = sub.tipo_primitivo if sub.categoria == "primitivo" else "object"
+        return PropriedadeOpenApi(
+            nome=nome_prop,
+            tipo_base=base_item,
             obrigatoria=obrigatoria,
             anulavel=anulavel,
             eh_lista=True,
+            ref_schema=ref_item,
+            tipo=tipo_valor,
         )
 
-    valores_enum = tuple(str(v) for v in definicao.get("enum", []) if v is not None)
+    tipo_base = tipo_valor.tipo_primitivo if tipo_valor.categoria == "primitivo" else "object"
     return PropriedadeOpenApi(
         nome=nome_prop,
         tipo_base=tipo_base,
         obrigatoria=obrigatoria,
         anulavel=anulavel,
         eh_lista=False,
-        valores_enum=valores_enum,
+        valores_enum=tipo_valor.valores_enum,
+        tipo=tipo_valor,
     )
 
 
@@ -222,20 +270,44 @@ def inspecionar_especificacao_openapi(
     )
 
 
-def _tipo_python_propriedade(prop: PropriedadeOpenApi) -> str:
-    if prop.eh_lista:
-        item_py = (
-            prop.ref_schema if prop.ref_schema else TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][0]
-        )
-        base_py = f"list[{item_py}]"
-    elif prop.ref_schema:
-        base_py = prop.ref_schema
-    elif prop.valores_enum:
-        literais = ", ".join(f'"{v}"' for v in prop.valores_enum)
-        base_py = f"Literal[{literais}]"
-    else:
-        base_py = TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][0]
+def _contem_objeto_livre(tipo: TipoValorOpenApi) -> bool:
+    if tipo.categoria == "objeto_livre":
+        return True
+    return tipo.subtipo is not None and _contem_objeto_livre(tipo.subtipo)
 
+
+def _contem_enum(tipo: TipoValorOpenApi) -> bool:
+    if bool(tipo.valores_enum):
+        return True
+    return tipo.subtipo is not None and _contem_enum(tipo.subtipo)
+
+
+def _contem_ref(tipo: TipoValorOpenApi) -> bool:
+    if tipo.categoria == "ref":
+        return True
+    return tipo.subtipo is not None and _contem_ref(tipo.subtipo)
+
+
+def _renderizar_tipo_python(tipo: TipoValorOpenApi) -> str:
+    if tipo.categoria == "lista":
+        assert tipo.subtipo is not None
+        return f"list[{_renderizar_tipo_python(tipo.subtipo)}]"
+    if tipo.categoria == "mapa":
+        assert tipo.subtipo is not None
+        return f"dict[str, {_renderizar_tipo_python(tipo.subtipo)}]"
+    if tipo.categoria == "ref":
+        assert tipo.ref_schema is not None
+        return tipo.ref_schema
+    if tipo.categoria == "objeto_livre":
+        return TIPOS_PRIMITIVOS_OPENAPI["object"][0]
+    if tipo.valores_enum:
+        literais = ", ".join(f'"{v}"' for v in tipo.valores_enum)
+        return f"Literal[{literais}]"
+    return TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][0]
+
+
+def _tipo_python_propriedade(prop: PropriedadeOpenApi) -> str:
+    base_py = _renderizar_tipo_python(prop.tipo)
     com_nulo = f"{base_py} | None" if prop.anulavel else base_py
     if not prop.obrigatoria:
         return f"NotRequired[{com_nulo}]"
@@ -245,13 +317,9 @@ def _tipo_python_propriedade(prop: PropriedadeOpenApi) -> str:
 def gerar_codigo_python_openapi(spec: EspecificacaoOpenApi) -> str:
     """Emite o módulo Python (`.py`) com constantes de URL/rotas e `TypedDict` para schemas."""
     simbolos_typing: list[str] = []
-    if any(
-        not p.eh_lista and not p.ref_schema and p.tipo_base == "object"
-        for s in spec.schemas
-        for p in s.propriedades
-    ):
+    if any(_contem_objeto_livre(p.tipo) for s in spec.schemas for p in s.propriedades):
         simbolos_typing.append("Any")
-    if any(bool(p.valores_enum) for s in spec.schemas for p in s.propriedades):
+    if any(_contem_enum(p.tipo) for s in spec.schemas for p in s.propriedades):
         simbolos_typing.append("Literal")
     if any(not p.obrigatoria for s in spec.schemas for p in s.propriedades):
         simbolos_typing.append("NotRequired")
@@ -289,63 +357,109 @@ def gerar_codigo_python_openapi(spec: EspecificacaoOpenApi) -> str:
     return "\n".join(linhas)
 
 
-def _tipo_dart_base(prop: PropriedadeOpenApi) -> str:
-    if prop.eh_lista:
-        item_dart = (
-            prop.ref_schema if prop.ref_schema else TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][1]
+def _renderizar_tipo_dart(tipo: TipoValorOpenApi) -> str:
+    if tipo.categoria == "lista":
+        assert tipo.subtipo is not None
+        return f"List<{_renderizar_tipo_dart(tipo.subtipo)}>"
+    if tipo.categoria == "mapa":
+        assert tipo.subtipo is not None
+        return f"Map<String, {_renderizar_tipo_dart(tipo.subtipo)}>"
+    if tipo.categoria == "ref":
+        assert tipo.ref_schema is not None
+        return tipo.ref_schema
+    if tipo.categoria == "objeto_livre":
+        return TIPOS_PRIMITIVOS_OPENAPI["object"][1]
+    return TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][1]
+
+
+def _expressao_valor_leitura_dart(tipo: TipoValorOpenApi, expr: str, nivel: int = 0) -> str:
+    """Gera a expressão Dart que converte um valor dinâmico não nulo `expr` para `tipo`."""
+    if tipo.categoria == "lista":
+        assert tipo.subtipo is not None
+        var_item = "e" if nivel == 0 else f"e{nivel}"
+        conv_item = _expressao_valor_leitura_dart(tipo.subtipo, var_item, nivel + 1)
+        return f"({expr} as List<dynamic>).map(({var_item}) => {conv_item}).toList()"
+
+    if tipo.categoria == "mapa":
+        assert tipo.subtipo is not None
+        var_k = "k" if nivel == 0 else f"k{nivel}"
+        var_v = "v" if nivel == 0 else f"v{nivel}"
+        conv_v = _expressao_valor_leitura_dart(tipo.subtipo, var_v, nivel + 1)
+        return (
+            f"({expr} as Map<dynamic, dynamic>)"
+            f".map(({var_k}, {var_v}) => MapEntry({var_k} as String, {conv_v}))"
         )
-        return f"List<{item_dart}>"
-    if prop.ref_schema:
-        return prop.ref_schema
-    return TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][1]
+
+    if tipo.categoria == "ref":
+        assert tipo.ref_schema is not None
+        return f"{tipo.ref_schema}.fromJson({expr} as Map<String, dynamic>)"
+
+    if tipo.categoria == "objeto_livre":
+        return f"Map<String, dynamic>.from({expr} as Map)"
+
+    tipo_dart = TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][1]
+    if tipo_dart == "double":
+        return f"({expr} as num).toDouble()"
+    return f"{expr} as {tipo_dart}"
 
 
 def _expressao_leitura_dart_openapi(prop: PropriedadeOpenApi) -> str:
     chave = f"json['{prop.nome}']"
     eh_nulo = prop.anulavel or not prop.obrigatoria
 
-    if prop.eh_lista:
-        if prop.ref_schema:
-            conversao = (
-                f"({chave} as List<dynamic>)"
-                f".map((e) => {prop.ref_schema}.fromJson(e as Map<String, dynamic>)).toList()"
-            )
-        else:
-            tipo_item = TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][1]
-            conversao = f"({chave} as List<dynamic>).map((e) => e as {tipo_item}).toList()"
-        if eh_nulo:
-            return f"{chave} != null ? {conversao} : null"
-        return conversao
+    if prop.tipo.categoria == "primitivo":
+        tipo_dart = TIPOS_PRIMITIVOS_OPENAPI[prop.tipo.tipo_primitivo][1]
+        if tipo_dart == "double":
+            return f"({chave} as num?)?.toDouble()" if eh_nulo else f"({chave} as num).toDouble()"
+        sufixo = "?" if eh_nulo else ""
+        return f"{chave} as {tipo_dart}{sufixo}"
 
-    if prop.ref_schema:
-        conversao_ref = f"{prop.ref_schema}.fromJson({chave} as Map<String, dynamic>)"
-        if eh_nulo:
-            return f"{chave} != null ? {conversao_ref} : null"
-        return conversao_ref
-
-    tipo_dart = TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][1]
-    if tipo_dart == "double":
-        if eh_nulo:
-            return f"({chave} as num?)?.toDouble()"
-        return f"({chave} as num).toDouble()"
-    if tipo_dart == "Map<String, dynamic>":
-        if eh_nulo:
-            return f"{chave} != null ? Map<String, dynamic>.from({chave} as Map) : null"
-        return f"Map<String, dynamic>.from({chave} as Map)"
-
-    sufixo = "?" if eh_nulo else ""
-    return f"{chave} as {tipo_dart}{sufixo}"
+    conversao = _expressao_valor_leitura_dart(prop.tipo, chave, nivel=0)
+    if eh_nulo:
+        return f"{chave} != null ? {conversao} : null"
+    return conversao
 
 
-def _expressao_escrita_dart_openapi(prop: PropriedadeOpenApi, nome_campo: str) -> str:
-    eh_nulo = prop.anulavel or not prop.obrigatoria
-    if prop.eh_lista and prop.ref_schema:
-        op = "?." if eh_nulo else "."
-        return f"{nome_campo}{op}map((e) => e.toJson()).toList()"
-    if prop.ref_schema:
-        op = "?." if eh_nulo else "."
-        return f"{nome_campo}{op}toJson()"
-    return nome_campo
+def _expressao_valor_escrita_dart(
+    tipo: TipoValorOpenApi,
+    expr: str,
+    nivel: int = 0,
+    raiz_anulavel: bool = False,
+) -> str:
+    """Converte recursivamente instâncias de DTO (`ref`) em mapas JSON para `toJson()`."""
+    if not _contem_ref(tipo):
+        return expr
+
+    op = "?." if (nivel == 0 and raiz_anulavel) else "."
+
+    if tipo.categoria == "lista":
+        assert tipo.subtipo is not None
+        var_item = "e" if nivel == 0 else f"e{nivel}"
+        conv_item = _expressao_valor_escrita_dart(tipo.subtipo, var_item, nivel + 1)
+        return f"{expr}{op}map(({var_item}) => {conv_item}).toList()"
+
+    if tipo.categoria == "mapa":
+        assert tipo.subtipo is not None
+        var_k = "k" if nivel == 0 else f"k{nivel}"
+        var_v = "v" if nivel == 0 else f"v{nivel}"
+        conv_v = _expressao_valor_escrita_dart(tipo.subtipo, var_v, nivel + 1)
+        return f"{expr}{op}map(({var_k}, {var_v}) => MapEntry({var_k}, {conv_v}))"
+
+    return f"{expr}{op}toJson()"
+
+
+def _linha_escrita_dart_openapi(prop: PropriedadeOpenApi, nome_campo: str) -> str:
+    if not prop.obrigatoria:
+        expr_origem = f"{nome_campo}!" if _contem_ref(prop.tipo) else nome_campo
+        valor_json = _expressao_valor_escrita_dart(prop.tipo, expr_origem)
+        return f"      if ({nome_campo} != null) '{prop.nome}': {valor_json},"
+
+    valor_json = _expressao_valor_escrita_dart(
+        prop.tipo,
+        nome_campo,
+        raiz_anulavel=prop.anulavel,
+    )
+    return f"      '{prop.nome}': {valor_json},"
 
 
 def gerar_codigo_dart_openapi(spec: EspecificacaoOpenApi) -> str:
@@ -370,7 +484,7 @@ def gerar_codigo_dart_openapi(spec: EspecificacaoOpenApi) -> str:
         linhas.append("")
         linhas.append(f"class {schema.nome} {{")
         for prop in schema.propriedades:
-            tipo_dart = _tipo_dart_base(prop)
+            tipo_dart = _renderizar_tipo_dart(prop.tipo)
             eh_nulo = prop.anulavel or not prop.obrigatoria
             sufixo = "?" if eh_nulo else ""
             nome_campo = _para_camel_case(prop.nome)
@@ -399,8 +513,7 @@ def gerar_codigo_dart_openapi(spec: EspecificacaoOpenApi) -> str:
         linhas.append("    return <String, dynamic>{")
         for prop in schema.propriedades:
             nome_campo = _para_camel_case(prop.nome)
-            valor_json = _expressao_escrita_dart_openapi(prop, nome_campo)
-            linhas.append(f"      '{prop.nome}': {valor_json},")
+            linhas.append(_linha_escrita_dart_openapi(prop, nome_campo))
         linhas.append("    };")
         linhas.append("  }")
         linhas.append("}")
@@ -409,19 +522,25 @@ def gerar_codigo_dart_openapi(spec: EspecificacaoOpenApi) -> str:
     return "\n".join(linhas)
 
 
-def _tipo_ts_propriedade(prop: PropriedadeOpenApi) -> str:
-    if prop.eh_lista:
-        item_ts = (
-            prop.ref_schema if prop.ref_schema else TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][2]
-        )
-        base_ts = f"{item_ts}[]"
-    elif prop.ref_schema:
-        base_ts = prop.ref_schema
-    elif prop.valores_enum:
-        base_ts = " | ".join(f'"{v}"' for v in prop.valores_enum)
-    else:
-        base_ts = TIPOS_PRIMITIVOS_OPENAPI[prop.tipo_base][2]
+def _renderizar_tipo_ts(tipo: TipoValorOpenApi) -> str:
+    if tipo.categoria == "lista":
+        assert tipo.subtipo is not None
+        return f"{_renderizar_tipo_ts(tipo.subtipo)}[]"
+    if tipo.categoria == "mapa":
+        assert tipo.subtipo is not None
+        return f"Record<string, {_renderizar_tipo_ts(tipo.subtipo)}>"
+    if tipo.categoria == "ref":
+        assert tipo.ref_schema is not None
+        return tipo.ref_schema
+    if tipo.categoria == "objeto_livre":
+        return TIPOS_PRIMITIVOS_OPENAPI["object"][2]
+    if tipo.valores_enum:
+        return " | ".join(f'"{v}"' for v in tipo.valores_enum)
+    return TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][2]
 
+
+def _tipo_ts_propriedade(prop: PropriedadeOpenApi) -> str:
+    base_ts = _renderizar_tipo_ts(prop.tipo)
     return f"{base_ts} | null" if prop.anulavel else base_ts
 
 

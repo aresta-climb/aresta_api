@@ -83,24 +83,24 @@ class MetadadosFeedbackApp {
     return <String, dynamic>{
       'feedbackId': feedbackId,
       'tipo_feedback': tipoFeedback,
-      'croqui_id': croquiId,
-      'modo_acesso_croqui': modoAcessoCroqui,
-      'appVersion': appVersion,
-      'os': os,
-      'osVersion': osVersion,
-      'deviceModel': deviceModel,
-      'screenSize': screenSize,
-      'deviceOrientation': deviceOrientation,
-      'isDarkMode': isDarkMode,
-      'connectivity': connectivity,
-      'appInstanceId': appInstanceId,
-      'submittedAt': submittedAt,
-      'submittedAtTimestamp': submittedAtTimestamp,
-      'breadcrumbs': breadcrumbs,
-      'navigationTree': navigationTree,
-      'indice_sha256': indiceSha256,
-      'croqui_status': croquiStatus,
-      'thumbnail_status': thumbnailStatus,
+      if (croquiId != null) 'croqui_id': croquiId,
+      if (modoAcessoCroqui != null) 'modo_acesso_croqui': modoAcessoCroqui,
+      if (appVersion != null) 'appVersion': appVersion,
+      if (os != null) 'os': os,
+      if (osVersion != null) 'osVersion': osVersion,
+      if (deviceModel != null) 'deviceModel': deviceModel,
+      if (screenSize != null) 'screenSize': screenSize,
+      if (deviceOrientation != null) 'deviceOrientation': deviceOrientation,
+      if (isDarkMode != null) 'isDarkMode': isDarkMode,
+      if (connectivity != null) 'connectivity': connectivity,
+      if (appInstanceId != null) 'appInstanceId': appInstanceId,
+      if (submittedAt != null) 'submittedAt': submittedAt,
+      if (submittedAtTimestamp != null) 'submittedAtTimestamp': submittedAtTimestamp,
+      if (breadcrumbs != null) 'breadcrumbs': breadcrumbs,
+      if (navigationTree != null) 'navigationTree': navigationTree,
+      if (indiceSha256 != null) 'indice_sha256': indiceSha256,
+      if (croquiStatus != null) 'croqui_status': croquiStatus,
+      if (thumbnailStatus != null) 'thumbnail_status': thumbnailStatus,
     };
   }
 }
@@ -134,9 +134,9 @@ class RequisicaoMultipartFeedbackApp {
     return <String, dynamic>{
       'description': description,
       'metadata': metadata,
-      'screenshot': screenshot,
-      'indice_file': indiceFile,
-      'croqui_file': croquiFile,
+      if (screenshot != null) 'screenshot': screenshot,
+      if (indiceFile != null) 'indice_file': indiceFile,
+      if (croquiFile != null) 'croqui_file': croquiFile,
     };
   }
 }
@@ -164,7 +164,7 @@ class RespostaFeedback {
     return <String, dynamic>{
       'success': success,
       'message': message,
-      'issue_url': issueUrl,
+      if (issueUrl != null) 'issue_url': issueUrl,
     };
   }
 }

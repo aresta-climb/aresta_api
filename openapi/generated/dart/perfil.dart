@@ -1,0 +1,272 @@
+// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+// SPDX-License-Identifier: MPL-2.0
+// ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/gerador_openapi.py — NÃO EDITE MANUALMENTE.
+
+const String urlServidorPadraoPerfil = 'https://yzkhiaoqtxvvcyyuwmqg.supabase.co';
+const String rotaAutorizarOauthAuth = '/auth/v1/authorize';
+const String rotaSolicitarOtpAuth = '/auth/v1/otp';
+const String rotaVerificarOtpAuth = '/auth/v1/verify';
+const String rotaTrocarTokenAuth = '/auth/v1/token';
+const String rotaObterUsuarioAuth = '/auth/v1/user';
+const String rotaAtualizarUsuarioAuth = '/auth/v1/user';
+const String rotaConsultarPerfis = '/rest/v1/perfis';
+const String rotaUpsertPerfil = '/rest/v1/perfis';
+const String rotaEnviarAvatarStorage = '/storage/v1/object/avatars/{caminho}';
+const String rotaObterAvatarPublicoStorage = '/storage/v1/object/public/avatars/{caminho}';
+const String rotaExcluirMinhaConta = '/rest/v1/rpc/excluir_minha_conta';
+
+class RequisicaoOtpEmailAuth {
+  final String email;
+  final bool createUser;
+
+  const RequisicaoOtpEmailAuth({
+    required this.email,
+    required this.createUser,
+  });
+
+  factory RequisicaoOtpEmailAuth.fromJson(Map<String, dynamic> json) {
+    return RequisicaoOtpEmailAuth(
+      email: json['email'] as String,
+      createUser: json['create_user'] as bool,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'email': email,
+      'create_user': createUser,
+    };
+  }
+}
+
+class RequisicaoVerificarOtpEmailAuth {
+  final String type;
+  final String email;
+  final String token;
+
+  const RequisicaoVerificarOtpEmailAuth({
+    required this.type,
+    required this.email,
+    required this.token,
+  });
+
+  factory RequisicaoVerificarOtpEmailAuth.fromJson(Map<String, dynamic> json) {
+    return RequisicaoVerificarOtpEmailAuth(
+      type: json['type'] as String,
+      email: json['email'] as String,
+      token: json['token'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'type': type,
+      'email': email,
+      'token': token,
+    };
+  }
+}
+
+class RequisicaoIdTokenOidcAuth {
+  final String provider;
+  final String idToken;
+  final String? nonce;
+
+  const RequisicaoIdTokenOidcAuth({
+    required this.provider,
+    required this.idToken,
+    this.nonce,
+  });
+
+  factory RequisicaoIdTokenOidcAuth.fromJson(Map<String, dynamic> json) {
+    return RequisicaoIdTokenOidcAuth(
+      provider: json['provider'] as String,
+      idToken: json['id_token'] as String,
+      nonce: json['nonce'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'provider': provider,
+      'id_token': idToken,
+      if (nonce != null) 'nonce': nonce,
+    };
+  }
+}
+
+class RequisicaoRefreshTokenAuth {
+  final String refreshToken;
+
+  const RequisicaoRefreshTokenAuth({
+    required this.refreshToken,
+  });
+
+  factory RequisicaoRefreshTokenAuth.fromJson(Map<String, dynamic> json) {
+    return RequisicaoRefreshTokenAuth(
+      refreshToken: json['refresh_token'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'refresh_token': refreshToken,
+    };
+  }
+}
+
+class MetadadosUsuarioAuth {
+  final String? autorIdPublico;
+  final String? autorNomePublico;
+  final String? nomeCompleto;
+  final String? fullName;
+  final String? name;
+  final String? avatarUrl;
+  final String? fotoUrl;
+  final String? picture;
+
+  const MetadadosUsuarioAuth({
+    this.autorIdPublico,
+    this.autorNomePublico,
+    this.nomeCompleto,
+    this.fullName,
+    this.name,
+    this.avatarUrl,
+    this.fotoUrl,
+    this.picture,
+  });
+
+  factory MetadadosUsuarioAuth.fromJson(Map<String, dynamic> json) {
+    return MetadadosUsuarioAuth(
+      autorIdPublico: json['autor_id_publico'] as String?,
+      autorNomePublico: json['autor_nome_publico'] as String?,
+      nomeCompleto: json['nome_completo'] as String?,
+      fullName: json['full_name'] as String?,
+      name: json['name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      fotoUrl: json['foto_url'] as String?,
+      picture: json['picture'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (autorIdPublico != null) 'autor_id_publico': autorIdPublico,
+      if (autorNomePublico != null) 'autor_nome_publico': autorNomePublico,
+      if (nomeCompleto != null) 'nome_completo': nomeCompleto,
+      if (fullName != null) 'full_name': fullName,
+      if (name != null) 'name': name,
+      if (avatarUrl != null) 'avatar_url': avatarUrl,
+      if (fotoUrl != null) 'foto_url': fotoUrl,
+      if (picture != null) 'picture': picture,
+    };
+  }
+}
+
+class RequisicaoAtualizarUsuarioAuth {
+  final MetadadosUsuarioAuth data;
+
+  const RequisicaoAtualizarUsuarioAuth({
+    required this.data,
+  });
+
+  factory RequisicaoAtualizarUsuarioAuth.fromJson(Map<String, dynamic> json) {
+    return RequisicaoAtualizarUsuarioAuth(
+      data: MetadadosUsuarioAuth.fromJson(json['data'] as Map<String, dynamic>),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'data': data.toJson(),
+    };
+  }
+}
+
+class UsuarioSessaoAuth {
+  final String id;
+  final String? email;
+  final MetadadosUsuarioAuth? userMetadata;
+
+  const UsuarioSessaoAuth({
+    required this.id,
+    this.email,
+    this.userMetadata,
+  });
+
+  factory UsuarioSessaoAuth.fromJson(Map<String, dynamic> json) {
+    return UsuarioSessaoAuth(
+      id: json['id'] as String,
+      email: json['email'] as String?,
+      userMetadata: json['user_metadata'] != null ? MetadadosUsuarioAuth.fromJson(json['user_metadata'] as Map<String, dynamic>) : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      if (email != null) 'email': email,
+      if (userMetadata != null) 'user_metadata': userMetadata!.toJson(),
+    };
+  }
+}
+
+class RespostaSessaoAuth {
+  final String? accessToken;
+  final String? refreshToken;
+  final UsuarioSessaoAuth? user;
+
+  const RespostaSessaoAuth({
+    this.accessToken,
+    this.refreshToken,
+    this.user,
+  });
+
+  factory RespostaSessaoAuth.fromJson(Map<String, dynamic> json) {
+    return RespostaSessaoAuth(
+      accessToken: json['access_token'] as String?,
+      refreshToken: json['refresh_token'] as String?,
+      user: json['user'] != null ? UsuarioSessaoAuth.fromJson(json['user'] as Map<String, dynamic>) : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (accessToken != null) 'access_token': accessToken,
+      if (refreshToken != null) 'refresh_token': refreshToken,
+      if (user != null) 'user': user!.toJson(),
+    };
+  }
+}
+
+class LinhaPerfilPublico {
+  final String? userId;
+  final String autorIdPublico;
+  final String autorNomePublico;
+  final String? avatarUrl;
+
+  const LinhaPerfilPublico({
+    this.userId,
+    required this.autorIdPublico,
+    required this.autorNomePublico,
+    this.avatarUrl,
+  });
+
+  factory LinhaPerfilPublico.fromJson(Map<String, dynamic> json) {
+    return LinhaPerfilPublico(
+      userId: json['user_id'] as String?,
+      autorIdPublico: json['autor_id_publico'] as String,
+      autorNomePublico: json['autor_nome_publico'] as String,
+      avatarUrl: json['avatar_url'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (userId != null) 'user_id': userId,
+      'autor_id_publico': autorIdPublico,
+      'autor_nome_publico': autorNomePublico,
+      if (avatarUrl != null) 'avatar_url': avatarUrl,
+    };
+  }
+}

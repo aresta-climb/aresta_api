@@ -119,7 +119,7 @@ class LaudoFixalog {
       'escalada_uid': escaladaUid,
       'latitude': latitude,
       'longitude': longitude,
-      'versao_atual': versaoAtual,
+      if (versaoAtual != null) 'versao_atual': versaoAtual,
       'criado_em': criadoEm,
       'atualizado_em': atualizadoEm,
     };
@@ -192,11 +192,11 @@ class VersaoLaudoFixalog {
       'nome_mantenedor': nomeMantenedor,
       'clube_mantenedor': clubeMantenedor,
       'indices_zip_json': indicesZipJson,
-      'materiais_referenciados_json': materiaisReferenciadosJson,
-      'status_moderacao': statusModeracao,
+      if (materiaisReferenciadosJson != null) 'materiais_referenciados_json': materiaisReferenciadosJson,
+      if (statusModeracao != null) 'status_moderacao': statusModeracao,
       'motivo_moderacao': motivoModeracao,
-      'verificacao_concluida': verificacaoConcluida,
-      'verificacao_total': verificacaoTotal,
+      if (verificacaoConcluida != null) 'verificacao_concluida': verificacaoConcluida,
+      if (verificacaoTotal != null) 'verificacao_total': verificacaoTotal,
       'criado_em': criadoEm,
     };
   }
@@ -237,7 +237,7 @@ class RequisicaoRegistroChaveFixalog {
       'atestado_oidc_jwt': atestadoOidcJwt,
       'provedor_oidc': provedorOidc,
       'nome_declarado': nomeDeclarado,
-      'clube_declarado': clubeDeclarado,
+      if (clubeDeclarado != null) 'clube_declarado': clubeDeclarado,
     };
   }
 }
@@ -277,7 +277,7 @@ class RespostaUploadLaudoFixalog {
       'status_moderacao': statusModeracao,
       'url_publica': urlPublica,
       'hash_epub_sha256': hashEpubSha256,
-      'ja_enviado': jaEnviado,
+      if (jaEnviado != null) 'ja_enviado': jaEnviado,
     };
   }
 }
@@ -322,13 +322,13 @@ class RespostaStatusLaudoFixalog {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id_sessao': idSessao,
-      'sha256': sha256,
+      if (sha256 != null) 'sha256': sha256,
       'ja_enviado': jaEnviado,
       'versao': versao,
       'status_moderacao': statusModeracao,
-      'motivo_moderacao': motivoModeracao,
-      'verificacao_concluida': verificacaoConcluida,
-      'verificacao_total': verificacaoTotal,
+      if (motivoModeracao != null) 'motivo_moderacao': motivoModeracao,
+      if (verificacaoConcluida != null) 'verificacao_concluida': verificacaoConcluida,
+      if (verificacaoTotal != null) 'verificacao_total': verificacaoTotal,
       'chunks_recebidos': chunksRecebidos,
     };
   }
@@ -379,12 +379,12 @@ class RespostaChunkLaudoFixalog {
       'id_sessao': idSessao,
       'sha256': sha256,
       'finalizado': finalizado,
-      'ja_enviado': jaEnviado,
-      'versao': versao,
-      'status_moderacao': statusModeracao,
-      'verificacao_concluida': verificacaoConcluida,
-      'verificacao_total': verificacaoTotal,
-      'url_publica': urlPublica,
+      if (jaEnviado != null) 'ja_enviado': jaEnviado,
+      if (versao != null) 'versao': versao,
+      if (statusModeracao != null) 'status_moderacao': statusModeracao,
+      if (verificacaoConcluida != null) 'verificacao_concluida': verificacaoConcluida,
+      if (verificacaoTotal != null) 'verificacao_total': verificacaoTotal,
+      if (urlPublica != null) 'url_publica': urlPublica,
       'chunks_recebidos': chunksRecebidos,
     };
   }
@@ -429,7 +429,7 @@ class RequisicaoDenunciaLaudoFixalog {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'motivo': motivo,
-      'detalhes': detalhes,
+      if (detalhes != null) 'detalhes': detalhes,
     };
   }
 }

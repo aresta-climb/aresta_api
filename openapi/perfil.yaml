@@ -1,0 +1,253 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API de Autenticação Sem Senha e Perfil Público do Escalador Aresta
+  version: 1.0.0
+  description: |
+    Contrato compartilhado entre o aplicativo móvel (`aresta_app`), o Aresta Editor Desktop
+    (`aresta_db`) e ferramentas irmãs para autenticação sem senha via Supabase Auth (código OTP
+    de 6 dígitos e `id_token` OIDC), sincronização de identidade pública (`public.perfis`),
+    armazenamento de foto de perfil (`avatars`) e exclusão irreversível de conta (`excluir_minha_conta`).
+servers:
+  - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
+    description: Servidor canônico Supabase do ecossistema Aresta Climb.
+paths:
+  /auth/v1/authorize:
+    get:
+      operationId: autorizar_oauth_auth
+      summary: Ponto de entrada de autorização OAuth externa (ex. vínculo opcional GitHub no Aresta Editor).
+      responses:
+        "302":
+          description: Redirecionamento para o provedor OAuth solicitado.
+  /auth/v1/otp:
+    post:
+      operationId: solicitar_otp_auth
+      summary: Solicita envio de código OTP numérico de 6 dígitos por e-mail sem senha.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoOtpEmailAuth"
+      responses:
+        "200":
+          description: Código OTP enviado com sucesso.
+  /auth/v1/verify:
+    post:
+      operationId: verificar_otp_auth
+      summary: Verifica o código OTP de 6 dígitos e emite tokens de sessão JWT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoVerificarOtpEmailAuth"
+      responses:
+        "200":
+          description: Sessão autenticada emitida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSessaoAuth"
+  /auth/v1/token:
+    post:
+      operationId: trocar_token_auth
+      summary: Emite ou renova sessão JWT (`grant_type=id_token` ou `grant_type=refresh_token`).
+      responses:
+        "200":
+          description: Sessão autenticada emitida ou renovada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSessaoAuth"
+  /auth/v1/user:
+    get:
+      operationId: obter_usuario_auth
+      summary: Obtém os metadados do usuário autenticado pelo JWT atual.
+      responses:
+        "200":
+          description: Dados do usuário autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioSessaoAuth"
+    put:
+      operationId: atualizar_usuario_auth
+      summary: Atualiza os metadados públicos (`user_metadata`) do usuário autenticado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoAtualizarUsuarioAuth"
+      responses:
+        "200":
+          description: Usuário atualizado.
+  /rest/v1/perfis:
+    get:
+      operationId: consultar_perfis
+      summary: Consulta a linha de identidade pública do escalador em `public.perfis` sob RLS.
+      responses:
+        "200":
+          description: Lista contendo o perfil do usuário autenticado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaPerfilPublico"
+    post:
+      operationId: upsert_perfil
+      summary: Cria ou atualiza (`on_conflict=user_id`) a identidade pública do escalador em `public.perfis`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinhaPerfilPublico"
+      responses:
+        "201":
+          description: Perfil gravado com sucesso.
+  /storage/v1/object/avatars/{caminho}:
+    post:
+      operationId: enviar_avatar_storage
+      summary: Envia imagem WebP recortada do avatar para o bucket `avatars` (`{userId}/avatar.webp`).
+      parameters:
+        - name: caminho
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Avatar armazenado com sucesso.
+  /storage/v1/object/public/avatars/{caminho}:
+    get:
+      operationId: obter_avatar_publico_storage
+      summary: URL pública de leitura do avatar no bucket `avatars`.
+      parameters:
+        - name: caminho
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Bytes públicos da imagem WebP do avatar.
+  /rest/v1/rpc/excluir_minha_conta:
+    post:
+      operationId: excluir_minha_conta
+      summary: Exclui irreversivelmente a conta autenticada, seus avatares, perfil e caderneta privada (LGPD / Apple 5.1.1(v)).
+      responses:
+        "204":
+          description: Conta excluída com sucesso.
+components:
+  schemas:
+    RequisicaoOtpEmailAuth:
+      type: object
+      required:
+        - email
+        - create_user
+      properties:
+        email:
+          type: string
+        create_user:
+          type: boolean
+    RequisicaoVerificarOtpEmailAuth:
+      type: object
+      required:
+        - type
+        - email
+        - token
+      properties:
+        type:
+          type: string
+          enum:
+            - email
+        email:
+          type: string
+        token:
+          type: string
+    RequisicaoIdTokenOidcAuth:
+      type: object
+      required:
+        - provider
+        - id_token
+      properties:
+        provider:
+          type: string
+        id_token:
+          type: string
+        nonce:
+          type: string
+    RequisicaoRefreshTokenAuth:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+    MetadadosUsuarioAuth:
+      type: object
+      properties:
+        autor_id_publico:
+          type: string
+        autor_nome_publico:
+          type: string
+        nome_completo:
+          type: string
+        full_name:
+          type: string
+        name:
+          type: string
+        avatar_url:
+          type: string
+        foto_url:
+          type: string
+        picture:
+          type: string
+    RequisicaoAtualizarUsuarioAuth:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: "#/components/schemas/MetadadosUsuarioAuth"
+    UsuarioSessaoAuth:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        user_metadata:
+          $ref: "#/components/schemas/MetadadosUsuarioAuth"
+    RespostaSessaoAuth:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UsuarioSessaoAuth"
+    LinhaPerfilPublico:
+      type: object
+      required:
+        - autor_id_publico
+        - autor_nome_publico
+      properties:
+        user_id:
+          type: string
+        autor_id_publico:
+          type: string
+        autor_nome_publico:
+          type: string
+        avatar_url:
+          type:
+            - string
+            - "null"

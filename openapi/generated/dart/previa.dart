@@ -57,9 +57,9 @@ class RequisicaoCriarSessaoPrevia {
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'ipLocal': ipLocal,
-      'portaLocal': portaLocal,
-      'nomeCroqui': nomeCroqui,
+      if (ipLocal != null) 'ipLocal': ipLocal,
+      if (portaLocal != null) 'portaLocal': portaLocal,
+      if (nomeCroqui != null) 'nomeCroqui': nomeCroqui,
     };
   }
 }
@@ -95,7 +95,7 @@ class RespostaSessaoPrevia {
       'codigo_formatado': codigoFormatado,
       'url_previa': urlPrevia,
       'ws_url': wsUrl,
-      'expira_em': expiraEm,
+      if (expiraEm != null) 'expira_em': expiraEm,
     };
   }
 }
@@ -137,13 +137,13 @@ class MetadadosSessaoPrevia {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'codigo': codigo,
-      'criadoEm': criadoEm,
-      'ultimoAcessoEm': ultimoAcessoEm,
-      'metadados': metadados?.toJson(),
-      'ipLocal': ipLocal,
-      'portaLocal': portaLocal,
-      'urlLocal': urlLocal,
-      'editorConectado': editorConectado,
+      if (criadoEm != null) 'criadoEm': criadoEm,
+      if (ultimoAcessoEm != null) 'ultimoAcessoEm': ultimoAcessoEm,
+      if (metadados != null) 'metadados': metadados!.toJson(),
+      if (ipLocal != null) 'ipLocal': ipLocal,
+      if (portaLocal != null) 'portaLocal': portaLocal,
+      if (urlLocal != null) 'urlLocal': urlLocal,
+      if (editorConectado != null) 'editorConectado': editorConectado,
     };
   }
 }

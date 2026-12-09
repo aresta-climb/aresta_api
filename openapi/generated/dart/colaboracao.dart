@@ -38,8 +38,8 @@ class RequisicaoCriarPullRequest {
       'branch': branch,
       'title': title,
       'description': description,
-      'token_usuario_github': tokenUsuarioGithub,
-      'github_user_token': githubUserToken,
+      if (tokenUsuarioGithub != null) 'token_usuario_github': tokenUsuarioGithub,
+      if (githubUserToken != null) 'github_user_token': githubUserToken,
     };
   }
 }
@@ -75,7 +75,7 @@ class RespostaCriarPullRequest {
       'url_pr': urlPr,
       'pr_number': prNumber,
       'pr_url': prUrl,
-      'atualizado': atualizado,
+      if (atualizado != null) 'atualizado': atualizado,
     };
   }
 }
@@ -99,7 +99,7 @@ class ErroColaboracao {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'erro': erro,
-      'arquivos_invalidos': arquivosInvalidos,
+      if (arquivosInvalidos != null) 'arquivos_invalidos': arquivosInvalidos,
     };
   }
 }
