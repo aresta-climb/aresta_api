@@ -8,7 +8,7 @@
 
 ## 1. Resumo
 
-Implanta uma rede de câmeras externas nos acessos dos picos de escalada com Wi-Fi parceiro (iniciando com pilotos em **Igarapé** e **Gruta da Lapinha**) integrada ao ecossistema Aresta Climb para três entregas conjuntas: (1) visualização quase em tempo real do céu e da parede (`2–3 min`) com slider interativo das últimas `4 horas` no `aresta_app` e página web conversora em `arestaclimb.com/croquis/<uid>/<slug>`; (2) classificação automática de chuva e superfície molhada a cada `10 minutos` com retenção de `90 dias`, fornecendo estimativa auditável de há quanto tempo choveu no pico e gabarito terrestre (*ground truth*) para calibrar fontes de radar e satélite; e (3) envio automatizado de boletins matinais aos sábados e domingos nos grupos regionais de WhatsApp de cada pico.
+Implanta uma rede de câmeras externas nos acessos dos picos de escalada com Wi-Fi parceiro (iniciando com pilotos em **Igarapé** e **Gruta da Lapinha**) integrada ao ecossistema Aresta Climb para três entregas conjuntas: (1) visualização quase em tempo real do céu e da parede (`2–3 min`) com slider interativo das últimas `4 horas` no `aresta_app` e página web; (2) classificação automática de chuva e superfície molhada a cada `10 minutos` com retenção de `90 dias`, fornecendo estimativa auditável de há quanto tempo choveu no pico e fonte da verdade (*ground truth*) para calibrar fontes de radar e satélite; e (3) envio automatizado de boletins matinais aos sábados e domingos nos grupos regionais de WhatsApp de cada pico.
 
 ## 2. Problema e Motivação
 
@@ -23,14 +23,14 @@ Instalar câmeras IP externas com boa sensibilidade noturna apontadas para o mac
    - **Fusão com Radar/Satélite e Zero Dados Inventados**: quando a câmera possuir cobertura alta (`>= 90%` nos últimos `4 dias` e sem queda de sinal durante eco de radar na célula), a observação visual da câmera é **soberana** na avaliação de umidade do pico — podendo desmentir falsos positivos do radar regional ou confirmar chuva local não vista pelo satélite. Se houver queda relevante de energia/Wi-Fi na câmera, o sistema jamais presume que não choveu: aplica fusão conservadora com o radar e explicita a janela sem monitoramento (`"Câmera sem sinal das HH:MM às HH:MM"`). Se a câmera estiver offline no momento da consulta, exibe explicitamente há quanto tempo está sem sinal e o horário real da última captura.
    - **Modo Offline (no pé da via / sem sinal)**: fotos da câmera e os frames da timeline de `4 horas` operam **exclusivamente online** (não são pré-baixados nem cacheados em disco para uso offline, pois sem sinal no próprio pico o escalador já enxerga a parede presencialmente). Apenas o resumo textual ultraleve de última chuva observada e cobertura da câmera (`< 200 bytes`/pico) é sincronizado junto ao snapshot global de clima para consulta offline durante o deslocamento.
 
-2. **Na Vitrine Web (`arestaclimb.com/croquis/<uid>/<slug>`)**:
-   - Exibe gratuitamente a foto atual da câmera (também exposta em `og:image` com versionamento para gerar pré-visualização rica instantânea nas bolhas do WhatsApp), o resumo de há quanto tempo choveu e o crédito clicável do anfitrião parceiro.
+2. **Na Vitrine Web (`arestaclimb.com/croquis`)**:
+   - Exibe gratuitamente a foto atual da câmera, o resumo de há quanto tempo choveu e o crédito clicável do anfitrião parceiro.
    - Reserva o **Slider Interativo das últimas 4 horas**, o histórico detalhado de secagem e os croquis offline como gancho direto de conversão (`"Abra no app gratuito Aresta Climb para arrastar as últimas 4h e baixar o croqui"`), acionando Universal Links / App Links ou redirecionando às lojas.
 
 3. **Nos Grupos Regionais de WhatsApp (`waha-gcp`)**:
    - Aos sábados e domingos pela manhã, um número oficial dedicado dispara automaticamente no grupo específico de cada região/pico apenas o boletim do respectivo pico.
    - O envio ocorre dinamicamente **`~15 a 20 minutos` após o nascer do sol local do pico** (com *jitter* aleatório entre grupos para prevenção anti-spam), garantindo sempre a primeira foto com luz natural tanto no inverno quanto no verão, acompanhada de há quanto tempo choveu, menção discreta ao anfitrião parceiro e link curto rastreável para abrir a câmera no Aresta.
-   - Caso a câmera do pico esteja offline (`> 45 min` sem imagem nova) na manhã do disparo, o bot **suprime a postagem no grupo** (evitando ruído ou foto defasada) e registra o incidente operacional.
+   - Caso a câmera do pico esteja offline (`> 45 min` sem imagem nova) na manhã do disparo, o bot **suprime a postagem no grupo** (evitando ruído ou foto defasada) e registra o incidente operacional no GitHub.
 
 4. **Privacidade (LGPD) e Manutenção Física**:
    - Todas as imagens passam por desfoque gaussiano automático estilo *Street View* em rostos humanos e placas de veículos antes de qualquer gravação pública; quadros com pessoa obstruindo a lente em primeiro plano são descartados antes da publicação.
@@ -38,7 +38,7 @@ Instalar câmeras IP externas com boa sensibilidade noturna apontadas para o mac
 
 ## 4. Fora de Escopo
 
-- **Streaming contínuo de vídeo ao vivo (RTSP/RTMP/HLS/WebRTC)** e instalação de Mini-Gateways Linux/Raspberry nos picos (bem como campos especulativos de vídeo nos contratos atuais — corte limpo *YAGNI*).
+- **Streaming contínuo de vídeo ao vivo (RTSP/RTMP/HLS/WebRTC)** e instalação de Mini-Gateways Linux/Raspberry nos picos (bem como campos especulativos de vídeo nos contratos atuais — corte limpo *YAGNI*). O vídeo ao vivo adicionar pouco valor em cima de uma foto tirada nos últimos 3 minutos, mas complica significativamente o sistema e o custo para manter várias câmeras. Ter um histórico de fotos das últimas 4 horas é muito mais útil ao escalador do que vídeo ao vivo.
 - **Cache offline de imagens ou timelapses das câmeras** no armazenamento local do dispositivo móvel.
 - **Envio de mensagens diretas individuais (DMs)** no WhatsApp (a integração restringe-se estritamente aos grupos comunitários regionais cadastrados).
 - **Coleta ou raspagem (*scraping*) de imagens de plataformas comerciais fechadas de terceiros** para montagem de dataset de treinamento.
