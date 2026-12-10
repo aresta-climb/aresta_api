@@ -21,6 +21,8 @@ from typing import Any
 import yaml
 from openapi_spec_validator import validate
 
+from .identidade_perfil import emitir_modulos_identidade_perfil
+
 TIPOS_PRIMITIVOS_OPENAPI: dict[str, tuple[str, str, str]] = {
     # tipo_openapi: (tipo_python, tipo_dart, tipo_ts)
     "string": ("str", "String", "string"),
@@ -611,4 +613,5 @@ def compilar_arquivos_openapi(diretorio_openapi: Path, diretorio_saida: Path) ->
         caminho_ts.write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
         arquivos_gerados.append(caminho_ts)
 
+    arquivos_gerados.extend(emitir_modulos_identidade_perfil(diretorio_saida))
     return arquivos_gerados

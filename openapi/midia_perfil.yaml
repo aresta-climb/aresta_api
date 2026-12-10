@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API de Mídia de Perfil e Avatares no Cloudflare R2 (aresta-serving)
+  version: 1.0.0
+  description: |
+    Contrato canônico para upload autenticado (`PUT`), remoção (`DELETE`) e leitura pública direta
+    na CDN (`GET`) de avatares `512x512` WebP (`q=80`, `<= 512 KB`) e arquivos de perfil do usuário
+    no bucket Cloudflare R2 `aresta-serving` (`https://serving.arestaclimb.com`).
+
+    Leituras `GET /perfil/{autor_id_publico}/{arquivo}?v={sha256}` são atendidas diretamente pelo
+    Custom Domain do R2 sem consumir invocações de Cloudflare Workers, enquanto escritas `PUT` e
+    exclusões `DELETE` sob `/api/v1/perfil/midia*` validam o JWT do titular contra `public.perfis`
+    sob Row Level Security (`auth.uid() = user_id`).
+servers:
+  - url: https://serving.arestaclimb.com
+    description: Domínio canônico do bucket R2 `aresta-serving` e gateway autenticado de escrita de mídia de perfil.
+paths:
+  /api/v1/perfil/midia/avatar.webp:
+    put:
+      operationId: enviar_avatar_midia_perfil
+      summary: Valida assinatura `RIFF....WEBP` (`<= 512 KB`), grava `perfil/{autor_id_publico}/avatar.webp` no R2 e retorna a URL pública versionada por SHA-256.
+      responses:
+        "200":
+          description: Avatar validado e gravado com sucesso no Cloudflare R2.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaUploadMidiaPerfil"
+        "400":
+          description: Payload inválido ou sem magic bytes WebP.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "401":
+          description: JWT ausente, expirado ou usuário sem registro em `public.perfis`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "413":
+          description: Imagem acima do limite máximo de 512 KB.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+  /api/v1/perfil/midia:
+    delete:
+      operationId: remover_midia_perfil
+      summary: Remove todos os objetos sob `perfil/{autor_id_publico}/` no bucket R2 `aresta-serving`.
+      responses:
+        "200":
+          description: Pasta de mídia do usuário limpa com sucesso no R2.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaRemocaoMidiaPerfil"
+        "401":
+          description: JWT ausente ou inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+  /perfil/{autor_id_publico}/{arquivo}:
+    get:
+      operationId: obter_arquivo_midia_perfil
+      summary: Leitura estática direta na CDN do Cloudflare R2 (`?v={sha256}`) sem invocação de Worker.
+      parameters:
+        - name: autor_id_publico
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: arquivo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Bytes públicos do arquivo `.webp` com cache imutável.
+components:
+  schemas:
+    RespostaUploadMidiaPerfil:
+      type: object
+      required:
+        - autor_id_publico
+        - avatar_url
+        - sha256
+        - tamanho_bytes
+      properties:
+        autor_id_publico:
+          type: string
+        avatar_url:
+          type: string
+        sha256:
+          type: string
+        tamanho_bytes:
+          type: integer
+    RespostaRemocaoMidiaPerfil:
+      type: object
+      required:
+        - autor_id_publico
+        - arquivos_removidos
+      properties:
+        autor_id_publico:
+          type: string
+        arquivos_removidos:
+          type: integer
+    ErroMidiaPerfil:
+      type: object
+      required:
+        - erro
+        - mensagem
+      properties:
+        erro:
+          type: string
+        mensagem:
+          type: string

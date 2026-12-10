@@ -11,8 +11,6 @@ export const ROTA_OBTER_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_ATUALIZAR_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_CONSULTAR_PERFIS = "/rest/v1/perfis";
 export const ROTA_UPSERT_PERFIL = "/rest/v1/perfis";
-export const ROTA_ENVIAR_AVATAR_STORAGE = "/storage/v1/object/avatars/{caminho}";
-export const ROTA_OBTER_AVATAR_PUBLICO_STORAGE = "/storage/v1/object/public/avatars/{caminho}";
 export const ROTA_EXCLUIR_MINHA_CONTA = "/rest/v1/rpc/excluir_minha_conta";
 
 export interface RequisicaoOtpEmailAuth {
@@ -39,10 +37,10 @@ export interface RequisicaoRefreshTokenAuth {
 export interface MetadadosUsuarioAuth {
   autor_id_publico?: string;
   autor_nome_publico?: string;
-  nome_completo?: string;
+  clube_associacao?: string | null;
   full_name?: string;
   name?: string;
-  avatar_url?: string;
+  avatar_url?: string | null;
   foto_url?: string;
   picture?: string;
 }
@@ -67,5 +65,6 @@ export interface LinhaPerfilPublico {
   user_id?: string;
   autor_id_publico: string;
   autor_nome_publico: string;
-  avatar_url?: string | null;
+  avatar_url: string | null;
+  clube_associacao: string | null;
 }

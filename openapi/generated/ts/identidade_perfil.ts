@@ -1,0 +1,181 @@
+// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+// SPDX-License-Identifier: MPL-2.0
+// ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.
+
+export const URL_CDN_SERVING_PERFIL = "https://serving.arestaclimb.com";
+export const PREFIXO_PASTA_MIDIA_PERFIL = "perfil";
+export const NOME_ARQUIVO_AVATAR_PADRAO = "avatar.webp";
+export const TAMANHO_AVATAR_PX = 512;
+export const QUALIDADE_AVATAR_WEBP = 80;
+export const LIMITE_BYTES_AVATAR_WEBP = 524288;
+export const LIMITE_CARACTERES_NOME_PUBLICO = 50;
+export const LIMITE_CARACTERES_CLUBE_ASSOCIACAO = 160;
+export const OPCAO_NAO_ASSOCIADO = "Não sou associado";
+export const OPCAO_OUTRO_CLUBE = "Outro";
+
+export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
+  "CBME — Confederação Brasileira de Montanhismo e Escalada",
+  "ABEE — Associação Brasileira de Escalada Esportiva",
+  "FEMERJ — Federação de Esportes de Montanha do Estado do Rio de Janeiro",
+  "FEMESP — Federação de Montanhismo do Estado de São Paulo",
+  "FEMEMG — Federação de Montanhismo e Escalada de Minas Gerais",
+  "FEPAM — Federação Paranaense de Montanhismo",
+  "FGM — Federação Gaúcha de Montanhismo",
+  "FECAM — Federação Catarinense de Montanhismo",
+  "FEMEES — Federação de Montanhismo e Escalada do Espírito Santo",
+  "FEMEC — Federação de Montanhismo e Escalada do Ceará",
+  "ACM — Associação Catarinense de Montanhismo",
+  "ABEC — Associação Brasiliense de Escalada Esportiva",
+  "ACEP — Associação Capixaba de Escalada",
+  "AME — Associação Mineira de Escalada",
+  "ASBE — Associação Sergipana de Bloco e Escalada",
+  "AEP — Associação de Escalada do Planalto",
+  "AEERJ — Associação de Escalada Esportiva do Rio de Janeiro",
+  "CEB — Centro Excursionista Brasileiro",
+  "CERJ — Centro Excursionista Rio de Janeiro",
+  "CEG — Centro Excursionista Guanabara",
+  "CEP — Centro Excursionista Petropolitano",
+  "CET — Centro Excursionista Teresopolitano",
+  "CEF — Centro Excursionista Friburguense",
+  "CEM — Centro Excursionista Mineiro",
+  "CEMONTA — Centro Excursionista Montanhense",
+  "CEU — Centro Excursionista Universitário",
+  "CAP — Clube Alpino Paulista",
+  "CPM — Clube Paranaense de Montanhismo",
+  "CEC — Clube Excursionista Carioca",
+  "CEL — Clube Excursionista Light",
+  "CNM — Clube Niteroiense de Montanhismo",
+  "CUME — Clube Universitário de Montanhismo e Excursionismo",
+  "GEAN — Grupo Excursionista Agulhas Negras",
+  "GPM — Grupo Paulista de Montanhismo",
+] as const;
+
+const REGEX_AUTOR_ID_PUBLICO = /^[0-9A-Za-z]{14}$/;
+const REGEX_NOME_ARQUIVO_WEBP = /^[a-z0-9][a-z0-9._-]*\.webp$/;
+const REGEX_SHA256_HEX = /^[0-9a-fA-F]{64}$/;
+
+export interface EnderecoMidiaPerfil {
+  autor_id_publico: string;
+  arquivo: string;
+  sha256: string | null;
+}
+
+export function validarAutorIdPublico(valor: string): boolean {
+  return REGEX_AUTOR_ID_PUBLICO.test(valor);
+}
+
+export function validarNomeArquivoMidiaPerfil(nomeArquivo: string): boolean {
+  return (
+    nomeArquivo.length >= 1 &&
+    nomeArquivo.length <= 64 &&
+    !nomeArquivo.includes("..") &&
+    REGEX_NOME_ARQUIVO_WEBP.test(nomeArquivo)
+  );
+}
+
+export function validarSha256Hex(valor: string): boolean {
+  return REGEX_SHA256_HEX.test(valor);
+}
+
+export function validarAssinaturaWebp(dados: Uint8Array): boolean {
+  return (
+    dados.byteLength >= 12 &&
+    dados[0] === 0x52 &&
+    dados[1] === 0x49 &&
+    dados[2] === 0x46 &&
+    dados[3] === 0x46 &&
+    dados[8] === 0x57 &&
+    dados[9] === 0x45 &&
+    dados[10] === 0x42 &&
+    dados[11] === 0x50
+  );
+}
+
+export function construirChaveR2MidiaPerfil(
+  autorIdPublico: string,
+  arquivo: string = NOME_ARQUIVO_AVATAR_PADRAO,
+): string {
+  if (!validarAutorIdPublico(autorIdPublico)) {
+    throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
+  }
+  if (!validarNomeArquivoMidiaPerfil(arquivo)) {
+    throw new Error(`Nome de arquivo de mídia de perfil inválido: ${arquivo}`);
+  }
+  return `${PREFIXO_PASTA_MIDIA_PERFIL}/${autorIdPublico}/${arquivo}`;
+}
+
+export function construirPrefixoR2MidiaPerfil(autorIdPublico: string): string {
+  if (!validarAutorIdPublico(autorIdPublico)) {
+    throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
+  }
+  return `${PREFIXO_PASTA_MIDIA_PERFIL}/${autorIdPublico}/`;
+}
+
+export function construirUrlPublicaMidiaPerfil(
+  autorIdPublico: string,
+  sha256Hex: string,
+  arquivo: string = NOME_ARQUIVO_AVATAR_PADRAO,
+  baseUrl: string = URL_CDN_SERVING_PERFIL,
+): string {
+  const chave = construirChaveR2MidiaPerfil(autorIdPublico, arquivo);
+  if (!validarSha256Hex(sha256Hex)) {
+    throw new Error(`Digest sha256 inválido (esperado 64 hex): ${sha256Hex}`);
+  }
+  const baseLimpa = baseUrl.trim().replace(/\/+$/, "");
+  return `${baseLimpa}/${chave}?v=${sha256Hex.toLowerCase()}`;
+}
+
+export function extrairEnderecoMidiaPerfilDeUrl(url: string): EnderecoMidiaPerfil | null {
+  const texto = url.trim();
+  if (!texto) return null;
+  let analisada: URL;
+  try {
+    analisada = new URL(texto);
+  } catch {
+    return null;
+  }
+  const partes = analisada.pathname.split("/").filter((p) => p.length > 0);
+  if (partes.length !== 3 || partes[0] !== PREFIXO_PASTA_MIDIA_PERFIL) return null;
+  const [autorId, arquivo] = [partes[1], partes[2]];
+  if (!validarAutorIdPublico(autorId) || !validarNomeArquivoMidiaPerfil(arquivo)) {
+    return null;
+  }
+  const versao = analisada.searchParams.get("v");
+  if (versao === null) {
+    return { autor_id_publico: autorId, arquivo, sha256: null };
+  }
+  if (!validarSha256Hex(versao)) return null;
+  return {
+    autor_id_publico: autorId,
+    arquivo,
+    sha256: versao.toLowerCase(),
+  };
+}
+
+export function validarNomePublicoExibicao(valor: string): string {
+  const limpo = valor.trim();
+  if (!limpo) {
+    throw new Error("O nome público de exibição não pode estar vazio.");
+  }
+  if (limpo.length > LIMITE_CARACTERES_NOME_PUBLICO) {
+    throw new Error(
+      `O nome público deve ter no máximo ${LIMITE_CARACTERES_NOME_PUBLICO} caracteres.`,
+    );
+  }
+  return limpo;
+}
+
+export function normalizarClubeAssociacao(valor: string | null | undefined): string | null {
+  if (valor === null || valor === undefined) return null;
+  const limpo = valor.trim();
+  if (!limpo || limpo === OPCAO_NAO_ASSOCIADO) return null;
+  if (limpo === OPCAO_OUTRO_CLUBE) {
+    throw new Error("Informe o nome do clube ou associação ao selecionar 'Outro'.");
+  }
+  if (limpo.length > LIMITE_CARACTERES_CLUBE_ASSOCIACAO) {
+    throw new Error(
+      `O clube/associação deve ter no máximo ${LIMITE_CARACTERES_CLUBE_ASSOCIACAO} caracteres.`,
+    );
+  }
+  return limpo;
+}

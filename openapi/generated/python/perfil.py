@@ -15,8 +15,6 @@ ROTA_OBTER_USUARIO_AUTH: str = "/auth/v1/user"
 ROTA_ATUALIZAR_USUARIO_AUTH: str = "/auth/v1/user"
 ROTA_CONSULTAR_PERFIS: str = "/rest/v1/perfis"
 ROTA_UPSERT_PERFIL: str = "/rest/v1/perfis"
-ROTA_ENVIAR_AVATAR_STORAGE: str = "/storage/v1/object/avatars/{caminho}"
-ROTA_OBTER_AVATAR_PUBLICO_STORAGE: str = "/storage/v1/object/public/avatars/{caminho}"
 ROTA_EXCLUIR_MINHA_CONTA: str = "/rest/v1/rpc/excluir_minha_conta"
 
 
@@ -54,10 +52,10 @@ class MetadadosUsuarioAuth(TypedDict):
 
     autor_id_publico: NotRequired[str]
     autor_nome_publico: NotRequired[str]
-    nome_completo: NotRequired[str]
+    clube_associacao: NotRequired[str | None]
     full_name: NotRequired[str]
     name: NotRequired[str]
-    avatar_url: NotRequired[str]
+    avatar_url: NotRequired[str | None]
     foto_url: NotRequired[str]
     picture: NotRequired[str]
 
@@ -90,4 +88,5 @@ class LinhaPerfilPublico(TypedDict):
     user_id: NotRequired[str]
     autor_id_publico: str
     autor_nome_publico: str
-    avatar_url: NotRequired[str | None]
+    avatar_url: str | None
+    clube_associacao: str | None

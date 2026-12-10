@@ -632,7 +632,10 @@ def test_compilar_arquivos_openapi_em_diretorio_temporario(tmp_path: Path) -> No
     assert (dir_saida / "python" / "matriz.py").exists()
     assert (dir_saida / "dart" / "matriz.dart").exists()
     assert (dir_saida / "ts" / "matriz.ts").exists()
-    assert len(arquivos_gerados) == 4
+    assert (dir_saida / "python" / "identidade_perfil.py").exists()
+    assert (dir_saida / "dart" / "identidade_perfil.dart").exists()
+    assert (dir_saida / "ts" / "identidade_perfil.ts").exists()
+    assert len(arquivos_gerados) == 7
 
 
 def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonicos() -> None:
@@ -646,6 +649,7 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "feedback": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "clima": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "perfil": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "midia_perfil": "https://serving.arestaclimb.com",
         "caderneta": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "interacoes_comunidade": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
     }
@@ -656,6 +660,43 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         assert spec.url_servidor_padrao == url_esperada
         assert len(spec.rotas) >= 2
         assert len(spec.schemas) >= 2
+
+
+def test_contrato_perfil_e_midia_perfil_serializam_nulos_e_banem_storage_legado() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_openapi = raiz_api / "openapi"
+
+    spec_perfil = inspecionar_especificacao_openapi(
+        (dir_openapi / "perfil.yaml").read_text(encoding="utf-8"),
+        nome_modulo="perfil",
+    )
+    caminhos_perfil = {r.caminho for r in spec_perfil.rotas}
+    assert all("/storage/v1/object/avatars" not in c for c in caminhos_perfil)
+
+    schemas_perfil = {s.nome: s for s in spec_perfil.schemas}
+    props_meta = {p.nome: p for p in schemas_perfil["MetadadosUsuarioAuth"].propriedades}
+    assert "nome_completo" not in props_meta
+    assert "clube_associacao" in props_meta
+    assert props_meta["clube_associacao"].anulavel is True
+
+    codigo_dart_perfil = gerar_codigo_dart_openapi(spec_perfil)
+    assert "'avatar_url': avatarUrl," in codigo_dart_perfil
+    assert "'clube_associacao': clubeAssociacao," in codigo_dart_perfil
+
+    spec_midia = inspecionar_especificacao_openapi(
+        (dir_openapi / "midia_perfil.yaml").read_text(encoding="utf-8"),
+        nome_modulo="midia_perfil",
+    )
+    rotas_midia = {(r.metodo, r.caminho) for r in spec_midia.rotas}
+    assert ("PUT", "/api/v1/perfil/midia/avatar.webp") in rotas_midia
+    assert ("DELETE", "/api/v1/perfil/midia") in rotas_midia
+    assert ("GET", "/perfil/{autor_id_publico}/{arquivo}") in rotas_midia
+    nomes_schemas_midia = {s.nome for s in spec_midia.schemas}
+    assert {
+        "RespostaUploadMidiaPerfil",
+        "RespostaRemocaoMidiaPerfil",
+        "ErroMidiaPerfil",
+    }.issubset(nomes_schemas_midia)
 
 
 def test_execucao_real_typescript_openapi_no_deno(tmp_path: Path) -> None:

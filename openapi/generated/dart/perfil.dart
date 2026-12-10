@@ -11,8 +11,6 @@ const String rotaObterUsuarioAuth = '/auth/v1/user';
 const String rotaAtualizarUsuarioAuth = '/auth/v1/user';
 const String rotaConsultarPerfis = '/rest/v1/perfis';
 const String rotaUpsertPerfil = '/rest/v1/perfis';
-const String rotaEnviarAvatarStorage = '/storage/v1/object/avatars/{caminho}';
-const String rotaObterAvatarPublicoStorage = '/storage/v1/object/public/avatars/{caminho}';
 const String rotaExcluirMinhaConta = '/rest/v1/rpc/excluir_minha_conta';
 
 class RequisicaoOtpEmailAuth {
@@ -118,7 +116,7 @@ class RequisicaoRefreshTokenAuth {
 class MetadadosUsuarioAuth {
   final String? autorIdPublico;
   final String? autorNomePublico;
-  final String? nomeCompleto;
+  final String? clubeAssociacao;
   final String? fullName;
   final String? name;
   final String? avatarUrl;
@@ -128,7 +126,7 @@ class MetadadosUsuarioAuth {
   const MetadadosUsuarioAuth({
     this.autorIdPublico,
     this.autorNomePublico,
-    this.nomeCompleto,
+    this.clubeAssociacao,
     this.fullName,
     this.name,
     this.avatarUrl,
@@ -140,7 +138,7 @@ class MetadadosUsuarioAuth {
     return MetadadosUsuarioAuth(
       autorIdPublico: json['autor_id_publico'] as String?,
       autorNomePublico: json['autor_nome_publico'] as String?,
-      nomeCompleto: json['nome_completo'] as String?,
+      clubeAssociacao: json['clube_associacao'] as String?,
       fullName: json['full_name'] as String?,
       name: json['name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
@@ -153,7 +151,7 @@ class MetadadosUsuarioAuth {
     return <String, dynamic>{
       if (autorIdPublico != null) 'autor_id_publico': autorIdPublico,
       if (autorNomePublico != null) 'autor_nome_publico': autorNomePublico,
-      if (nomeCompleto != null) 'nome_completo': nomeCompleto,
+      if (clubeAssociacao != null) 'clube_associacao': clubeAssociacao,
       if (fullName != null) 'full_name': fullName,
       if (name != null) 'name': name,
       if (avatarUrl != null) 'avatar_url': avatarUrl,
@@ -244,12 +242,14 @@ class LinhaPerfilPublico {
   final String autorIdPublico;
   final String autorNomePublico;
   final String? avatarUrl;
+  final String? clubeAssociacao;
 
   const LinhaPerfilPublico({
     this.userId,
     required this.autorIdPublico,
     required this.autorNomePublico,
     this.avatarUrl,
+    this.clubeAssociacao,
   });
 
   factory LinhaPerfilPublico.fromJson(Map<String, dynamic> json) {
@@ -258,6 +258,7 @@ class LinhaPerfilPublico {
       autorIdPublico: json['autor_id_publico'] as String,
       autorNomePublico: json['autor_nome_publico'] as String,
       avatarUrl: json['avatar_url'] as String?,
+      clubeAssociacao: json['clube_associacao'] as String?,
     );
   }
 
@@ -266,7 +267,8 @@ class LinhaPerfilPublico {
       if (userId != null) 'user_id': userId,
       'autor_id_publico': autorIdPublico,
       'autor_nome_publico': autorNomePublico,
-      if (avatarUrl != null) 'avatar_url': avatarUrl,
+      'avatar_url': avatarUrl,
+      'clube_associacao': clubeAssociacao,
     };
   }
 }

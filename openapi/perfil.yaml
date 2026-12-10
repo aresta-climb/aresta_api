@@ -4,12 +4,13 @@
 openapi: 3.1.0
 info:
   title: API de Autenticação Sem Senha e Perfil Público do Escalador Aresta
-  version: 1.0.0
+  version: 2.0.0
   description: |
-    Contrato compartilhado entre o aplicativo móvel (`aresta_app`), o Aresta Editor Desktop
-    (`aresta_db`) e ferramentas irmãs para autenticação sem senha via Supabase Auth (código OTP
-    de 6 dígitos e `id_token` OIDC), sincronização de identidade pública (`public.perfis`),
-    armazenamento de foto de perfil (`avatars`) e exclusão irreversível de conta (`excluir_minha_conta`).
+    Contrato compartilhado entre o aplicativo móvel (`aresta_app`), o Fixalog (`fixalog`),
+    o Aresta Editor Desktop (`aresta_db`) e o backend (`aresta_backend`) para autenticação sem senha
+    via Supabase Auth (código OTP numérico de 6 a 8 dígitos e `id_token` OIDC), sincronização de
+    identidade pública unificada (`public.perfis` com `autor_id_publico`, `autor_nome_publico`,
+    `avatar_url` e `clube_associacao`) e exclusão irreversível de conta (`excluir_minha_conta`).
 servers:
   - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
     description: Servidor canônico Supabase do ecossistema Aresta Climb.
@@ -24,7 +25,7 @@ paths:
   /auth/v1/otp:
     post:
       operationId: solicitar_otp_auth
-      summary: Solicita envio de código OTP numérico de 6 dígitos por e-mail sem senha.
+      summary: Solicita envio de código OTP numérico de 6 a 8 dígitos por e-mail sem senha.
       requestBody:
         required: true
         content:
@@ -37,7 +38,7 @@ paths:
   /auth/v1/verify:
     post:
       operationId: verificar_otp_auth
-      summary: Verifica o código OTP de 6 dígitos e emite tokens de sessão JWT.
+      summary: Verifica o código OTP numérico de 6 a 8 dígitos e emite tokens de sessão JWT.
       requestBody:
         required: true
         content:
@@ -91,7 +92,7 @@ paths:
       summary: Consulta a linha de identidade pública do escalador em `public.perfis` sob RLS.
       responses:
         "200":
-          description: Lista contendo o perfil do usuário autenticado.
+          description: Lista contendo o perfil do usuário autenticado (vazia no primeiro login antes do onboarding).
           content:
             application/json:
               schema:
@@ -110,36 +111,10 @@ paths:
       responses:
         "201":
           description: Perfil gravado com sucesso.
-  /storage/v1/object/avatars/{caminho}:
-    post:
-      operationId: enviar_avatar_storage
-      summary: Envia imagem WebP recortada do avatar para o bucket `avatars` (`{userId}/avatar.webp`).
-      parameters:
-        - name: caminho
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Avatar armazenado com sucesso.
-  /storage/v1/object/public/avatars/{caminho}:
-    get:
-      operationId: obter_avatar_publico_storage
-      summary: URL pública de leitura do avatar no bucket `avatars`.
-      parameters:
-        - name: caminho
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Bytes públicos da imagem WebP do avatar.
   /rest/v1/rpc/excluir_minha_conta:
     post:
       operationId: excluir_minha_conta
-      summary: Exclui irreversivelmente a conta autenticada, seus avatares, perfil e caderneta privada (LGPD / Apple 5.1.1(v)).
+      summary: Exclui irreversivelmente a conta autenticada, perfil e caderneta privada após limpeza da mídia no R2 (LGPD / Apple 5.1.1(v)).
       responses:
         "204":
           description: Conta excluída com sucesso.
@@ -196,14 +171,18 @@ components:
           type: string
         autor_nome_publico:
           type: string
-        nome_completo:
-          type: string
+        clube_associacao:
+          type:
+            - string
+            - "null"
         full_name:
           type: string
         name:
           type: string
         avatar_url:
-          type: string
+          type:
+            - string
+            - "null"
         foto_url:
           type: string
         picture:
@@ -240,6 +219,8 @@ components:
       required:
         - autor_id_publico
         - autor_nome_publico
+        - avatar_url
+        - clube_associacao
       properties:
         user_id:
           type: string
@@ -248,6 +229,10 @@ components:
         autor_nome_publico:
           type: string
         avatar_url:
+          type:
+            - string
+            - "null"
+        clube_associacao:
           type:
             - string
             - "null"
