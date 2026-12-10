@@ -42,6 +42,7 @@ flowchart TD
 | PEA | Título | Status |
 |---|---|---|
 | [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) | Aprovada |
+| [PEA-0005](PEA-0005-cameras-clima-picos.md) | Câmeras Meteorológicas nos Picos, Detecção Visual de Chuva e Boletim Regional | Em Revisão |
 | [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline | Aprovada |
 | [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 14 Dias de Chuva Observada e Remoção do Open-Meteo | Aprovada |
 | [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) | Em Revisão |
