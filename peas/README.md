@@ -40,3 +40,4 @@ flowchart TD
 | PEA | Título | Status |
 |---|---|---|
 | [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) | Aprovada |
+| [PEA-0005](PEA-0005-cameras-clima-picos.md) | Câmeras Meteorológicas nos Picos, Detecção Visual de Chuva e Boletim Regional | Em Revisão |
