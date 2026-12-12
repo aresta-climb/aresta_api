@@ -18,7 +18,7 @@ Transforma uma ideia já discutida (idealmente após `/explorar-pea` e `/grill-m
    - `3. Experiência do Usuário e Operação Offline`
    - `4. Fora de Escopo`
 3. Se faltar informação essencial para a Camada 1, faça perguntas curtas e diretas antes de criar arquivos.
-   - Se o autor for técnico (ou se a arquitetura já foi explorada), preencha também integralmente a **Camada 2 (Engenharia)** (`5. Impacto em Contratos e Repositórios` iniciando obrigatoriamente por `- **Contratos aresta_api**:` com os arquivos `proto/`, `sql/` ou `openapi/*.yaml` criados/alterados para toda comunicação entre processos — ou declarando ausência explícita de IPC — e respeitando o confinamento de `supabase/` e `cloudflare/` em `aresta_backend`; `6. Fluxo de Dados e Arquitetura` com diagrama `mermaid` sem ASCII art; e `7. Alternativas Descartadas e Riscos`).
+   - Se o autor for técnico (ou se a arquitetura já foi explorada), preencha também integralmente a **Camada 2 (Engenharia)** (`5. Impacto em Contratos e Repositórios` iniciando obrigatoriamente por `- **Contratos aresta_api**:` com os arquivos `proto/`, `sql/` ou `openapi/*.yaml` criados/alterados para toda comunicação entre processos — ou declarando ausência explícita de IPC — e respeitando o confinamento de `supabase/` e `cloudflare/` em `aresta_backend`; `6. Fluxo de Dados e Arquitetura` com diagrama `mermaid` sem ASCII art, detalhando comportamento *Fail-Fast* e como erros inesperados ou contingências autorizadas serão reportados ao Sentry sem degradação silenciosa; e `7. Alternativas Descartadas e Riscos`).
    - Se for uma proposta inicial apenas de produto, mantenha `Status: Em Revisão` e deixe a Camada 2 sinalizada para preenchimento conjunto na revisão técnica.
 
 ---
