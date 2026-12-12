@@ -190,7 +190,9 @@ def normalizar_clube_associacao(valor: str | None) -> str | None:
 
 
 def _gerar_python_identidade_perfil() -> str:
-    itens_py = ",\n".join(f"    {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
+    itens_py = ",\n".join(
+        f"    {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
+    )
     return f'''# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 # ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.
@@ -485,7 +487,9 @@ String? normalizarClubeAssociacao(String? valor) {{
 
 
 def _gerar_ts_identidade_perfil() -> str:
-    itens_ts = ",\n".join(f"  {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
+    itens_ts = ",\n".join(
+        f"  {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
+    )
     return f"""// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 // SPDX-License-Identifier: MPL-2.0
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.

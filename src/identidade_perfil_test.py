@@ -57,7 +57,9 @@ def test_constantes_canonicas_midia_e_catalogo_clubes_brasil() -> None:
     assert any(c.startswith("CBME ") for c in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
     assert any(c.startswith("FEMEMG ") for c in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
     assert any(c.startswith("FEMERJ ") for c in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
-    assert all(len(c) <= LIMITE_CARACTERES_CLUBE_ASSOCIACAO for c in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
+    assert all(
+        len(c) <= LIMITE_CARACTERES_CLUBE_ASSOCIACAO for c in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
+    )
 
 
 def test_validacao_autor_id_publico_arquivo_sha256_e_magic_bytes_webp() -> None:
@@ -91,7 +93,10 @@ def test_construir_chaves_prefixo_e_url_publica_midia_perfil_com_fail_fast() -> 
         SHA256_VALIDO,
         base_url="https://serving.arestaclimb.com/",
     )
-    assert url == f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.webp?v={SHA256_VALIDO.lower()}"
+    assert (
+        url
+        == f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.webp?v={SHA256_VALIDO.lower()}"
+    )
 
     with pytest.raises(ValueError, match="autor_id_publico"):
         construir_chave_r2_midia_perfil("invalido")
@@ -125,10 +130,28 @@ def test_extrair_endereco_midia_perfil_de_url() -> None:
     )
 
     assert extrair_endereco_midia_perfil_de_url("") is None
-    assert extrair_endereco_midia_perfil_de_url("https://serving.arestaclimb.com/v4/indice.binarypb") is None
-    assert extrair_endereco_midia_perfil_de_url("https://serving.arestaclimb.com/perfil/curto/avatar.webp") is None
-    assert extrair_endereco_midia_perfil_de_url(f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.png") is None
-    assert extrair_endereco_midia_perfil_de_url(f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.webp?v=curto") is None
+    assert (
+        extrair_endereco_midia_perfil_de_url("https://serving.arestaclimb.com/v4/indice.binarypb")
+        is None
+    )
+    assert (
+        extrair_endereco_midia_perfil_de_url(
+            "https://serving.arestaclimb.com/perfil/curto/avatar.webp"
+        )
+        is None
+    )
+    assert (
+        extrair_endereco_midia_perfil_de_url(
+            f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.png"
+        )
+        is None
+    )
+    assert (
+        extrair_endereco_midia_perfil_de_url(
+            f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.webp?v=curto"
+        )
+        is None
+    )
 
 
 def test_validacao_nome_publico_e_normalizacao_clube_associacao() -> None:
@@ -144,9 +167,9 @@ def test_validacao_nome_publico_e_normalizacao_clube_associacao() -> None:
     assert normalizar_clube_associacao(None) is None
     assert normalizar_clube_associacao("   ") is None
     assert normalizar_clube_associacao(OPCAO_NAO_ASSOCIADO) is None
-    assert normalizar_clube_associacao("  FEMEMG — Federação de Montanhismo e Escalada de Minas Gerais  ") == (
-        "FEMEMG — Federação de Montanhismo e Escalada de Minas Gerais"
-    )
+    assert normalizar_clube_associacao(
+        "  FEMEMG — Federação de Montanhismo e Escalada de Minas Gerais  "
+    ) == ("FEMEMG — Federação de Montanhismo e Escalada de Minas Gerais")
 
     with pytest.raises(ValueError, match="Outro"):
         normalizar_clube_associacao(OPCAO_OUTRO_CLUBE)
