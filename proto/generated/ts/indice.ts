@@ -113,6 +113,9 @@ export interface ResumoCroqui {
   id: string;
   croqui_uid: string;
   nome: string;
+  resumo: string;
+  cidade: string;
+  estado: string;
   descricao: string;
   caminho_relativo: string;
   checksum_sha256_croqui: string;
@@ -127,6 +130,9 @@ export function decodificarResumoCroquiLeitor(leitor: LeitorWire): ResumoCroqui 
     id: "",
     croqui_uid: "",
     nome: "",
+    resumo: "",
+    cidade: "",
+    estado: "",
     descricao: "",
     caminho_relativo: "",
     checksum_sha256_croqui: "",
@@ -143,6 +149,15 @@ export function decodificarResumoCroquiLeitor(leitor: LeitorWire): ResumoCroqui 
         break;
       case 2:
         msg.nome = leitor.lerString();
+        break;
+      case 13:
+        msg.resumo = leitor.lerString();
+        break;
+      case 14:
+        msg.cidade = leitor.lerString();
+        break;
+      case 15:
+        msg.estado = leitor.lerString();
         break;
       case 3:
         msg.descricao = leitor.lerString();

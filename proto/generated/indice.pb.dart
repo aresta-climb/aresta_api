@@ -269,7 +269,7 @@ class ResumoCroqui extends $pb.GeneratedMessage {
   factory ResumoCroqui({
     $core.String? id,
     $core.String? nome,
-    $core.String? descricao,
+    @$core.Deprecated('This field is deprecated.') $core.String? descricao,
     $core.String? caminhoRelativo,
     $core.String? checksumSha256Croqui,
     $core.String? checksumSha256Thumbnail,
@@ -277,6 +277,9 @@ class ResumoCroqui extends $pb.GeneratedMessage {
     $1.Coordenada? localizacao,
     PrecomputadosResumoCroqui? precomputados,
     $core.String? croquiUid,
+    $core.String? resumo,
+    $core.String? cidade,
+    $core.String? estado,
   }) {
     final result = ResumoCroqui._();
     if (id != null) result.id = id;
@@ -291,6 +294,9 @@ class ResumoCroqui extends $pb.GeneratedMessage {
     if (localizacao != null) result.localizacao = localizacao;
     if (precomputados != null) result.precomputados = precomputados;
     if (croquiUid != null) result.croquiUid = croquiUid;
+    if (resumo != null) result.resumo = resumo;
+    if (cidade != null) result.cidade = cidade;
+    if (estado != null) result.estado = estado;
     return result;
   }
 
@@ -320,6 +326,9 @@ class ResumoCroqui extends $pb.GeneratedMessage {
     ..aOM<PrecomputadosResumoCroqui>(11, _omitFieldNames ? '' : 'precomputados',
         subBuilder: PrecomputadosResumoCroqui.$_createMessage)
     ..aOS(12, _omitFieldNames ? '' : 'croquiUid')
+    ..aOS(13, _omitFieldNames ? '' : 'resumo')
+    ..aOS(14, _omitFieldNames ? '' : 'cidade')
+    ..aOS(15, _omitFieldNames ? '' : 'estado')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -364,13 +373,17 @@ class ResumoCroqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearNome() => $_clearField(2);
 
-  /// Descrição curta e em alto nível do local.
+  /// Campo legado deprecado em favor de resumo (mantido para dual-write v4).
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   $core.String get descricao => $_getSZ(2);
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   set descricao($core.String value) => $_setString(2, value);
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   $core.bool hasDescricao() => $_has(2);
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   void clearDescricao() => $_clearField(3);
 
@@ -454,6 +467,36 @@ class ResumoCroqui extends $pb.GeneratedMessage {
   $core.bool hasCroquiUid() => $_has(9);
   @$pb.TagNumber(12)
   void clearCroquiUid() => $_clearField(12);
+
+  /// Resumo curto e em alto nível do local.
+  @$pb.TagNumber(13)
+  $core.String get resumo => $_getSZ(10);
+  @$pb.TagNumber(13)
+  set resumo($core.String value) => $_setString(10, value);
+  @$pb.TagNumber(13)
+  $core.bool hasResumo() => $_has(10);
+  @$pb.TagNumber(13)
+  void clearResumo() => $_clearField(13);
+
+  /// Cidade (município) do local de escalada.
+  @$pb.TagNumber(14)
+  $core.String get cidade => $_getSZ(11);
+  @$pb.TagNumber(14)
+  set cidade($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(14)
+  $core.bool hasCidade() => $_has(11);
+  @$pb.TagNumber(14)
+  void clearCidade() => $_clearField(14);
+
+  /// Estado (UF) do local de escalada.
+  @$pb.TagNumber(15)
+  $core.String get estado => $_getSZ(12);
+  @$pb.TagNumber(15)
+  set estado($core.String value) => $_setString(12, value);
+  @$pb.TagNumber(15)
+  $core.bool hasEstado() => $_has(12);
+  @$pb.TagNumber(15)
+  void clearEstado() => $_clearField(15);
 }
 
 const $core.bool _omitFieldNames =

@@ -145,14 +145,15 @@ def test_setor_e_grupo_possuem_campo_caminho_imagem_capa() -> None:
     assert recuperado_grupo.caminho_imagem_capa == "imagens/capa_grupo.webp"
 
 
-def test_pico_possui_malha_estrada_invisivel_e_serializavel() -> None:
-    """Valida que Pico possui o campo malha_estrada (ArquivoMalhaEstrada) invisível na UI."""
-    assert "malha_estrada" in croqui_pb2.Pico.DESCRIPTOR.fields_by_name
-    campo = croqui_pb2.Pico.DESCRIPTOR.fields_by_name["malha_estrada"]
+def test_croqui_possui_malha_estrada_invisivel_e_serializavel() -> None:
+    """Valida que Croqui possui o campo malha_estrada (ArquivoMalhaEstrada -> MalhaEstrada) invisível na UI."""
+    assert "malha_estrada" in croqui_pb2.Croqui.DESCRIPTOR.fields_by_name
+    campo = croqui_pb2.Croqui.DESCRIPTOR.fields_by_name["malha_estrada"]
+    assert campo.number == 32
     opcoes = campo.GetOptions()
     assert opcoes.Extensions[croqui_pb2.formato_na_ui] == croqui_pb2.CampoFormatoUi.INVISIVEL
 
-    for msg_cls in (croqui_pb2.NoMalhaEstrada, croqui_pb2.MalhaEstradaPico):
+    for msg_cls in (croqui_pb2.NoMalhaEstrada, croqui_pb2.MalhaEstrada):
         opts_msg = msg_cls.DESCRIPTOR.GetOptions()
         assert (
             opts_msg.Extensions[croqui_pb2.mensagem_formato_na_ui]
@@ -164,15 +165,17 @@ def test_pico_possui_malha_estrada_invisivel_e_serializavel() -> None:
         opts_arq.Extensions[croqui_pb2.mensagem_formato_na_ui]
         == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO
     )
+    campo_caminho = croqui_pb2.ArquivoMalhaEstrada.DESCRIPTOR.fields_by_name["caminho"]
+    assert campo_caminho.GetOptions().Extensions[croqui_pb2.mensagem] == "aresta.MalhaEstrada"
 
-    pico_ref = croqui_pb2.Pico(nome="Gruta da Lapinha")
-    pico_ref.malha_estrada.caminho = "malha_estrada.yaml"
-    assert pico_ref.malha_estrada.WhichOneof("arquivo") == "caminho"
+    croqui_ref = croqui_pb2.Croqui(nome="Gruta da Lapinha")
+    croqui_ref.malha_estrada.caminho = "malha_estrada.yaml"
+    assert croqui_ref.malha_estrada.WhichOneof("arquivo") == "caminho"
 
-    pico = croqui_pb2.Pico(nome="Gruta da Lapinha")
-    pico.malha_estrada.conteudo.latitude_referencia_e7 = -195622616
-    pico.malha_estrada.conteudo.longitude_referencia_e7 = -439595684
-    no = pico.malha_estrada.conteudo.nos.add()
+    croqui = croqui_pb2.Croqui(nome="Gruta da Lapinha")
+    croqui.malha_estrada.conteudo.latitude_referencia_e7 = -195622616
+    croqui.malha_estrada.conteudo.longitude_referencia_e7 = -439595684
+    no = croqui.malha_estrada.conteudo.nos.add()
     no.no_osm_id = 9876543210
     no.latitude_e7 = -195600000
     no.longitude_e7 = -439600000
@@ -180,8 +183,8 @@ def test_pico_possui_malha_estrada_invisivel_e_serializavel() -> None:
     no.na_borda = True
     no.duracao_minutos = 18
 
-    dados = pico.SerializeToString()
-    recuperado = croqui_pb2.Pico()
+    dados = croqui.SerializeToString()
+    recuperado = croqui_pb2.Croqui()
     recuperado.ParseFromString(dados)
     assert recuperado.malha_estrada.WhichOneof("arquivo") == "conteudo"
     assert recuperado.malha_estrada.conteudo.latitude_referencia_e7 == -195622616
@@ -382,44 +385,46 @@ def test_escalada_serializa_betas_aprovados_e_fonte_midia_enum() -> None:
     assert recuperada.betas[0].fonte == beta_pb2.FonteMidia.YOUTUBE
 
 
-def test_malha_estrada_pico_possui_versao_serializavel() -> None:
-    """Valida que MalhaEstradaPico possui o campo int32 versao = 4."""
-    desc_malha = croqui_pb2.MalhaEstradaPico.DESCRIPTOR
+def test_malha_estrada_possui_versao_serializavel() -> None:
+    """Valida que MalhaEstrada possui o campo int32 versao = 4."""
+    desc_malha = croqui_pb2.MalhaEstrada.DESCRIPTOR
     assert "versao" in desc_malha.fields_by_name
     assert desc_malha.fields_by_name["versao"].number == 4
 
-    malha = croqui_pb2.MalhaEstradaPico(
+    malha = croqui_pb2.MalhaEstrada(
         latitude_referencia_e7=-195600000,
         longitude_referencia_e7=-439600000,
         versao=2,
     )
-    recuperada = croqui_pb2.MalhaEstradaPico()
+    recuperada = croqui_pb2.MalhaEstrada()
     recuperada.ParseFromString(malha.SerializeToString())
     assert recuperada.versao == 2
 
 
-def test_pico_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais() -> None:
+def test_croqui_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais() -> None:
     """
-    Valida o contrato completo de Pico.mapa_navegacao (ArquivoMapaNavegacao ONEOF_CONTEUDO),
-    garantindo ausência de uid em TrechoNavegacao/EstacionamentoPico/MarcoNavegacao,
+    Valida o contrato completo de Croqui.mapa_navegacao (ArquivoMapaNavegacao ONEOF_CONTEUDO),
+    garantindo ausência de uid em TrechoNavegacao/Estacionamento/MarcoNavegacao,
     vínculo exclusivo por alvo_uid em PontoDestinoEscalada, suporte a RAPEL unidirecional,
     PrecomputadosTrecho bidirecionais invisíveis e variantes_conflito em MarcoNavegacao.
     """
-    desc_pico = croqui_pb2.Pico.DESCRIPTOR
-    assert "mapa_navegacao" in desc_pico.fields_by_name
-    campo_mapa_nav = desc_pico.fields_by_name["mapa_navegacao"]
-    assert campo_mapa_nav.number == 16
+    desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
+    assert "mapa_navegacao" in desc_croqui.fields_by_name
+    campo_mapa_nav = desc_croqui.fields_by_name["mapa_navegacao"]
+    assert campo_mapa_nav.number == 25
 
     opts_arq_nav = croqui_pb2.ArquivoMapaNavegacao.DESCRIPTOR.GetOptions()
     assert (
         opts_arq_nav.Extensions[croqui_pb2.mensagem_formato_na_ui]
         == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO
     )
+    campo_caminho_nav = croqui_pb2.ArquivoMapaNavegacao.DESCRIPTOR.fields_by_name["caminho"]
+    assert campo_caminho_nav.GetOptions().Extensions[croqui_pb2.mensagem] == "aresta.MapaNavegacao"
 
     # Zero uid interno nas entidades geométricas de navegação
     for cls_sem_uid in (
         croqui_pb2.TrechoNavegacao,
-        croqui_pb2.EstacionamentoPico,
+        croqui_pb2.Estacionamento,
         croqui_pb2.MarcoNavegacao,
         croqui_pb2.PontoDestinoEscalada,
     ):
@@ -442,13 +447,13 @@ def test_pico_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais() -
     )
 
     # Referência por caminho YAML externo (ONEOF_CONTEUDO)
-    pico_ref = croqui_pb2.Pico(nome="Pedra Grande")
-    pico_ref.mapa_navegacao.caminho = "mapa_navegacao.yaml"
-    assert pico_ref.mapa_navegacao.WhichOneof("arquivo") == "caminho"
+    croqui_ref = croqui_pb2.Croqui(nome="Pedra Grande")
+    croqui_ref.mapa_navegacao.caminho = "mapa_navegacao.yaml"
+    assert croqui_ref.mapa_navegacao.WhichOneof("arquivo") == "caminho"
 
     # Serialização inline completa do grafo de navegação
-    pico = croqui_pb2.Pico(nome="Pedra Grande")
-    mapa_nav = pico.mapa_navegacao.conteudo
+    croqui = croqui_pb2.Croqui(nome="Pedra Grande")
+    mapa_nav = croqui.mapa_navegacao.conteudo
 
     est = mapa_nav.estacionamentos.add(
         nome="Estacionamento Principal",
@@ -498,8 +503,8 @@ def test_pico_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais() -
     var_conflito.localizacao_original.latitude = -200660015
     var_conflito.localizacao_original.longitude = -443158010
 
-    dados = pico.SerializeToString()
-    rec = croqui_pb2.Pico()
+    dados = croqui.SerializeToString()
+    rec = croqui_pb2.Croqui()
     rec.ParseFromString(dados)
 
     assert rec.mapa_navegacao.WhichOneof("arquivo") == "conteudo"
@@ -524,7 +529,7 @@ def test_base_contexto_vetorial_invisivel_e_deltas_packed_sint32() -> None:
     Valida ArquivoBaseVetorial (ONEOF_CONTEUDO) e BaseContextoVetorial (INVISIVEL) com
     feições lineares, polígonos e curvas de nível codificados em deltas packed sint32.
     """
-    campo_base = croqui_pb2.MapaNavegacaoPico.DESCRIPTOR.fields_by_name["base_vetorial"]
+    campo_base = croqui_pb2.MapaNavegacao.DESCRIPTOR.fields_by_name["base_vetorial"]
     assert (
         campo_base.GetOptions().Extensions[croqui_pb2.formato_na_ui]
         == croqui_pb2.CampoFormatoUi.INVISIVEL
@@ -558,7 +563,7 @@ def test_base_contexto_vetorial_invisivel_e_deltas_packed_sint32() -> None:
         assert campo_deltas.is_repeated is True
         assert campo_deltas.is_packed is True
 
-    mapa_nav = croqui_pb2.MapaNavegacaoPico()
+    mapa_nav = croqui_pb2.MapaNavegacao()
     mapa_nav.base_vetorial.caminho = "base_navegacao.yaml"
     assert mapa_nav.base_vetorial.WhichOneof("arquivo") == "caminho"
 
@@ -592,14 +597,87 @@ def test_base_contexto_vetorial_invisivel_e_deltas_packed_sint32() -> None:
     assert mata.categoria == croqui_pb2.CategoriaFeicaoOsm.MATA_VEGETACAO
     assert curva.mestra is True
 
-    mapa_inline = croqui_pb2.MapaNavegacaoPico()
+    mapa_inline = croqui_pb2.MapaNavegacao()
     mapa_inline.base_vetorial.conteudo.CopyFrom(base)
-    rec = croqui_pb2.MapaNavegacaoPico()
+    rec = croqui_pb2.MapaNavegacao()
     rec.ParseFromString(mapa_inline.SerializeToString())
 
     assert rec.base_vetorial.conteudo.versao == 1
     assert list(rec.base_vetorial.conteudo.curvas_nivel[0].deltas_lat_lon_e7) == [45, 60, 50, 55]
     assert rec.base_vetorial.conteudo.curvas_nivel[0].cota_metros == 1250
+
+
+def test_croqui_unificado_e_deprecacao_v4_pico_e_resumo_croqui() -> None:
+    """
+    Valida a unificação dos campos de Pico na raiz de Croqui, ordem ergonômica,
+    PrecomputadosCroqui, ResumoCroqui auto-contido e ocultação/deprecação de Pico/picos/descricao.
+    """
+    desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
+    tags_esperadas = {
+        "cidade": 19,
+        "estado": 20,
+        "resumo": 21,
+        "localizacao": 22,
+        "url_google_maps": 23,
+        "mapas_gerais": 24,
+        "mapa_navegacao": 25,
+        "setores_ou_grupos": 26,
+        "nome_associacao": 27,
+        "url_filiacao_associacao": 28,
+        "chave_pix_manutencao": 29,
+        "patrocinadores": 30,
+        "precomputados": 31,
+        "malha_estrada": 32,
+    }
+    for nome_campo, tag_esperada in tags_esperadas.items():
+        assert nome_campo in desc_croqui.fields_by_name, f"Campo {nome_campo} ausente em Croqui"
+        assert desc_croqui.fields_by_name[nome_campo].number == tag_esperada
+
+    # Ordem dos campos principais visíveis e não-avançados no topo
+    visiveis_principais = [
+        f.name
+        for f in desc_croqui.fields
+        if f.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        != croqui_pb2.CampoFormatoUi.INVISIVEL
+        and not f.GetOptions().Extensions[croqui_pb2.avancado]
+    ]
+    assert visiveis_principais[:6] == [
+        "nome",
+        "cidade",
+        "estado",
+        "resumo",
+        "localizacao",
+        "url_google_maps",
+    ]
+
+    # Campos deprecados e invisíveis para dual-write v4
+    for campo_legado in ("descricao", "picos"):
+        f_leg = desc_croqui.fields_by_name[campo_legado]
+        assert f_leg.GetOptions().deprecated is True
+        assert (
+            f_leg.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+            == croqui_pb2.CampoFormatoUi.INVISIVEL
+        )
+
+    opts_pico = croqui_pb2.Pico.DESCRIPTOR.GetOptions()
+    assert opts_pico.deprecated is True
+    assert (
+        opts_pico.Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.INVISIVEL
+    )
+
+    # PrecomputadosCroqui e ResumoCroqui
+    assert hasattr(croqui_pb2, "PrecomputadosCroqui")
+    assert not hasattr(croqui_pb2, "PrecomputadosPico")
+    assert not hasattr(croqui_pb2, "MapaNavegacaoPico")
+    assert not hasattr(croqui_pb2, "EstacionamentoPico")
+    assert not hasattr(croqui_pb2, "MalhaEstradaPico")
+
+    desc_resumo = indice_pb2.ResumoCroqui.DESCRIPTOR
+    assert desc_resumo.fields_by_name["resumo"].number == 13
+    assert desc_resumo.fields_by_name["cidade"].number == 14
+    assert desc_resumo.fields_by_name["estado"].number == 15
+    assert desc_resumo.fields_by_name["descricao"].GetOptions().deprecated is True
 
 
 def test_remocao_trilha_e_reserva_campos_legados_em_setor_e_grupo() -> None:

@@ -235,8 +235,8 @@ Global___MensagemFormatoUi: _TypeAlias = MensagemFormatoUi  # noqa: Y015
 
 @_typing.final
 class Croqui(_message.Message):
-    """Representa um croqui de escalada, que pode incluir um ou mais picos.
-    NEXT_ID: 19
+    """Representa um croqui de escalada unificado para um local específico.
+    NEXT_ID: 33
     """
 
     DESCRIPTOR: _descriptor.Descriptor
@@ -284,35 +284,63 @@ class Croqui(_message.Message):
         def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
         def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-    ID_FIELD_NUMBER: _builtins.int
     UID_FIELD_NUMBER: _builtins.int
     NOME_FIELD_NUMBER: _builtins.int
-    DESCRICAO_FIELD_NUMBER: _builtins.int
-    CREDITOS_FIELD_NUMBER: _builtins.int
-    BOTOES_FIELD_NUMBER: _builtins.int
-    PICOS_FIELD_NUMBER: _builtins.int
-    ARQUIVOS_EXTERNOS_FIELD_NUMBER: _builtins.int
+    CIDADE_FIELD_NUMBER: _builtins.int
+    ESTADO_FIELD_NUMBER: _builtins.int
+    RESUMO_FIELD_NUMBER: _builtins.int
+    LOCALIZACAO_FIELD_NUMBER: _builtins.int
+    URL_GOOGLE_MAPS_FIELD_NUMBER: _builtins.int
     CAMINHO_THUMBNAIL_FIELD_NUMBER: _builtins.int
+    CREDITOS_FIELD_NUMBER: _builtins.int
+    PUBLICAR_CROQUI_FIELD_NUMBER: _builtins.int
+    BOTOES_FIELD_NUMBER: _builtins.int
+    MAPAS_GERAIS_FIELD_NUMBER: _builtins.int
+    MAPA_NAVEGACAO_FIELD_NUMBER: _builtins.int
+    SETORES_OU_GRUPOS_FIELD_NUMBER: _builtins.int
+    ID_FIELD_NUMBER: _builtins.int
+    NOME_ASSOCIACAO_FIELD_NUMBER: _builtins.int
+    URL_FILIACAO_ASSOCIACAO_FIELD_NUMBER: _builtins.int
+    CHAVE_PIX_MANUTENCAO_FIELD_NUMBER: _builtins.int
+    PATROCINADORES_FIELD_NUMBER: _builtins.int
     REVISADO_MANUALMENTE_FIELD_NUMBER: _builtins.int
     REVISADO_BOUNDING_CIRCLE_FIELD_NUMBER: _builtins.int
     STATUS_DESENHO_EXTRAIVEL_FIELD_NUMBER: _builtins.int
-    ULTIMA_MIGRACAO_FIELD_NUMBER: _builtins.int
-    PUBLICAR_CROQUI_FIELD_NUMBER: _builtins.int
+    PRECOMPUTADOS_FIELD_NUMBER: _builtins.int
+    MALHA_ESTRADA_FIELD_NUMBER: _builtins.int
     CURADORIA_BETAS_FIELD_NUMBER: _builtins.int
-    id: _builtins.str
-    """Identificador único do croqui. Ideal formato como "br_mg_igarape_pedra_grande"."""
+    ARQUIVOS_EXTERNOS_FIELD_NUMBER: _builtins.int
+    ULTIMA_MIGRACAO_FIELD_NUMBER: _builtins.int
+    DESCRICAO_FIELD_NUMBER: _builtins.int
+    PICOS_FIELD_NUMBER: _builtins.int
     uid: _builtins.str
     """Identificador único descentralizado permanente (NanoID 14c) do croqui."""
     nome: _builtins.str
     """Nome oficial do croqui."""
-    descricao: _builtins.str
-    """Descrição curta do pico do croqui, que será exibida na lista de croquis.
-    Máximo recomendado de 100 palavras.
-    """
+    cidade: _builtins.str
+    """Cidade (município) do local de escalada."""
+    estado: _builtins.str
+    """Estado (UF) do local de escalada."""
+    resumo: _builtins.str
+    """Resumo curto do croqui exibido nos cartões da lista e vitrine (máximo recomendado de 100 palavras)."""
+    url_google_maps: _builtins.str
+    """Link para o ponto de referência principal no Google Maps."""
     caminho_thumbnail: _builtins.str
     """Caminho para a thumbnail do croqui (imagem em miniatura para prever croquis não baixados).
     Essa imagem deve ter no máximo 1200x1200.
     """
+    publicar_croqui: _builtins.bool
+    """Define se o croqui está publicado no índice principal para os usuários do aplicativo.
+    Se false (padrão do proto3), ele funcionará apenas como rascunho.
+    """
+    id: _builtins.str
+    """Identificador único textual (slug) do croqui. Ideal formato como "br_mg_igarape_pedra_grande"."""
+    nome_associacao: _builtins.str
+    """Nome da associação local responsável (ex: ARESTA)."""
+    url_filiacao_associacao: _builtins.str
+    """Link para a página onde o escalador pode se afiliar."""
+    chave_pix_manutencao: _builtins.str
+    """Chave Pix para contribuições diretas ao fundo de manutenção local."""
     revisado_manualmente: _builtins.bool
     """Representa se o croqui já foi revisado manualmente para garantir qualidade."""
     revisado_bounding_circle: _builtins.bool
@@ -320,10 +348,20 @@ class Croqui(_message.Message):
     status_desenho_extraivel: Global___Croqui.StatusDesenhoExtraivel.Enum.ValueType
     ultima_migracao: _builtins.int
     """Identificador da última migração aplicada a este croqui (prefixo numérico sequencial)."""
-    publicar_croqui: _builtins.bool
-    """Define se o croqui está publicado no índice principal para os usuários do aplicativo.
-    Se false (padrão do proto3), ele funcionará apenas como rascunho.
-    """
+    @_builtins.property
+    @_deprecated("""This field has been marked as deprecated using proto field options.""")
+    def descricao(self) -> _builtins.str:
+        """Campo legado deprecado em favor de resumo (mantido oculto para dual-write v4)."""
+
+    @descricao.setter
+    @_deprecated("""This field has been marked as deprecated using proto field options.""")
+    def descricao(self, value: _builtins.str) -> None:
+        """Campo legado deprecado em favor de resumo (mantido oculto para dual-write v4)."""
+
+    @_builtins.property
+    def localizacao(self) -> Global___Coordenada:
+        """Localização do ponto de referência principal (geralmente o estacionamento)."""
+
     @_builtins.property
     def creditos(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
         """Créditos ao criador do croqui."""
@@ -333,41 +371,80 @@ class Croqui(_message.Message):
         """Botões que aparecem no croqui para mostrarem mais informações."""
 
     @_builtins.property
-    def picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___Pico]:
-        """Picos que fazem parte desse croqui."""
+    def mapas_gerais(self) -> Global___ArquivoMapas:
+        """Mapas gerais do croqui, como por exemplo mapas de acesso e visão geral."""
+
+    @_builtins.property
+    def mapa_navegacao(self) -> Global___ArquivoMapaNavegacao:
+        """Grafo topológico unificado de navegação offline do croqui (mapa_navegacao.yaml)."""
+
+    @_builtins.property
+    def setores_ou_grupos(self) -> _containers.RepeatedCompositeFieldContainer[Global___SetorOuGrupo]:
+        """Elementos de escalada contidos neste croqui (setores ou grupos)."""
+
+    @_builtins.property
+    def patrocinadores(self) -> _containers.RepeatedCompositeFieldContainer[Global___Patrocinador]:
+        """Patrocinadores atuais do croqui deste local."""
+
+    @_builtins.property
+    def precomputados(self) -> Global___PrecomputadosCroqui:
+        """Estatísticas pré-computadas do croqui, geradas na compilação."""
+
+    @_builtins.property
+    def malha_estrada(self) -> Global___ArquivoMalhaEstrada:
+        """Malha de nós rodoviários do OpenStreetMap pré-computada para a localização do croqui (malha_estrada.yaml)."""
+
+    @_builtins.property
+    def curadoria_betas(self) -> Global___ArquivoCuradoriaBetas:
+        """Arquivo externo contendo os candidatos e rejeitados da curadoria de betas (curadoria_betas.yaml)."""
 
     @_builtins.property
     def arquivos_externos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ArquivoExterno]:
         """Repositório interno de arquivos externos que não estão incluídos no .binarypb."""
 
     @_builtins.property
-    def curadoria_betas(self) -> Global___ArquivoCuradoriaBetas:
-        """Arquivo externo contendo os candidatos e rejeitados da curadoria de betas (curadoria_betas.md)."""
+    @_deprecated("""This field has been marked as deprecated using proto field options.""")
+    def picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___Pico]:
+        """Campo legado deprecado pela unificação na raiz de Croqui (mantido oculto para dual-write v4)."""
 
     EXT_METADADOS_ARQUIVO_FIELD_NUMBER: _builtins.int
     ext_metadados_arquivo: _extension_dict._ExtensionFieldDescriptor[Global___Croqui, Global___MetadadosArquivoNoEditor]
     def __init__(
         self,
         *,
-        id: _builtins.str | None = ...,
         uid: _builtins.str | None = ...,
         nome: _builtins.str | None = ...,
-        descricao: _builtins.str | None = ...,
-        creditos: _abc.Iterable[_builtins.str] | None = ...,
-        botoes: _abc.Iterable[Global___Botao] | None = ...,
-        picos: _abc.Iterable[Global___Pico] | None = ...,
-        arquivos_externos: _abc.Iterable[Global___ArquivoExterno] | None = ...,
+        cidade: _builtins.str | None = ...,
+        estado: _builtins.str | None = ...,
+        resumo: _builtins.str | None = ...,
+        localizacao: Global___Coordenada | None = ...,
+        url_google_maps: _builtins.str | None = ...,
         caminho_thumbnail: _builtins.str | None = ...,
+        creditos: _abc.Iterable[_builtins.str] | None = ...,
+        publicar_croqui: _builtins.bool | None = ...,
+        botoes: _abc.Iterable[Global___Botao] | None = ...,
+        mapas_gerais: Global___ArquivoMapas | None = ...,
+        mapa_navegacao: Global___ArquivoMapaNavegacao | None = ...,
+        setores_ou_grupos: _abc.Iterable[Global___SetorOuGrupo] | None = ...,
+        id: _builtins.str | None = ...,
+        nome_associacao: _builtins.str | None = ...,
+        url_filiacao_associacao: _builtins.str | None = ...,
+        chave_pix_manutencao: _builtins.str | None = ...,
+        patrocinadores: _abc.Iterable[Global___Patrocinador] | None = ...,
         revisado_manualmente: _builtins.bool | None = ...,
         revisado_bounding_circle: _builtins.bool | None = ...,
         status_desenho_extraivel: Global___Croqui.StatusDesenhoExtraivel.Enum.ValueType | None = ...,
-        ultima_migracao: _builtins.int | None = ...,
-        publicar_croqui: _builtins.bool | None = ...,
+        precomputados: Global___PrecomputadosCroqui | None = ...,
+        malha_estrada: Global___ArquivoMalhaEstrada | None = ...,
         curadoria_betas: Global___ArquivoCuradoriaBetas | None = ...,
+        arquivos_externos: _abc.Iterable[Global___ArquivoExterno] | None = ...,
+        ultima_migracao: _builtins.int | None = ...,
+        descricao: _builtins.str | None = ...,
+        picos: _abc.Iterable[Global___Pico] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "id", b"id", "nome", b"nome", "picos", b"picos", "publicar_croqui", b"publicar_croqui", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "id", b"id", "nome", b"nome", "picos", b"picos", "publicar_croqui", b"publicar_croqui", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -597,8 +674,8 @@ class PrecomputadosGrupo(_message.Message):
 Global___PrecomputadosGrupo: _TypeAlias = PrecomputadosGrupo  # noqa: Y015
 
 @_typing.final
-class PrecomputadosPico(_message.Message):
-    """Pré-computados para o Pico."""
+class PrecomputadosCroqui(_message.Message):
+    """Pré-computados para o Croqui."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -611,11 +688,11 @@ class PrecomputadosPico(_message.Message):
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
-    """Soma total de todas as escaladas de todos os setores e grupos do pico."""
+    """Soma total de todas as escaladas de todos os setores e grupos do croqui."""
     total_setores: _builtins.int
-    """Número total de setores contidos neste pico (incluindo os que estão dentro de grupos)."""
+    """Número total de setores contidos neste croqui (incluindo os que estão dentro de grupos)."""
     total_grupos: _builtins.int
-    """Número total de grupos contidos neste pico."""
+    """Número total de grupos contidos neste croqui."""
     total_esportivas: _builtins.int
     total_moveis: _builtins.int
     total_boulders: _builtins.int
@@ -639,7 +716,7 @@ class PrecomputadosPico(_message.Message):
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___PrecomputadosPico: _TypeAlias = PrecomputadosPico  # noqa: Y015
+Global___PrecomputadosCroqui: _TypeAlias = PrecomputadosCroqui  # noqa: Y015
 
 @_typing.final
 class NoMalhaEstrada(_message.Message):
@@ -684,8 +761,8 @@ class NoMalhaEstrada(_message.Message):
 Global___NoMalhaEstrada: _TypeAlias = NoMalhaEstrada  # noqa: Y015
 
 @_typing.final
-class MalhaEstradaPico(_message.Message):
-    """Malha de nós rodoviários pré-computados a partir da localização de referência do pico."""
+class MalhaEstrada(_message.Message):
+    """Malha de nós rodoviários pré-computados a partir da localização de referência do croqui."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -694,14 +771,14 @@ class MalhaEstradaPico(_message.Message):
     NOS_FIELD_NUMBER: _builtins.int
     VERSAO_FIELD_NUMBER: _builtins.int
     latitude_referencia_e7: _builtins.int
-    """Latitude de referência (Pico.localizacao.latitude) para a qual a malha foi gerada."""
+    """Latitude de referência (Croqui.localizacao.latitude) para a qual a malha foi gerada."""
     longitude_referencia_e7: _builtins.int
-    """Longitude de referência (Pico.localizacao.longitude) para a qual a malha foi gerada."""
+    """Longitude de referência (Croqui.localizacao.longitude) para a qual a malha foi gerada."""
     versao: _builtins.int
     """Versão do algoritmo de geração da malha de pontos rodoviários."""
     @_builtins.property
     def nos(self) -> _containers.RepeatedCompositeFieldContainer[Global___NoMalhaEstrada]:
-        """Lista ordenada de nós rodoviários pré-computados para o pico."""
+        """Lista ordenada de nós rodoviários pré-computados para o croqui."""
 
     def __init__(
         self,
@@ -717,11 +794,12 @@ class MalhaEstradaPico(_message.Message):
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___MalhaEstradaPico: _TypeAlias = MalhaEstradaPico  # noqa: Y015
+Global___MalhaEstrada: _TypeAlias = MalhaEstrada  # noqa: Y015
 
+@_deprecated("""This message has been marked as deprecated using proto message options.""")
 @_typing.final
 class Pico(_message.Message):
-    """Representa um pico de escalada completo (ex: Serra do Cipó, Gruta da Lapinha).
+    """Mensagem legada deprecada pela unificação em Croqui (mantida oculta para dual-write v4).
     NEXT_ID: 17
     """
 
@@ -775,7 +853,7 @@ class Pico(_message.Message):
         """Mapas gerais do pico, como por exemplo mapas de acesso."""
 
     @_builtins.property
-    def precomputados(self) -> Global___PrecomputadosPico:
+    def precomputados(self) -> Global___PrecomputadosCroqui:
         """Estatísticas pré-computadas do pico, geradas na compilação."""
 
     @_builtins.property
@@ -801,7 +879,7 @@ class Pico(_message.Message):
         patrocinadores: _abc.Iterable[Global___Patrocinador] | None = ...,
         setores_ou_grupos: _abc.Iterable[Global___SetorOuGrupo] | None = ...,
         mapas_gerais: Global___ArquivoMapas | None = ...,
-        precomputados: Global___PrecomputadosPico | None = ...,
+        precomputados: Global___PrecomputadosCroqui | None = ...,
         malha_estrada: Global___ArquivoMalhaEstrada | None = ...,
         mapa_navegacao: Global___ArquivoMapaNavegacao | None = ...,
     ) -> None: ...
@@ -815,7 +893,7 @@ Global___Pico: _TypeAlias = Pico  # noqa: Y015
 
 @_typing.final
 class ArquivoMapaNavegacao(_message.Message):
-    """Arquivo externo que contém o MapaNavegacaoPico em formato YAML (mapa_navegacao.yaml)."""
+    """Arquivo externo que contém o MapaNavegacao em formato YAML (mapa_navegacao.yaml)."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -823,14 +901,14 @@ class ArquivoMapaNavegacao(_message.Message):
     CONTEUDO_FIELD_NUMBER: _builtins.int
     caminho: _builtins.str
     @_builtins.property
-    def conteudo(self) -> Global___MapaNavegacaoPico: ...
+    def conteudo(self) -> Global___MapaNavegacao: ...
     EXT_METADADOS_ARQUIVO_FIELD_NUMBER: _builtins.int
     ext_metadados_arquivo: _extension_dict._ExtensionFieldDescriptor[Global___ArquivoMapaNavegacao, Global___MetadadosArquivoNoEditor]
     def __init__(
         self,
         *,
         caminho: _builtins.str | None = ...,
-        conteudo: Global___MapaNavegacaoPico | None = ...,
+        conteudo: Global___MapaNavegacao | None = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _typing.Literal["arquivo", b"arquivo", "caminho", b"caminho", "conteudo", b"conteudo"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
@@ -843,8 +921,8 @@ class ArquivoMapaNavegacao(_message.Message):
 Global___ArquivoMapaNavegacao: _TypeAlias = ArquivoMapaNavegacao  # noqa: Y015
 
 @_typing.final
-class MapaNavegacaoPico(_message.Message):
-    """Grafo topológico unificado de navegação offline de um Pico."""
+class MapaNavegacao(_message.Message):
+    """Grafo topológico unificado de navegação offline de um Croqui."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -858,8 +936,8 @@ class MapaNavegacaoPico(_message.Message):
         """Arestas de navegação conectadas por igualdade exata E7 nas extremidades."""
 
     @_builtins.property
-    def estacionamentos(self) -> _containers.RepeatedCompositeFieldContainer[Global___EstacionamentoPico]:
-        """Pontos canônicos de estacionamento e início de caminhada do pico."""
+    def estacionamentos(self) -> _containers.RepeatedCompositeFieldContainer[Global___Estacionamento]:
+        """Pontos canônicos de estacionamento e início de caminhada do croqui."""
 
     @_builtins.property
     def destinos(self) -> _containers.RepeatedCompositeFieldContainer[Global___PontoDestinoEscalada]:
@@ -877,7 +955,7 @@ class MapaNavegacaoPico(_message.Message):
         self,
         *,
         trechos: _abc.Iterable[Global___TrechoNavegacao] | None = ...,
-        estacionamentos: _abc.Iterable[Global___EstacionamentoPico] | None = ...,
+        estacionamentos: _abc.Iterable[Global___Estacionamento] | None = ...,
         destinos: _abc.Iterable[Global___PontoDestinoEscalada] | None = ...,
         marcos: _abc.Iterable[Global___MarcoNavegacao] | None = ...,
         base_vetorial: Global___ArquivoBaseVetorial | None = ...,
@@ -888,7 +966,7 @@ class MapaNavegacaoPico(_message.Message):
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___MapaNavegacaoPico: _TypeAlias = MapaNavegacaoPico  # noqa: Y015
+Global___MapaNavegacao: _TypeAlias = MapaNavegacao  # noqa: Y015
 
 @_typing.final
 class ModalidadeTrecho(_message.Message):
@@ -1087,8 +1165,8 @@ class TipoAcessoVeiculo(_message.Message):
 Global___TipoAcessoVeiculo: _TypeAlias = TipoAcessoVeiculo  # noqa: Y015
 
 @_typing.final
-class EstacionamentoPico(_message.Message):
-    """Ponto canônico de estacionamento e origem de caminhada no pico."""
+class Estacionamento(_message.Message):
+    """Ponto canônico de estacionamento e origem de caminhada no croqui."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -1124,7 +1202,7 @@ class EstacionamentoPico(_message.Message):
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___EstacionamentoPico: _TypeAlias = EstacionamentoPico  # noqa: Y015
+Global___Estacionamento: _TypeAlias = Estacionamento  # noqa: Y015
 
 @_typing.final
 class PontoDestinoEscalada(_message.Message):
@@ -1534,7 +1612,7 @@ Global___BaseContextoVetorial: _TypeAlias = BaseContextoVetorial  # noqa: Y015
 
 @_typing.final
 class ArquivoMalhaEstrada(_message.Message):
-    """Arquivo externo que contém a MalhaEstradaPico em formato YAML."""
+    """Arquivo externo que contém a MalhaEstrada em formato YAML."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -1542,14 +1620,14 @@ class ArquivoMalhaEstrada(_message.Message):
     CONTEUDO_FIELD_NUMBER: _builtins.int
     caminho: _builtins.str
     @_builtins.property
-    def conteudo(self) -> Global___MalhaEstradaPico: ...
+    def conteudo(self) -> Global___MalhaEstrada: ...
     EXT_METADADOS_ARQUIVO_FIELD_NUMBER: _builtins.int
     ext_metadados_arquivo: _extension_dict._ExtensionFieldDescriptor[Global___ArquivoMalhaEstrada, Global___MetadadosArquivoNoEditor]
     def __init__(
         self,
         *,
         caminho: _builtins.str | None = ...,
-        conteudo: Global___MalhaEstradaPico | None = ...,
+        conteudo: Global___MalhaEstrada | None = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _typing.Literal["arquivo", b"arquivo", "caminho", b"caminho", "conteudo", b"conteudo"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
