@@ -20,6 +20,11 @@ if sys.version_info >= (3, 11):
 else:
     from typing_extensions import TypeAlias as _TypeAlias, Never as _Never
 
+if sys.version_info >= (3, 13):
+    from warnings import deprecated as _deprecated
+else:
+    from typing_extensions import deprecated as _deprecated
+
 DESCRIPTOR: _descriptor.FileDescriptor
 
 @_typing.final
@@ -114,6 +119,9 @@ class ResumoCroqui(_message.Message):
     ID_FIELD_NUMBER: _builtins.int
     CROQUI_UID_FIELD_NUMBER: _builtins.int
     NOME_FIELD_NUMBER: _builtins.int
+    RESUMO_FIELD_NUMBER: _builtins.int
+    CIDADE_FIELD_NUMBER: _builtins.int
+    ESTADO_FIELD_NUMBER: _builtins.int
     DESCRICAO_FIELD_NUMBER: _builtins.int
     CAMINHO_RELATIVO_FIELD_NUMBER: _builtins.int
     CHECKSUM_SHA256_CROQUI_FIELD_NUMBER: _builtins.int
@@ -127,8 +135,22 @@ class ResumoCroqui(_message.Message):
     """Identificador único descentralizado permanente (NanoID 14c) do croqui."""
     nome: _builtins.str
     """Nome do local do croqui."""
-    descricao: _builtins.str
-    """Descrição curta e em alto nível do local."""
+    resumo: _builtins.str
+    """Resumo curto e em alto nível do local."""
+    cidade: _builtins.str
+    """Cidade (município) do local de escalada."""
+    estado: _builtins.str
+    """Estado (UF) do local de escalada."""
+    @_builtins.property
+    @_deprecated("""This field has been marked as deprecated using proto field options.""")
+    def descricao(self) -> _builtins.str:
+        """Campo legado deprecado em favor de resumo (mantido para dual-write v4)."""
+
+    @descricao.setter
+    @_deprecated("""This field has been marked as deprecated using proto field options.""")
+    def descricao(self, value: _builtins.str) -> None:
+        """Campo legado deprecado em favor de resumo (mantido para dual-write v4)."""
+
     caminho_relativo: _builtins.str
     """localização do arquivo relativo ao indice (i.e.
     "br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb").
@@ -161,6 +183,9 @@ class ResumoCroqui(_message.Message):
         id: _builtins.str | None = ...,
         croqui_uid: _builtins.str | None = ...,
         nome: _builtins.str | None = ...,
+        resumo: _builtins.str | None = ...,
+        cidade: _builtins.str | None = ...,
+        estado: _builtins.str | None = ...,
         descricao: _builtins.str | None = ...,
         caminho_relativo: _builtins.str | None = ...,
         checksum_sha256_croqui: _builtins.str | None = ...,
@@ -169,9 +194,9 @@ class ResumoCroqui(_message.Message):
         localizacao: _croqui_pb2.Coordenada | None = ...,
         precomputados: Global___PrecomputadosResumoCroqui | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_relativo", b"caminho_relativo", "checksum_sha256_croqui", b"checksum_sha256_croqui", "checksum_sha256_thumbnail", b"checksum_sha256_thumbnail", "croqui_uid", b"croqui_uid", "descricao", b"descricao", "id", b"id", "localizacao", b"localizacao", "nome", b"nome", "precomputados", b"precomputados", "timestamp_update", b"timestamp_update"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_relativo", b"caminho_relativo", "checksum_sha256_croqui", b"checksum_sha256_croqui", "checksum_sha256_thumbnail", b"checksum_sha256_thumbnail", "cidade", b"cidade", "croqui_uid", b"croqui_uid", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "nome", b"nome", "precomputados", b"precomputados", "resumo", b"resumo", "timestamp_update", b"timestamp_update"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_relativo", b"caminho_relativo", "checksum_sha256_croqui", b"checksum_sha256_croqui", "checksum_sha256_thumbnail", b"checksum_sha256_thumbnail", "croqui_uid", b"croqui_uid", "descricao", b"descricao", "id", b"id", "localizacao", b"localizacao", "nome", b"nome", "precomputados", b"precomputados", "timestamp_update", b"timestamp_update"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_relativo", b"caminho_relativo", "checksum_sha256_croqui", b"checksum_sha256_croqui", "checksum_sha256_thumbnail", b"checksum_sha256_thumbnail", "cidade", b"cidade", "croqui_uid", b"croqui_uid", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "nome", b"nome", "precomputados", b"precomputados", "resumo", b"resumo", "timestamp_update", b"timestamp_update"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 

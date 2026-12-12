@@ -159,33 +159,29 @@ extend google.protobuf.EnumValueOptions {
   string enum_texto_na_ui = 50001;
 }
 
-// Representa um croqui de escalada, que pode incluir um ou mais picos.
-// NEXT_ID: 19
+// Representa um croqui de escalada unificado para um local específico.
+// NEXT_ID: 33
 message Croqui {
-  // Identificador único do croqui. Ideal formato como "br_mg_igarape_pedra_grande".
-  string id = 1 [(aresta.avancado) = true];
-
   // Identificador único descentralizado permanente (NanoID 14c) do croqui.
   string uid = 17 [(aresta.formato_na_ui) = INVISIVEL];
 
   // Nome oficial do croqui.
   string nome = 2 [(aresta.titulo_na_ui) = true];
 
-  // Descrição curta do pico do croqui, que será exibida na lista de croquis.
-  // Máximo recomendado de 100 palavras.
-  string descricao = 3 [(aresta.texto_na_ui) = "Descrição", (aresta.formato_na_ui) = TEXTO_LONGO];
+  // Cidade (município) do local de escalada.
+  string cidade = 19 [(aresta.texto_na_ui) = "Cidade"];
 
-  // Créditos ao criador do croqui.
-  repeated string creditos = 4 [(aresta.texto_na_ui) = "Créditos"];
-  
-  // Botões que aparecem no croqui para mostrarem mais informações.
-  repeated Botao botoes = 14 [(aresta.texto_na_ui) = "Botões"];
+  // Estado (UF) do local de escalada.
+  string estado = 20 [(aresta.texto_na_ui) = "Estado"];
 
-  // Picos que fazem parte desse croqui.
-  repeated Pico picos = 6;
+  // Resumo curto do croqui exibido nos cartões da lista e vitrine (máximo recomendado de 100 palavras).
+  string resumo = 21 [(aresta.texto_na_ui) = "Resumo", (aresta.formato_na_ui) = TEXTO_LONGO];
 
-  // Repositório interno de arquivos externos que não estão incluídos no .binarypb.
-  repeated ArquivoExterno arquivos_externos = 7 [(aresta.formato_na_ui) = INVISIVEL];
+  // Localização do ponto de referência principal (geralmente o estacionamento).
+  Coordenada localizacao = 22 [(aresta.texto_na_ui) = "Localização"];
+
+  // Link para o ponto de referência principal no Google Maps.
+  string url_google_maps = 23 [(aresta.texto_na_ui) = "URL Google Maps"];
 
   // Caminho para a thumbnail do croqui (imagem em miniatura para prever croquis não baixados).
   // Essa imagem deve ter no máximo 1200x1200.
@@ -196,6 +192,45 @@ message Croqui {
     (aresta.nome_arquivo_imagem) = "thumbnail.webp",
     (aresta.texto_na_ui) = "Thumbnail / Capa"
   ];
+
+  // Créditos ao criador do croqui.
+  repeated string creditos = 4 [(aresta.texto_na_ui) = "Créditos"];
+
+  // Define se o croqui está publicado no índice principal para os usuários do aplicativo.
+  // Se false (padrão do proto3), ele funcionará apenas como rascunho.
+  bool publicar_croqui = 16 [
+    (aresta.texto_na_ui) = "Publicar Croqui",
+    (aresta.booleano_texto_sim) = "Publicado",
+    (aresta.booleano_texto_nao) = "Rascunho",
+    (aresta.booleano_texto_indefinido) = "Não informado"
+  ];
+
+  // Botões que aparecem no croqui para mostrarem mais informações.
+  repeated Botao botoes = 14 [(aresta.texto_na_ui) = "Botões"];
+
+  // Mapas gerais do croqui, como por exemplo mapas de acesso e visão geral.
+  ArquivoMapas mapas_gerais = 24 [(aresta.texto_na_ui) = "Mapas Gerais"];
+
+  // Grafo topológico unificado de navegação offline do croqui (mapa_navegacao.yaml).
+  ArquivoMapaNavegacao mapa_navegacao = 25 [(aresta.texto_na_ui) = "Mapa de Navegação"];
+
+  // Elementos de escalada contidos neste croqui (setores ou grupos).
+  repeated SetorOuGrupo setores_ou_grupos = 26;
+
+  // Identificador único textual (slug) do croqui. Ideal formato como "br_mg_igarape_pedra_grande".
+  string id = 1 [(aresta.avancado) = true];
+
+  // Nome da associação local responsável (ex: ARESTA).
+  string nome_associacao = 27 [(aresta.texto_na_ui) = "Nome da Associação", (aresta.avancado) = true];
+
+  // Link para a página onde o escalador pode se afiliar.
+  string url_filiacao_associacao = 28 [(aresta.texto_na_ui) = "URL de Filiação", (aresta.avancado) = true];
+
+  // Chave Pix para contribuições diretas ao fundo de manutenção local.
+  string chave_pix_manutencao = 29 [(aresta.texto_na_ui) = "Chave Pix para Manutenção", (aresta.avancado) = true];
+
+  // Patrocinadores atuais do croqui deste local.
+  repeated Patrocinador patrocinadores = 30 [(aresta.avancado) = true];
 
   // Representa se o croqui já foi revisado manualmente para garantir qualidade.
   bool revisado_manualmente = 9 [
@@ -235,20 +270,26 @@ message Croqui {
   }
   StatusDesenhoExtraivel.Enum status_desenho_extraivel = 13 [(aresta.avancado) = true];
 
+  // Estatísticas pré-computadas do croqui, geradas na compilação.
+  PrecomputadosCroqui precomputados = 31 [(aresta.formato_na_ui) = INVISIVEL];
+
+  // Malha de nós rodoviários do OpenStreetMap pré-computada para a localização do croqui (malha_estrada.yaml).
+  ArquivoMalhaEstrada malha_estrada = 32 [(aresta.formato_na_ui) = INVISIVEL];
+
+  // Arquivo externo contendo os candidatos e rejeitados da curadoria de betas (curadoria_betas.yaml).
+  ArquivoCuradoriaBetas curadoria_betas = 18 [(aresta.formato_na_ui) = INVISIVEL];
+
+  // Repositório interno de arquivos externos que não estão incluídos no .binarypb.
+  repeated ArquivoExterno arquivos_externos = 7 [(aresta.formato_na_ui) = INVISIVEL];
+
   // Identificador da última migração aplicada a este croqui (prefixo numérico sequencial).
   int32 ultima_migracao = 15 [(aresta.formato_na_ui) = INVISIVEL];
 
-  // Define se o croqui está publicado no índice principal para os usuários do aplicativo.
-  // Se false (padrão do proto3), ele funcionará apenas como rascunho.
-  bool publicar_croqui = 16 [
-    (aresta.texto_na_ui) = "Publicar Croqui",
-    (aresta.booleano_texto_sim) = "Publicado",
-    (aresta.booleano_texto_nao) = "Rascunho",
-    (aresta.booleano_texto_indefinido) = "Não informado"
-  ];
+  // Campo legado deprecado em favor de resumo (mantido oculto para dual-write v4).
+  string descricao = 3 [deprecated = true, (aresta.formato_na_ui) = INVISIVEL];
 
-  // Arquivo externo contendo os candidatos e rejeitados da curadoria de betas (curadoria_betas.md).
-  ArquivoCuradoriaBetas curadoria_betas = 18 [(aresta.formato_na_ui) = INVISIVEL];
+  // Campo legado deprecado pela unificação na raiz de Croqui (mantido oculto para dual-write v4).
+  repeated Pico picos = 6 [deprecated = true, (aresta.formato_na_ui) = INVISIVEL];
 
   extensions 1000 to max;
   reserved 5, 10, 12;
@@ -357,17 +398,17 @@ message PrecomputadosGrupo {
   int32 total_highlines = 8;
 }
 
-// Pré-computados para o Pico.
-message PrecomputadosPico {
+// Pré-computados para o Croqui.
+message PrecomputadosCroqui {
   option (aresta.mensagem_formato_na_ui) = INVISIVEL;
 
-  // Soma total de todas as escaladas de todos os setores e grupos do pico.
+  // Soma total de todas as escaladas de todos os setores e grupos do croqui.
   int32 total_escaladas = 1;
 
-  // Número total de setores contidos neste pico (incluindo os que estão dentro de grupos).
+  // Número total de setores contidos neste croqui (incluindo os que estão dentro de grupos).
   int32 total_setores = 2;
   
-  // Número total de grupos contidos neste pico.
+  // Número total de grupos contidos neste croqui.
   int32 total_grupos = 3;
 
   int32 total_esportivas = 4;
@@ -400,27 +441,28 @@ message NoMalhaEstrada {
   int32 duracao_minutos = 6;
 }
 
-// Malha de nós rodoviários pré-computados a partir da localização de referência do pico.
-message MalhaEstradaPico {
+// Malha de nós rodoviários pré-computados a partir da localização de referência do croqui.
+message MalhaEstrada {
   option (aresta.mensagem_formato_na_ui) = INVISIVEL;
 
-  // Latitude de referência (Pico.localizacao.latitude) para a qual a malha foi gerada.
+  // Latitude de referência (Croqui.localizacao.latitude) para a qual a malha foi gerada.
   sint32 latitude_referencia_e7 = 1;
 
-  // Longitude de referência (Pico.localizacao.longitude) para a qual a malha foi gerada.
+  // Longitude de referência (Croqui.localizacao.longitude) para a qual a malha foi gerada.
   sint32 longitude_referencia_e7 = 2;
 
-  // Lista ordenada de nós rodoviários pré-computados para o pico.
+  // Lista ordenada de nós rodoviários pré-computados para o croqui.
   repeated NoMalhaEstrada nos = 3;
 
   // Versão do algoritmo de geração da malha de pontos rodoviários.
   int32 versao = 4;
 }
 
-// Representa um pico de escalada completo (ex: Serra do Cipó, Gruta da Lapinha).
+// Mensagem legada deprecada pela unificação em Croqui (mantida oculta para dual-write v4).
 // NEXT_ID: 17
 message Pico {
-  option (aresta.mensagem_formato_na_ui) = SEPARADO;
+  option deprecated = true;
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
   // Nome oficial do pico de escalada.
   string nome = 1 [(aresta.titulo_na_ui) = true];
   
@@ -458,7 +500,7 @@ message Pico {
   ArquivoMapas mapas_gerais = 12 [(aresta.texto_na_ui) = "Mapas Gerais"];
 
   // Estatísticas pré-computadas do pico, geradas na compilação.
-  PrecomputadosPico precomputados = 13 [(aresta.formato_na_ui) = INVISIVEL];
+  PrecomputadosCroqui precomputados = 13 [(aresta.formato_na_ui) = INVISIVEL];
 
   // Malha de nós rodoviários do OpenStreetMap pré-computada para a localização do pico (malha_estrada.yaml).
   ArquivoMalhaEstrada malha_estrada = 15 [(aresta.formato_na_ui) = INVISIVEL];
@@ -469,13 +511,13 @@ message Pico {
   reserved 10;
 }
 
-// Arquivo externo que contém o MapaNavegacaoPico em formato YAML (mapa_navegacao.yaml).
+// Arquivo externo que contém o MapaNavegacao em formato YAML (mapa_navegacao.yaml).
 message ArquivoMapaNavegacao {
   option (aresta.mensagem_formato_na_ui) = ONEOF_CONTEUDO;
 
   oneof arquivo {
-    string caminho = 1 [(aresta.tipo_conteudo) = CAMINHO, (aresta.mime_type) = "application/x-yaml", (aresta.oneof_default) = true, (aresta.mensagem) = "aresta.MapaNavegacaoPico"];
-    MapaNavegacaoPico conteudo = 2 [(aresta.tipo_conteudo) = INLINE];
+    string caminho = 1 [(aresta.tipo_conteudo) = CAMINHO, (aresta.mime_type) = "application/x-yaml", (aresta.oneof_default) = true, (aresta.mensagem) = "aresta.MapaNavegacao"];
+    MapaNavegacao conteudo = 2 [(aresta.tipo_conteudo) = INLINE];
   }
 
   extensions 1000 to max;
@@ -484,15 +526,15 @@ message ArquivoMapaNavegacao {
   }
 }
 
-// Grafo topológico unificado de navegação offline de um Pico.
-message MapaNavegacaoPico {
+// Grafo topológico unificado de navegação offline de um Croqui.
+message MapaNavegacao {
   option (aresta.mensagem_formato_na_ui) = MAPA;
 
   // Arestas de navegação conectadas por igualdade exata E7 nas extremidades.
   repeated TrechoNavegacao trechos = 1 [(aresta.texto_na_ui) = "Trechos"];
 
-  // Pontos canônicos de estacionamento e início de caminhada do pico.
-  repeated EstacionamentoPico estacionamentos = 2 [(aresta.texto_na_ui) = "Estacionamentos"];
+  // Pontos canônicos de estacionamento e início de caminhada do croqui.
+  repeated Estacionamento estacionamentos = 2 [(aresta.texto_na_ui) = "Estacionamentos"];
 
   // Destinos de escalada vinculados a Grupo, Setor ou Escalada via alvo_uid.
   repeated PontoDestinoEscalada destinos = 3 [(aresta.texto_na_ui) = "Destinos de Escalada"];
@@ -588,8 +630,8 @@ message TipoAcessoVeiculo {
   }
 }
 
-// Ponto canônico de estacionamento e origem de caminhada no pico.
-message EstacionamentoPico {
+// Ponto canônico de estacionamento e origem de caminhada no croqui.
+message Estacionamento {
   option (aresta.mensagem_formato_na_ui) = INLINE;
 
   // Nome identificador do estacionamento (ex: "Estacionamento Principal").
@@ -772,13 +814,13 @@ message BaseContextoVetorial {
   repeated CurvaNivelCompacta curvas_nivel = 5;
 }
 
-// Arquivo externo que contém a MalhaEstradaPico em formato YAML.
+// Arquivo externo que contém a MalhaEstrada em formato YAML.
 message ArquivoMalhaEstrada {
   option (aresta.mensagem_formato_na_ui) = ONEOF_CONTEUDO;
 
   oneof arquivo {
-    string caminho = 1 [(aresta.tipo_conteudo) = CAMINHO, (aresta.mime_type) = "application/x-yaml", (aresta.oneof_default) = true, (aresta.mensagem) = "aresta.MalhaEstradaPico"];
-    MalhaEstradaPico conteudo = 2 [(aresta.tipo_conteudo) = INLINE];
+    string caminho = 1 [(aresta.tipo_conteudo) = CAMINHO, (aresta.mime_type) = "application/x-yaml", (aresta.oneof_default) = true, (aresta.mensagem) = "aresta.MalhaEstrada"];
+    MalhaEstrada conteudo = 2 [(aresta.tipo_conteudo) = INLINE];
   }
 
   extensions 1000 to max;

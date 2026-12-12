@@ -56,8 +56,17 @@ message ResumoCroqui {
     // Nome do local do croqui.
     string nome = 2;
 
-    // Descrição curta e em alto nível do local.
-    string descricao = 3;
+    // Resumo curto e em alto nível do local.
+    string resumo = 13;
+
+    // Cidade (município) do local de escalada.
+    string cidade = 14;
+
+    // Estado (UF) do local de escalada.
+    string estado = 15;
+
+    // Campo legado deprecado em favor de resumo (mantido para dual-write v4).
+    string descricao = 3 [deprecated = true];
 
     // localização do arquivo relativo ao indice (i.e.
     // "br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb").

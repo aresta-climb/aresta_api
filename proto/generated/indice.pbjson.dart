@@ -89,7 +89,17 @@ const ResumoCroqui$json = {
     {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
     {'1': 'croqui_uid', '3': 12, '4': 1, '5': 9, '10': 'croquiUid'},
     {'1': 'nome', '3': 2, '4': 1, '5': 9, '10': 'nome'},
-    {'1': 'descricao', '3': 3, '4': 1, '5': 9, '10': 'descricao'},
+    {'1': 'resumo', '3': 13, '4': 1, '5': 9, '10': 'resumo'},
+    {'1': 'cidade', '3': 14, '4': 1, '5': 9, '10': 'cidade'},
+    {'1': 'estado', '3': 15, '4': 1, '5': 9, '10': 'estado'},
+    {
+      '1': 'descricao',
+      '3': 3,
+      '4': 1,
+      '5': 9,
+      '8': {'3': true},
+      '10': 'descricao',
+    },
     {'1': 'caminho_relativo', '3': 5, '4': 1, '5': 9, '10': 'caminhoRelativo'},
     {
       '1': 'checksum_sha256_croqui',
@@ -140,12 +150,13 @@ const ResumoCroqui$json = {
 /// Descriptor for `ResumoCroqui`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List resumoCroquiDescriptor = $convert.base64Decode(
     'CgxSZXN1bW9Dcm9xdWkSDgoCaWQYASABKAlSAmlkEh0KCmNyb3F1aV91aWQYDCABKAlSCWNyb3'
-    'F1aVVpZBISCgRub21lGAIgASgJUgRub21lEhwKCWRlc2NyaWNhbxgDIAEoCVIJZGVzY3JpY2Fv'
-    'EikKEGNhbWluaG9fcmVsYXRpdm8YBSABKAlSD2NhbWluaG9SZWxhdGl2bxI0ChZjaGVja3N1bV'
-    '9zaGEyNTZfY3JvcXVpGAYgASgJUhRjaGVja3N1bVNoYTI1NkNyb3F1aRI6ChljaGVja3N1bV9z'
-    'aGEyNTZfdGh1bWJuYWlsGAggASgJUhdjaGVja3N1bVNoYTI1NlRodW1ibmFpbBJFChB0aW1lc3'
-    'RhbXBfdXBkYXRlGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIPdGltZXN0YW1w'
-    'VXBkYXRlEjQKC2xvY2FsaXphY2FvGAogASgLMhIuYXJlc3RhLkNvb3JkZW5hZGFSC2xvY2FsaX'
-    'phY2FvEkcKDXByZWNvbXB1dGFkb3MYCyABKAsyIS5hcmVzdGEuUHJlY29tcHV0YWRvc1Jlc3Vt'
-    'b0Nyb3F1aVINcHJlY29tcHV0YWRvc0oECAQQBUoECAcQCFILZGF0YV91cGRhdGVSDG5vbWVfYX'
-    'JxdWl2bw==');
+    'F1aVVpZBISCgRub21lGAIgASgJUgRub21lEhYKBnJlc3VtbxgNIAEoCVIGcmVzdW1vEhYKBmNp'
+    'ZGFkZRgOIAEoCVIGY2lkYWRlEhYKBmVzdGFkbxgPIAEoCVIGZXN0YWRvEiAKCWRlc2NyaWNhbx'
+    'gDIAEoCUICGAFSCWRlc2NyaWNhbxIpChBjYW1pbmhvX3JlbGF0aXZvGAUgASgJUg9jYW1pbmhv'
+    'UmVsYXRpdm8SNAoWY2hlY2tzdW1fc2hhMjU2X2Nyb3F1aRgGIAEoCVIUY2hlY2tzdW1TaGEyNT'
+    'ZDcm9xdWkSOgoZY2hlY2tzdW1fc2hhMjU2X3RodW1ibmFpbBgIIAEoCVIXY2hlY2tzdW1TaGEy'
+    'NTZUaHVtYm5haWwSRQoQdGltZXN0YW1wX3VwZGF0ZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi'
+    '5UaW1lc3RhbXBSD3RpbWVzdGFtcFVwZGF0ZRI0Cgtsb2NhbGl6YWNhbxgKIAEoCzISLmFyZXN0'
+    'YS5Db29yZGVuYWRhUgtsb2NhbGl6YWNhbxJHCg1wcmVjb21wdXRhZG9zGAsgASgLMiEuYXJlc3'
+    'RhLlByZWNvbXB1dGFkb3NSZXN1bW9Dcm9xdWlSDXByZWNvbXB1dGFkb3NKBAgEEAVKBAgHEAhS'
+    'C2RhdGFfdXBkYXRlUgxub21lX2FycXVpdm8=');

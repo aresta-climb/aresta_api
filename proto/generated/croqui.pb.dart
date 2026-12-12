@@ -198,15 +198,15 @@ class Croqui_StatusDesenhoExtraivel extends $pb.GeneratedMessage {
   static Croqui_StatusDesenhoExtraivel? _defaultInstance;
 }
 
-/// Representa um croqui de escalada, que pode incluir um ou mais picos.
-/// NEXT_ID: 19
+/// Representa um croqui de escalada unificado para um local específico.
+/// NEXT_ID: 33
 class Croqui extends $pb.GeneratedMessage {
   factory Croqui({
     $core.String? id,
     $core.String? nome,
-    $core.String? descricao,
+    @$core.Deprecated('This field is deprecated.') $core.String? descricao,
     $core.Iterable<$core.String>? creditos,
-    $core.Iterable<Pico>? picos,
+    @$core.Deprecated('This field is deprecated.') $core.Iterable<Pico>? picos,
     $core.Iterable<ArquivoExterno>? arquivosExternos,
     $core.String? caminhoThumbnail,
     $core.bool? revisadoManualmente,
@@ -217,6 +217,20 @@ class Croqui extends $pb.GeneratedMessage {
     $core.bool? publicarCroqui,
     $core.String? uid,
     ArquivoCuradoriaBetas? curadoriaBetas,
+    $core.String? cidade,
+    $core.String? estado,
+    $core.String? resumo,
+    Coordenada? localizacao,
+    $core.String? urlGoogleMaps,
+    ArquivoMapas? mapasGerais,
+    ArquivoMapaNavegacao? mapaNavegacao,
+    $core.Iterable<SetorOuGrupo>? setoresOuGrupos,
+    $core.String? nomeAssociacao,
+    $core.String? urlFiliacaoAssociacao,
+    $core.String? chavePixManutencao,
+    $core.Iterable<Patrocinador>? patrocinadores,
+    PrecomputadosCroqui? precomputados,
+    ArquivoMalhaEstrada? malhaEstrada,
   }) {
     final result = Croqui._();
     if (id != null) result.id = id;
@@ -238,6 +252,22 @@ class Croqui extends $pb.GeneratedMessage {
     if (publicarCroqui != null) result.publicarCroqui = publicarCroqui;
     if (uid != null) result.uid = uid;
     if (curadoriaBetas != null) result.curadoriaBetas = curadoriaBetas;
+    if (cidade != null) result.cidade = cidade;
+    if (estado != null) result.estado = estado;
+    if (resumo != null) result.resumo = resumo;
+    if (localizacao != null) result.localizacao = localizacao;
+    if (urlGoogleMaps != null) result.urlGoogleMaps = urlGoogleMaps;
+    if (mapasGerais != null) result.mapasGerais = mapasGerais;
+    if (mapaNavegacao != null) result.mapaNavegacao = mapaNavegacao;
+    if (setoresOuGrupos != null) result.setoresOuGrupos.addAll(setoresOuGrupos);
+    if (nomeAssociacao != null) result.nomeAssociacao = nomeAssociacao;
+    if (urlFiliacaoAssociacao != null)
+      result.urlFiliacaoAssociacao = urlFiliacaoAssociacao;
+    if (chavePixManutencao != null)
+      result.chavePixManutencao = chavePixManutencao;
+    if (patrocinadores != null) result.patrocinadores.addAll(patrocinadores);
+    if (precomputados != null) result.precomputados = precomputados;
+    if (malhaEstrada != null) result.malhaEstrada = malhaEstrada;
     return result;
   }
 
@@ -275,6 +305,27 @@ class Croqui extends $pb.GeneratedMessage {
     ..aOS(17, _omitFieldNames ? '' : 'uid')
     ..aOM<ArquivoCuradoriaBetas>(18, _omitFieldNames ? '' : 'curadoriaBetas',
         subBuilder: ArquivoCuradoriaBetas.$_createMessage)
+    ..aOS(19, _omitFieldNames ? '' : 'cidade')
+    ..aOS(20, _omitFieldNames ? '' : 'estado')
+    ..aOS(21, _omitFieldNames ? '' : 'resumo')
+    ..aOM<Coordenada>(22, _omitFieldNames ? '' : 'localizacao',
+        subBuilder: Coordenada.$_createMessage)
+    ..aOS(23, _omitFieldNames ? '' : 'urlGoogleMaps')
+    ..aOM<ArquivoMapas>(24, _omitFieldNames ? '' : 'mapasGerais',
+        subBuilder: ArquivoMapas.$_createMessage)
+    ..aOM<ArquivoMapaNavegacao>(25, _omitFieldNames ? '' : 'mapaNavegacao',
+        subBuilder: ArquivoMapaNavegacao.$_createMessage)
+    ..pPM<SetorOuGrupo>(26, _omitFieldNames ? '' : 'setoresOuGrupos',
+        subBuilder: SetorOuGrupo.$_createMessage)
+    ..aOS(27, _omitFieldNames ? '' : 'nomeAssociacao')
+    ..aOS(28, _omitFieldNames ? '' : 'urlFiliacaoAssociacao')
+    ..aOS(29, _omitFieldNames ? '' : 'chavePixManutencao')
+    ..pPM<Patrocinador>(30, _omitFieldNames ? '' : 'patrocinadores',
+        subBuilder: Patrocinador.$_createMessage)
+    ..aOM<PrecomputadosCroqui>(31, _omitFieldNames ? '' : 'precomputados',
+        subBuilder: PrecomputadosCroqui.$_createMessage)
+    ..aOM<ArquivoMalhaEstrada>(32, _omitFieldNames ? '' : 'malhaEstrada',
+        subBuilder: ArquivoMalhaEstrada.$_createMessage)
     ..hasExtensions = true;
   static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
       _omitMessageNames ? '' : 'aresta.Croqui',
@@ -304,7 +355,7 @@ class Croqui extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<Croqui>(Croqui.$_createMessage);
   static Croqui? _defaultInstance;
 
-  /// Identificador único do croqui. Ideal formato como "br_mg_igarape_pedra_grande".
+  /// Identificador único textual (slug) do croqui. Ideal formato como "br_mg_igarape_pedra_grande".
   @$pb.TagNumber(1)
   $core.String get id => $_getSZ(0);
   @$pb.TagNumber(1)
@@ -324,14 +375,17 @@ class Croqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearNome() => $_clearField(2);
 
-  /// Descrição curta do pico do croqui, que será exibida na lista de croquis.
-  /// Máximo recomendado de 100 palavras.
+  /// Campo legado deprecado em favor de resumo (mantido oculto para dual-write v4).
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   $core.String get descricao => $_getSZ(2);
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   set descricao($core.String value) => $_setString(2, value);
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   $core.bool hasDescricao() => $_has(2);
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(3)
   void clearDescricao() => $_clearField(3);
 
@@ -339,7 +393,8 @@ class Croqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(4)
   $pb.PbList<$core.String> get creditos => $_getList(3);
 
-  /// Picos que fazem parte desse croqui.
+  /// Campo legado deprecado pela unificação na raiz de Croqui (mantido oculto para dual-write v4).
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(6)
   $pb.PbList<Pico> get picos => $_getList(4);
 
@@ -423,7 +478,7 @@ class Croqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(17)
   void clearUid() => $_clearField(17);
 
-  /// Arquivo externo contendo os candidatos e rejeitados da curadoria de betas (curadoria_betas.md).
+  /// Arquivo externo contendo os candidatos e rejeitados da curadoria de betas (curadoria_betas.yaml).
   @$pb.TagNumber(18)
   ArquivoCuradoriaBetas get curadoriaBetas => $_getN(14);
   @$pb.TagNumber(18)
@@ -434,6 +489,144 @@ class Croqui extends $pb.GeneratedMessage {
   void clearCuradoriaBetas() => $_clearField(18);
   @$pb.TagNumber(18)
   ArquivoCuradoriaBetas ensureCuradoriaBetas() => $_ensure(14);
+
+  /// Cidade (município) do local de escalada.
+  @$pb.TagNumber(19)
+  $core.String get cidade => $_getSZ(15);
+  @$pb.TagNumber(19)
+  set cidade($core.String value) => $_setString(15, value);
+  @$pb.TagNumber(19)
+  $core.bool hasCidade() => $_has(15);
+  @$pb.TagNumber(19)
+  void clearCidade() => $_clearField(19);
+
+  /// Estado (UF) do local de escalada.
+  @$pb.TagNumber(20)
+  $core.String get estado => $_getSZ(16);
+  @$pb.TagNumber(20)
+  set estado($core.String value) => $_setString(16, value);
+  @$pb.TagNumber(20)
+  $core.bool hasEstado() => $_has(16);
+  @$pb.TagNumber(20)
+  void clearEstado() => $_clearField(20);
+
+  /// Resumo curto do croqui exibido nos cartões da lista e vitrine (máximo recomendado de 100 palavras).
+  @$pb.TagNumber(21)
+  $core.String get resumo => $_getSZ(17);
+  @$pb.TagNumber(21)
+  set resumo($core.String value) => $_setString(17, value);
+  @$pb.TagNumber(21)
+  $core.bool hasResumo() => $_has(17);
+  @$pb.TagNumber(21)
+  void clearResumo() => $_clearField(21);
+
+  /// Localização do ponto de referência principal (geralmente o estacionamento).
+  @$pb.TagNumber(22)
+  Coordenada get localizacao => $_getN(18);
+  @$pb.TagNumber(22)
+  set localizacao(Coordenada value) => $_setField(22, value);
+  @$pb.TagNumber(22)
+  $core.bool hasLocalizacao() => $_has(18);
+  @$pb.TagNumber(22)
+  void clearLocalizacao() => $_clearField(22);
+  @$pb.TagNumber(22)
+  Coordenada ensureLocalizacao() => $_ensure(18);
+
+  /// Link para o ponto de referência principal no Google Maps.
+  @$pb.TagNumber(23)
+  $core.String get urlGoogleMaps => $_getSZ(19);
+  @$pb.TagNumber(23)
+  set urlGoogleMaps($core.String value) => $_setString(19, value);
+  @$pb.TagNumber(23)
+  $core.bool hasUrlGoogleMaps() => $_has(19);
+  @$pb.TagNumber(23)
+  void clearUrlGoogleMaps() => $_clearField(23);
+
+  /// Mapas gerais do croqui, como por exemplo mapas de acesso e visão geral.
+  @$pb.TagNumber(24)
+  ArquivoMapas get mapasGerais => $_getN(20);
+  @$pb.TagNumber(24)
+  set mapasGerais(ArquivoMapas value) => $_setField(24, value);
+  @$pb.TagNumber(24)
+  $core.bool hasMapasGerais() => $_has(20);
+  @$pb.TagNumber(24)
+  void clearMapasGerais() => $_clearField(24);
+  @$pb.TagNumber(24)
+  ArquivoMapas ensureMapasGerais() => $_ensure(20);
+
+  /// Grafo topológico unificado de navegação offline do croqui (mapa_navegacao.yaml).
+  @$pb.TagNumber(25)
+  ArquivoMapaNavegacao get mapaNavegacao => $_getN(21);
+  @$pb.TagNumber(25)
+  set mapaNavegacao(ArquivoMapaNavegacao value) => $_setField(25, value);
+  @$pb.TagNumber(25)
+  $core.bool hasMapaNavegacao() => $_has(21);
+  @$pb.TagNumber(25)
+  void clearMapaNavegacao() => $_clearField(25);
+  @$pb.TagNumber(25)
+  ArquivoMapaNavegacao ensureMapaNavegacao() => $_ensure(21);
+
+  /// Elementos de escalada contidos neste croqui (setores ou grupos).
+  @$pb.TagNumber(26)
+  $pb.PbList<SetorOuGrupo> get setoresOuGrupos => $_getList(22);
+
+  /// Nome da associação local responsável (ex: ARESTA).
+  @$pb.TagNumber(27)
+  $core.String get nomeAssociacao => $_getSZ(23);
+  @$pb.TagNumber(27)
+  set nomeAssociacao($core.String value) => $_setString(23, value);
+  @$pb.TagNumber(27)
+  $core.bool hasNomeAssociacao() => $_has(23);
+  @$pb.TagNumber(27)
+  void clearNomeAssociacao() => $_clearField(27);
+
+  /// Link para a página onde o escalador pode se afiliar.
+  @$pb.TagNumber(28)
+  $core.String get urlFiliacaoAssociacao => $_getSZ(24);
+  @$pb.TagNumber(28)
+  set urlFiliacaoAssociacao($core.String value) => $_setString(24, value);
+  @$pb.TagNumber(28)
+  $core.bool hasUrlFiliacaoAssociacao() => $_has(24);
+  @$pb.TagNumber(28)
+  void clearUrlFiliacaoAssociacao() => $_clearField(28);
+
+  /// Chave Pix para contribuições diretas ao fundo de manutenção local.
+  @$pb.TagNumber(29)
+  $core.String get chavePixManutencao => $_getSZ(25);
+  @$pb.TagNumber(29)
+  set chavePixManutencao($core.String value) => $_setString(25, value);
+  @$pb.TagNumber(29)
+  $core.bool hasChavePixManutencao() => $_has(25);
+  @$pb.TagNumber(29)
+  void clearChavePixManutencao() => $_clearField(29);
+
+  /// Patrocinadores atuais do croqui deste local.
+  @$pb.TagNumber(30)
+  $pb.PbList<Patrocinador> get patrocinadores => $_getList(26);
+
+  /// Estatísticas pré-computadas do croqui, geradas na compilação.
+  @$pb.TagNumber(31)
+  PrecomputadosCroqui get precomputados => $_getN(27);
+  @$pb.TagNumber(31)
+  set precomputados(PrecomputadosCroqui value) => $_setField(31, value);
+  @$pb.TagNumber(31)
+  $core.bool hasPrecomputados() => $_has(27);
+  @$pb.TagNumber(31)
+  void clearPrecomputados() => $_clearField(31);
+  @$pb.TagNumber(31)
+  PrecomputadosCroqui ensurePrecomputados() => $_ensure(27);
+
+  /// Malha de nós rodoviários do OpenStreetMap pré-computada para a localização do croqui (malha_estrada.yaml).
+  @$pb.TagNumber(32)
+  ArquivoMalhaEstrada get malhaEstrada => $_getN(28);
+  @$pb.TagNumber(32)
+  set malhaEstrada(ArquivoMalhaEstrada value) => $_setField(32, value);
+  @$pb.TagNumber(32)
+  $core.bool hasMalhaEstrada() => $_has(28);
+  @$pb.TagNumber(32)
+  void clearMalhaEstrada() => $_clearField(32);
+  @$pb.TagNumber(32)
+  ArquivoMalhaEstrada ensureMalhaEstrada() => $_ensure(28);
 }
 
 /// Representa um botão que leva a alguma outra parte do croqui.
@@ -1095,9 +1288,9 @@ class PrecomputadosGrupo extends $pb.GeneratedMessage {
   void clearTotalHighlines() => $_clearField(8);
 }
 
-/// Pré-computados para o Pico.
-class PrecomputadosPico extends $pb.GeneratedMessage {
-  factory PrecomputadosPico({
+/// Pré-computados para o Croqui.
+class PrecomputadosCroqui extends $pb.GeneratedMessage {
+  factory PrecomputadosCroqui({
     $core.int? totalEscaladas,
     $core.int? totalSetores,
     $core.int? totalGrupos,
@@ -1107,7 +1300,7 @@ class PrecomputadosPico extends $pb.GeneratedMessage {
     $core.int? totalMultiplasEnfiadas,
     $core.int? totalHighlines,
   }) {
-    final result = PrecomputadosPico._();
+    final result = PrecomputadosCroqui._();
     if (totalEscaladas != null) result.totalEscaladas = totalEscaladas;
     if (totalSetores != null) result.totalSetores = totalSetores;
     if (totalGrupos != null) result.totalGrupos = totalGrupos;
@@ -1120,19 +1313,19 @@ class PrecomputadosPico extends $pb.GeneratedMessage {
     return result;
   }
 
-  PrecomputadosPico._();
+  PrecomputadosCroqui._();
 
-  factory PrecomputadosPico.fromBuffer($core.List<$core.int> data,
+  factory PrecomputadosCroqui.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      PrecomputadosPico()..mergeFromBuffer(data, registry);
-  factory PrecomputadosPico.fromJson($core.String json,
+      PrecomputadosCroqui()..mergeFromBuffer(data, registry);
+  factory PrecomputadosCroqui.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      PrecomputadosPico()..mergeFromJson(json, registry);
+      PrecomputadosCroqui()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'PrecomputadosPico',
+      _omitMessageNames ? '' : 'PrecomputadosCroqui',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: PrecomputadosPico.$_createMessage)
+      createEmptyInstance: PrecomputadosCroqui.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'totalEscaladas')
     ..aI(2, _omitFieldNames ? '' : 'totalSetores')
     ..aI(3, _omitFieldNames ? '' : 'totalGrupos')
@@ -1144,28 +1337,29 @@ class PrecomputadosPico extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PrecomputadosPico clone() => deepCopy();
+  PrecomputadosCroqui clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PrecomputadosPico copyWith(void Function(PrecomputadosPico) updates) =>
-      super.copyWith((message) => updates(message as PrecomputadosPico))
-          as PrecomputadosPico;
+  PrecomputadosCroqui copyWith(void Function(PrecomputadosCroqui) updates) =>
+      super.copyWith((message) => updates(message as PrecomputadosCroqui))
+          as PrecomputadosCroqui;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use PrecomputadosPico() / PrecomputadosPico.new instead')
-  static PrecomputadosPico create() => PrecomputadosPico._();
-  static $pb.GeneratedMessage $_createMessage() => PrecomputadosPico._();
+  @$core
+      .Deprecated('Use PrecomputadosCroqui() / PrecomputadosCroqui.new instead')
+  static PrecomputadosCroqui create() => PrecomputadosCroqui._();
+  static $pb.GeneratedMessage $_createMessage() => PrecomputadosCroqui._();
   @$core.override
-  PrecomputadosPico createEmptyInstance() => PrecomputadosPico._();
+  PrecomputadosCroqui createEmptyInstance() => PrecomputadosCroqui._();
   @$core.pragma('dart2js:noInline')
-  static PrecomputadosPico getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PrecomputadosPico>(
-          PrecomputadosPico.$_createMessage);
-  static PrecomputadosPico? _defaultInstance;
+  static PrecomputadosCroqui getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PrecomputadosCroqui>(
+          PrecomputadosCroqui.$_createMessage);
+  static PrecomputadosCroqui? _defaultInstance;
 
-  /// Soma total de todas as escaladas de todos os setores e grupos do pico.
+  /// Soma total de todas as escaladas de todos os setores e grupos do croqui.
   @$pb.TagNumber(1)
   $core.int get totalEscaladas => $_getIZ(0);
   @$pb.TagNumber(1)
@@ -1175,7 +1369,7 @@ class PrecomputadosPico extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearTotalEscaladas() => $_clearField(1);
 
-  /// Número total de setores contidos neste pico (incluindo os que estão dentro de grupos).
+  /// Número total de setores contidos neste croqui (incluindo os que estão dentro de grupos).
   @$pb.TagNumber(2)
   $core.int get totalSetores => $_getIZ(1);
   @$pb.TagNumber(2)
@@ -1185,7 +1379,7 @@ class PrecomputadosPico extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearTotalSetores() => $_clearField(2);
 
-  /// Número total de grupos contidos neste pico.
+  /// Número total de grupos contidos neste croqui.
   @$pb.TagNumber(3)
   $core.int get totalGrupos => $_getIZ(2);
   @$pb.TagNumber(3)
@@ -1366,15 +1560,15 @@ class NoMalhaEstrada extends $pb.GeneratedMessage {
   void clearDuracaoMinutos() => $_clearField(6);
 }
 
-/// Malha de nós rodoviários pré-computados a partir da localização de referência do pico.
-class MalhaEstradaPico extends $pb.GeneratedMessage {
-  factory MalhaEstradaPico({
+/// Malha de nós rodoviários pré-computados a partir da localização de referência do croqui.
+class MalhaEstrada extends $pb.GeneratedMessage {
+  factory MalhaEstrada({
     $core.int? latitudeReferenciaE7,
     $core.int? longitudeReferenciaE7,
     $core.Iterable<NoMalhaEstrada>? nos,
     $core.int? versao,
   }) {
-    final result = MalhaEstradaPico._();
+    final result = MalhaEstrada._();
     if (latitudeReferenciaE7 != null)
       result.latitudeReferenciaE7 = latitudeReferenciaE7;
     if (longitudeReferenciaE7 != null)
@@ -1384,19 +1578,19 @@ class MalhaEstradaPico extends $pb.GeneratedMessage {
     return result;
   }
 
-  MalhaEstradaPico._();
+  MalhaEstrada._();
 
-  factory MalhaEstradaPico.fromBuffer($core.List<$core.int> data,
+  factory MalhaEstrada.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      MalhaEstradaPico()..mergeFromBuffer(data, registry);
-  factory MalhaEstradaPico.fromJson($core.String json,
+      MalhaEstrada()..mergeFromBuffer(data, registry);
+  factory MalhaEstrada.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      MalhaEstradaPico()..mergeFromJson(json, registry);
+      MalhaEstrada()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'MalhaEstradaPico',
+      _omitMessageNames ? '' : 'MalhaEstrada',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: MalhaEstradaPico.$_createMessage)
+      createEmptyInstance: MalhaEstrada.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'latitudeReferenciaE7',
         fieldType: $pb.PbFieldType.OS3)
     ..aI(2, _omitFieldNames ? '' : 'longitudeReferenciaE7',
@@ -1407,28 +1601,28 @@ class MalhaEstradaPico extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MalhaEstradaPico clone() => deepCopy();
+  MalhaEstrada clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MalhaEstradaPico copyWith(void Function(MalhaEstradaPico) updates) =>
-      super.copyWith((message) => updates(message as MalhaEstradaPico))
-          as MalhaEstradaPico;
+  MalhaEstrada copyWith(void Function(MalhaEstrada) updates) =>
+      super.copyWith((message) => updates(message as MalhaEstrada))
+          as MalhaEstrada;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use MalhaEstradaPico() / MalhaEstradaPico.new instead')
-  static MalhaEstradaPico create() => MalhaEstradaPico._();
-  static $pb.GeneratedMessage $_createMessage() => MalhaEstradaPico._();
+  @$core.Deprecated('Use MalhaEstrada() / MalhaEstrada.new instead')
+  static MalhaEstrada create() => MalhaEstrada._();
+  static $pb.GeneratedMessage $_createMessage() => MalhaEstrada._();
   @$core.override
-  MalhaEstradaPico createEmptyInstance() => MalhaEstradaPico._();
+  MalhaEstrada createEmptyInstance() => MalhaEstrada._();
   @$core.pragma('dart2js:noInline')
-  static MalhaEstradaPico getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MalhaEstradaPico>(
-          MalhaEstradaPico.$_createMessage);
-  static MalhaEstradaPico? _defaultInstance;
+  static MalhaEstrada getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MalhaEstrada>(
+          MalhaEstrada.$_createMessage);
+  static MalhaEstrada? _defaultInstance;
 
-  /// Latitude de referência (Pico.localizacao.latitude) para a qual a malha foi gerada.
+  /// Latitude de referência (Croqui.localizacao.latitude) para a qual a malha foi gerada.
   @$pb.TagNumber(1)
   $core.int get latitudeReferenciaE7 => $_getIZ(0);
   @$pb.TagNumber(1)
@@ -1438,7 +1632,7 @@ class MalhaEstradaPico extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearLatitudeReferenciaE7() => $_clearField(1);
 
-  /// Longitude de referência (Pico.localizacao.longitude) para a qual a malha foi gerada.
+  /// Longitude de referência (Croqui.localizacao.longitude) para a qual a malha foi gerada.
   @$pb.TagNumber(2)
   $core.int get longitudeReferenciaE7 => $_getIZ(1);
   @$pb.TagNumber(2)
@@ -1448,7 +1642,7 @@ class MalhaEstradaPico extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearLongitudeReferenciaE7() => $_clearField(2);
 
-  /// Lista ordenada de nós rodoviários pré-computados para o pico.
+  /// Lista ordenada de nós rodoviários pré-computados para o croqui.
   @$pb.TagNumber(3)
   $pb.PbList<NoMalhaEstrada> get nos => $_getList(2);
 
@@ -1463,8 +1657,9 @@ class MalhaEstradaPico extends $pb.GeneratedMessage {
   void clearVersao() => $_clearField(4);
 }
 
-/// Representa um pico de escalada completo (ex: Serra do Cipó, Gruta da Lapinha).
+/// Mensagem legada deprecada pela unificação em Croqui (mantida oculta para dual-write v4).
 /// NEXT_ID: 17
+@$core.Deprecated('This message is deprecated')
 class Pico extends $pb.GeneratedMessage {
   factory Pico({
     $core.String? nome,
@@ -1478,7 +1673,7 @@ class Pico extends $pb.GeneratedMessage {
     $core.Iterable<Patrocinador>? patrocinadores,
     $core.Iterable<SetorOuGrupo>? setoresOuGrupos,
     ArquivoMapas? mapasGerais,
-    PrecomputadosPico? precomputados,
+    PrecomputadosCroqui? precomputados,
     $core.String? cidade,
     ArquivoMalhaEstrada? malhaEstrada,
     ArquivoMapaNavegacao? mapaNavegacao,
@@ -1532,8 +1727,8 @@ class Pico extends $pb.GeneratedMessage {
         subBuilder: SetorOuGrupo.$_createMessage)
     ..aOM<ArquivoMapas>(12, _omitFieldNames ? '' : 'mapasGerais',
         subBuilder: ArquivoMapas.$_createMessage)
-    ..aOM<PrecomputadosPico>(13, _omitFieldNames ? '' : 'precomputados',
-        subBuilder: PrecomputadosPico.$_createMessage)
+    ..aOM<PrecomputadosCroqui>(13, _omitFieldNames ? '' : 'precomputados',
+        subBuilder: PrecomputadosCroqui.$_createMessage)
     ..aOS(14, _omitFieldNames ? '' : 'cidade')
     ..aOM<ArquivoMalhaEstrada>(15, _omitFieldNames ? '' : 'malhaEstrada',
         subBuilder: ArquivoMalhaEstrada.$_createMessage)
@@ -1664,15 +1859,15 @@ class Pico extends $pb.GeneratedMessage {
 
   /// Estatísticas pré-computadas do pico, geradas na compilação.
   @$pb.TagNumber(13)
-  PrecomputadosPico get precomputados => $_getN(11);
+  PrecomputadosCroqui get precomputados => $_getN(11);
   @$pb.TagNumber(13)
-  set precomputados(PrecomputadosPico value) => $_setField(13, value);
+  set precomputados(PrecomputadosCroqui value) => $_setField(13, value);
   @$pb.TagNumber(13)
   $core.bool hasPrecomputados() => $_has(11);
   @$pb.TagNumber(13)
   void clearPrecomputados() => $_clearField(13);
   @$pb.TagNumber(13)
-  PrecomputadosPico ensurePrecomputados() => $_ensure(11);
+  PrecomputadosCroqui ensurePrecomputados() => $_ensure(11);
 
   /// Cidade (município) do local de escalada.
   @$pb.TagNumber(14)
@@ -1711,11 +1906,11 @@ class Pico extends $pb.GeneratedMessage {
 
 enum ArquivoMapaNavegacao_Arquivo { caminho, conteudo, notSet }
 
-/// Arquivo externo que contém o MapaNavegacaoPico em formato YAML (mapa_navegacao.yaml).
+/// Arquivo externo que contém o MapaNavegacao em formato YAML (mapa_navegacao.yaml).
 class ArquivoMapaNavegacao extends $pb.GeneratedMessage {
   factory ArquivoMapaNavegacao({
     $core.String? caminho,
-    MapaNavegacaoPico? conteudo,
+    MapaNavegacao? conteudo,
   }) {
     final result = ArquivoMapaNavegacao._();
     if (caminho != null) result.caminho = caminho;
@@ -1744,8 +1939,8 @@ class ArquivoMapaNavegacao extends $pb.GeneratedMessage {
       createEmptyInstance: ArquivoMapaNavegacao.$_createMessage)
     ..oo(0, [1, 2])
     ..aOS(1, _omitFieldNames ? '' : 'caminho')
-    ..aOM<MapaNavegacaoPico>(2, _omitFieldNames ? '' : 'conteudo',
-        subBuilder: MapaNavegacaoPico.$_createMessage)
+    ..aOM<MapaNavegacao>(2, _omitFieldNames ? '' : 'conteudo',
+        subBuilder: MapaNavegacao.$_createMessage)
     ..hasExtensions = true;
   static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
       _omitMessageNames ? '' : 'aresta.ArquivoMapaNavegacao',
@@ -1796,27 +1991,27 @@ class ArquivoMapaNavegacao extends $pb.GeneratedMessage {
   void clearCaminho() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  MapaNavegacaoPico get conteudo => $_getN(1);
+  MapaNavegacao get conteudo => $_getN(1);
   @$pb.TagNumber(2)
-  set conteudo(MapaNavegacaoPico value) => $_setField(2, value);
+  set conteudo(MapaNavegacao value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasConteudo() => $_has(1);
   @$pb.TagNumber(2)
   void clearConteudo() => $_clearField(2);
   @$pb.TagNumber(2)
-  MapaNavegacaoPico ensureConteudo() => $_ensure(1);
+  MapaNavegacao ensureConteudo() => $_ensure(1);
 }
 
-/// Grafo topológico unificado de navegação offline de um Pico.
-class MapaNavegacaoPico extends $pb.GeneratedMessage {
-  factory MapaNavegacaoPico({
+/// Grafo topológico unificado de navegação offline de um Croqui.
+class MapaNavegacao extends $pb.GeneratedMessage {
+  factory MapaNavegacao({
     $core.Iterable<TrechoNavegacao>? trechos,
-    $core.Iterable<EstacionamentoPico>? estacionamentos,
+    $core.Iterable<Estacionamento>? estacionamentos,
     $core.Iterable<PontoDestinoEscalada>? destinos,
     $core.Iterable<MarcoNavegacao>? marcos,
     ArquivoBaseVetorial? baseVetorial,
   }) {
-    final result = MapaNavegacaoPico._();
+    final result = MapaNavegacao._();
     if (trechos != null) result.trechos.addAll(trechos);
     if (estacionamentos != null) result.estacionamentos.addAll(estacionamentos);
     if (destinos != null) result.destinos.addAll(destinos);
@@ -1825,23 +2020,23 @@ class MapaNavegacaoPico extends $pb.GeneratedMessage {
     return result;
   }
 
-  MapaNavegacaoPico._();
+  MapaNavegacao._();
 
-  factory MapaNavegacaoPico.fromBuffer($core.List<$core.int> data,
+  factory MapaNavegacao.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      MapaNavegacaoPico()..mergeFromBuffer(data, registry);
-  factory MapaNavegacaoPico.fromJson($core.String json,
+      MapaNavegacao()..mergeFromBuffer(data, registry);
+  factory MapaNavegacao.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      MapaNavegacaoPico()..mergeFromJson(json, registry);
+      MapaNavegacao()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'MapaNavegacaoPico',
+      _omitMessageNames ? '' : 'MapaNavegacao',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: MapaNavegacaoPico.$_createMessage)
+      createEmptyInstance: MapaNavegacao.$_createMessage)
     ..pPM<TrechoNavegacao>(1, _omitFieldNames ? '' : 'trechos',
         subBuilder: TrechoNavegacao.$_createMessage)
-    ..pPM<EstacionamentoPico>(2, _omitFieldNames ? '' : 'estacionamentos',
-        subBuilder: EstacionamentoPico.$_createMessage)
+    ..pPM<Estacionamento>(2, _omitFieldNames ? '' : 'estacionamentos',
+        subBuilder: Estacionamento.$_createMessage)
     ..pPM<PontoDestinoEscalada>(3, _omitFieldNames ? '' : 'destinos',
         subBuilder: PontoDestinoEscalada.$_createMessage)
     ..pPM<MarcoNavegacao>(4, _omitFieldNames ? '' : 'marcos',
@@ -1850,34 +2045,34 @@ class MapaNavegacaoPico extends $pb.GeneratedMessage {
         subBuilder: ArquivoBaseVetorial.$_createMessage);
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MapaNavegacaoPico clone() => deepCopy();
+  MapaNavegacao clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MapaNavegacaoPico copyWith(void Function(MapaNavegacaoPico) updates) =>
-      super.copyWith((message) => updates(message as MapaNavegacaoPico))
-          as MapaNavegacaoPico;
+  MapaNavegacao copyWith(void Function(MapaNavegacao) updates) =>
+      super.copyWith((message) => updates(message as MapaNavegacao))
+          as MapaNavegacao;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use MapaNavegacaoPico() / MapaNavegacaoPico.new instead')
-  static MapaNavegacaoPico create() => MapaNavegacaoPico._();
-  static $pb.GeneratedMessage $_createMessage() => MapaNavegacaoPico._();
+  @$core.Deprecated('Use MapaNavegacao() / MapaNavegacao.new instead')
+  static MapaNavegacao create() => MapaNavegacao._();
+  static $pb.GeneratedMessage $_createMessage() => MapaNavegacao._();
   @$core.override
-  MapaNavegacaoPico createEmptyInstance() => MapaNavegacaoPico._();
+  MapaNavegacao createEmptyInstance() => MapaNavegacao._();
   @$core.pragma('dart2js:noInline')
-  static MapaNavegacaoPico getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MapaNavegacaoPico>(
-          MapaNavegacaoPico.$_createMessage);
-  static MapaNavegacaoPico? _defaultInstance;
+  static MapaNavegacao getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MapaNavegacao>(
+          MapaNavegacao.$_createMessage);
+  static MapaNavegacao? _defaultInstance;
 
   /// Arestas de navegação conectadas por igualdade exata E7 nas extremidades.
   @$pb.TagNumber(1)
   $pb.PbList<TrechoNavegacao> get trechos => $_getList(0);
 
-  /// Pontos canônicos de estacionamento e início de caminhada do pico.
+  /// Pontos canônicos de estacionamento e início de caminhada do croqui.
   @$pb.TagNumber(2)
-  $pb.PbList<EstacionamentoPico> get estacionamentos => $_getList(1);
+  $pb.PbList<Estacionamento> get estacionamentos => $_getList(1);
 
   /// Destinos de escalada vinculados a Grupo, Setor ou Escalada via alvo_uid.
   @$pb.TagNumber(3)
@@ -2272,16 +2467,16 @@ class TipoAcessoVeiculo extends $pb.GeneratedMessage {
   static TipoAcessoVeiculo? _defaultInstance;
 }
 
-/// Ponto canônico de estacionamento e origem de caminhada no pico.
-class EstacionamentoPico extends $pb.GeneratedMessage {
-  factory EstacionamentoPico({
+/// Ponto canônico de estacionamento e origem de caminhada no croqui.
+class Estacionamento extends $pb.GeneratedMessage {
+  factory Estacionamento({
     $core.String? nome,
     Coordenada? localizacao,
     TipoAcessoVeiculo_Enum? tipoVeiculo,
     $core.String? urlGoogleMaps,
     $core.String? descricao,
   }) {
-    final result = EstacionamentoPico._();
+    final result = Estacionamento._();
     if (nome != null) result.nome = nome;
     if (localizacao != null) result.localizacao = localizacao;
     if (tipoVeiculo != null) result.tipoVeiculo = tipoVeiculo;
@@ -2290,19 +2485,19 @@ class EstacionamentoPico extends $pb.GeneratedMessage {
     return result;
   }
 
-  EstacionamentoPico._();
+  Estacionamento._();
 
-  factory EstacionamentoPico.fromBuffer($core.List<$core.int> data,
+  factory Estacionamento.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      EstacionamentoPico()..mergeFromBuffer(data, registry);
-  factory EstacionamentoPico.fromJson($core.String json,
+      Estacionamento()..mergeFromBuffer(data, registry);
+  factory Estacionamento.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      EstacionamentoPico()..mergeFromJson(json, registry);
+      Estacionamento()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'EstacionamentoPico',
+      _omitMessageNames ? '' : 'Estacionamento',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: EstacionamentoPico.$_createMessage)
+      createEmptyInstance: Estacionamento.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'nome')
     ..aOM<Coordenada>(2, _omitFieldNames ? '' : 'localizacao',
         subBuilder: Coordenada.$_createMessage)
@@ -2313,26 +2508,26 @@ class EstacionamentoPico extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  EstacionamentoPico clone() => deepCopy();
+  Estacionamento clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  EstacionamentoPico copyWith(void Function(EstacionamentoPico) updates) =>
-      super.copyWith((message) => updates(message as EstacionamentoPico))
-          as EstacionamentoPico;
+  Estacionamento copyWith(void Function(Estacionamento) updates) =>
+      super.copyWith((message) => updates(message as Estacionamento))
+          as Estacionamento;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use EstacionamentoPico() / EstacionamentoPico.new instead')
-  static EstacionamentoPico create() => EstacionamentoPico._();
-  static $pb.GeneratedMessage $_createMessage() => EstacionamentoPico._();
+  @$core.Deprecated('Use Estacionamento() / Estacionamento.new instead')
+  static Estacionamento create() => Estacionamento._();
+  static $pb.GeneratedMessage $_createMessage() => Estacionamento._();
   @$core.override
-  EstacionamentoPico createEmptyInstance() => EstacionamentoPico._();
+  Estacionamento createEmptyInstance() => Estacionamento._();
   @$core.pragma('dart2js:noInline')
-  static EstacionamentoPico getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<EstacionamentoPico>(
-          EstacionamentoPico.$_createMessage);
-  static EstacionamentoPico? _defaultInstance;
+  static Estacionamento getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Estacionamento>(
+          Estacionamento.$_createMessage);
+  static Estacionamento? _defaultInstance;
 
   /// Nome identificador do estacionamento (ex: "Estacionamento Principal").
   @$pb.TagNumber(1)
@@ -3398,11 +3593,11 @@ class BaseContextoVetorial extends $pb.GeneratedMessage {
 
 enum ArquivoMalhaEstrada_Arquivo { caminho, conteudo, notSet }
 
-/// Arquivo externo que contém a MalhaEstradaPico em formato YAML.
+/// Arquivo externo que contém a MalhaEstrada em formato YAML.
 class ArquivoMalhaEstrada extends $pb.GeneratedMessage {
   factory ArquivoMalhaEstrada({
     $core.String? caminho,
-    MalhaEstradaPico? conteudo,
+    MalhaEstrada? conteudo,
   }) {
     final result = ArquivoMalhaEstrada._();
     if (caminho != null) result.caminho = caminho;
@@ -3431,8 +3626,8 @@ class ArquivoMalhaEstrada extends $pb.GeneratedMessage {
       createEmptyInstance: ArquivoMalhaEstrada.$_createMessage)
     ..oo(0, [1, 2])
     ..aOS(1, _omitFieldNames ? '' : 'caminho')
-    ..aOM<MalhaEstradaPico>(2, _omitFieldNames ? '' : 'conteudo',
-        subBuilder: MalhaEstradaPico.$_createMessage)
+    ..aOM<MalhaEstrada>(2, _omitFieldNames ? '' : 'conteudo',
+        subBuilder: MalhaEstrada.$_createMessage)
     ..hasExtensions = true;
   static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
       _omitMessageNames ? '' : 'aresta.ArquivoMalhaEstrada',
@@ -3483,15 +3678,15 @@ class ArquivoMalhaEstrada extends $pb.GeneratedMessage {
   void clearCaminho() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  MalhaEstradaPico get conteudo => $_getN(1);
+  MalhaEstrada get conteudo => $_getN(1);
   @$pb.TagNumber(2)
-  set conteudo(MalhaEstradaPico value) => $_setField(2, value);
+  set conteudo(MalhaEstrada value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasConteudo() => $_has(1);
   @$pb.TagNumber(2)
   void clearConteudo() => $_clearField(2);
   @$pb.TagNumber(2)
-  MalhaEstradaPico ensureConteudo() => $_ensure(1);
+  MalhaEstrada ensureConteudo() => $_ensure(1);
 }
 
 /// Coleção de mapas para uso externo.
