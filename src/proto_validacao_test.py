@@ -699,3 +699,88 @@ def test_remocao_trilha_e_reserva_campos_legados_em_setor_e_grupo() -> None:
         assert nome_removido not in desc_grupo.fields_by_name
     for tag_reservada in (6, 7):
         assert tag_reservada not in desc_grupo.fields_by_number
+
+
+def test_paginas_croqui_estruturadas_e_deprecacao_botoes_v4() -> None:
+    """
+    Valida a estrutura PaginasCroqui (capa, regras, explorar, comunidade) e PaginaTexto
+    no campo Croqui.paginas (tag 33), além da deprecação e invisibilidade de botoes/Botao/DestinoBotao.
+    """
+    desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
+    assert "paginas" in desc_croqui.fields_by_name
+    campo_paginas = desc_croqui.fields_by_name["paginas"]
+    assert campo_paginas.number == 33
+    assert campo_paginas.message_type.name == "PaginasCroqui"
+    assert campo_paginas.GetOptions().Extensions[croqui_pb2.texto_na_ui] == "Páginas do Croqui"
+
+    # Deprecação e invisibilidade de botoes, Botao e DestinoBotao
+    campo_botoes = desc_croqui.fields_by_name["botoes"]
+    assert campo_botoes.number == 14
+    assert campo_botoes.GetOptions().deprecated is True
+    assert (
+        campo_botoes.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+
+    for nome_legado in ("Botao", "DestinoBotao"):
+        opts_leg = croqui_pb2.DESCRIPTOR.message_types_by_name[nome_legado].GetOptions()
+        assert opts_leg.deprecated is True
+        assert (
+            opts_leg.Extensions[croqui_pb2.mensagem_formato_na_ui]
+            == croqui_pb2.MensagemFormatoUi.INVISIVEL
+        )
+
+    # Estrutura de PaginasCroqui
+    desc_paginas = croqui_pb2.PaginasCroqui.DESCRIPTOR
+    assert (
+        desc_paginas.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.SEPARADO
+    )
+    assert desc_paginas.fields_by_name["capa"].number == 1
+    assert desc_paginas.fields_by_name["capa"].message_type.name == "ArquivoMarkdown"
+    for nome_secao, tag_esperada in (("regras", 2), ("explorar", 3), ("comunidade", 4)):
+        f_sec = desc_paginas.fields_by_name[nome_secao]
+        assert f_sec.number == tag_esperada
+        assert f_sec.is_repeated is True
+        assert f_sec.message_type.name == "PaginaTexto"
+
+    # Estrutura de PaginaTexto
+    desc_pagina = croqui_pb2.PaginaTexto.DESCRIPTOR
+    assert (
+        desc_pagina.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.SEPARADO
+    )
+    assert desc_pagina.GetOptions().Extensions[croqui_pb2.mensagem_texto_na_ui] == "Página"
+    assert desc_pagina.fields_by_name["uid"].number == 1
+    assert (
+        desc_pagina.fields_by_name["uid"].GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+    assert desc_pagina.fields_by_name["titulo"].number == 2
+    assert (
+        desc_pagina.fields_by_name["titulo"].GetOptions().Extensions[croqui_pb2.titulo_na_ui]
+        is True
+    )
+    assert desc_pagina.fields_by_name["subtitulo"].number == 3
+    assert desc_pagina.fields_by_name["conteudo"].number == 4
+    assert desc_pagina.fields_by_name["conteudo"].message_type.name == "ArquivoMarkdown"
+
+    # Serialização round-trip
+    croqui = croqui_pb2.Croqui(nome="Pedra Teste")
+    croqui.paginas.capa.conteudo = "# Capa"
+    p_regra = croqui.paginas.regras.add(
+        uid="A1b2C3d4E5f6G7", titulo="Conduta", subtitulo="Mínimo impacto"
+    )
+    p_regra.conteudo.conteudo = "Leve seu lixo."
+    p_exp = croqui.paginas.explorar.add(uid="H8i9J0k1L2m3N4", titulo="Como Chegar")
+    p_exp.conteudo.caminho = "como_chegar.md"
+    p_com = croqui.paginas.comunidade.add(uid="P5q6R7s8T9u0V1", titulo="Créditos")
+    p_com.conteudo.conteudo = "Equipe local."
+
+    recuperado = croqui_pb2.Croqui()
+    recuperado.ParseFromString(croqui.SerializeToString())
+    assert recuperado.paginas.capa.conteudo == "# Capa"
+    assert recuperado.paginas.regras[0].uid == "A1b2C3d4E5f6G7"
+    assert recuperado.paginas.regras[0].subtitulo == "Mínimo impacto"
+    assert recuperado.paginas.explorar[0].conteudo.caminho == "como_chegar.md"
+    assert recuperado.paginas.comunidade[0].titulo == "Créditos"

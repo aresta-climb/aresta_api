@@ -236,7 +236,7 @@ Global___MensagemFormatoUi: _TypeAlias = MensagemFormatoUi  # noqa: Y015
 @_typing.final
 class Croqui(_message.Message):
     """Representa um croqui de escalada unificado para um local específico.
-    NEXT_ID: 33
+    NEXT_ID: 34
     """
 
     DESCRIPTOR: _descriptor.Descriptor
@@ -294,7 +294,7 @@ class Croqui(_message.Message):
     CAMINHO_THUMBNAIL_FIELD_NUMBER: _builtins.int
     CREDITOS_FIELD_NUMBER: _builtins.int
     PUBLICAR_CROQUI_FIELD_NUMBER: _builtins.int
-    BOTOES_FIELD_NUMBER: _builtins.int
+    PAGINAS_FIELD_NUMBER: _builtins.int
     MAPAS_GERAIS_FIELD_NUMBER: _builtins.int
     MAPA_NAVEGACAO_FIELD_NUMBER: _builtins.int
     SETORES_OU_GRUPOS_FIELD_NUMBER: _builtins.int
@@ -313,6 +313,7 @@ class Croqui(_message.Message):
     ULTIMA_MIGRACAO_FIELD_NUMBER: _builtins.int
     DESCRICAO_FIELD_NUMBER: _builtins.int
     PICOS_FIELD_NUMBER: _builtins.int
+    BOTOES_FIELD_NUMBER: _builtins.int
     uid: _builtins.str
     """Identificador único descentralizado permanente (NanoID 14c) do croqui."""
     nome: _builtins.str
@@ -367,8 +368,8 @@ class Croqui(_message.Message):
         """Créditos ao criador do croqui."""
 
     @_builtins.property
-    def botoes(self) -> _containers.RepeatedCompositeFieldContainer[Global___Botao]:
-        """Botões que aparecem no croqui para mostrarem mais informações."""
+    def paginas(self) -> Global___PaginasCroqui:
+        """Estrutura de páginas informativas exibidas nas seções do croqui no aplicativo."""
 
     @_builtins.property
     def mapas_gerais(self) -> Global___ArquivoMapas:
@@ -407,6 +408,11 @@ class Croqui(_message.Message):
     def picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___Pico]:
         """Campo legado deprecado pela unificação na raiz de Croqui (mantido oculto para dual-write v4)."""
 
+    @_builtins.property
+    @_deprecated("""This field has been marked as deprecated using proto field options.""")
+    def botoes(self) -> _containers.RepeatedCompositeFieldContainer[Global___Botao]:
+        """Campo legado deprecado em favor de paginas (mantido oculto para dual-write v4)."""
+
     EXT_METADADOS_ARQUIVO_FIELD_NUMBER: _builtins.int
     ext_metadados_arquivo: _extension_dict._ExtensionFieldDescriptor[Global___Croqui, Global___MetadadosArquivoNoEditor]
     def __init__(
@@ -422,7 +428,7 @@ class Croqui(_message.Message):
         caminho_thumbnail: _builtins.str | None = ...,
         creditos: _abc.Iterable[_builtins.str] | None = ...,
         publicar_croqui: _builtins.bool | None = ...,
-        botoes: _abc.Iterable[Global___Botao] | None = ...,
+        paginas: Global___PaginasCroqui | None = ...,
         mapas_gerais: Global___ArquivoMapas | None = ...,
         mapa_navegacao: Global___ArquivoMapaNavegacao | None = ...,
         setores_ou_grupos: _abc.Iterable[Global___SetorOuGrupo] | None = ...,
@@ -441,18 +447,98 @@ class Croqui(_message.Message):
         ultima_migracao: _builtins.int | None = ...,
         descricao: _builtins.str | None = ...,
         picos: _abc.Iterable[Global___Pico] | None = ...,
+        botoes: _abc.Iterable[Global___Botao] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "paginas", b"paginas", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "paginas", b"paginas", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___Croqui: _TypeAlias = Croqui  # noqa: Y015
 
 @_typing.final
+class PaginaTexto(_message.Message):
+    """Página informativa em Markdown exibida em uma seção específica do croqui no aplicativo."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    UID_FIELD_NUMBER: _builtins.int
+    TITULO_FIELD_NUMBER: _builtins.int
+    SUBTITULO_FIELD_NUMBER: _builtins.int
+    CONTEUDO_FIELD_NUMBER: _builtins.int
+    uid: _builtins.str
+    """Identificador único descentralizado permanente (NanoID 14c) da página."""
+    titulo: _builtins.str
+    """Título exibido no card/lista do aplicativo e na árvore do editor."""
+    subtitulo: _builtins.str
+    """Subtítulo curto opcional exibido abaixo do título no card do aplicativo."""
+    @_builtins.property
+    def conteudo(self) -> Global___ArquivoMarkdown:
+        """Conteúdo textual em Markdown (arquivo .md externo no YAML, inline no compilado)."""
+
+    def __init__(
+        self,
+        *,
+        uid: _builtins.str | None = ...,
+        titulo: _builtins.str | None = ...,
+        subtitulo: _builtins.str | None = ...,
+        conteudo: Global___ArquivoMarkdown | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["conteudo", b"conteudo", "subtitulo", b"subtitulo", "titulo", b"titulo", "uid", b"uid"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["conteudo", b"conteudo", "subtitulo", b"subtitulo", "titulo", b"titulo", "uid", b"uid"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___PaginaTexto: _TypeAlias = PaginaTexto  # noqa: Y015
+
+@_typing.final
+class PaginasCroqui(_message.Message):
+    """Agrupa toda a estrutura de páginas informativas exibidas nas seções do croqui no aplicativo."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CAPA_FIELD_NUMBER: _builtins.int
+    REGRAS_FIELD_NUMBER: _builtins.int
+    EXPLORAR_FIELD_NUMBER: _builtins.int
+    COMUNIDADE_FIELD_NUMBER: _builtins.int
+    @_builtins.property
+    def capa(self) -> Global___ArquivoMarkdown:
+        """Conteúdo opcional de capa renderizado inline no topo da seção "Explorar"."""
+
+    @_builtins.property
+    def regras(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
+        """Páginas da seção "Regras" (exibida primeiro no hub do croqui)."""
+
+    @_builtins.property
+    def explorar(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
+        """Páginas da seção "Explorar" (exibidas na ordem abaixo do link do Google Maps)."""
+
+    @_builtins.property
+    def comunidade(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
+        """Páginas da seção "Comunidade" (créditos, patrocinadores, parceiros, comércio, contatos, etc.)."""
+
+    def __init__(
+        self,
+        *,
+        capa: Global___ArquivoMarkdown | None = ...,
+        regras: _abc.Iterable[Global___PaginaTexto] | None = ...,
+        explorar: _abc.Iterable[Global___PaginaTexto] | None = ...,
+        comunidade: _abc.Iterable[Global___PaginaTexto] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["capa", b"capa", "comunidade", b"comunidade", "explorar", b"explorar", "regras", b"regras"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["capa", b"capa", "comunidade", b"comunidade", "explorar", b"explorar", "regras", b"regras"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___PaginasCroqui: _TypeAlias = PaginasCroqui  # noqa: Y015
+
+@_deprecated("""This message has been marked as deprecated using proto message options.""")
+@_typing.final
 class Botao(_message.Message):
-    """Representa um botão que leva a alguma outra parte do croqui."""
+    """Mensagem legada deprecada em favor de PaginaTexto em PaginasCroqui (mantida oculta para dual-write v4)."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
@@ -482,9 +568,10 @@ class Botao(_message.Message):
 
 Global___Botao: _TypeAlias = Botao  # noqa: Y015
 
+@_deprecated("""This message has been marked as deprecated using proto message options.""")
 @_typing.final
 class DestinoBotao(_message.Message):
-    """Representa o que será mostrado caso o botão for clicado."""
+    """Mensagem legada deprecada em favor de PaginaTexto (mantida oculta para dual-write v4)."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
