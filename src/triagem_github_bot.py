@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Biblioteca compartilhada de autenticação downscoped do `Aresta Climb Bot`,
+Biblioteca compartilhada de autenticação downscoped do `Aresta Climb Triagem`,
 controle de fila anti-reprocessamento e máquina de estados por labels `ia:*`
 para as Scheduled Automations no Google Antigravity Remote Agents.
 """
@@ -27,7 +27,7 @@ from typing import Any, Protocol
 import jwt
 
 URL_BASE_GITHUB_API_PADRAO = "https://api.github.com"
-NOME_BOT_ARESTA = "aresta-climb-bot[bot]"
+NOME_BOT_ARESTA = "aresta-climb-triagem[bot]"
 ASSOCIACOES_MANTENEDOR_AUTORIZADAS: frozenset[str] = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
 PERMISSOES_DOWNSCOPING_PADRAO: dict[str, str] = {
     "contents": "write",
@@ -47,6 +47,7 @@ REPOSITORIOS_PRODUCAO_PADRAO: tuple[str, ...] = (
     "aresta-climb/fixalog",
     "aresta-climb/aresta_backend",
     "aresta-climb/arestaclimb.com",
+    "aresta-climb/umami",
 )
 _REGEX_AI_FIX = re.compile(r"/ai-fix(?:\s+(.*))?$", re.IGNORECASE | re.DOTALL)
 _REGEX_VERSAO_APP = re.compile(r"\*\*Vers[aã]o do App:\*\*\s*`([^`]+)`", re.IGNORECASE)
@@ -62,7 +63,7 @@ class ErroComunicacaoGithubTriagem(RuntimeError):
 
 @dataclass(frozen=True)
 class CredenciaisBotGithub:
-    """Credenciais mínimas do GitHub App `Aresta Climb Bot` lidas do ambiente seguro."""
+    """Credenciais mínimas do GitHub App `Aresta Climb Triagem` lidas do ambiente seguro."""
 
     client_id: str
     private_key_pem: str
@@ -549,7 +550,7 @@ class ClienteGithubTriagemHttp:
         )
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
-        """Consulta o ID numérico do `aresta-climb-bot[bot]` e devolve `(user.name, user.email)`."""
+        """Consulta o ID numérico do `aresta-climb-triagem[bot]` e devolve `(user.name, user.email)`."""
         dados: dict[str, Any] = self._requisitar_json("GET", f"/users/{NOME_BOT_ARESTA}")
         id_usuario = int(dados["id"])
         return NOME_BOT_ARESTA, f"{id_usuario}+{NOME_BOT_ARESTA}@users.noreply.github.com"
@@ -559,7 +560,7 @@ def configurar_identidade_git_bot(
     cliente: InterfaceClienteGithubTriagem,
     diretorio_repo: Path,
 ) -> tuple[str, str]:
-    """Configura `user.name` e `user.email` do `aresta-climb-bot[bot]` no repositório Git."""
+    """Configura `user.name` e `user.email` do `aresta-climb-triagem[bot]` no repositório Git."""
     nome, email = cliente.obter_identidade_git_bot()
     subprocess.run(["git", "config", "user.name", nome], cwd=diretorio_repo, check=True)
     subprocess.run(["git", "config", "user.email", email], cwd=diretorio_repo, check=True)

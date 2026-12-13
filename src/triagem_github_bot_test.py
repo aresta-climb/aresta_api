@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from src.triagem_github_bot import (
     NOME_BOT_ARESTA,
+    REPOSITORIOS_PRODUCAO_PADRAO,
     ClienteGithubTriagemHttp,
     ComentarioGithub,
     CredenciaisBotGithub,
@@ -669,3 +670,34 @@ def test_executar_cli_subcomandos_listar_fila_marcar_estado_e_emitir_token(
     )
     assert codigo_token == 0
     assert capsys.readouterr().out.strip() == "ghs_cli_token"
+
+
+def test_identidade_bot_triagem_dedicado_e_inclusao_do_umami_na_fila_padrao() -> None:
+    """Deve usar o bot dedicado sem bypass e incluir `aresta-climb/umami` nos 6 repositórios."""
+    assert NOME_BOT_ARESTA == "aresta-climb-triagem[bot]"
+    assert REPOSITORIOS_PRODUCAO_PADRAO == (
+        "aresta-climb/aresta_app",
+        "aresta-climb/aresta_db",
+        "aresta-climb/fixalog",
+        "aresta-climb/aresta_backend",
+        "aresta-climb/arestaclimb.com",
+        "aresta-climb/umami",
+    )
+    assert "aresta-climb/aresta_api" not in REPOSITORIOS_PRODUCAO_PADRAO
+
+    issue_umami = IssueResumoGithub(
+        "aresta-climb/umami",
+        12,
+        "Erro 500 no dashboard de analytics",
+        "Stacktrace em produção",
+        ("origem:producao",),
+        False,
+        "2026-12-13T10:00:00Z",
+        "https://github.com/aresta-climb/umami/issues/12",
+    )
+    fake = ClienteGithubTriagemFake(issues_por_repo={"aresta-climb/umami": [issue_umami]})
+
+    fila = selecionar_fila_producao(fake, limite=2)
+    assert len(fila) == 1
+    assert fila[0].repositorio == "aresta-climb/umami"
+    assert fila[0].numero == 12

@@ -101,6 +101,6 @@ class ClienteGithubTriagemFake:
         self.comentarios_publicados.append((repositorio, numero, corpo))
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
-        """Retorna identidade determinística compatível com `aresta-climb-bot[bot]`."""
+        """Retorna identidade determinística compatível com `aresta-climb-triagem[bot]`."""
         self._verificar_erro()
         return NOME_BOT_ARESTA, f"999999+{NOME_BOT_ARESTA}@users.noreply.github.com"
