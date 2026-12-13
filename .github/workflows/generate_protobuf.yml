@@ -23,8 +23,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Gerar Token do GitHub App
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Setup uv e Python
         uses: astral-sh/setup-uv@v10.3.0
@@ -57,9 +66,9 @@ jobs:
 
       - name: Commit and Push changes
         run: |
-          # Configura o usuário padrão do git para a action
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          # Configura a identidade do Aresta Climb Bot (com bypass no ruleset da main)
+          git config --global user.name 'aresta-climb-bot[bot]'
+          git config --global user.email '281080576+aresta-climb-bot[bot]@users.noreply.github.com'
 
           # Adiciona eventuais arquivos gerados/modificados
           git add proto/generated/ sql/generated/ openapi/generated/
@@ -68,7 +77,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "Nenhuma mudança na geração em relação à atual. O repositório já está sincronizado!"
           else
-            git commit -m "chore(contratos): gerar bindings automaticamente (proto, sql, openapi) [skip ci]"
+            git commit -s -m "chore(contratos): gerar bindings automaticamente (proto, sql, openapi) [skip ci]"
             git push
             echo "Arquivos de contratos gerados automaticamente foram commitados e enviados para a branch!"
           fi
