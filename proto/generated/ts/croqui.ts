@@ -448,7 +448,7 @@ export interface Croqui {
   caminho_thumbnail: string;
   creditos: string[];
   publicar_croqui: boolean;
-  botoes: Botao[];
+  paginas?: PaginasCroqui;
   mapas_gerais?: ArquivoMapas;
   mapa_navegacao?: ArquivoMapaNavegacao;
   setores_ou_grupos: SetorOuGrupo[];
@@ -467,6 +467,7 @@ export interface Croqui {
   ultima_migracao: number;
   descricao: string;
   picos: Pico[];
+  botoes: Botao[];
 }
 
 export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
@@ -480,7 +481,6 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
     caminho_thumbnail: "",
     creditos: [],
     publicar_croqui: false,
-    botoes: [],
     setores_ou_grupos: [],
     id: "",
     nome_associacao: "",
@@ -494,6 +494,7 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
     ultima_migracao: 0,
     descricao: "",
     picos: [],
+    botoes: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -528,8 +529,8 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
       case 16:
         msg.publicar_croqui = leitor.lerBool();
         break;
-      case 14:
-        msg.botoes.push(decodificarBotaoLeitor(leitor.criarSubleitor()));
+      case 33:
+        msg.paginas = decodificarPaginasCroquiLeitor(leitor.criarSubleitor());
         break;
       case 24:
         msg.mapas_gerais = decodificarArquivoMapasLeitor(leitor.criarSubleitor());
@@ -585,6 +586,9 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
       case 6:
         msg.picos.push(decodificarPicoLeitor(leitor.criarSubleitor()));
         break;
+      case 14:
+        msg.botoes.push(decodificarBotaoLeitor(leitor.criarSubleitor()));
+        break;
       default:
         leitor.pularCampo(wireType);
         break;
@@ -595,6 +599,86 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
 
 export function decodificarCroqui(bytes: Uint8Array): Croqui {
   return decodificarCroquiLeitor(new LeitorWire(bytes));
+}
+
+export interface PaginaTexto {
+  uid: string;
+  titulo: string;
+  subtitulo: string;
+  conteudo?: ArquivoMarkdown;
+}
+
+export function decodificarPaginaTextoLeitor(leitor: LeitorWire): PaginaTexto {
+  const msg: PaginaTexto = {
+    uid: "",
+    titulo: "",
+    subtitulo: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.uid = leitor.lerString();
+        break;
+      case 2:
+        msg.titulo = leitor.lerString();
+        break;
+      case 3:
+        msg.subtitulo = leitor.lerString();
+        break;
+      case 4:
+        msg.conteudo = decodificarArquivoMarkdownLeitor(leitor.criarSubleitor());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarPaginaTexto(bytes: Uint8Array): PaginaTexto {
+  return decodificarPaginaTextoLeitor(new LeitorWire(bytes));
+}
+
+export interface PaginasCroqui {
+  capa?: ArquivoMarkdown;
+  regras: PaginaTexto[];
+  explorar: PaginaTexto[];
+  comunidade: PaginaTexto[];
+}
+
+export function decodificarPaginasCroquiLeitor(leitor: LeitorWire): PaginasCroqui {
+  const msg: PaginasCroqui = {
+    regras: [],
+    explorar: [],
+    comunidade: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.capa = decodificarArquivoMarkdownLeitor(leitor.criarSubleitor());
+        break;
+      case 2:
+        msg.regras.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
+        break;
+      case 3:
+        msg.explorar.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
+        break;
+      case 4:
+        msg.comunidade.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarPaginasCroqui(bytes: Uint8Array): PaginasCroqui {
+  return decodificarPaginasCroquiLeitor(new LeitorWire(bytes));
 }
 
 export interface Botao {

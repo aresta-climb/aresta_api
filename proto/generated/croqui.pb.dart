@@ -199,7 +199,7 @@ class Croqui_StatusDesenhoExtraivel extends $pb.GeneratedMessage {
 }
 
 /// Representa um croqui de escalada unificado para um local específico.
-/// NEXT_ID: 33
+/// NEXT_ID: 34
 class Croqui extends $pb.GeneratedMessage {
   factory Croqui({
     $core.String? id,
@@ -212,6 +212,7 @@ class Croqui extends $pb.GeneratedMessage {
     $core.bool? revisadoManualmente,
     $core.bool? revisadoBoundingCircle,
     Croqui_StatusDesenhoExtraivel_Enum? statusDesenhoExtraivel,
+    @$core.Deprecated('This field is deprecated.')
     $core.Iterable<Botao>? botoes,
     $core.int? ultimaMigracao,
     $core.bool? publicarCroqui,
@@ -231,6 +232,7 @@ class Croqui extends $pb.GeneratedMessage {
     $core.Iterable<Patrocinador>? patrocinadores,
     PrecomputadosCroqui? precomputados,
     ArquivoMalhaEstrada? malhaEstrada,
+    PaginasCroqui? paginas,
   }) {
     final result = Croqui._();
     if (id != null) result.id = id;
@@ -268,6 +270,7 @@ class Croqui extends $pb.GeneratedMessage {
     if (patrocinadores != null) result.patrocinadores.addAll(patrocinadores);
     if (precomputados != null) result.precomputados = precomputados;
     if (malhaEstrada != null) result.malhaEstrada = malhaEstrada;
+    if (paginas != null) result.paginas = paginas;
     return result;
   }
 
@@ -326,6 +329,8 @@ class Croqui extends $pb.GeneratedMessage {
         subBuilder: PrecomputadosCroqui.$_createMessage)
     ..aOM<ArquivoMalhaEstrada>(32, _omitFieldNames ? '' : 'malhaEstrada',
         subBuilder: ArquivoMalhaEstrada.$_createMessage)
+    ..aOM<PaginasCroqui>(33, _omitFieldNames ? '' : 'paginas',
+        subBuilder: PaginasCroqui.$_createMessage)
     ..hasExtensions = true;
   static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
       _omitMessageNames ? '' : 'aresta.Croqui',
@@ -443,7 +448,8 @@ class Croqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(13)
   void clearStatusDesenhoExtraivel() => $_clearField(13);
 
-  /// Botões que aparecem no croqui para mostrarem mais informações.
+  /// Campo legado deprecado em favor de paginas (mantido oculto para dual-write v4).
+  @$core.Deprecated('This field is deprecated.')
   @$pb.TagNumber(14)
   $pb.PbList<Botao> get botoes => $_getList(10);
 
@@ -627,9 +633,207 @@ class Croqui extends $pb.GeneratedMessage {
   void clearMalhaEstrada() => $_clearField(32);
   @$pb.TagNumber(32)
   ArquivoMalhaEstrada ensureMalhaEstrada() => $_ensure(28);
+
+  /// Estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
+  @$pb.TagNumber(33)
+  PaginasCroqui get paginas => $_getN(29);
+  @$pb.TagNumber(33)
+  set paginas(PaginasCroqui value) => $_setField(33, value);
+  @$pb.TagNumber(33)
+  $core.bool hasPaginas() => $_has(29);
+  @$pb.TagNumber(33)
+  void clearPaginas() => $_clearField(33);
+  @$pb.TagNumber(33)
+  PaginasCroqui ensurePaginas() => $_ensure(29);
 }
 
-/// Representa um botão que leva a alguma outra parte do croqui.
+/// Página informativa em Markdown exibida em uma seção específica do croqui no aplicativo.
+class PaginaTexto extends $pb.GeneratedMessage {
+  factory PaginaTexto({
+    $core.String? uid,
+    $core.String? titulo,
+    $core.String? subtitulo,
+    ArquivoMarkdown? conteudo,
+  }) {
+    final result = PaginaTexto._();
+    if (uid != null) result.uid = uid;
+    if (titulo != null) result.titulo = titulo;
+    if (subtitulo != null) result.subtitulo = subtitulo;
+    if (conteudo != null) result.conteudo = conteudo;
+    return result;
+  }
+
+  PaginaTexto._();
+
+  factory PaginaTexto.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PaginaTexto()..mergeFromBuffer(data, registry);
+  factory PaginaTexto.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PaginaTexto()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PaginaTexto',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: PaginaTexto.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'uid')
+    ..aOS(2, _omitFieldNames ? '' : 'titulo')
+    ..aOS(3, _omitFieldNames ? '' : 'subtitulo')
+    ..aOM<ArquivoMarkdown>(4, _omitFieldNames ? '' : 'conteudo',
+        subBuilder: ArquivoMarkdown.$_createMessage);
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PaginaTexto clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PaginaTexto copyWith(void Function(PaginaTexto) updates) =>
+      super.copyWith((message) => updates(message as PaginaTexto))
+          as PaginaTexto;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PaginaTexto() / PaginaTexto.new instead')
+  static PaginaTexto create() => PaginaTexto._();
+  static $pb.GeneratedMessage $_createMessage() => PaginaTexto._();
+  @$core.override
+  PaginaTexto createEmptyInstance() => PaginaTexto._();
+  @$core.pragma('dart2js:noInline')
+  static PaginaTexto getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PaginaTexto>(
+          PaginaTexto.$_createMessage);
+  static PaginaTexto? _defaultInstance;
+
+  /// Identificador único descentralizado permanente (NanoID 14c) da página.
+  @$pb.TagNumber(1)
+  $core.String get uid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set uid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUid() => $_clearField(1);
+
+  /// Título exibido no card/lista do aplicativo e na árvore do editor.
+  @$pb.TagNumber(2)
+  $core.String get titulo => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set titulo($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTitulo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTitulo() => $_clearField(2);
+
+  /// Subtítulo curto opcional exibido abaixo do título no card do aplicativo.
+  @$pb.TagNumber(3)
+  $core.String get subtitulo => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set subtitulo($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSubtitulo() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSubtitulo() => $_clearField(3);
+
+  /// Conteúdo textual em Markdown (arquivo .md externo no YAML, inline no compilado).
+  @$pb.TagNumber(4)
+  ArquivoMarkdown get conteudo => $_getN(3);
+  @$pb.TagNumber(4)
+  set conteudo(ArquivoMarkdown value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasConteudo() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearConteudo() => $_clearField(4);
+  @$pb.TagNumber(4)
+  ArquivoMarkdown ensureConteudo() => $_ensure(3);
+}
+
+/// Agrupa toda a estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
+class PaginasCroqui extends $pb.GeneratedMessage {
+  factory PaginasCroqui({
+    ArquivoMarkdown? capa,
+    $core.Iterable<PaginaTexto>? regras,
+    $core.Iterable<PaginaTexto>? explorar,
+    $core.Iterable<PaginaTexto>? comunidade,
+  }) {
+    final result = PaginasCroqui._();
+    if (capa != null) result.capa = capa;
+    if (regras != null) result.regras.addAll(regras);
+    if (explorar != null) result.explorar.addAll(explorar);
+    if (comunidade != null) result.comunidade.addAll(comunidade);
+    return result;
+  }
+
+  PaginasCroqui._();
+
+  factory PaginasCroqui.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PaginasCroqui()..mergeFromBuffer(data, registry);
+  factory PaginasCroqui.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PaginasCroqui()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PaginasCroqui',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: PaginasCroqui.$_createMessage)
+    ..aOM<ArquivoMarkdown>(1, _omitFieldNames ? '' : 'capa',
+        subBuilder: ArquivoMarkdown.$_createMessage)
+    ..pPM<PaginaTexto>(2, _omitFieldNames ? '' : 'regras',
+        subBuilder: PaginaTexto.$_createMessage)
+    ..pPM<PaginaTexto>(3, _omitFieldNames ? '' : 'explorar',
+        subBuilder: PaginaTexto.$_createMessage)
+    ..pPM<PaginaTexto>(4, _omitFieldNames ? '' : 'comunidade',
+        subBuilder: PaginaTexto.$_createMessage);
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PaginasCroqui clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PaginasCroqui copyWith(void Function(PaginasCroqui) updates) =>
+      super.copyWith((message) => updates(message as PaginasCroqui))
+          as PaginasCroqui;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PaginasCroqui() / PaginasCroqui.new instead')
+  static PaginasCroqui create() => PaginasCroqui._();
+  static $pb.GeneratedMessage $_createMessage() => PaginasCroqui._();
+  @$core.override
+  PaginasCroqui createEmptyInstance() => PaginasCroqui._();
+  @$core.pragma('dart2js:noInline')
+  static PaginasCroqui getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PaginasCroqui>(
+          PaginasCroqui.$_createMessage);
+  static PaginasCroqui? _defaultInstance;
+
+  /// Conteúdo opcional de capa renderizado inline no topo da seção "Explorar".
+  @$pb.TagNumber(1)
+  ArquivoMarkdown get capa => $_getN(0);
+  @$pb.TagNumber(1)
+  set capa(ArquivoMarkdown value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCapa() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCapa() => $_clearField(1);
+  @$pb.TagNumber(1)
+  ArquivoMarkdown ensureCapa() => $_ensure(0);
+
+  /// Páginas da seção "Regras" (exibida primeiro no hub do croqui).
+  @$pb.TagNumber(2)
+  $pb.PbList<PaginaTexto> get regras => $_getList(1);
+
+  /// Páginas da seção "Explorar" (exibidas na ordem abaixo do link do Google Maps).
+  @$pb.TagNumber(3)
+  $pb.PbList<PaginaTexto> get explorar => $_getList(2);
+
+  /// Páginas da seção "Comunidade" (créditos, patrocinadores, parceiros, comércio, contatos, etc.).
+  @$pb.TagNumber(4)
+  $pb.PbList<PaginaTexto> get comunidade => $_getList(3);
+}
+
+/// Mensagem legada deprecada em favor de PaginaTexto em PaginasCroqui (mantida oculta para dual-write v4).
+@$core.Deprecated('This message is deprecated')
 class Botao extends $pb.GeneratedMessage {
   factory Botao({
     $core.String? texto,
@@ -716,7 +920,8 @@ class Botao extends $pb.GeneratedMessage {
 
 enum DestinoBotao_Destino { secaoTextual, notSet }
 
-/// Representa o que será mostrado caso o botão for clicado.
+/// Mensagem legada deprecada em favor de PaginaTexto (mantida oculta para dual-write v4).
+@$core.Deprecated('This message is deprecated')
 class DestinoBotao extends $pb.GeneratedMessage {
   factory DestinoBotao({
     ArquivoMarkdown? secaoTextual,

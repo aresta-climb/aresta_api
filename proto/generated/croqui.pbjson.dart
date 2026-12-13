@@ -137,13 +137,13 @@ const Croqui$json = {
       '10': 'publicarCroqui'
     },
     {
-      '1': 'botoes',
-      '3': 14,
-      '4': 3,
+      '1': 'paginas',
+      '3': 33,
+      '4': 1,
       '5': 11,
-      '6': '.aresta.Botao',
+      '6': '.aresta.PaginasCroqui',
       '8': {},
-      '10': 'botoes'
+      '10': 'paginas'
     },
     {
       '1': 'mapas_gerais',
@@ -291,6 +291,15 @@ const Croqui$json = {
       '8': {'3': true},
       '10': 'picos',
     },
+    {
+      '1': 'botoes',
+      '3': 14,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.Botao',
+      '8': {'3': true},
+      '10': 'botoes',
+    },
   ],
   '3': [Croqui_StatusDesenhoExtraivel$json],
   '5': [
@@ -343,38 +352,120 @@ final $typed_data.Uint8List croquiDescriptor = $convert.base64Decode(
     '53ZWJwUhBjYW1pbmhvVGh1bWJuYWlsEikKCGNyZWRpdG9zGAQgAygJQg2StRgJQ3LDqWRpdG9z'
     'UghjcmVkaXRvcxJnCg9wdWJsaWNhcl9jcm9xdWkYECABKAhCPpK1GA9QdWJsaWNhciBDcm9xdW'
     'nKtRgOTsOjbyBpbmZvcm1hZG/StRgJUHVibGljYWRv2rUYCFJhc2N1bmhvUg5wdWJsaWNhckNy'
-    'b3F1aRIyCgZib3RvZXMYDiADKAsyDS5hcmVzdGEuQm90YW9CC5K1GAdCb3TDtWVzUgZib3RvZX'
-    'MSSQoMbWFwYXNfZ2VyYWlzGBggASgLMhQuYXJlc3RhLkFycXVpdm9NYXBhc0IQkrUYDE1hcGFz'
-    'IEdlcmFpc1ILbWFwYXNHZXJhaXMSXAoObWFwYV9uYXZlZ2FjYW8YGSABKAsyHC5hcmVzdGEuQX'
-    'JxdWl2b01hcGFOYXZlZ2FjYW9CF5K1GBNNYXBhIGRlIE5hdmVnYcOnw6NvUg1tYXBhTmF2ZWdh'
-    'Y2FvEkAKEXNldG9yZXNfb3VfZ3J1cG9zGBogAygLMhQuYXJlc3RhLlNldG9yT3VHcnVwb1IPc2'
-    'V0b3Jlc091R3J1cG9zEhQKAmlkGAEgASgJQgTotRgBUgJpZBJFCg9ub21lX2Fzc29jaWFjYW8Y'
-    'GyABKAlCHJK1GBROb21lIGRhIEFzc29jaWHDp8Ojb+i1GAFSDm5vbWVBc3NvY2lhY2FvElEKF3'
-    'VybF9maWxpYWNhb19hc3NvY2lhY2FvGBwgASgJQhmStRgRVVJMIGRlIEZpbGlhw6fDo2/otRgB'
-    'UhV1cmxGaWxpYWNhb0Fzc29jaWFjYW8SVQoUY2hhdmVfcGl4X21hbnV0ZW5jYW8YHSABKAlCI5'
-    'K1GBtDaGF2ZSBQaXggcGFyYSBNYW51dGVuw6fDo2/otRgBUhJjaGF2ZVBpeE1hbnV0ZW5jYW8S'
-    'QgoOcGF0cm9jaW5hZG9yZXMYHiADKAsyFC5hcmVzdGEuUGF0cm9jaW5hZG9yQgTotRgBUg5wYX'
-    'Ryb2NpbmFkb3JlcxJ+ChRyZXZpc2Fkb19tYW51YWxtZW50ZRgJIAEoCEJLkrUYFFJldmlzYWRv'
-    'IE1hbnVhbG1lbnRlyrUYDk7Do28gaW5mb3JtYWRv0rUYCFJldmlzYWRv2rUYDU7Do28gcmV2aX'
-    'NhZG/otRgBUhNyZXZpc2Fkb01hbnVhbG1lbnRlEokBChhyZXZpc2Fkb19ib3VuZGluZ19jaXJj'
-    'bGUYCyABKAhCT5K1GBhSZXZpc2FkbyBCb3VuZGluZyBDaXJjbGXKtRgOTsOjbyBpbmZvcm1hZG'
-    '/StRgIUmV2aXNhZG/atRgNTsOjbyByZXZpc2Fkb+i1GAFSFnJldmlzYWRvQm91bmRpbmdDaXJj'
-    'bGUSagoYc3RhdHVzX2Rlc2VuaG9fZXh0cmFpdmVsGA0gASgOMiouYXJlc3RhLkNyb3F1aS5TdG'
-    'F0dXNEZXNlbmhvRXh0cmFpdmVsLkVudW1CBOi1GAFSFnN0YXR1c0Rlc2VuaG9FeHRyYWl2ZWwS'
-    'RwoNcHJlY29tcHV0YWRvcxgfIAEoCzIbLmFyZXN0YS5QcmVjb21wdXRhZG9zQ3JvcXVpQgSwtR'
-    'gCUg1wcmVjb21wdXRhZG9zEkYKDW1hbGhhX2VzdHJhZGEYICABKAsyGy5hcmVzdGEuQXJxdWl2'
-    'b01hbGhhRXN0cmFkYUIEsLUYAlIMbWFsaGFFc3RyYWRhEkwKD2N1cmFkb3JpYV9iZXRhcxgSIA'
-    'EoCzIdLmFyZXN0YS5BcnF1aXZvQ3VyYWRvcmlhQmV0YXNCBLC1GAJSDmN1cmFkb3JpYUJldGFz'
-    'EkkKEWFycXVpdm9zX2V4dGVybm9zGAcgAygLMhYuYXJlc3RhLkFycXVpdm9FeHRlcm5vQgSwtR'
-    'gCUhBhcnF1aXZvc0V4dGVybm9zEi0KD3VsdGltYV9taWdyYWNhbxgPIAEoBUIEsLUYAlIOdWx0'
-    'aW1hTWlncmFjYW8SJAoJZGVzY3JpY2FvGAMgASgJQgYYAbC1GAJSCWRlc2NyaWNhbxIqCgVwaW'
-    'NvcxgGIAMoCzIMLmFyZXN0YS5QaWNvQgYYAbC1GAJSBXBpY29zGtQBChZTdGF0dXNEZXNlbmhv'
-    'RXh0cmFpdmVsIrkBCgRFbnVtEg4KCklOREVGSU5JRE8QABIpCg9OQU9fVEVNX0RFU0VOSE8QAR'
-    'oUirUYEE7Do28gdGVtIGRlc2VuaG8SSQocVEVNX0RFU0VOSE9fTUFTX05BT19FWFRSQUlETxAC'
-    'GieKtRgjVGVtIGRlc2VuaG8sIG1hcyBuw6NvIGZvaSBleHRyYcOtZG8SKwoQREVTRU5IT19FWF'
-    'RSQUlETxADGhWKtRgRRGVzZW5obyBleHRyYcOtZG8qCQjoBxCAgICAAjJlChVleHRfbWV0YWRh'
-    'ZG9zX2FycXVpdm8SDi5hcmVzdGEuQ3JvcXVpGOgHIAEoCzIgLmFyZXN0YS5NZXRhZGFkb3NBcn'
-    'F1aXZvTm9FZGl0b3JSE2V4dE1ldGFkYWRvc0FycXVpdm9KBAgFEAZKBAgKEAtKBAgMEA0=');
+    'b3F1aRJHCgdwYWdpbmFzGCEgASgLMhUuYXJlc3RhLlBhZ2luYXNDcm9xdWlCFpK1GBJQw6FnaW'
+    '5hcyBkbyBDcm9xdWlSB3BhZ2luYXMSSQoMbWFwYXNfZ2VyYWlzGBggASgLMhQuYXJlc3RhLkFy'
+    'cXVpdm9NYXBhc0IQkrUYDE1hcGFzIEdlcmFpc1ILbWFwYXNHZXJhaXMSXAoObWFwYV9uYXZlZ2'
+    'FjYW8YGSABKAsyHC5hcmVzdGEuQXJxdWl2b01hcGFOYXZlZ2FjYW9CF5K1GBNNYXBhIGRlIE5h'
+    'dmVnYcOnw6NvUg1tYXBhTmF2ZWdhY2FvEkAKEXNldG9yZXNfb3VfZ3J1cG9zGBogAygLMhQuYX'
+    'Jlc3RhLlNldG9yT3VHcnVwb1IPc2V0b3Jlc091R3J1cG9zEhQKAmlkGAEgASgJQgTotRgBUgJp'
+    'ZBJFCg9ub21lX2Fzc29jaWFjYW8YGyABKAlCHJK1GBROb21lIGRhIEFzc29jaWHDp8Ojb+i1GA'
+    'FSDm5vbWVBc3NvY2lhY2FvElEKF3VybF9maWxpYWNhb19hc3NvY2lhY2FvGBwgASgJQhmStRgR'
+    'VVJMIGRlIEZpbGlhw6fDo2/otRgBUhV1cmxGaWxpYWNhb0Fzc29jaWFjYW8SVQoUY2hhdmVfcG'
+    'l4X21hbnV0ZW5jYW8YHSABKAlCI5K1GBtDaGF2ZSBQaXggcGFyYSBNYW51dGVuw6fDo2/otRgB'
+    'UhJjaGF2ZVBpeE1hbnV0ZW5jYW8SQgoOcGF0cm9jaW5hZG9yZXMYHiADKAsyFC5hcmVzdGEuUG'
+    'F0cm9jaW5hZG9yQgTotRgBUg5wYXRyb2NpbmFkb3JlcxJ+ChRyZXZpc2Fkb19tYW51YWxtZW50'
+    'ZRgJIAEoCEJLkrUYFFJldmlzYWRvIE1hbnVhbG1lbnRlyrUYDk7Do28gaW5mb3JtYWRv0rUYCF'
+    'JldmlzYWRv2rUYDU7Do28gcmV2aXNhZG/otRgBUhNyZXZpc2Fkb01hbnVhbG1lbnRlEokBChhy'
+    'ZXZpc2Fkb19ib3VuZGluZ19jaXJjbGUYCyABKAhCT5K1GBhSZXZpc2FkbyBCb3VuZGluZyBDaX'
+    'JjbGXKtRgOTsOjbyBpbmZvcm1hZG/StRgIUmV2aXNhZG/atRgNTsOjbyByZXZpc2Fkb+i1GAFS'
+    'FnJldmlzYWRvQm91bmRpbmdDaXJjbGUSagoYc3RhdHVzX2Rlc2VuaG9fZXh0cmFpdmVsGA0gAS'
+    'gOMiouYXJlc3RhLkNyb3F1aS5TdGF0dXNEZXNlbmhvRXh0cmFpdmVsLkVudW1CBOi1GAFSFnN0'
+    'YXR1c0Rlc2VuaG9FeHRyYWl2ZWwSRwoNcHJlY29tcHV0YWRvcxgfIAEoCzIbLmFyZXN0YS5Qcm'
+    'Vjb21wdXRhZG9zQ3JvcXVpQgSwtRgCUg1wcmVjb21wdXRhZG9zEkYKDW1hbGhhX2VzdHJhZGEY'
+    'ICABKAsyGy5hcmVzdGEuQXJxdWl2b01hbGhhRXN0cmFkYUIEsLUYAlIMbWFsaGFFc3RyYWRhEk'
+    'wKD2N1cmFkb3JpYV9iZXRhcxgSIAEoCzIdLmFyZXN0YS5BcnF1aXZvQ3VyYWRvcmlhQmV0YXNC'
+    'BLC1GAJSDmN1cmFkb3JpYUJldGFzEkkKEWFycXVpdm9zX2V4dGVybm9zGAcgAygLMhYuYXJlc3'
+    'RhLkFycXVpdm9FeHRlcm5vQgSwtRgCUhBhcnF1aXZvc0V4dGVybm9zEi0KD3VsdGltYV9taWdy'
+    'YWNhbxgPIAEoBUIEsLUYAlIOdWx0aW1hTWlncmFjYW8SJAoJZGVzY3JpY2FvGAMgASgJQgYYAb'
+    'C1GAJSCWRlc2NyaWNhbxIqCgVwaWNvcxgGIAMoCzIMLmFyZXN0YS5QaWNvQgYYAbC1GAJSBXBp'
+    'Y29zEi0KBmJvdG9lcxgOIAMoCzINLmFyZXN0YS5Cb3Rhb0IGGAGwtRgCUgZib3RvZXMa1AEKFl'
+    'N0YXR1c0Rlc2VuaG9FeHRyYWl2ZWwiuQEKBEVudW0SDgoKSU5ERUZJTklETxAAEikKD05BT19U'
+    'RU1fREVTRU5ITxABGhSKtRgQTsOjbyB0ZW0gZGVzZW5obxJJChxURU1fREVTRU5IT19NQVNfTk'
+    'FPX0VYVFJBSURPEAIaJ4q1GCNUZW0gZGVzZW5obywgbWFzIG7Do28gZm9pIGV4dHJhw61kbxIr'
+    'ChBERVNFTkhPX0VYVFJBSURPEAMaFYq1GBFEZXNlbmhvIGV4dHJhw61kbyoJCOgHEICAgIACMm'
+    'UKFWV4dF9tZXRhZGFkb3NfYXJxdWl2bxIOLmFyZXN0YS5Dcm9xdWkY6AcgASgLMiAuYXJlc3Rh'
+    'Lk1ldGFkYWRvc0FycXVpdm9Ob0VkaXRvclITZXh0TWV0YWRhZG9zQXJxdWl2b0oECAUQBkoECA'
+    'oQC0oECAwQDQ==');
+
+@$core.Deprecated('Use paginaTextoDescriptor instead')
+const PaginaTexto$json = {
+  '1': 'PaginaTexto',
+  '2': [
+    {'1': 'uid', '3': 1, '4': 1, '5': 9, '8': {}, '10': 'uid'},
+    {'1': 'titulo', '3': 2, '4': 1, '5': 9, '8': {}, '10': 'titulo'},
+    {'1': 'subtitulo', '3': 3, '4': 1, '5': 9, '8': {}, '10': 'subtitulo'},
+    {
+      '1': 'conteudo',
+      '3': 4,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.ArquivoMarkdown',
+      '8': {},
+      '10': 'conteudo'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `PaginaTexto`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List paginaTextoDescriptor = $convert.base64Decode(
+    'CgtQYWdpbmFUZXh0bxIWCgN1aWQYASABKAlCBLC1GAJSA3VpZBInCgZ0aXR1bG8YAiABKAlCD5'
+    'K1GAdUw610dWxvwLUYAVIGdGl0dWxvEiwKCXN1YnRpdHVsbxgDIAEoCUIOkrUYClN1YnTDrXR1'
+    'bG9SCXN1YnRpdHVsbxJCCghjb250ZXVkbxgEIAEoCzIXLmFyZXN0YS5BcnF1aXZvTWFya2Rvd2'
+    '5CDZK1GAlDb250ZcO6ZG9SCGNvbnRldWRvOg+KtRgHUMOhZ2luYZC1GAE=');
+
+@$core.Deprecated('Use paginasCroquiDescriptor instead')
+const PaginasCroqui$json = {
+  '1': 'PaginasCroqui',
+  '2': [
+    {
+      '1': 'capa',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.ArquivoMarkdown',
+      '8': {},
+      '10': 'capa'
+    },
+    {
+      '1': 'regras',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.PaginaTexto',
+      '8': {},
+      '10': 'regras'
+    },
+    {
+      '1': 'explorar',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.PaginaTexto',
+      '8': {},
+      '10': 'explorar'
+    },
+    {
+      '1': 'comunidade',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.PaginaTexto',
+      '8': {},
+      '10': 'comunidade'
+    },
+  ],
+  '7': {},
+};
+
+/// Descriptor for `PaginasCroqui`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List paginasCroquiDescriptor = $convert.base64Decode(
+    'Cg1QYWdpbmFzQ3JvcXVpEkAKBGNhcGEYASABKAsyFy5hcmVzdGEuQXJxdWl2b01hcmtkb3duQh'
+    'OStRgPQ2FwYSAoRXhwbG9yYXIpUgRjYXBhEjcKBnJlZ3JhcxgCIAMoCzITLmFyZXN0YS5QYWdp'
+    'bmFUZXh0b0IKkrUYBlJlZ3Jhc1IGcmVncmFzEj0KCGV4cGxvcmFyGAMgAygLMhMuYXJlc3RhLl'
+    'BhZ2luYVRleHRvQgyStRgIRXhwbG9yYXJSCGV4cGxvcmFyEkMKCmNvbXVuaWRhZGUYBCADKAsy'
+    'Ey5hcmVzdGEuUGFnaW5hVGV4dG9CDpK1GApDb211bmlkYWRlUgpjb211bmlkYWRlOhqKtRgSUM'
+    'OhZ2luYXMgZG8gQ3JvcXVpkLUYAQ==');
 
 @$core.Deprecated('Use botaoDescriptor instead')
 const Botao$json = {
@@ -391,13 +482,13 @@ const Botao$json = {
       '10': 'destino'
     },
   ],
-  '7': {},
+  '7': {'3': true},
 };
 
 /// Descriptor for `Botao`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List botaoDescriptor = $convert.base64Decode(
     'CgVCb3RhbxIWCgN1aWQYAyABKAlCBLC1GAJSA3VpZBIUCgV0ZXh0bxgBIAEoCVIFdGV4dG8SLg'
-    'oHZGVzdGlubxgCIAEoCzIULmFyZXN0YS5EZXN0aW5vQm90YW9SB2Rlc3Rpbm86BJC1GAE=');
+    'oHZGVzdGlubxgCIAEoCzIULmFyZXN0YS5EZXN0aW5vQm90YW9SB2Rlc3Rpbm86BhgBkLUYBA==');
 
 @$core.Deprecated('Use destinoBotaoDescriptor instead')
 const DestinoBotao$json = {
@@ -413,7 +504,7 @@ const DestinoBotao$json = {
       '10': 'secaoTextual'
     },
   ],
-  '7': {},
+  '7': {'3': true},
   '8': [
     {'1': 'destino'},
   ],
@@ -422,7 +513,7 @@ const DestinoBotao$json = {
 /// Descriptor for `DestinoBotao`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List destinoBotaoDescriptor = $convert.base64Decode(
     'CgxEZXN0aW5vQm90YW8SPgoNc2VjYW9fdGV4dHVhbBgBIAEoCzIXLmFyZXN0YS5BcnF1aXZvTW'
-    'Fya2Rvd25IAFIMc2VjYW9UZXh0dWFsOgSQtRgCQgkKB2Rlc3Rpbm8=');
+    'Fya2Rvd25IAFIMc2VjYW9UZXh0dWFsOgYYAZC1GARCCQoHZGVzdGlubw==');
 
 @$core.Deprecated('Use arquivoExternoDescriptor instead')
 const ArquivoExterno$json = {
