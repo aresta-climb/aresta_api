@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from src.triagem_github_bot import (
+from .triagem_github_bot import (
     LABELS_ESTADO_IA,
     NOME_BOT_ARESTA,
     PALETA_LABELS_IA,
