@@ -1,0 +1,102 @@
+---
+name: investigacao-bugs-producao
+description: Investiga automaticamente bugs de produção (origem:producao), feedbacks reais de usuários e comandos /ai-fix nos 5 repositórios do ecossistema Aresta (aresta_app, aresta_db, fixalog, aresta_backend, arestaclimb.com), propondo Draft PRs verificadas em TDD ou publicando pré-investigação técnica via Aresta Climb Bot.
+---
+
+# Investigação de Bugs de Produção e Feedbacks (Ecossistema Aresta)
+
+Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-producao`** no Google Antigravity (**Gemini 4 Neon / `Pro`**, `2x/dia` às `06h` e `18h` `America/Sao_Paulo`, teto de **`2 issues` por rodada**) ou sob demanda via botão **`Run Now`** e slash command `/investigacao-bugs-producao`.
+
+---
+
+## 1. Regras Inegociáveis de Escopo e Segurança
+
+1. **Identidade Exclusiva `aresta-climb-bot[bot]` com Downscoping**:
+   - Todas as chamadas à API do GitHub (listagem, comentários, labels, push de branches e abertura de Draft PR) DEVEM usar o *Installation Token* efêmero restrito ao repositório alvo emitido por `src/triagem_github_bot.py` (usando `ARESTA_CLIMB_BOT_GITHUB_APP_CLIENT_ID`, `ARESTA_CLIMB_BOT_GITHUB_APP_PRIVATE_KEY` e `ARESTA_CLIMB_BOT_GITHUB_APP_INSTALLATION_ID`).
+   - Nunca publique commits, comentários ou PRs com a conta pessoal de mantenedor. Todos os commits DEVEM ter assinatura DCO (`git commit -s`).
+2. **Filtro Anti-Dev Estrito**:
+   - **Nunca** processe Issues rotuladas com `origem:dev`, `origem:teste`, builds `-dev`/`debug` ou `feedback:croqui` (que pertence exclusivamente à skill `triagem-de-feedbacks` do `aresta_db`), **exceto** quando um mantenedor autorizado (`OWNER`, `MEMBER`, `COLLABORATOR`) tiver publicado explicitamente um comando `/ai-fix` posterior à última resposta do bot.
+3. **Teto Rígido de Cota**:
+   - Processe no máximo **`2` itens por rodada** (`--limite 2`), na ordem de prioridade retornada pela CLI: `/ai-fix` (0) $\rightarrow$ `prioridade:p0-critica` / `severidade:fatal` (1) $\rightarrow$ `prioridade:p1-alta` / `origem:producao` (2) $\rightarrow$ `feedback:*` e issues manuais (3).
+4. **Rigor de Draft PR e Governança PEA (Princípio XII)**:
+   - **NUNCA** abra PR de código para sugestões de novas funcionalidades ou mudanças de produto (`feedback:sugestao` ou pedido de feature em `feedback:app`).
+   - **NUNCA** abra PR que altere contratos compartilhados no submódulo `aresta_api` (`.proto`, `openapi/`, `sql/`).
+   - **NUNCA** abra PR sem executar e aprovar os testes TDD locais no container Linux remoto. Se o bug exigir hardware físico ou compilação nativa iOS/macOS indisponível no Linux, publique apenas a pré-investigação completa na Issue.
+
+---
+
+## 2. Fluxo Operacional Passo a Passo
+
+### Passo 1 — Obter a Fila Priorizada (Saída Rápida se Vazia)
+Localize o diretório do `aresta_api` (anexado ao projeto remoto ou dentro do submódulo de qualquer repositório) e execute:
+
+```bash
+uv run --directory <CAMINHO_ARESTA_API> python -m src.triagem_github_bot listar-fila \
+  --modo producao \
+  --limite 2
+```
+
+- Se o usuário passou uma Issue específica no disparo manual (ex.: `/investigacao-bugs-producao aresta-climb/aresta_app#142`), foque diretamente nessa Issue.
+- Se `itens` vier **vazio (`[]`)**, encerre imediatamente no mesmo turno relatando *"Nenhuma pendência elegível nos 5 repositórios"* para economizar cota.
+
+### Passo 2 — Coleta de Contexto Completo para Cada Item (Máx. 2)
+Para cada item selecionado:
+1. Leia o `AGENTS.md` do repositório alvo (`aresta_app`, `aresta_db`, `fixalog`, `aresta_backend` ou `arestaclimb.com`).
+2. Obtenha o corpo completo, comentários e capturas de tela da Issue usando um token downscoped emitido exclusivamente para aquele repositório:
+   ```bash
+   TOKEN_REPO=$(uv run --directory <CAMINHO_ARESTA_API> python -m src.triagem_github_bot emitir-token \
+     --repositorio "<dono/repo>" \
+     --configurar-git "<CAMINHO_REPO_LOCAL>")
+   ```
+3. **Se houver link do Sentry (`https://aresta-climb.sentry.io/issues/<ID>/`)**:
+   - Utilize o servidor **MCP do Sentry** (conforme a skill `diagnosticar-issue-sentry`) para inspecionar StackTrace completo, `contexts.contexto_erro`, Breadcrumbs e eventual `contexts.receita_robo_caotico`.
+4. **Se houver captura de tela (`feedback.arestaclimb.com/anexos/...`)**:
+   - Baixe a imagem para um diretório temporário e inspecione-a visualmente.
+5. Para investigações paralelas de leitura/busca em arquivos grandes, você pode delegar buscas isoladas para subagentes `flash` (`invoke_subagent(..., Model="flash")`) preservando raciocínio arquitetural no modelo principal.
+
+### Passo 3 — Classificar o Desfecho e Agir
+
+#### Caminho A — Sugestão de Funcionalidade Nova ou Mudança de Produto/Contrato (PEA)
+1. **Não crie branch nem Pull Request.**
+2. Verifique se o recurso já existe parcialmente no repositório e mapeie os módulos/repositórios que seriam impactados.
+3. Publique um comentário conciso em português com:
+   - Classificação (`Evolução de Produto / Sugestão` — requer PEA conforme Governança);
+   - Resumo técnico de viabilidade, impacto arquitetural e aderência ao modelo Offline-First;
+   - Indicação de próximo passo para o mantenedor (`/explorar-pea` ou fechamento).
+4. Aplique a label `ia:investigado`:
+   ```bash
+   uv run --directory <CAMINHO_ARESTA_API> python -m src.triagem_github_bot marcar-estado \
+     --repositorio "<dono/repo>" \
+     --numero <NUMERO> \
+     --estado ia:investigado \
+     --comentario "<RESUMO_PRE_ANALISE>"
+   ```
+
+#### Caminho B — Bug / Regressão Autossuficiente Validável em Linux (Draft PR com TDD)
+Aplique somente se o bug **não** exigir alteração em `aresta_api` nem compilação nativa exclusiva de iOS/macOS/hardware físico:
+1. Sincronize a branch de trabalho:
+   - Se for novo atendimento: crie `ai-fix/issue-<NUMERO>` a partir de `origin/main`.
+   - Se for reexecução por `/ai-fix` em PR já aberta: faça checkout da branch `head` da PR existente.
+2. Siga rigorosamente **TDD (Red-Green-Refactor)** e os princípios do `AGENTS.md` do repositório alvo (100% PT-BR, zero mocks internos, Fakes determinísticos testados):
+   - **`aresta_app` / `fixalog`**: rode `flutter analyze` e `flutter test` nos testes espelhados (e `test/caos/regressao_caminhos_test.dart` se houver receita do Robô Caótico).
+   - **`aresta_db`**: rode `uv run ruff check .`, `uv run ruff format --check .` e `uv run pytest` nos módulos afetados.
+   - **`aresta_backend`**: rode os testes Deno/Vitest do Worker ou Edge Function afetados.
+   - **`arestaclimb.com`**: rode o lint, typecheck e testes/build do portal.
+3. **Se os testes passarem 100%**:
+   - Faça commit assinado com DCO (`git commit -s -m "fix(<escopo>): <resumo>"`).
+   - Faça push na branch `ai-fix/issue-<NUMERO>` usando `TOKEN_REPO`.
+   - Abra (ou atualize) uma **Draft Pull Request** (`draft: true`) contra `main` contendo no corpo:
+     - Resumo da causa-raiz e dos testes adicionados;
+     - `Fixes #<NUMERO>`;
+     - `- [x] **Dispensa PEA** — correção de bug de produção sem alteração de produto ou contrato.`
+   - Comente o link da Draft PR na Issue e aplique `ia:pr-aberta` via `marcar-estado`.
+4. **Se os testes não passarem ou o problema exigir decisão humana / ambiente nativo indisponível**:
+   - Reverta alterações locais (`git checkout -- .` e volte para `main`), **não** abra PR quebrada e siga pelo Caminho C.
+
+#### Caminho C — Pré-Investigação Técnica sem PR (`ia:investigado`)
+1. Publique comentário estruturado em português na Issue contendo:
+   - Causa-raiz identificada (arquivos, classes e linhas exatas);
+   - Evidências do Sentry (StackTrace/Breadcrumbs) ou screenshot;
+   - Motivo objetivo pelo qual a Draft PR automática não foi aberta (ex.: altera contrato em `aresta_api`, código nativo Swift/iOS ou ambiguidade de regra de negócio);
+   - Plano cirúrgico de correção sugerido + lembrete de que o mantenedor pode responder `/ai-fix <instruções>` para orientar uma nova tentativa.
+2. Aplique a label `ia:investigado` via `marcar-estado`.
