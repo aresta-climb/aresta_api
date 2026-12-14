@@ -2715,6 +2715,7 @@ export interface NoTrajeto {
   rotulo: string;
   raio: number;
   tamanho_fonte: number;
+  cor: string;
 }
 
 export function decodificarNoTrajetoLeitor(leitor: LeitorWire): NoTrajeto {
@@ -2725,6 +2726,7 @@ export function decodificarNoTrajetoLeitor(leitor: LeitorWire): NoTrajeto {
     rotulo: "",
     raio: 0,
     tamanho_fonte: 0,
+    cor: "",
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -2746,6 +2748,9 @@ export function decodificarNoTrajetoLeitor(leitor: LeitorWire): NoTrajeto {
         break;
       case 6:
         msg.tamanho_fonte = leitor.lerInt32();
+        break;
+      case 7:
+        msg.cor = leitor.lerString();
         break;
       default:
         leitor.pularCampo(wireType);
@@ -2802,6 +2807,7 @@ export interface MarcadorCompilado {
   rotulo: string;
   raio: number;
   tamanho_fonte: number;
+  cor: string;
 }
 
 export function decodificarMarcadorCompiladoLeitor(leitor: LeitorWire): MarcadorCompilado {
@@ -2813,6 +2819,7 @@ export function decodificarMarcadorCompiladoLeitor(leitor: LeitorWire): Marcador
     rotulo: "",
     raio: 0,
     tamanho_fonte: 0,
+    cor: "",
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -2837,6 +2844,9 @@ export function decodificarMarcadorCompiladoLeitor(leitor: LeitorWire): Marcador
         break;
       case 7:
         msg.tamanho_fonte = leitor.lerInt32();
+        break;
+      case 8:
+        msg.cor = leitor.lerString();
         break;
       default:
         leitor.pularCampo(wireType);

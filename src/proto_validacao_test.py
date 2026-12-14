@@ -784,3 +784,49 @@ def test_paginas_croqui_estruturadas_e_deprecacao_botoes_v4() -> None:
     assert recuperado.paginas.regras[0].subtitulo == "Mínimo impacto"
     assert recuperado.paginas.explorar[0].conteudo.caminho == "como_chegar.md"
     assert recuperado.paginas.comunidade[0].titulo == "Créditos"
+
+
+def test_no_trajeto_e_marcador_compilado_possuem_cor_opcional_com_presenca_explicita() -> None:
+    """Valida que NoTrajeto e MarcadorCompilado suportam campo cor opcional com presença explícita."""
+    desc_no = croqui_pb2.NoTrajeto.DESCRIPTOR
+    assert "cor" in desc_no.fields_by_name
+    campo_cor_no = desc_no.fields_by_name["cor"]
+    assert campo_cor_no.number == 7
+    assert campo_cor_no.GetOptions().Extensions[croqui_pb2.texto_na_ui] == "Cor"
+
+    desc_marc = croqui_pb2.MarcadorCompilado.DESCRIPTOR
+    assert "cor" in desc_marc.fields_by_name
+    assert desc_marc.fields_by_name["cor"].number == 8
+
+    # Sem cor definida: HasField("cor") deve ser False
+    no_sem_cor = croqui_pb2.NoTrajeto(x=10, y=20, tipo=croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA)
+    assert not no_sem_cor.HasField("cor")
+
+    # Com cor definida: serialização round-trip preserva presença e valor
+    no_com_cor = croqui_pb2.NoTrajeto(
+        x=10,
+        y=20,
+        tipo=croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA,
+        cor="#00E5FF",
+    )
+    assert no_com_cor.HasField("cor")
+    no_rec = croqui_pb2.NoTrajeto()
+    no_rec.ParseFromString(no_com_cor.SerializeToString())
+    assert no_rec.HasField("cor")
+    assert no_rec.cor == "#00E5FF"
+
+    marc_sem_cor = croqui_pb2.MarcadorCompilado(
+        x=10, y=20, tipo=croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA
+    )
+    assert not marc_sem_cor.HasField("cor")
+
+    marc_com_cor = croqui_pb2.MarcadorCompilado(
+        x=10,
+        y=20,
+        tipo=croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA,
+        cor="#FF1744",
+    )
+    marc_rec = croqui_pb2.MarcadorCompilado()
+    marc_rec.ParseFromString(marc_com_cor.SerializeToString())
+    assert marc_rec.HasField("cor")
+    assert marc_rec.cor == "#FF1744"

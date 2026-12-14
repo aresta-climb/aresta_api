@@ -2494,6 +2494,7 @@ const NoTrajeto$json = {
       '8': {},
       '10': 'tamanhoFonte'
     },
+    {'1': 'cor', '3': 7, '4': 1, '5': 9, '8': {}, '10': 'cor'},
   ],
   '4': [NoTrajeto_TipoNo$json],
   '7': {},
@@ -2525,18 +2526,18 @@ final $typed_data.Uint8List noTrajetoDescriptor = $convert.base64Decode(
     '5hcmVzdGEuTm9UcmFqZXRvLlRpcG9Ob0IPkrUYC1RpcG8gZG8gTsOzUgR0aXBvEiMKBnJvdHVs'
     'bxgEIAEoCUILkrUYB1LDs3R1bG9SBnJvdHVsbxIoCgRyYWlvGAUgASgFQhSStRgQUmFpbyBkby'
     'BDw61yY3Vsb1IEcmFpbxI5Cg10YW1hbmhvX2ZvbnRlGAYgASgFQhSStRgQVGFtYW5obyBkYSBG'
-    'b250ZVIMdGFtYW5ob0ZvbnRlItsECgZUaXBvTm8SJAoIUEFTU0FHRU0QABoWirUYEkludmlzw6'
-    '12ZWwgKEN1cnZhKRI1ChVDSVJDVUxPX0lERU5USUZJQ0FET1IQARoairUYFkPDrXJjdWxvIElk'
-    'ZW50aWZpY2Fkb3ISOwoPSU5JQ0lPX0FHQUNIQURPEAIaJoq1GCJDw61yY3VsbyBJZGVudGlmaW'
-    'NhZG9yIChTaXQgU3RhcnQpEioKDVBST1RFQ0FPX0ZJWEEQAxoXirUYE1Byb3Rlw6fDo28gRml4'
-    'YSAoWCkSOAoUUEFSQURBX0lOVEVSTUVESUFSSUEQBBoeirUYGlBhcmFkYSBJbnRlcm1lZGnDoX'
-    'JpYSAoWFgpEisKClRPUF9QQVJBREEQBRobirUYF1RvcCAvIFBhcmFkYSBGaW5hbCAoWFgpEhoK'
-    'BENSVVgQBhoQirUYDENydXggKENoYXZlKRIvCg5QUk9URUNBT19NT1ZFTBAHGhuKtRgXUHJvdG'
-    'XDp8OjbyBNw7N2ZWwgKOKWsykSHgoOUFJPVEVDQU9fUElUT04QCBoKirUYBlDDrXRvbhIbCg1Q'
-    'Uk9URUNBT19GSVRBEAkaCIq1GARGaXRhEiUKDEJVUkFDT19DTElGRhAKGhOKtRgPQnVyYWNvIG'
-    'RlIENsaWZmEjEKB0ZJTV9UT1AQCxokirUYIEPDrXJjdWxvIElkZW50aWZpY2Fkb3IgKEZpbS9U'
-    'b3ApEkAKD1NFVEFfRElSRUNJT05BTBAMGiuKtRgnU2V0YSBEaXJlY2lvbmFsIChNb3ZpbWVudG'
-    '8gLyBEaW7Dom1pY28pOgSQtRgC');
+    'b250ZVIMdGFtYW5ob0ZvbnRlEhkKA2NvchgHIAEoCUIHkrUYA0NvclIDY29yItsECgZUaXBvTm'
+    '8SJAoIUEFTU0FHRU0QABoWirUYEkludmlzw612ZWwgKEN1cnZhKRI1ChVDSVJDVUxPX0lERU5U'
+    'SUZJQ0FET1IQARoairUYFkPDrXJjdWxvIElkZW50aWZpY2Fkb3ISOwoPSU5JQ0lPX0FHQUNIQU'
+    'RPEAIaJoq1GCJDw61yY3VsbyBJZGVudGlmaWNhZG9yIChTaXQgU3RhcnQpEioKDVBST1RFQ0FP'
+    'X0ZJWEEQAxoXirUYE1Byb3Rlw6fDo28gRml4YSAoWCkSOAoUUEFSQURBX0lOVEVSTUVESUFSSU'
+    'EQBBoeirUYGlBhcmFkYSBJbnRlcm1lZGnDoXJpYSAoWFgpEisKClRPUF9QQVJBREEQBRobirUY'
+    'F1RvcCAvIFBhcmFkYSBGaW5hbCAoWFgpEhoKBENSVVgQBhoQirUYDENydXggKENoYXZlKRIvCg'
+    '5QUk9URUNBT19NT1ZFTBAHGhuKtRgXUHJvdGXDp8OjbyBNw7N2ZWwgKOKWsykSHgoOUFJPVEVD'
+    'QU9fUElUT04QCBoKirUYBlDDrXRvbhIbCg1QUk9URUNBT19GSVRBEAkaCIq1GARGaXRhEiUKDE'
+    'JVUkFDT19DTElGRhAKGhOKtRgPQnVyYWNvIGRlIENsaWZmEjEKB0ZJTV9UT1AQCxokirUYIEPD'
+    'rXJjdWxvIElkZW50aWZpY2Fkb3IgKEZpbS9Ub3ApEkAKD1NFVEFfRElSRUNJT05BTBAMGiuKtR'
+    'gnU2V0YSBEaXJlY2lvbmFsIChNb3ZpbWVudG8gLyBEaW7Dom1pY28pOgSQtRgC');
 
 @$core.Deprecated('Use dadosCompiladosLinhaDescriptor instead')
 const DadosCompiladosLinha$json = {
@@ -2594,6 +2595,7 @@ const MarcadorCompilado$json = {
     {'1': 'rotulo', '3': 5, '4': 1, '5': 9, '10': 'rotulo'},
     {'1': 'raio', '3': 6, '4': 1, '5': 5, '10': 'raio'},
     {'1': 'tamanho_fonte', '3': 7, '4': 1, '5': 5, '10': 'tamanhoFonte'},
+    {'1': 'cor', '3': 8, '4': 1, '5': 9, '10': 'cor'},
   ],
   '7': {},
 };
@@ -2603,8 +2605,8 @@ final $typed_data.Uint8List marcadorCompiladoDescriptor = $convert.base64Decode(
     'ChFNYXJjYWRvckNvbXBpbGFkbxIMCgF4GAEgASgFUgF4EgwKAXkYAiABKAVSAXkSKgoRYW5ndW'
     'xvX2dyYXVzX3gxMDAYAyABKBFSD2FuZ3Vsb0dyYXVzWDEwMBIsCgR0aXBvGAQgASgOMhguYXJl'
     'c3RhLk5vVHJhamV0by5UaXBvTm9SBHRpcG8SFgoGcm90dWxvGAUgASgJUgZyb3R1bG8SEgoEcm'
-    'FpbxgGIAEoBVIEcmFpbxIjCg10YW1hbmhvX2ZvbnRlGAcgASgFUgx0YW1hbmhvRm9udGU6BJC1'
-    'GAQ=');
+    'FpbxgGIAEoBVIEcmFpbxIjCg10YW1hbmhvX2ZvbnRlGAcgASgFUgx0YW1hbmhvRm9udGUSEAoD'
+    'Y29yGAggASgJUgNjb3I6BJC1GAQ=');
 
 @$core.Deprecated('Use escaladaDescriptor instead')
 const Escalada$json = {
