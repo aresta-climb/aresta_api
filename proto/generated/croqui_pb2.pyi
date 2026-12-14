@@ -2564,6 +2564,7 @@ class NoTrajeto(_message.Message):
     ROTULO_FIELD_NUMBER: _builtins.int
     RAIO_FIELD_NUMBER: _builtins.int
     TAMANHO_FONTE_FIELD_NUMBER: _builtins.int
+    COR_FIELD_NUMBER: _builtins.int
     x: _builtins.int
     """Coordenada X do nó em pixels na imagem."""
     y: _builtins.int
@@ -2576,6 +2577,10 @@ class NoTrajeto(_message.Message):
     """Raio do círculo identificador em pixels (se omitido ou 0, padrão: 12)."""
     tamanho_fonte: _builtins.int
     """Tamanho da fonte do rótulo em pontos (se omitido ou 0, padrão: 8)."""
+    cor: _builtins.str
+    """Cor customizada individual deste nó em formato hexadecimal (ex: "#FF6D00").
+    Quando ausente, herda a cor da linha pai (ou o padrão específico de CRUX/Círculo Identificador).
+    """
     def __init__(
         self,
         *,
@@ -2585,10 +2590,11 @@ class NoTrajeto(_message.Message):
         rotulo: _builtins.str | None = ...,
         raio: _builtins.int | None = ...,
         tamanho_fonte: _builtins.int | None = ...,
+        cor: _builtins.str | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["cor", b"cor", "raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["cor", b"cor", "raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -2641,6 +2647,7 @@ class MarcadorCompilado(_message.Message):
     ROTULO_FIELD_NUMBER: _builtins.int
     RAIO_FIELD_NUMBER: _builtins.int
     TAMANHO_FONTE_FIELD_NUMBER: _builtins.int
+    COR_FIELD_NUMBER: _builtins.int
     x: _builtins.int
     """Coordenadas (x, y) do marcador em pixels."""
     y: _builtins.int
@@ -2654,6 +2661,8 @@ class MarcadorCompilado(_message.Message):
     """Raio do marcador circular em pixels (se aplicável)."""
     tamanho_fonte: _builtins.int
     """Tamanho da fonte do rótulo em pontos (se aplicável)."""
+    cor: _builtins.str
+    """Cor customizada individual deste marcador em formato hexadecimal (se aplicável)."""
     def __init__(
         self,
         *,
@@ -2664,10 +2673,11 @@ class MarcadorCompilado(_message.Message):
         rotulo: _builtins.str | None = ...,
         raio: _builtins.int | None = ...,
         tamanho_fonte: _builtins.int | None = ...,
+        cor: _builtins.str | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["angulo_graus_x100", b"angulo_graus_x100", "raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["angulo_graus_x100", b"angulo_graus_x100", "cor", b"cor", "raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["angulo_graus_x100", b"angulo_graus_x100", "raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["angulo_graus_x100", b"angulo_graus_x100", "cor", b"cor", "raio", b"raio", "rotulo", b"rotulo", "tamanho_fonte", b"tamanho_fonte", "tipo", b"tipo", "x", b"x", "y", b"y"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 

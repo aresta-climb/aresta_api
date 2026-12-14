@@ -1331,6 +1331,10 @@ message NoTrajeto {
 
   // Tamanho da fonte do rótulo em pontos (se omitido ou 0, padrão: 8).
   int32 tamanho_fonte = 6 [(aresta.texto_na_ui) = "Tamanho da Fonte"];
+
+  // Cor customizada individual deste nó em formato hexadecimal (ex: "#FF6D00").
+  // Quando ausente, herda a cor da linha pai (ou o padrão específico de CRUX/Círculo Identificador).
+  string cor = 7 [(aresta.texto_na_ui) = "Cor"];
 }
 
 // Dados pré-calculados pelo compilador para renderização direta via GPU no app.
@@ -1369,6 +1373,9 @@ message MarcadorCompilado {
 
   // Tamanho da fonte do rótulo em pontos (se aplicável).
   int32 tamanho_fonte = 7;
+
+  // Cor customizada individual deste marcador em formato hexadecimal (se aplicável).
+  string cor = 8;
 }
 
 // Representa uma escalada de qualquer tipo.

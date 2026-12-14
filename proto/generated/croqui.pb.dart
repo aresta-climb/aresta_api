@@ -5869,6 +5869,7 @@ class NoTrajeto extends $pb.GeneratedMessage {
     $core.String? rotulo,
     $core.int? raio,
     $core.int? tamanhoFonte,
+    $core.String? cor,
   }) {
     final result = NoTrajeto._();
     if (x != null) result.x = x;
@@ -5877,6 +5878,7 @@ class NoTrajeto extends $pb.GeneratedMessage {
     if (rotulo != null) result.rotulo = rotulo;
     if (raio != null) result.raio = raio;
     if (tamanhoFonte != null) result.tamanhoFonte = tamanhoFonte;
+    if (cor != null) result.cor = cor;
     return result;
   }
 
@@ -5900,6 +5902,7 @@ class NoTrajeto extends $pb.GeneratedMessage {
     ..aOS(4, _omitFieldNames ? '' : 'rotulo')
     ..aI(5, _omitFieldNames ? '' : 'raio')
     ..aI(6, _omitFieldNames ? '' : 'tamanhoFonte')
+    ..aOS(7, _omitFieldNames ? '' : 'cor')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5981,6 +5984,17 @@ class NoTrajeto extends $pb.GeneratedMessage {
   $core.bool hasTamanhoFonte() => $_has(5);
   @$pb.TagNumber(6)
   void clearTamanhoFonte() => $_clearField(6);
+
+  /// Cor customizada individual deste nó em formato hexadecimal (ex: "#FF6D00").
+  /// Quando ausente, herda a cor da linha pai (ou o padrão específico de CRUX/Círculo Identificador).
+  @$pb.TagNumber(7)
+  $core.String get cor => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set cor($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasCor() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearCor() => $_clearField(7);
 }
 
 /// Dados pré-calculados pelo compilador para renderização direta via GPU no app.
@@ -6077,6 +6091,7 @@ class MarcadorCompilado extends $pb.GeneratedMessage {
     $core.String? rotulo,
     $core.int? raio,
     $core.int? tamanhoFonte,
+    $core.String? cor,
   }) {
     final result = MarcadorCompilado._();
     if (x != null) result.x = x;
@@ -6086,6 +6101,7 @@ class MarcadorCompilado extends $pb.GeneratedMessage {
     if (rotulo != null) result.rotulo = rotulo;
     if (raio != null) result.raio = raio;
     if (tamanhoFonte != null) result.tamanhoFonte = tamanhoFonte;
+    if (cor != null) result.cor = cor;
     return result;
   }
 
@@ -6111,6 +6127,7 @@ class MarcadorCompilado extends $pb.GeneratedMessage {
     ..aOS(5, _omitFieldNames ? '' : 'rotulo')
     ..aI(6, _omitFieldNames ? '' : 'raio')
     ..aI(7, _omitFieldNames ? '' : 'tamanhoFonte')
+    ..aOS(8, _omitFieldNames ? '' : 'cor')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6203,6 +6220,16 @@ class MarcadorCompilado extends $pb.GeneratedMessage {
   $core.bool hasTamanhoFonte() => $_has(6);
   @$pb.TagNumber(7)
   void clearTamanhoFonte() => $_clearField(7);
+
+  /// Cor customizada individual deste marcador em formato hexadecimal (se aplicável).
+  @$pb.TagNumber(8)
+  $core.String get cor => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set cor($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasCor() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearCor() => $_clearField(8);
 }
 
 enum Escalada_Tipo {
