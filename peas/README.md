@@ -40,3 +40,4 @@ flowchart TD
 | PEA | Título | Status |
 |---|---|---|
 | [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) | Aprovada |
+| [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline | Aprovada |
