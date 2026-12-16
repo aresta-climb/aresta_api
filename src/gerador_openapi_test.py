@@ -12,11 +12,14 @@ tipos primitivos, enums anuláveis, listas, referências `$ref` e serialização
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
+import yaml
 
 from .gerador_openapi import (
     ErroEspecificacaoOpenApiInvalida,
+    EspecificacaoOpenApi,
     compilar_arquivos_openapi,
     gerar_codigo_dart_openapi,
     gerar_codigo_python_openapi,
@@ -697,6 +700,80 @@ def test_contrato_perfil_e_midia_perfil_serializam_nulos_e_banem_storage_legado(
         "RespostaRemocaoMidiaPerfil",
         "ErroMidiaPerfil",
     }.issubset(nomes_schemas_midia)
+
+
+def _carregar_contrato_clima() -> tuple[EspecificacaoOpenApi, dict[str, Any]]:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima")
+    return spec, yaml.safe_load(conteudo)["components"]["schemas"]
+
+
+def test_contrato_clima_expoe_historico_diario_de_chuva_observada_por_pluviometro() -> None:
+    spec, _ = _carregar_contrato_clima()
+
+    rotas = {(r.metodo, r.caminho) for r in spec.rotas}
+    assert ("GET", "/rest/v1/historico_chuva_picos") in rotas
+    assert ("POST", "/rest/v1/rpc/registrar_historico_chuva_picos") in rotas
+
+    schemas = {s.nome: {p.nome: p for p in s.propriedades} for s in spec.schemas}
+    linha = schemas["LinhaHistoricoChuvaPico"]
+    assert {n for n, p in linha.items() if p.obrigatoria} == {
+        "pico_id",
+        "data",
+        "status",
+        "registrado_em",
+    }
+    assert linha["status"].valores_enum == ("medido", "sem_medicao", "sem_pluviometro")
+    for opcional in ("mm", "estacao_id", "estacao_nome", "distancia_km", "leitura_em"):
+        assert linha[opcional].obrigatoria is False
+
+    parametros = schemas["ParametrosRegistrarHistoricoChuva"]
+    assert parametros["p_registros"].obrigatoria is True
+    assert parametros["p_registros"].ref_schema == "LinhaHistoricoChuvaPico"
+
+    chuva_24h = schemas["Chuva24hPicoJson"]
+    assert chuva_24h["status"].valores_enum == ("medido", "sem_medicao", "sem_pluviometro")
+    assert chuva_24h["mm"].obrigatoria is False
+
+
+def test_contrato_clima_etapa_1_adiciona_campos_observados_e_preserva_legados_depreciados() -> None:
+    spec, schemas_brutos = _carregar_contrato_clima()
+    schemas = {s.nome: {p.nome: p for p in s.propriedades} for s in spec.schemas}
+
+    bolha_chuva = schemas["BolhaChuvaJson"]
+    for campo in ("deslocamento_rumo_graus", "deslocamento_kmh", "fonte_deslocamento"):
+        assert bolha_chuva[campo].obrigatoria is True
+    assert bolha_chuva["fonte_deslocamento"].valores_enum == ("radar", "indisponivel")
+
+    for schema in ("LinhaEstadoClimaPicos", "ParametrosRotacionarEstadoClima"):
+        prefixo = "p_" if schema.startswith("Parametros") else ""
+        assert f"{prefixo}chuva_24h_por_pico" in schemas[schema]
+        assert f"{prefixo}picos_sob_radar" in schemas[schema]
+
+    legados = {
+        "BolhaChuvaJson": ("vento_rumo_graus", "vento_kmh"),
+        "BolhaIncendioJson": ("vento_rumo_graus", "vento_kmh"),
+        "LinhaEstadoClimaPicos": ("chuva_por_pico",),
+        "ParametrosRotacionarEstadoClima": ("p_chuva_por_pico",),
+    }
+    for schema, campos in legados.items():
+        for campo in campos:
+            definicao = schemas_brutos[schema]["properties"][campo]
+            assert definicao.get("deprecated") is True, f"{schema}.{campo} deve ser depreciado"
+            assert campo in schemas[schema]
+    assert schemas_brutos["EventoChuvaJson"].get("deprecated") is True
+
+    resposta = schemas["RespostaSincronizarClimaPicos"]
+    assert "picos_sem_pluviometro" in resposta
+    assert "dias_historico_registrados" in resposta
+
+
+def test_contrato_clima_nao_referencia_open_meteo() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima.yaml").read_text(encoding="utf-8").lower()
+    assert "open-meteo" not in conteudo
+    assert "open_meteo" not in conteudo
 
 
 def test_execucao_real_typescript_openapi_no_deno(tmp_path: Path) -> None:
