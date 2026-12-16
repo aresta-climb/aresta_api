@@ -4,11 +4,16 @@
 openapi: 3.1.0
 info:
   title: API de Clima Regional, Incêndios, Altimetria SRTM e Malha Viária Aresta
-  version: 1.0.0
+  version: 1.1.0
   description: |
-    Contratos HTTP/PostgREST e Edge Function de sincronização hidrometeorológica, focos orbitais
-    de incêndio florestal, altimetria DEM 30m (NASA SRTM) e malha viária pavimentada (OpenStreetMap)
-    com rotação atômica em dois slots (`atual` e `copia_seguranca`).
+    Contratos HTTP/PostgREST e Edge Function de sincronização hidrometeorológica observada
+    (pluviômetros CEMADEN e radar Doppler), focos orbitais de incêndio florestal, altimetria
+    DEM 30m (NASA SRTM) e malha viária pavimentada (OpenStreetMap) com rotação atômica em dois
+    slots (`atual` e `copia_seguranca`) e histórico diário de chuva medida por pico (PEA-0015).
+
+    Etapa 1 da PEA-0015: campos marcados `deprecated` permanecem publicados apenas para
+    compatibilidade com versões do app já instaladas, preenchidos exclusivamente com dados
+    observados, e serão removidos na Etapa 2.
 servers:
   - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
     description: Servidor canônico Supabase do ecossistema Aresta Climb.
@@ -52,6 +57,32 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/LinhaSnapshotMalhaViariaPicos"
+  /rest/v1/historico_chuva_picos:
+    get:
+      operationId: consultar_historico_chuva_picos
+      summary: Consulta o histórico diário de chuva medida por pluviômetros CEMADEN associados a cada pico.
+      responses:
+        "200":
+          description: Lista de registros diários por pico (um registro por `pico_id` e `data`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinhaHistoricoChuvaPico"
+  /rest/v1/rpc/registrar_historico_chuva_picos:
+    post:
+      operationId: registrar_historico_chuva_picos
+      summary: Grava de forma idempotente (upsert por `pico_id` e `data`) o fechamento diário observado (restrito a `service_role`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParametrosRegistrarHistoricoChuva"
+      responses:
+        "204":
+          description: Registros gravados com sucesso.
   /rest/v1/rpc/rotacionar_estado_clima_picos:
     post:
       operationId: rotacionar_estado_clima_picos
@@ -301,6 +332,74 @@ components:
             items:
               $ref: "#/components/schemas/EventoChuvaJson"
         saude_fontes:
+    LinhaHistoricoChuvaPico:
+      type: object
+      description: |
+        Fechamento diário observado de um pico. `mm`, `leitura_em` e a estação são preenchidos
+        quando `status = medido`; `sem_medicao` mantém a estação associada sem valor; e
+        `sem_pluviometro` indica ausência de estação ativa no raio de associação. Nunca há `0 mm`
+        para dias não medidos.
+      required:
+        - pico_id
+        - data
+        - status
+        - registrado_em
+      properties:
+        pico_id:
+          type: string
+        data:
+          type: string
+          description: Data civil `America/Sao_Paulo` no formato `AAAA-MM-DD`.
+        status:
+          type: string
+          enum:
+            - medido
+            - sem_medicao
+            - sem_pluviometro
+        mm:
+          type: number
+          description: Acumulado medido no dia (obrigatório somente quando `status = medido`).
+        estacao_id:
+          type: integer
+        estacao_nome:
+          type: string
+        distancia_km:
+          type: number
+        leitura_em:
+          type: string
+          description: Instante UTC da leitura `acc24hr` usada no fechamento.
+        registrado_em:
+          type: string
+          description: Instante UTC em que o coletor gravou o registro.
+    ParametrosRegistrarHistoricoChuva:
+      type: object
+      required:
+        - p_registros
+      properties:
+        p_registros:
+          type: array
+          items:
+            $ref: "#/components/schemas/LinhaHistoricoChuvaPico"
+    Chuva24hPicoJson:
+      type: object
+      description: Acumulado das últimas 24 h medido pelo pluviômetro associado ao pico no instante da sincronização.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - medido
+            - sem_medicao
+            - sem_pluviometro
+        mm:
+          type: number
+        estacao_nome:
+          type: string
+        distancia_km:
+          type: number
+        leitura_em:
+          type: string
           type: object
           additionalProperties:
             $ref: "#/components/schemas/EstadoFonteJson"
@@ -431,3 +530,9 @@ components:
           type: string
         detalhe:
           type: string
+        picos_sem_pluviometro:
+          type: integer
+          description: Quantidade de picos sem pluviômetro CEMADEN ativo no raio de associação (monitoramento de cobertura).
+        dias_historico_registrados:
+          type: integer
+          description: Quantidade de registros diários gravados em `historico_chuva_picos` nesta execução (`0` fora da janela de fechamento).
