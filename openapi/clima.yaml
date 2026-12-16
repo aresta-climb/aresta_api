@@ -174,6 +174,10 @@ components:
             type: number
     EventoChuvaJson:
       type: object
+      deprecated: true
+      description: |
+        Depreciado (PEA-0015, Etapa 1). Publicado apenas para versões antigas do app, contendo
+        exclusivamente acumulados diários medidos por pluviômetro; será removido na Etapa 2.
       required:
         - data
         - mm
@@ -207,6 +211,9 @@ components:
         - intensidade_mm_h
         - vento_rumo_graus
         - vento_kmh
+        - deslocamento_rumo_graus
+        - deslocamento_kmh
+        - fonte_deslocamento
         - contorno_externo
       properties:
         id:
@@ -219,8 +226,24 @@ components:
           type: number
         vento_rumo_graus:
           type: number
+          deprecated: true
+          description: Depreciado (PEA-0015). Espelha `deslocamento_rumo_graus` para versões antigas do app.
         vento_kmh:
           type: number
+          deprecated: true
+          description: Depreciado (PEA-0015). Espelha `deslocamento_kmh` (`0` quando indisponível).
+        deslocamento_rumo_graus:
+          type: number
+          description: Rumo (graus a partir do norte) do deslocamento da célula medido entre quadros do radar; `0` quando indisponível.
+        deslocamento_kmh:
+          type: number
+          description: Velocidade do deslocamento medido entre quadros do radar; `0` quando indisponível.
+        fonte_deslocamento:
+          type: string
+          enum:
+            - radar
+            - indisponivel
+          description: Origem do deslocamento. `indisponivel` quando não foi possível medir (nunca inferido).
         contorno_externo:
           type: array
           items:
@@ -264,8 +287,12 @@ components:
           type: integer
         vento_rumo_graus:
           type: number
+          deprecated: true
+          description: Depreciado (PEA-0015). Sempre `0`; a pluma de fumaça é vertical.
         vento_kmh:
           type: number
+          deprecated: true
+          description: Depreciado (PEA-0015). Sempre `0`; a pluma de fumaça é vertical.
         fonte_satelite:
           type: string
         contorno_externo:
@@ -305,33 +332,6 @@ components:
             type: array
             items:
               type: number
-    LinhaEstadoClimaPicos:
-      type: object
-      required:
-        - gerado_em
-      properties:
-        slot:
-          type: string
-          enum:
-            - atual
-            - copia_seguranca
-        gerado_em:
-          type: string
-        bolhas_chuva:
-          type: array
-          items:
-            $ref: "#/components/schemas/BolhaChuvaJson"
-        bolhas_incendio:
-          type: array
-          items:
-            $ref: "#/components/schemas/BolhaIncendioJson"
-        chuva_por_pico:
-          type: object
-          additionalProperties:
-            type: array
-            items:
-              $ref: "#/components/schemas/EventoChuvaJson"
-        saude_fontes:
     LinhaHistoricoChuvaPico:
       type: object
       description: |
@@ -400,6 +400,44 @@ components:
           type: number
         leitura_em:
           type: string
+    LinhaEstadoClimaPicos:
+      type: object
+      required:
+        - gerado_em
+      properties:
+        slot:
+          type: string
+          enum:
+            - atual
+            - copia_seguranca
+        gerado_em:
+          type: string
+        bolhas_chuva:
+          type: array
+          items:
+            $ref: "#/components/schemas/BolhaChuvaJson"
+        bolhas_incendio:
+          type: array
+          items:
+            $ref: "#/components/schemas/BolhaIncendioJson"
+        chuva_por_pico:
+          type: object
+          deprecated: true
+          description: Depreciado (PEA-0015). Apenas acumulados diários medidos por pluviômetro; dias sem medição são omitidos.
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/EventoChuvaJson"
+        chuva_24h_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/Chuva24hPicoJson"
+        picos_sob_radar:
+          type: array
+          description: Identificadores dos picos cobertos por célula de chuva ativa do radar no instante da sincronização.
+          items:
+            type: string
+        saude_fontes:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/EstadoFonteJson"
@@ -445,6 +483,8 @@ components:
         - p_gerado_em
         - p_bolhas_chuva
         - p_chuva_por_pico
+        - p_chuva_24h_por_pico
+        - p_picos_sob_radar
         - p_bolhas_incendio
         - p_saude_fontes
       properties:
@@ -456,10 +496,20 @@ components:
             $ref: "#/components/schemas/BolhaChuvaJson"
         p_chuva_por_pico:
           type: object
+          deprecated: true
+          description: Depreciado (PEA-0015). Apenas acumulados diários medidos por pluviômetro.
           additionalProperties:
             type: array
             items:
               $ref: "#/components/schemas/EventoChuvaJson"
+        p_chuva_24h_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/Chuva24hPicoJson"
+        p_picos_sob_radar:
+          type: array
+          items:
+            type: string
         p_bolhas_incendio:
           type: array
           items:
@@ -518,6 +568,12 @@ components:
           type: integer
         picos_com_chuva_recente:
           type: integer
+        picos_sem_pluviometro:
+          type: integer
+          description: Quantidade de picos sem pluviômetro CEMADEN ativo no raio de associação (monitoramento de cobertura).
+        dias_historico_registrados:
+          type: integer
+          description: Quantidade de registros diários gravados em `historico_chuva_picos` nesta execução (`0` fora da janela de fechamento).
         fontes_degradadas:
           type: array
           items:
@@ -530,9 +586,3 @@ components:
           type: string
         detalhe:
           type: string
-        picos_sem_pluviometro:
-          type: integer
-          description: Quantidade de picos sem pluviômetro CEMADEN ativo no raio de associação (monitoramento de cobertura).
-        dias_historico_registrados:
-          type: integer
-          description: Quantidade de registros diários gravados em `historico_chuva_picos` nesta execução (`0` fora da janela de fechamento).
