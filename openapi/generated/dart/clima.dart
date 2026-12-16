@@ -6,6 +6,8 @@ const String urlServidorPadraoClima = 'https://yzkhiaoqtxvvcyyuwmqg.supabase.co'
 const String rotaConsultarEstadoClimaPicos = '/rest/v1/estado_clima_picos';
 const String rotaConsultarSnapshotsAltimetriaPicos = '/rest/v1/snapshots_altimetria_picos';
 const String rotaConsultarSnapshotsMalhaViariaPicos = '/rest/v1/snapshots_malha_viaria_picos';
+const String rotaConsultarHistoricoChuvaPicos = '/rest/v1/historico_chuva_picos';
+const String rotaRegistrarHistoricoChuvaPicos = '/rest/v1/rpc/registrar_historico_chuva_picos';
 const String rotaRotacionarEstadoClimaPicos = '/rest/v1/rpc/rotacionar_estado_clima_picos';
 const String rotaRotacionarSnapshotAltimetriaPicos = '/rest/v1/rpc/rotacionar_snapshot_altimetria_picos';
 const String rotaRotacionarSnapshotMalhaViariaPicos = '/rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos';
@@ -138,6 +140,9 @@ class BolhaChuvaJson {
   final double intensidadeMmH;
   final double ventoRumoGraus;
   final double ventoKmh;
+  final double deslocamentoRumoGraus;
+  final double deslocamentoKmh;
+  final String fonteDeslocamento;
   final List<List<double>> contornoExterno;
   final List<List<List<double>>>? nucleosIntensos;
   final List<RastroPassadoJson>? rastrosPassados;
@@ -149,6 +154,9 @@ class BolhaChuvaJson {
     required this.intensidadeMmH,
     required this.ventoRumoGraus,
     required this.ventoKmh,
+    required this.deslocamentoRumoGraus,
+    required this.deslocamentoKmh,
+    required this.fonteDeslocamento,
     required this.contornoExterno,
     this.nucleosIntensos,
     this.rastrosPassados,
@@ -162,6 +170,9 @@ class BolhaChuvaJson {
       intensidadeMmH: (json['intensidade_mm_h'] as num).toDouble(),
       ventoRumoGraus: (json['vento_rumo_graus'] as num).toDouble(),
       ventoKmh: (json['vento_kmh'] as num).toDouble(),
+      deslocamentoRumoGraus: (json['deslocamento_rumo_graus'] as num).toDouble(),
+      deslocamentoKmh: (json['deslocamento_kmh'] as num).toDouble(),
+      fonteDeslocamento: json['fonte_deslocamento'] as String,
       contornoExterno: (json['contorno_externo'] as List<dynamic>).map((e) => (e as List<dynamic>).map((e1) => (e1 as num).toDouble()).toList()).toList(),
       nucleosIntensos: json['nucleos_intensos'] != null ? (json['nucleos_intensos'] as List<dynamic>).map((e) => (e as List<dynamic>).map((e1) => (e1 as List<dynamic>).map((e2) => (e2 as num).toDouble()).toList()).toList()).toList() : null,
       rastrosPassados: json['rastros_passados'] != null ? (json['rastros_passados'] as List<dynamic>).map((e) => RastroPassadoJson.fromJson(e as Map<String, dynamic>)).toList() : null,
@@ -176,6 +187,9 @@ class BolhaChuvaJson {
       'intensidade_mm_h': intensidadeMmH,
       'vento_rumo_graus': ventoRumoGraus,
       'vento_kmh': ventoKmh,
+      'deslocamento_rumo_graus': deslocamentoRumoGraus,
+      'deslocamento_kmh': deslocamentoKmh,
+      'fonte_deslocamento': fonteDeslocamento,
       'contorno_externo': contornoExterno,
       if (nucleosIntensos != null) 'nucleos_intensos': nucleosIntensos,
       if (rastrosPassados != null) 'rastros_passados': rastrosPassados!.map((e) => e.toJson()).toList(),
@@ -271,12 +285,122 @@ class RodoviaMalhaViariaJson {
   }
 }
 
+class LinhaHistoricoChuvaPico {
+  final String picoId;
+  final String data;
+  final String status;
+  final double? mm;
+  final int? estacaoId;
+  final String? estacaoNome;
+  final double? distanciaKm;
+  final String? leituraEm;
+  final String registradoEm;
+
+  const LinhaHistoricoChuvaPico({
+    required this.picoId,
+    required this.data,
+    required this.status,
+    this.mm,
+    this.estacaoId,
+    this.estacaoNome,
+    this.distanciaKm,
+    this.leituraEm,
+    required this.registradoEm,
+  });
+
+  factory LinhaHistoricoChuvaPico.fromJson(Map<String, dynamic> json) {
+    return LinhaHistoricoChuvaPico(
+      picoId: json['pico_id'] as String,
+      data: json['data'] as String,
+      status: json['status'] as String,
+      mm: (json['mm'] as num?)?.toDouble(),
+      estacaoId: json['estacao_id'] as int?,
+      estacaoNome: json['estacao_nome'] as String?,
+      distanciaKm: (json['distancia_km'] as num?)?.toDouble(),
+      leituraEm: json['leitura_em'] as String?,
+      registradoEm: json['registrado_em'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'pico_id': picoId,
+      'data': data,
+      'status': status,
+      if (mm != null) 'mm': mm,
+      if (estacaoId != null) 'estacao_id': estacaoId,
+      if (estacaoNome != null) 'estacao_nome': estacaoNome,
+      if (distanciaKm != null) 'distancia_km': distanciaKm,
+      if (leituraEm != null) 'leitura_em': leituraEm,
+      'registrado_em': registradoEm,
+    };
+  }
+}
+
+class ParametrosRegistrarHistoricoChuva {
+  final List<LinhaHistoricoChuvaPico> pRegistros;
+
+  const ParametrosRegistrarHistoricoChuva({
+    required this.pRegistros,
+  });
+
+  factory ParametrosRegistrarHistoricoChuva.fromJson(Map<String, dynamic> json) {
+    return ParametrosRegistrarHistoricoChuva(
+      pRegistros: (json['p_registros'] as List<dynamic>).map((e) => LinhaHistoricoChuvaPico.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'p_registros': pRegistros.map((e) => e.toJson()).toList(),
+    };
+  }
+}
+
+class Chuva24hPicoJson {
+  final String status;
+  final double? mm;
+  final String? estacaoNome;
+  final double? distanciaKm;
+  final String? leituraEm;
+
+  const Chuva24hPicoJson({
+    required this.status,
+    this.mm,
+    this.estacaoNome,
+    this.distanciaKm,
+    this.leituraEm,
+  });
+
+  factory Chuva24hPicoJson.fromJson(Map<String, dynamic> json) {
+    return Chuva24hPicoJson(
+      status: json['status'] as String,
+      mm: (json['mm'] as num?)?.toDouble(),
+      estacaoNome: json['estacao_nome'] as String?,
+      distanciaKm: (json['distancia_km'] as num?)?.toDouble(),
+      leituraEm: json['leitura_em'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'status': status,
+      if (mm != null) 'mm': mm,
+      if (estacaoNome != null) 'estacao_nome': estacaoNome,
+      if (distanciaKm != null) 'distancia_km': distanciaKm,
+      if (leituraEm != null) 'leitura_em': leituraEm,
+    };
+  }
+}
+
 class LinhaEstadoClimaPicos {
   final String? slot;
   final String geradoEm;
   final List<BolhaChuvaJson>? bolhasChuva;
   final List<BolhaIncendioJson>? bolhasIncendio;
   final Map<String, List<EventoChuvaJson>>? chuvaPorPico;
+  final Map<String, Chuva24hPicoJson>? chuva24hPorPico;
+  final List<String>? picosSobRadar;
   final Map<String, EstadoFonteJson>? saudeFontes;
   final String? atualizadoEm;
 
@@ -286,6 +410,8 @@ class LinhaEstadoClimaPicos {
     this.bolhasChuva,
     this.bolhasIncendio,
     this.chuvaPorPico,
+    this.chuva24hPorPico,
+    this.picosSobRadar,
     this.saudeFontes,
     this.atualizadoEm,
   });
@@ -297,6 +423,8 @@ class LinhaEstadoClimaPicos {
       bolhasChuva: json['bolhas_chuva'] != null ? (json['bolhas_chuva'] as List<dynamic>).map((e) => BolhaChuvaJson.fromJson(e as Map<String, dynamic>)).toList() : null,
       bolhasIncendio: json['bolhas_incendio'] != null ? (json['bolhas_incendio'] as List<dynamic>).map((e) => BolhaIncendioJson.fromJson(e as Map<String, dynamic>)).toList() : null,
       chuvaPorPico: json['chuva_por_pico'] != null ? (json['chuva_por_pico'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, (v as List<dynamic>).map((e1) => EventoChuvaJson.fromJson(e1 as Map<String, dynamic>)).toList())) : null,
+      chuva24hPorPico: json['chuva_24h_por_pico'] != null ? (json['chuva_24h_por_pico'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, Chuva24hPicoJson.fromJson(v as Map<String, dynamic>))) : null,
+      picosSobRadar: json['picos_sob_radar'] != null ? (json['picos_sob_radar'] as List<dynamic>).map((e) => e as String).toList() : null,
       saudeFontes: json['saude_fontes'] != null ? (json['saude_fontes'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, EstadoFonteJson.fromJson(v as Map<String, dynamic>))) : null,
       atualizadoEm: json['atualizado_em'] as String?,
     );
@@ -309,6 +437,8 @@ class LinhaEstadoClimaPicos {
       if (bolhasChuva != null) 'bolhas_chuva': bolhasChuva!.map((e) => e.toJson()).toList(),
       if (bolhasIncendio != null) 'bolhas_incendio': bolhasIncendio!.map((e) => e.toJson()).toList(),
       if (chuvaPorPico != null) 'chuva_por_pico': chuvaPorPico!.map((k, v) => MapEntry(k, v.map((e1) => e1.toJson()).toList())),
+      if (chuva24hPorPico != null) 'chuva_24h_por_pico': chuva24hPorPico!.map((k, v) => MapEntry(k, v.toJson())),
+      if (picosSobRadar != null) 'picos_sob_radar': picosSobRadar,
       if (saudeFontes != null) 'saude_fontes': saudeFontes!.map((k, v) => MapEntry(k, v.toJson())),
       if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
     };
@@ -387,6 +517,8 @@ class ParametrosRotacionarEstadoClima {
   final String pGeradoEm;
   final List<BolhaChuvaJson> pBolhasChuva;
   final Map<String, List<EventoChuvaJson>> pChuvaPorPico;
+  final Map<String, Chuva24hPicoJson> pChuva24hPorPico;
+  final List<String> pPicosSobRadar;
   final List<BolhaIncendioJson> pBolhasIncendio;
   final Map<String, EstadoFonteJson> pSaudeFontes;
 
@@ -394,6 +526,8 @@ class ParametrosRotacionarEstadoClima {
     required this.pGeradoEm,
     required this.pBolhasChuva,
     required this.pChuvaPorPico,
+    required this.pChuva24hPorPico,
+    required this.pPicosSobRadar,
     required this.pBolhasIncendio,
     required this.pSaudeFontes,
   });
@@ -403,6 +537,8 @@ class ParametrosRotacionarEstadoClima {
       pGeradoEm: json['p_gerado_em'] as String,
       pBolhasChuva: (json['p_bolhas_chuva'] as List<dynamic>).map((e) => BolhaChuvaJson.fromJson(e as Map<String, dynamic>)).toList(),
       pChuvaPorPico: (json['p_chuva_por_pico'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, (v as List<dynamic>).map((e1) => EventoChuvaJson.fromJson(e1 as Map<String, dynamic>)).toList())),
+      pChuva24hPorPico: (json['p_chuva_24h_por_pico'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, Chuva24hPicoJson.fromJson(v as Map<String, dynamic>))),
+      pPicosSobRadar: (json['p_picos_sob_radar'] as List<dynamic>).map((e) => e as String).toList(),
       pBolhasIncendio: (json['p_bolhas_incendio'] as List<dynamic>).map((e) => BolhaIncendioJson.fromJson(e as Map<String, dynamic>)).toList(),
       pSaudeFontes: (json['p_saude_fontes'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, EstadoFonteJson.fromJson(v as Map<String, dynamic>))),
     );
@@ -413,6 +549,8 @@ class ParametrosRotacionarEstadoClima {
       'p_gerado_em': pGeradoEm,
       'p_bolhas_chuva': pBolhasChuva.map((e) => e.toJson()).toList(),
       'p_chuva_por_pico': pChuvaPorPico.map((k, v) => MapEntry(k, v.map((e1) => e1.toJson()).toList())),
+      'p_chuva_24h_por_pico': pChuva24hPorPico.map((k, v) => MapEntry(k, v.toJson())),
+      'p_picos_sob_radar': pPicosSobRadar,
       'p_bolhas_incendio': pBolhasIncendio.map((e) => e.toJson()).toList(),
       'p_saude_fontes': pSaudeFontes.map((k, v) => MapEntry(k, v.toJson())),
     };
@@ -481,6 +619,8 @@ class RespostaSincronizarClimaPicos {
   final int? bolhasAtivas;
   final int? bolhasIncendioAtivas;
   final int? picosComChuvaRecente;
+  final int? picosSemPluviometro;
+  final int? diasHistoricoRegistrados;
   final List<String>? fontesDegradadas;
   final Map<String, EstadoFonteJson>? saudeFontes;
   final String? erro;
@@ -496,6 +636,8 @@ class RespostaSincronizarClimaPicos {
     this.bolhasAtivas,
     this.bolhasIncendioAtivas,
     this.picosComChuvaRecente,
+    this.picosSemPluviometro,
+    this.diasHistoricoRegistrados,
     this.fontesDegradadas,
     this.saudeFontes,
     this.erro,
@@ -513,6 +655,8 @@ class RespostaSincronizarClimaPicos {
       bolhasAtivas: json['bolhas_ativas'] as int?,
       bolhasIncendioAtivas: json['bolhas_incendio_ativas'] as int?,
       picosComChuvaRecente: json['picos_com_chuva_recente'] as int?,
+      picosSemPluviometro: json['picos_sem_pluviometro'] as int?,
+      diasHistoricoRegistrados: json['dias_historico_registrados'] as int?,
       fontesDegradadas: json['fontes_degradadas'] != null ? (json['fontes_degradadas'] as List<dynamic>).map((e) => e as String).toList() : null,
       saudeFontes: json['saude_fontes'] != null ? (json['saude_fontes'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, EstadoFonteJson.fromJson(v as Map<String, dynamic>))) : null,
       erro: json['erro'] as String?,
@@ -531,6 +675,8 @@ class RespostaSincronizarClimaPicos {
       if (bolhasAtivas != null) 'bolhas_ativas': bolhasAtivas,
       if (bolhasIncendioAtivas != null) 'bolhas_incendio_ativas': bolhasIncendioAtivas,
       if (picosComChuvaRecente != null) 'picos_com_chuva_recente': picosComChuvaRecente,
+      if (picosSemPluviometro != null) 'picos_sem_pluviometro': picosSemPluviometro,
+      if (diasHistoricoRegistrados != null) 'dias_historico_registrados': diasHistoricoRegistrados,
       if (fontesDegradadas != null) 'fontes_degradadas': fontesDegradadas,
       if (saudeFontes != null) 'saude_fontes': saudeFontes!.map((k, v) => MapEntry(k, v.toJson())),
       if (erro != null) 'erro': erro,

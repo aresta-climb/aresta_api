@@ -10,6 +10,8 @@ URL_SERVIDOR_PADRAO: str = "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
 ROTA_CONSULTAR_ESTADO_CLIMA_PICOS: str = "/rest/v1/estado_clima_picos"
 ROTA_CONSULTAR_SNAPSHOTS_ALTIMETRIA_PICOS: str = "/rest/v1/snapshots_altimetria_picos"
 ROTA_CONSULTAR_SNAPSHOTS_MALHA_VIARIA_PICOS: str = "/rest/v1/snapshots_malha_viaria_picos"
+ROTA_CONSULTAR_HISTORICO_CHUVA_PICOS: str = "/rest/v1/historico_chuva_picos"
+ROTA_REGISTRAR_HISTORICO_CHUVA_PICOS: str = "/rest/v1/rpc/registrar_historico_chuva_picos"
 ROTA_ROTACIONAR_ESTADO_CLIMA_PICOS: str = "/rest/v1/rpc/rotacionar_estado_clima_picos"
 ROTA_ROTACIONAR_SNAPSHOT_ALTIMETRIA_PICOS: str = "/rest/v1/rpc/rotacionar_snapshot_altimetria_picos"
 ROTA_ROTACIONAR_SNAPSHOT_MALHA_VIARIA_PICOS: str = "/rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos"
@@ -59,6 +61,9 @@ class BolhaChuvaJson(TypedDict):
     intensidade_mm_h: float
     vento_rumo_graus: float
     vento_kmh: float
+    deslocamento_rumo_graus: float
+    deslocamento_kmh: float
+    fonte_deslocamento: Literal["radar", "indisponivel"]
     contorno_externo: list[list[float]]
     nucleos_intensos: NotRequired[list[list[list[float]]]]
     rastros_passados: NotRequired[list[RastroPassadoJson]]
@@ -88,6 +93,36 @@ class RodoviaMalhaViariaJson(TypedDict):
     poligono: list[list[float]]
 
 
+class LinhaHistoricoChuvaPico(TypedDict):
+    """Schema OpenAPI `LinhaHistoricoChuvaPico`."""
+
+    pico_id: str
+    data: str
+    status: Literal["medido", "sem_medicao", "sem_pluviometro"]
+    mm: NotRequired[float]
+    estacao_id: NotRequired[int]
+    estacao_nome: NotRequired[str]
+    distancia_km: NotRequired[float]
+    leitura_em: NotRequired[str]
+    registrado_em: str
+
+
+class ParametrosRegistrarHistoricoChuva(TypedDict):
+    """Schema OpenAPI `ParametrosRegistrarHistoricoChuva`."""
+
+    p_registros: list[LinhaHistoricoChuvaPico]
+
+
+class Chuva24hPicoJson(TypedDict):
+    """Schema OpenAPI `Chuva24hPicoJson`."""
+
+    status: Literal["medido", "sem_medicao", "sem_pluviometro"]
+    mm: NotRequired[float]
+    estacao_nome: NotRequired[str]
+    distancia_km: NotRequired[float]
+    leitura_em: NotRequired[str]
+
+
 class LinhaEstadoClimaPicos(TypedDict):
     """Schema OpenAPI `LinhaEstadoClimaPicos`."""
 
@@ -96,6 +131,8 @@ class LinhaEstadoClimaPicos(TypedDict):
     bolhas_chuva: NotRequired[list[BolhaChuvaJson]]
     bolhas_incendio: NotRequired[list[BolhaIncendioJson]]
     chuva_por_pico: NotRequired[dict[str, list[EventoChuvaJson]]]
+    chuva_24h_por_pico: NotRequired[dict[str, Chuva24hPicoJson]]
+    picos_sob_radar: NotRequired[list[str]]
     saude_fontes: NotRequired[dict[str, EstadoFonteJson]]
     atualizado_em: NotRequired[str]
 
@@ -125,6 +162,8 @@ class ParametrosRotacionarEstadoClima(TypedDict):
     p_gerado_em: str
     p_bolhas_chuva: list[BolhaChuvaJson]
     p_chuva_por_pico: dict[str, list[EventoChuvaJson]]
+    p_chuva_24h_por_pico: dict[str, Chuva24hPicoJson]
+    p_picos_sob_radar: list[str]
     p_bolhas_incendio: list[BolhaIncendioJson]
     p_saude_fontes: dict[str, EstadoFonteJson]
 
@@ -156,6 +195,8 @@ class RespostaSincronizarClimaPicos(TypedDict):
     bolhas_ativas: NotRequired[int]
     bolhas_incendio_ativas: NotRequired[int]
     picos_com_chuva_recente: NotRequired[int]
+    picos_sem_pluviometro: NotRequired[int]
+    dias_historico_registrados: NotRequired[int]
     fontes_degradadas: NotRequired[list[str]]
     saude_fontes: NotRequired[dict[str, EstadoFonteJson]]
     erro: NotRequired[str]
