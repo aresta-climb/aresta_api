@@ -29,9 +29,11 @@ flowchart TD
 ```
 
 1. **Numeração sem colisão**: toda PEA recebe os 4 dígitos do seu Pull Request em `aresta-climb/aresta_api` (por exemplo, o PR `#42` origina `PEA-0042-meu-titulo.md`). Durante o rascunho local antes da abertura do PR, utilize `PEA-0000-meu-titulo.md`.
-2. **Modelo em duas camadas (`PEA-modelo.md`)**:
+2. **Modelo em duas camadas (`PEA-modelo.md`) focado em leitura humana**:
+   - Toda PEA deve ser escrita como uma **história clara e fluida para humanos** (com resumo executivo no início, parágrafos curtos confortáveis no celular e raciocínio passo a passo compreensível mesmo sem contexto prévio).
    - **Camada 1 (Produto)**: escrita em linguagem acessível, sem exigir conhecimento do código interno. Contribuidores externos podem submeter um PR preenchendo apenas até a linha de corte (`Fim da Camada 1 (Produto):`), deixando a Camada 2 em aberto para coautoria técnica na revisão.
    - **Camada 2 (Engenharia)**: obrigatória para que a proposta alcance `Status: Aprovada` e seja integrada à branch `main`.
+3. **Anexo técnico opcional (`peas/anexos/PEA-NNNN-anexo-tecnico.md`)**: detalhes de baixo nível (campos exatos de `.proto`, tabelas SQL, parâmetros de API e cotas) úteis para gerar os OpenSpecs e o código podem ser separados em `peas/anexos/` e referenciados na Camada 2, mantendo a PEA principal leve e fácil de ler.
 
 ---
 

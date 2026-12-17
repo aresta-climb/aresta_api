@@ -260,3 +260,60 @@ def test_executar_cli_valida_argumentos_e_modulo_main(tmp_path: Path) -> None:
         assert saida.value.code == 0
     finally:
         sys.argv = argv_original
+
+
+def test_validar_diretorio_aceita_anexo_tecnico_vinculado_a_pea_existente(tmp_path: Path) -> None:
+    pea = tmp_path / "PEA-0042-filtro-conquistador.md"
+    pea.write_text(
+        _gerar_pea_camada_1_valida(codigo="PEA-0042", status="Aprovada", incluir_camada_2=True),
+        encoding="utf-8",
+    )
+    pasta_anexos = tmp_path / "anexos"
+    pasta_anexos.mkdir()
+    (pasta_anexos / "PEA-0042-anexo-tecnico.md").write_text(
+        "# PEA-0042 — Anexo Técnico\n\nDetalhes técnicos de contratos para OpenSpec.\n",
+        encoding="utf-8",
+    )
+
+    validados = validar_diretorio_peas(tmp_path)
+
+    assert validados == [pea]
+
+
+def test_validar_diretorio_rejeita_anexo_com_nome_fora_do_padrao(tmp_path: Path) -> None:
+    pea = tmp_path / "PEA-0042-filtro-conquistador.md"
+    pea.write_text(_gerar_pea_camada_1_valida(codigo="PEA-0042"), encoding="utf-8")
+    pasta_anexos = tmp_path / "anexos"
+    pasta_anexos.mkdir()
+    (pasta_anexos / "anexo-sem-codigo.md").write_text("# Anexo\nConteúdo.\n", encoding="utf-8")
+
+    with pytest.raises(ErroValidacaoPea, match="nome do anexo"):
+        validar_diretorio_peas(tmp_path)
+
+
+def test_validar_diretorio_rejeita_anexo_vazio(tmp_path: Path) -> None:
+    pea = tmp_path / "PEA-0042-filtro-conquistador.md"
+    pea.write_text(_gerar_pea_camada_1_valida(codigo="PEA-0042"), encoding="utf-8")
+    pasta_anexos = tmp_path / "anexos"
+    pasta_anexos.mkdir()
+    (pasta_anexos / "PEA-0042-anexo-tecnico.md").write_text(
+        "<!-- apenas comentario -->\n   \n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ErroValidacaoPea, match="vazio"):
+        validar_diretorio_peas(tmp_path)
+
+
+def test_validar_diretorio_rejeita_anexo_orfao_sem_pea_correspondente(tmp_path: Path) -> None:
+    pea = tmp_path / "PEA-0042-filtro-conquistador.md"
+    pea.write_text(_gerar_pea_camada_1_valida(codigo="PEA-0042"), encoding="utf-8")
+    pasta_anexos = tmp_path / "anexos"
+    pasta_anexos.mkdir()
+    (pasta_anexos / "PEA-0000-anexo-tecnico.md").write_text(
+        "# PEA-0000 — Anexo Técnico\n\nEsquecido sem renomear.\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ErroValidacaoPea, match="PEA-0000"):
+        validar_diretorio_peas(tmp_path)

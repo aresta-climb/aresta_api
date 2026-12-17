@@ -163,10 +163,37 @@ def validar_arquivo_pea(caminho: Path) -> None:
             )
 
 
+def _validar_anexos_pea(diretorio_anexos: Path, codigos_peas: set[str]) -> None:
+    """
+    Valida anexos técnicos opcionais em `peas/anexos/`: padrão de nome `PEA-NNNN-<slug>.md`,
+    correspondência com uma PEA existente e conteúdo não vazio.
+    """
+    if not diretorio_anexos.is_dir():
+        return
+
+    for anexo in sorted(diretorio_anexos.glob("*.md")):
+        correspondencia = PADRAO_NOME_ARQUIVO_PEA.match(anexo.name)
+        if correspondencia is None:
+            raise ErroValidacaoPea(
+                f"anexos/{anexo.name}: nome do anexo deve seguir 'PEA-NNNN-slug-kebab.md'."
+            )
+
+        codigo_anexo = f"PEA-{correspondencia.group(1)}"
+        if codigo_anexo not in codigos_peas:
+            raise ErroValidacaoPea(
+                f"anexos/{anexo.name}: anexo órfão — nenhuma proposta '{codigo_anexo}' "
+                "encontrada no diretório de PEAs."
+            )
+
+        conteudo_limpo = PADRAO_COMENTARIO_HTML.sub("", anexo.read_text(encoding="utf-8")).strip()
+        if not conteudo_limpo:
+            raise ErroValidacaoPea(f"anexos/{anexo.name}: conteúdo do anexo não pode estar vazio.")
+
+
 def validar_diretorio_peas(diretorio: Path) -> list[Path]:
     """
     Valida todos os documentos PEA presentes em `diretorio`, ignorando apenas
-    `README.md` e `PEA-modelo.md`.
+    `README.md` e `PEA-modelo.md`, além de eventuais anexos em `diretorio/anexos/`.
     """
     if not diretorio.is_dir():
         raise ErroValidacaoPea(f"Diretório de PEAs não encontrado: {diretorio}")
@@ -177,8 +204,12 @@ def validar_diretorio_peas(diretorio: Path) -> list[Path]:
     if not arquivos_pea:
         raise ErroValidacaoPea(f"Nenhuma PEA encontrada em: {diretorio}")
 
+    codigos_peas: set[str] = set()
     for arquivo in arquivos_pea:
         validar_arquivo_pea(arquivo)
+        codigos_peas.add(arquivo.name[:8])
+
+    _validar_anexos_pea(diretorio / "anexos", codigos_peas)
 
     return arquivos_pea
 
