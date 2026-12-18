@@ -45,3 +45,4 @@ flowchart TD
 | [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline | Aprovada |
 | [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 14 Dias de Chuva Observada e Remoção do Open-Meteo | Aprovada |
 | [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) | Em Revisão |
+| [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo | Aprovada |
