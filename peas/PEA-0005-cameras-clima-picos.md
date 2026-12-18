@@ -8,87 +8,141 @@
 
 ## 1. Resumo
 
-Implanta uma rede de câmeras externas nos acessos dos picos de escalada com Wi-Fi parceiro (iniciando com pilotos em **Igarapé** e **Gruta da Lapinha**) integrada ao ecossistema Aresta Climb para três entregas conjuntas: (1) visualização quase em tempo real do céu e da parede (`2–3 min`) com slider interativo das últimas `4 horas` no `aresta_app` e página web; (2) classificação automática de chuva e superfície molhada a cada `10 minutos` com retenção de `90 dias`, fornecendo estimativa auditável de há quanto tempo choveu no pico e fonte da verdade (*ground truth*) para calibrar fontes de radar e satélite; e (3) envio automatizado de boletins matinais aos sábados e domingos nos grupos regionais de WhatsApp de cada pico.
+Propomos instalar câmeras externas simples nos acessos dos picos de escalada — em parceria com portarias e pousadas locais que cedem energia e Wi-Fi, começando pelos pilotos em **Igarapé** e na **Gruta da Lapinha** — para acabar com a dúvida de se a rocha está seca antes de pegar estrada. A proposta combina três entregas integradas: fotos atualizadas a cada poucos minutos com uma linha do tempo interativa das últimas **4 horas** no aplicativo, leitura visual automática que registra há quanto tempo choveu de verdade naquela parede e um boletim matinal automático aos sábados e domingos nos grupos regionais de WhatsApp. Ficam de fora transmissão de vídeo ao vivo, salvamento das imagens para uso offline no celular e mensagens privadas individuais.
 
 ## 2. Problema e Motivação
 
-Decidir se um pico está seco e escalável antes de pegar estrada ainda depende de fontes remotas com resolução espacial grosseira (`~10 km` a `~31 km` em satélites/reanálises e `~1,1 km` em radares meteorológicos) ou de perguntas manuais repetidas toda sexta e sábado nos grupos de WhatsApp. Em microclimas orográficos de serra e vale, é frequente chover na cidade vizinha enquanto a parede permanece seca — ou cair uma pancada localizada na rocha que o satélite não registra com precisão.
+Quem escala sabe como é a sexta-feira à noite antes de viajar para a montanha. Você confere o radar, olha a previsão do tempo e ainda assim termina mandando a mesma pergunta de sempre no grupo de WhatsApp: *"alguém sabe se choveu na parede hoje?"*
 
-Instalar câmeras IP externas com boa sensibilidade noturna apontadas para o maciço e um trecho de solo de referência na portaria/pousada parceira resolve essa incerteza na raiz com observação visual direta, agrega valor diário incomparável ao escalador, recompensa anfitriões locais com visibilidade e cria um canal orgânico recorrente de aquisição de usuários todo fim de semana via WhatsApp.
+Isso acontece porque os sensores meteorológicos remotos enxergam o terreno de longe demais. Satélites trabalham com blocos de `10 km` a `31 km` e até os melhores radares cobrem quadrados de cerca de `1 km`. Em regiões de serra e vale, o microclima muda de uma encosta para outra: é comum cair um temporal na cidade vizinha enquanto a parede continua seca — ou passar uma pancada isolada bem em cima da rocha sem aparecer com clareza nos mapas.
+
+Ao pensar em como resolver essa incerteza de vez, a resposta mais confiável é simplesmente **olhar para o pico**. Hoje existem câmeras externas acessíveis, resistentes à chuva e com ótima visão em pouca luz que podem ser instaladas na portaria ou pousada parceira, apontadas para o maciço e para um trecho de chão ou rocha que mostra facilmente quando choveu.
+
+Essa mesma câmera acaba destravando três ganhos que se reforçam mutuamente:
+
+1. **Decisão segura antes de sair de casa**: o escalador vê a cara real do céu, da parede e das últimas 4 horas com os próprios olhos.
+2. **Dados reais para aprimorar o clima do Aresta**: guardando o histórico visual de chuva por 90 dias, passamos a ter uma referência real do que aconteceu no pico (*fonte da verdade*) para auditar e calibrar radar e satélite.
+3. **Parceria viva com a comunidade local**: a portaria ou pousada parceira ganha divulgação clicável na página do pico e nos boletins de fim de semana no WhatsApp — que, por sua vez, trazem novos escaladores organicamente para o aplicativo todo sábado e domingo.
 
 ## 3. Experiência do Usuário e Operação Offline
 
-1. **No aplicativo móvel (`aresta_app`)**:
-   - **Modo Online**: nos picos equipados com câmera, o Hub do Pico exibe a foto mais recente da parede (atualizada a cada `2–3 minutos`), o crédito clicável do anfitrião local que cede energia e Wi-Fi (`"Câmera em parceria com <Nome>"`), o tempo decorrido desde a última chuva detectada com o percentual de cobertura observada (`"Monitorado X% dos últimos 4 dias"`) e um **slider interativo de timeline das últimas 4 horas** para o escalador arrastar e observar a evolução das nuvens, neblina ou abertura de sol.
-   - **Fusão com Radar/Satélite e Zero Dados Inventados**: quando a câmera possuir cobertura alta (`>= 90%` nos últimos `4 dias` e sem queda de sinal durante eco de radar na célula), a observação visual da câmera é **soberana** na avaliação de umidade do pico — podendo desmentir falsos positivos do radar regional ou confirmar chuva local não vista pelo satélite. Se houver queda relevante de energia/Wi-Fi na câmera, o sistema jamais presume que não choveu: aplica fusão conservadora com o radar e explicita a janela sem monitoramento (`"Câmera sem sinal das HH:MM às HH:MM"`). Se a câmera estiver offline no momento da consulta, exibe explicitamente há quanto tempo está sem sinal e o horário real da última captura.
-   - **Modo Offline (no pé da via / sem sinal)**: fotos da câmera e os frames da timeline de `4 horas` operam **exclusivamente online** (não são pré-baixados nem cacheados em disco para uso offline, pois sem sinal no próprio pico o escalador já enxerga a parede presencialmente). Apenas o resumo textual ultraleve de última chuva observada e cobertura da câmera (`< 200 bytes`/pico) é sincronizado junto ao snapshot global de clima para consulta offline durante o deslocamento.
+### No aplicativo móvel
 
-2. **Na Vitrine Web (`arestaclimb.com/croquis`)**:
-   - Exibe gratuitamente a foto atual da câmera, o resumo de há quanto tempo choveu e o crédito clicável do anfitrião parceiro.
-   - Reserva o **Slider Interativo das últimas 4 horas**, o histórico detalhado de secagem e os croquis offline como gancho direto de conversão (`"Abra no app gratuito Aresta Climb para arrastar as últimas 4h e baixar o croqui"`), acionando Universal Links / App Links ou redirecionando às lojas.
+Nos picos equipados com câmera, a tela do pico passa a mostrar o retrato real da montanha com clareza e sem adivinhações:
 
-3. **Nos Grupos Regionais de WhatsApp (`waha-gcp`)**:
-   - Aos sábados e domingos pela manhã, um número oficial dedicado dispara automaticamente no grupo específico de cada região/pico apenas o boletim do respectivo pico.
-   - O envio ocorre dinamicamente **`~15 a 20 minutos` após o nascer do sol local do pico** (com *jitter* aleatório entre grupos para prevenção anti-spam), garantindo sempre a primeira foto com luz natural tanto no inverno quanto no verão, acompanhada de há quanto tempo choveu, menção discreta ao anfitrião parceiro e link curto rastreável para abrir a câmera no Aresta.
-   - Caso a câmera do pico esteja offline (`> 45 min` sem imagem nova) na manhã do disparo, o bot **suprime a postagem no grupo** (evitando ruído ou foto defasada) e registra o incidente operacional no GitHub.
+- **Foto quase em tempo real e linha do tempo de 4 horas (online)**: exibe a foto mais recente da parede (atualizada a cada `2–3 minutos`), o crédito clicável de quem hospeda a câmera (*"Câmera em parceria com [Nome do Anfitrião]"*) e uma barra deslizante (*slider*) das últimas **4 horas** para o escalador arrastar o dedo e acompanhar nuvens chegando, neblina baixando ou o sol abrindo.
+- **Tempo desde a última chuva com transparência**: logo abaixo da imagem, aparece há quanto tempo a câmera detectou chuva na parede junto do percentual de tempo em que ela esteve funcionando (*"Monitorado X% dos últimos 4 dias"*).
+- **Regra honesta na mistura com radar (zero dados inventados)**: quando a câmera esteve quase o tempo todo no ar (`90%` ou mais nos últimos 4 dias, sem queda de sinal durante passagem de chuva no radar), o que a câmera viu **prevalece** sobre o radar regional — desmentindo alarmes falsos de chuva na cidade vizinha ou confirmando uma pancada localizada na rocha. Se faltar luz ou Wi-Fi na câmera, o aplicativo **nunca presume que não choveu**: combina a leitura com o radar de forma conservadora e mostra exatamente o intervalo sem cobertura (*"Câmera sem sinal das HH:MM às HH:MM"*). Se a câmera estiver fora do ar naquele momento, exibe há quanto tempo perdeu sinal e o horário real da última foto recebida.
+- **No pé da via, sem sinal de celular (offline)**: as fotos e a barra deslizante de 4 horas funcionam **somente online**. Não baixamos nem guardamos imagens das câmeras na memória do celular, porque se o escalador já está sem sinal na base da parede ele consegue olhar diretamente para o céu. Apenas o resumo textual minúsculo (há quanto tempo choveu e cobertura da câmera, com menos de `200 bytes` por pico) acompanha a sincronização normal de clima para poder ser lido offline durante o trajeto.
 
-4. **Privacidade (LGPD) e Manutenção Física**:
-   - Todas as imagens passam por desfoque gaussiano automático estilo *Street View* em rostos humanos e placas de veículos antes de qualquer gravação pública; quadros com pessoa obstruindo a lente em primeiro plano são descartados antes da publicação.
-   - Falhas de campo nunca disparam alertas de emergência de software: se uma câmera ficar offline, suja (ex.: teia de aranha) ou desalinhada por `> 8 horas`, ou falhar no boletim de fim de semana, o sistema abre automaticamente uma GitHub Issue deduplicada com a label `manutencao-camera`, fechando-a automaticamente assim que leituras saudáveis forem restabelecidas.
+### Na vitrine web (`arestaclimb.com/croquis`)
+
+- Qualquer pessoa que abrir a página de um pico no navegador vê gratuitamente a **foto atual da câmera**, há quanto tempo choveu e o crédito clicável do anfitrião parceiro.
+- A imagem de prévia ao compartilhar o link em redes sociais continua sendo a **capa oficial do croqui** (para manter a identidade visual dos guias); a foto ao vivo aparece no corpo da página.
+- A barra interativa das últimas **4 horas**, o histórico detalhado de secagem e os croquis offline ficam reservados ao aplicativo gratuito, com um convite direto na página (*"Abra no app gratuito Aresta Climb para arrastar as últimas 4h e baixar o croqui"*).
+
+### Nos grupos regionais de WhatsApp
+
+- Todo **sábado e domingo pela manhã**, um número oficial dedicado do Aresta envia automaticamente no grupo regional de cada pico apenas o boletim daquela montanha.
+- O horário se ajusta sozinho às estações do ano: o disparo acontece cerca de **`15 a 20 minutos` após o nascer do sol local** de cada pico (com uma pequena variação aleatória de minutos entre grupos para não parecer disparo robótico em massa). Assim o grupo recebe sempre a primeira foto clara do dia, acompanhada de há quanto tempo choveu, agradecimento discreto ao anfitrião parceiro e um link curto para abrir o pico no Aresta.
+- Se a câmera estiver fora do ar naquela manhã (há mais de `45 minutos` sem imagem nova), o robô **não posta nada no grupo** — evitando poluir a conversa com foto velha ou erro — e registra automaticamente um chamado de manutenção para a equipe.
+
+### Privacidade e cuidado contínuo
+
+- **Privacidade automática antes de publicar**: antes de qualquer foto ficar visível ao público, nosso servidor borra automaticamente rostos de pessoas e placas de veículos (no estilo do *Google Street View*). Se alguém passar muito perto cobrindo a lente, o quadro inteiro é descartado antes mesmo de ser publicado.
+- **Manutenção sem alarmes falsos**: quedas de energia ou teias de aranha na rocha fazem parte da vida rural e não devem acordar desenvolvedores como se o aplicativo tivesse quebrado. Se uma câmera ficar fora do ar, com a lente suja ou desalinhada por mais de `8 horas` (ou falhar no boletim do fim de semana), o sistema abre automaticamente um único chamado de manutenção no GitHub — e fecha esse chamado sozinho assim que a câmera volta ao normal.
 
 ## 4. Fora de Escopo
 
-- **Streaming contínuo de vídeo ao vivo (RTSP/RTMP/HLS/WebRTC)** e instalação de Mini-Gateways Linux/Raspberry nos picos (bem como campos especulativos de vídeo nos contratos atuais — corte limpo *YAGNI*). O vídeo ao vivo adiciona pouco valor em cima de uma foto tirada nos últimos 3 minutos, mas complica significativamente o sistema e o custo para manter várias câmeras. Ter um histórico de fotos das últimas 4 horas é muito mais útil ao escalador do que vídeo ao vivo.
-- **Cache offline de imagens ou timelapses das câmeras** no armazenamento local do dispositivo móvel.
-- **Envio de mensagens diretas individuais (DMs)** no WhatsApp (a integração restringe-se estritamente aos grupos comunitários regionais cadastrados).
-- **Coleta ou raspagem (*scraping*) de imagens de plataformas comerciais fechadas de terceiros** para montagem de dataset de treinamento.
+- **Vídeo ao vivo contínuo e mini-computadores nos picos**: não vamos transmitir vídeo em tempo real nem instalar placas Linux ou Raspberry Pi nas portarias (nem criar campos especulativos para vídeo nos contratos agora). Um vídeo ao vivo acrescenta pouco sobre uma foto tirada nos últimos 3 minutos, mas multiplica muito a complexidade, as falhas em quedas de luz e o custo de manutenção. Poder arrastar a linha do tempo das últimas 4 horas de fotos é muito mais útil para o escalador.
+- **Guardar fotos ou timelapses das câmeras offline no celular**: evitamos desperdiçar espaço no aparelho e consumo de dados móveis com algo que só interessa antes de chegar à montanha.
+- **Mensagens privadas individuais no WhatsApp**: o boletim atua estritamente nos grupos comunitários regionais participantes, nunca enviando mensagens diretas para pessoas.
+- **Capturar ou raspar imagens de plataformas comerciais de terceiros**: não usaremos fotos de sites externos (como o *Clima ao Vivo*) para treinar modelos; vamos montar nossa própria base real nos picos piloto, conferida contra pluviômetros públicos oficiais.
 
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
+> **Anexo Técnico (referência para implementação e OpenSpec):** para manter esta proposta fluida e acessível, nomes exatos de campos, contratos de API, tabelas, modelos de visão e IA, cotas e regras operacionais de baixo nível estão concentrados em [anexos/PEA-0005-anexo-tecnico.md](anexos/PEA-0005-anexo-tecnico.md).
+
 ## 5. Impacto em Contratos e Repositórios
 
-- **Contratos `aresta_api`**:
-  - `proto/croqui.proto`: adição da mensagem `CameraPico` vinculada a `Pico` contendo estritamente metadados públicos (`id`, `nome`, `orientacao`, `localizacao`, `nome_anfitriao` e `url_anfitriao`, proibindo credenciais ou IPs internos).
-  - `openapi/cameras.yaml`: novo contrato OpenAPI 3.1 para consulta pública do snapshot atual, lista de frames da timeline rolante de `4 horas`, série recente de estado visual (`seco`, `chovendo`, `superficie_molhada`, `neblina`) e saúde/cobertura da câmera por qualquer consumidor (`aresta_app`, `aresta_backend` e ferramentas externas), além da rota interna autenticada de ingestão a partir do receptor SFTP.
-  - `openapi/clima.yaml`: extensão de `LinhaEstadoClimaPicos` com o resumo compacto de observação por câmera (`ultima_chuva_camera_em`, `cobertura_4d_percentual`, `status_camera` e `lacuna_durante_eco_radar`) para consumo unificado pelo app.
-  - `openapi/app_links.yaml`, `sql/catalogo.sql` e `sql/catalogo_d1.sql`: inclusão dos metadados básicos de presença de câmera e anfitrião no índice compilado do catálogo para SSR em borda sem leitura extra de `.binarypb` quando desnecessário.
-- **`aresta_db`**:
-  - Compilação dos metadados públicos de `CameraPico` do YAML/Protobuf para o catálogo SQLite/D1 e cadastro inicial das câmeras nos croquis piloto (`br_mg_igarape_pedra_grande` e `br_mg_lagoa_santa_gruta_da_lapinha`).
-- **`aresta_backend`** *(detentor exclusivo de toda infraestrutura `cloudflare/` e `supabase/`)*:
-  - **Receptor SFTP e Anonimização LGPD (`cloudflare/alertas/infra`)**: micro-serviço containerizado na VM GCP `e2-micro` que recebe os uploads FTPS/SFTP agendados das câmeras IP (equipadas com cartão MicroSD *High Endurance* e *Automatic Network Replenishment* ativo, LED noturno desligado), executa detecção local ultraleve em ONNX Runtime (`face_detection_yunet.onnx` `340 KB` `Apache-2.0` + `yolo-v9-t-384-license-plate-end2end.onnx` `7,8 MB` `MIT`), descarta quadros com obstrução de pessoa em close por área de *bounding box*, aplica *blur* elíptico suave em rostos/placas, converte para `.webp` e envia ao Worker/Cloudflare R2.
-  - **Worker de Câmeras, R2 e Gemini Decisions API (`cloudflare/cameras` + `supabase/migrations`)**: gerencia o bucket Cloudflare R2 em duas janelas (`2–3 min` retidos apenas pelas últimas `4 horas` em buffer rolante; `10 em 10 min` retidos por `90 dias` como fotos `.webp` individuais). A cada `10 min`, avalia o frame único em uma só passada via **Gemini Decisions API** (`gemini-decision-1` no SDK `@google/genai`, obtendo probabilidades calibradas `0..1` e zero tokens de saída para chuva ativa, estado de superfície, neblina, lente suja/desalinhada e PII escapado/obstrução, operando primariamente com chave do **Free Tier** do Google AI Studio e failover explícito em HTTP `429` para chave **Paid Tier 1** pré-paga), grava a série auditável no Supabase PostgreSQL (`leituras_cameras_picos` + consolidação em `estado_clima_picos`), gerencia abertura e auto-fechamento de GitHub Issues `manutencao-camera` (`> 8h` degradada ou falha no boletim) e aciona o boletim matinal de sábado/domingo por pico via `waha-gcp` (enviando a foto nativamente na mensagem `~15–20 min` após o nascer do sol calculado localmente por equação astronômica determinística NOAA sobre a `latitude`/`longitude` do pico, sem custo de IA ou API externa).
-  - **Vitrine Web (`cloudflare/app-links`)**: enriquece o corpo da página `arestaclimb.com/croquis/<uid>/<slug>` com exibição aberta da foto atual + última chuva + anfitrião e CTA de bloqueio/conversão do slider de `4h` para o app, preservando inalterado o `og:image` oficial da capa do croqui (`thumbnail.webp`) e o cache SSR da página.
-- **`aresta_app`**:
-  - Consome exclusivamente os clientes e DTOs gerados de `frontend/lib/aresta_api`, atualiza `CalculadoraUmidadePico` com a regra de soberania/fusão conservadora da câmera e adiciona o componente online da câmera + slider fluido de `4 horas` no Hub do Pico respeitando o orçamento estrito de meio frame (`< 4 ms` a 120fps, com decodificação de imagens fora do caminho síncrono de pintura e zero bloqueio do UI Isolate).
+- **Contratos aresta_api**: adição dos metadados públicos da câmera no contrato do croqui (`proto/croqui.proto`), criação do contrato de leitura pública de fotos, linha do tempo de 4 horas, leituras visuais e rota interna de recebimento (`openapi/cameras.yaml`), extensão do resumo climático compacto por pico (em `openapi/clima.yaml` e alinhado ao índice dinâmico da `PEA-0017`) com o último registro visual de chuva e cobertura de 4 dias, além da inclusão da indicação básica de câmera e anfitrião no catálogo da vitrine web (`openapi/app_links.yaml`, `sql/catalogo.sql` e `sql/catalogo_d1.sql`). Detalhes campo a campo estão no [Anexo Técnico](anexos/PEA-0005-anexo-tecnico.md).
+
+Quatro repositórios participam dessa entrega, cada um em uma fronteira bem definida:
+
+- **`aresta_api` (contratos compartilhados)**: concentra os dados públicos permitidos de cada câmera (nome, orientação, posição e anfitrião — nunca senhas ou endereços internos de rede) e todas as rotas e estruturas trocadas entre servidores, site e aplicativo.
+- **`aresta_db` (acervo dos picos)**: cadastra os dados públicos das câmeras piloto (**Igarapé** e **Gruta da Lapinha**) nos respectivos croquis e compila essas informações para o catálogo usado pela vitrine web.
+- **`aresta_backend` (toda a infraestrutura de servidores e nuvem)**: concentra o pequeno receptor que recebe as fotos das câmeras e borra rostos/placas na nossa máquina virtual existente, o serviço na nuvem da Cloudflare que armazena as imagens e roda a análise automática de chuva, as tabelas de histórico no banco de dados (Supabase), o disparo matinal de boletins no WhatsApp e a atualização da vitrine web.
+- **`aresta_app` (aplicativo móvel)**: consome exclusivamente os clientes gerados a partir do `aresta_api`, adiciona a regra de prioridade/fusão da câmera no cálculo de umidade do pico e exibe a foto online e a barra interativa das últimas 4 horas na página do pico.
 
 ## 6. Fluxo de Dados e Arquitetura
 
+A arquitetura foi desenhada respondendo a cinco perguntas práticas, em que cada decisão simplifica a seguinte.
+
+### Passo 1 — Como tirar a foto na montanha sem precisar de computador local e respeitando a privacidade?
+
+Em vez de colocar um mini-computador na pousada parceira, usamos câmeras IP externas comuns que já sabem enviar fotos automaticamente em intervalos regulares (a cada `2–3 minutos`) por envio seguro de arquivos (FTPS/SFTP), com cartão de memória interno de longa duração para reenviar fotos perdidas se o Wi-Fi oscilar por alguns instantes e com o LED noturno desligado para não incomodar vizinhos nem atrair insetos.
+
+Essas fotos chegam primeiro a um pequeno receptor rodando na máquina virtual gratuita que o Aresta já mantém no ar. Antes de a imagem tocar qualquer endereço público, dois modelos ultraleves de visão computacional rodam localmente na própria CPU em menos de 40 milissegundos: se alguém estiver colado na lente bloqueando a vista, o quadro é descartado; se houver rostos ou placas ao fundo, eles recebem desfoque suave. Só então a imagem é convertida para formato leve (`WebP`) e entregue ao serviço de câmeras na nuvem.
+
+### Passo 2 — Como guardar meses de imagens e servir milhares de celulares sem pagar tráfego?
+
+As fotos já limpas vão para um repositório de arquivos na nuvem sem cobrança por tráfego de saída (**Cloudflare R2**, publicado em `cameras.arestaclimb.com`), organizado em duas janelas independentes:
+
+- **Janela rápida das últimas 4 horas**: guarda as fotos de `2–3 em 2–3 minutos` em um espaço circular que se renova sozinho, alimentando a barra deslizante interativa do aplicativo.
+- **Arquivo de 90 dias**: preserva `1 foto a cada 10 minutos` como arquivos independentes. Mesmo guardando tudo separado para acesso instantâneo por endereço, 90 dias de um pico ocupam cerca de `1,4 GB` — cabendo vários picos dentro dos `10 GB` gratuitos do R2.
+
+### Passo 3 — Como transformar fotos em um aviso confiável de chuva?
+
+A cada `10 minutos`, um agendador envia a foto mais recente para a **Gemini Decisions API** — uma interface especializada em responder perguntas fechadas (como *"está chovendo?"*, *"o chão de referência está molhado?"*, *"há neblina densa?"*, *"a lente parece suja ou torta?"* e *"escapou algum rosto ou placa?"*) devolvendo diretamente probabilidades calibradas entre `0%` e `100%`, sem gastar tempo nem dinheiro gerando texto livre.
+
+Essas probabilidades permitem filtrar automaticamente leituras noturnas incertas e gravar uma série confiável no banco de dados (Supabase), que calcula há quanto tempo choveu, o percentual de cobertura dos últimos 4 dias e se houve alguma lacuna no sinal justamente quando o radar indicava chuva. Para manter o custo próximo de zero, usamos primeiro a cota gratuita diária (`10 mil` análises/dia) e só acionamos automaticamente uma chave paga pré-carregada de reserva (cerca de 10 centavos de dólar por milhão de tokens) caso ocorra limite temporário de taxa.
+
+### Passo 4 — Como chegam a vitrine web, o boletim do WhatsApp e a tela lisa no celular?
+
+- **Vitrine web**: a página pública do pico busca a foto atual diretamente do R2 e o resumo climático já calculado, mantendo intactos o carregamento rápido da página e a imagem oficial do croqui na prévia de links.
+- **Boletim de fim de semana**: aos sábados e domingos, o próprio serviço calcula matematicamente o horário exato do nascer do sol a partir da latitude e longitude do pico (fórmula astronômica padrão da NOAA, sem custo de API externa nem IA), aguarda de `15 a 20 minutos` com pequena variação aleatória entre grupos e envia a foto nativa pelo nosso servidor dedicado de WhatsApp (`waha-gcp`).
+- **Fluidez no aplicativo**: como as fotos já chegam redimensionadas em `WebP`, o aplicativo pré-carrega os quadros vizinhos em segundo plano e faz a troca sem piscar enquanto o escalador arrasta a barra de 4 horas, mantendo o trabalho na fila da tela bem abaixo do limite de meio quadro (`< 4 ms`).
+
+### Passo 5 — Como o sistema reage a falhas (Fail-Fast e observabilidade)?
+
+Separamos estritamente problemas físicos na montanha de falhas reais do nosso software:
+
+- **Problemas físicos de campo**: câmera sem luz ou Wi-Fi, lente com teia de aranha ou desalinhada por mais de `8 horas`, ou foto defasada na hora do boletim abrem uma única Issue de manutenção no GitHub (`manutencao-camera`) e a fecham sozinhas quando a câmera volta ao normal. Na tela do escalador, a indisponibilidade aparece às claras, sem jamais fingir que não choveu.
+- **Erros de software, infraestrutura ou contrato (*Fail-Fast* no Sentry)**: qualquer falha inesperada no receptor de privacidade, erro de gravação no R2, quebra de contrato no aplicativo, ativação prolongada ou esgotamento da chave reserva de IA é reportada imediatamente ao **Sentry** com rastreamento completo, sem blocos silenciosos que escondam problemas.
+
 ```mermaid
 flowchart TD
-    Cam["Camera IP Externa F1.0 com MicroSD ANR (Igarape / Lapinha)"] -->|"Upload agendado FTPS/SFTP a cada 2-3 min"| Receptor["Micro-Receptor na VM e2-micro (Blur ONNX YuNet + Placas + WebP)"]
-    Receptor -->|"Descarta close-up obstruido ou envia WebP limpo"| WorkerCam["Worker cloudflare/cameras (aresta_backend)"]
-    WorkerCam -->|"Buffer rolante 4h (2-3 min) + Arquivo 90d (10 min)"| R2["Cloudflare R2 (cameras.arestaclimb.com, Egress Zero)"]
-    WorkerCam -->|"Cron 10 min: avalia 1 frame (chuva, solo, neblina, saude, PII) com failover 429 Free -> Tier 1"| DecisionsAPI["Gemini Decisions API (gemini-decision-1, 0 output tokens)"]
-    DecisionsAPI -->|"Scores calibrados 0..1 + % cobertura 4d"| Supa["Supabase Postgres (leituras_cameras_picos + estado_clima_picos)"]
-    WorkerCam -->|"Offline/suja > 8h ou falha boletim (auto-close ao recuperar)"| GHIssue["GitHub Issue label manutencao-camera"]
-    WorkerCam -->|"Sab/Dom amanhecer NOAA + 15-20 min (com jitter)"| Waha["waha-gcp Numero Oficial -> Grupos Regionais WhatsApp"]
-    R2 -->|"Foto atual no corpo da pagina (og:image segue capa do croqui)"| AppLinks["Vitrine SSR cloudflare/app-links (arestaclimb.com/croquis)"]
-    AppLinks -->|"CTA Slider 4h + Deep Link"| App["aresta_app (Foto + Slider 4h Online + Umidade Soberana)"]
-    R2 -->|"Frames WebP sob demanda"| App
-    Supa -->|"API publica OpenAPI + calibracao satelite/radar 90d"| App
-```
+    Cam["Câmera IP externa no pico (foto a cada 2–3 min + cartão interno)"] -->|"Envio seguro agendado"| Receptor["Receptor na VM existente (borra rostos/placas e gera WebP)"]
+    Receptor -->|"Descarta obstruções e envia imagem limpa"| Worker["Serviço de Câmeras na nuvem (aresta_backend)"]
 
-Na camada de apresentação do `aresta_app`, a troca de quadros durante o arraste do slider de `4 horas` utiliza pré-carregamento assíncrono controlado e `gaplessPlayback` sobre os `.webp` já redimensionados na ingestão, mantendo o custo de renderização no Isolate principal confortavelmente abaixo de `4 ms` por quadro.
+    Worker -->|"Últimas 4h (2–3 min) + 90 dias (10 min)"| R2["Cloudflare R2 (tráfego gratuito)"]
+    Worker -->|"A cada 10 min: chuva, chão molhado, neblina e saúde"| IA["Gemini Decisions API (plano gratuito + reserva paga)"]
+
+    IA -->|"Probabilidades calibradas + cobertura 4 dias"| Banco["Banco de dados e resumo climático"]
+    Worker -->|"Offline/suja > 8h ou falha no boletim"| GitHub["Issue automática de manutenção no GitHub"]
+    Worker -->|"Erros de sistema, contrato ou cota"| Sentry["Alertas de engenharia no Sentry"]
+    Worker -->|"Sáb/Dom ao nascer do sol (cálculo local)"| Waha["Envio nos grupos regionais de WhatsApp"]
+
+    R2 -->|"Foto atual no corpo da página"| Vitrine["Vitrine web (arestaclimb.com/croquis)"]
+    Vitrine -->|"Convite para o slider de 4h"| App["Aplicativo Aresta (foto + slider 4h online)"]
+    R2 -->|"Fotos WebP sob demanda"| App
+    Banco -->|"Resumo leve offline + regra soberana"| App
+```
 
 ## 7. Alternativas Descartadas e Riscos
 
-- **Streaming de vídeo contínuo ou sob demanda (HLS/WebRTC) com Mini-Gateway local**: descartado para evitar instalar e manter mini-PCs Linux sujeitos a corrupção de cartão SD em quedas de energia rural, evitar violação dos Termos de Serviço do Cloudflare Tunnel gratuito para tráfego de vídeo público e porque fotos HD a cada `2–3 min` combinadas ao slider das últimas `4h` carregam instantaneamente em 3G/4G de estrada mostrando a tendência real do céu.
-- **Uso do `EgoBlur Gen 2` (`~800 MB` em PyTorch) na VM `e2-micro` ou *Privacy Mask* preta fixa na câmera**: o `EgoBlur Gen 2` exige `~3–4 GB` de RAM e causaria *OOM-Kill* na VM `e2-micro` (`1 GB` RAM), enquanto retângulos pretos estáticos degradam a fotografia do pico; a dupla ONNX `YuNet + YOLOv9-t-plate` (`~8 MB`) entrega o mesmo desfoque estilo *Street View* em `< 40 ms` de CPU.
-- **Armazenar o histórico de 90 dias como vídeo `.mp4` (diff inter-frame)**: descartado porque intervalos de `10 minutos` têm grande variação de nuvens e sombras (baixa compressão inter-frame adicional sobre WebP), inviabilizando o acesso aleatório `O(1)` por URL quando `90 dias` de fotos `.webp` separadas (`~1,4 GB`/pico) já cabem com folga na cota gratuita do Cloudflare R2 (`10 GB`).
-- **Geração textual JSON via LLMs generativas (`Flash-Lite` / `Workers AI Llama Vision`) em vez da `Gemini Decisions API` (`gemini-decision-1`)**: descartada porque a Decisions API avalia todas as perguntas fechadas em uma única passada de *prefill* (`~150–250 ms`), elimina erros de formatação JSON e cobrança de tokens de saída (`0` output tokens), entrega probabilidades calibradas (`0..1`) para filtrar leituras noturnas inconclusivas e oferece `10.000 requisições/dia` gratuitas com transbordo barato (`US\$ 0,10 / 1M tokens`) em chave Tier 1.
-- **Raspagem de imagens do `climaaovivo.com.br` para pré-treinar classificador**: descartada por restrições de Termos de Uso/direitos autorais e forte viés de domínio (*domain shift* de asfalto/telhados urbanos frente ao calcário e gnaisse dos picos), preferindo construir nosso próprio dataset rotulado nos picos piloto auditado contra pluviômetros públicos oficiais (CEMADEN e INMET/Confins).
-- **Riscos mapeados e mitigação**:
-  1. *Variação de suporte a FTP agendado entre sub-linhas Wi-Fi (`DS-2CV` vs. `DS-2CD`/`VIPW`)*: mitigado comprando e homologando `1 unidade` em bancada dentro do prazo de devolução antes de adquirir lotes.
-  2. *Bloqueio anti-spam no WhatsApp (`waha:noweb`)*: mitigado operando número dedicado exclusivamente em grupos comunitários opt-in (zero DMs), `1 envio` matinal por pico sábado/domingo com *jitter* temporal e mensagem contextual útil com foto inédita.
-  3. *Queda de energia durante tempestade mascarando chuva*: mitigado enquadrando superfície testemunha (solo/rocha que permanece molhada após religar) somada à fusão conservadora com radar sempre que houver lacuna de cobertura.
+### Caminhos que consideramos e descartamos
+
+- **Vídeo ao vivo contínuo com mini-computador local no pico**: além de exigir um Raspberry Pi ou mini-PC na portaria sujeito a corromper cartão de memória em cada queda de energia rural, servir vídeo público violaria os termos de uso de túneis gratuitos. Fotos em alta definição a cada `2–3 minutos` combinadas à linha do tempo de `4 horas` abrem rápido mesmo em 3G/4G na estrada e mostram muito melhor a evolução do tempo.
+- **Modelos pesados de anonimização (como *EgoBlur*) ou tarjas pretas fixas na câmera**: o *EgoBlur* exige vários gigabytes de memória e travaria nossa pequena máquina virtual de `1 GB`, enquanto tarjas pretas fixas estragam a foto da montanha. A dupla de modelos leves de visão computacional (`ONNX`) entrega o mesmo desfoque discreto estilo *Street View* em frações de segundo e com poucos megabytes.
+- **Compactar o histórico de 90 dias em arquivos de vídeo (`.mp4`)**: como as fotos do arquivo ficam separadas por `10 minutos`, nuvens e sombras mudam completamente de um quadro para o outro, reduzindo o ganho de compressão de vídeo e dificultando abrir uma foto específica direto pelo endereço. Guardar fotos `WebP` individuais já cabe com folga no plano gratuito do R2 e mantém o acesso imediato.
+- **Pedir respostas em texto JSON para modelos generativos comuns de IA**: além de mais lentos e sujeitos a erros de formatação ou custo por palavras geradas, modelos generativos comuns não trazem probabilidades calibradas nativas. A *Gemini Decisions API* avalia todas as perguntas fechadas em uma única passada rápida, sem cobrar texto de saída, e entrega notas confiáveis para separar leituras noturnas duvidosas.
+- **Raspar fotos de plataformas comerciais (como *Clima ao Vivo*) para treinar um classificador**: descartado tanto por respeito a direitos autorais e termos de uso quanto porque telhados e asfalto urbanos se comportam de forma muito diferente de calcário e gnaisse na serra. Construir nosso próprio acervo nos picos piloto — auditado com pluviômetros públicos do CEMADEN e INMET — gera dados muito mais fiéis.
+
+### Riscos mapeados e como protegemos o projeto
+
+- **Diferenças sutis de envio agendado entre modelos de câmera Wi-Fi**: algumas sub-linhas econômicas removem o agendamento periódico de envio por FTP/SFTP no firmware. Mitigamos comprando e validando **1 única unidade** em bancada dentro do prazo de devolução antes de adquirir câmeras para outros picos.
+- **Bloqueio anti-spam no WhatsApp**: operar robôs de forma agressiva pode banir o número. Mitigamos usando um número exclusivo apenas para grupos comunitários que aceitaram participar (zero mensagens privadas), limitado a `1 boletim` por pico apenas aos sábados e domingos pela manhã, com variação aleatória de horário e foto inédita útil para o grupo.
+- **Queda de luz bem na hora de uma tempestade escondendo a chuva**: se a câmera apagar durante um temporal e religar depois que parou de chover, ela não viu as gotas caindo. Mitigamos enquadrando de propósito uma superfície testemunha (solo ou rocha que segue escura e molhada depois que a chuva passa) e aplicando a regra conservadora com o radar sempre que houver janela sem monitoramento.
+- **Picos de uso ou esgotamento da cota gratuita da IA**: se a cota gratuita diária sofrer limite temporário, o failover explícito para a chave paga pré-carregada mantém a operação contínua sem custo surpresa (pois há teto pré-pago) e registra o evento no Sentry para acompanharmos o volume conforme a rede de câmeras crescer.
