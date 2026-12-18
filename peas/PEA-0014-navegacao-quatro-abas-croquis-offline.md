@@ -8,65 +8,74 @@
 
 ## 1. Resumo
 
-Reduz a barra de navegação inferior principal do aplicativo Aresta Climb de 5 para 4 abas (`Início`, `Explorar`, `Comunidade` e `Perfil`), convertendo a tela `Meus Croquis` em página empilhada na árvore de navegação acessível por três pontos complementares e 100% offline: uma seção contextual de acesso rápido na tela `Início` (exibida quando houver ao menos um croqui baixado), um cartão dedicado no menu do `Perfil` e um botão direto na tela de `Login` para escaladores sem conta autenticada.
+Reduz a barra principal de navegação do aplicativo Aresta Climb de cinco para **quatro abas** (`Início`, `Explorar`, `Comunidade` e `Perfil`), deixando os botões mais confortáveis para o polegar e evitando textos cortados em outros idiomas. A tela de croquis salvos no aparelho deixa de ocupar um espaço fixo na barra inferior e passa a ficar a um toque de distância em três lugares naturais — sempre **100% disponível sem internet** e sem exigir conta: um atalho inteligente logo na tela `Início` (quando houver algum guia baixado), um cartão fixo dentro do `Perfil` e um botão direto na tela de `Login` para quem usa o app desconectado.
 
 ## 2. Problema e Motivação
 
-Feedback direto de usuários apontou que 5 botões simultâneos na barra de navegação inferior comprimem as áreas de toque para o polegar e apertam os rótulos traduzidos nos 5 idiomas suportados pelo aplicativo (especialmente em alemão e holandês). Ao mesmo tempo, o acesso rápido aos croquis salvos localmente para uso sem sinal de celular no pé da via é essencial tanto para escaladores autenticados quanto para escaladores que utilizam o aplicativo sem conta.
+Ouvindo quem usa o aplicativo no dia a dia, ficou claro que cinco botões espremidos na barra inferior deixavam a área de toque estreita demais para usar o celular com uma mão só, além de cortar ou apertar os nomes das abas nos cinco idiomas do app (principalmente em alemão e holandês, onde as palavras são mais longas).
+
+Ao mesmo tempo, abrir rapidamente os croquis já baixados quando o escalador está no pé da via — sem sinal nenhum — é uma das funções mais importantes do Aresta. Precisávamos aliviar a barra inferior sem esconder os guias salvos nem obrigar quem prefere usar o aplicativo sem conta a fazer login só para ver seus croquis.
 
 ## 3. Experiência do Usuário e Operação Offline
 
-Do ponto de vista do escalador, toda a descoberta e abertura de guias salvos permanece **100% funcional offline** e sem exigir criação de conta:
+Para quem está escalando, consultar e abrir guias baixados continua **100% funcional offline** e sem exigir cadastro:
 
-- **Barra inferior enxuta com 4 abas**: apresenta apenas `Início` (índice 0), `Explorar` (índice 1), `Comunidade` (índice 2) e `Perfil` (índice 3, preservando o avatar/ícone de estado e o atalho de toque longo para `Configurações`).
-- **Acesso contextual em 1 toque na tela `Início`**: quando o dispositivo possuir 1 ou mais croquis salvos localmente (`downloadedPicos.isNotEmpty`), a tela `Início` exibe uma seção dedicada aos guias salvos offline com abertura direta dos croquis e atalho `"Ver todos"` para `MeusCroquisPage`. Quando nenhum guia estiver baixado (`0` croquis locais), a seção é omitida integralmente sem exibir dados simulados ou placeholders artificiais.
-- **Acesso no Hub de `Perfil` (usuário autenticado)**: o menu vertical do `Perfil` passa a exibir o cartão `"Meus croquis offline"` (com contagem real dos guias salvos em disco) logo junto a `"Minha caderneta"`.
-- **Acesso na tela de `Login` (usuário desautenticado)**: ao tocar na 4ª aba (`Perfil`) sem sessão ativa, a `LoginPage` exibe o botão `"Meus croquis offline"` junto ao atalho `"Abrir configurações do app"`, empilhando `MeusCroquisNode` sem exigir login ou conexão de rede e retornando diretamente à aba anterior ao voltar (saltando `PerfilNode`).
-- **Cabeçalho de retorno em `MeusCroquisPage`**: por deixar de ser aba raiz da barra inferior, `MeusCroquisPage` passa a incluir `BotaoVoltarComRetornoInicio` em seu topo (toque simples volta um nível na árvore; toque longo retorna imediatamente à `HomeNode`) e ação de estado vazio para abrir a aba `Explorar` quando não houver downloads locais.
+- **Barra inferior mais limpa com 4 abas**: passam a aparecer apenas `Início`, `Explorar`, `Comunidade` e `Perfil` (mantendo o atalho de segurar o dedo sobre `Perfil` para abrir rapidamente as `Configurações`).
+- **Acesso imediato na tela `Início` quando há guias salvos**: assim que o escalador baixa pelo menos um croqui no celular, a tela `Início` mostra uma seção dedicada aos seus guias offline, permitindo abrir o pico direto dali ou tocar em *"Ver todos"*. Se o celular ainda não tiver nenhum guia baixado, essa seção simplesmente não aparece — sem quadros vazios nem exemplos inventados.
+- **Atalho fixo dentro do `Perfil` (para quem está logado)**: o menu principal do `Perfil` ganha o cartão *"Meus croquis offline"*, mostrando quantos guias estão salvos no aparelho logo ao lado de *"Minha caderneta"*.
+- **Atalho direto na tela de `Login` (para quem usa sem conta)**: se o escalador não estiver logado e tocar na quarta aba (`Perfil`), a tela de `Login` exibe o botão *"Meus croquis offline"* ao lado do botão de configurações, abrindo a lista de guias salvos na hora sem pedir internet nem cadastro. Ao apertar Voltar, ele retorna direto para a aba em que estava antes.
+- **Navegação clara dentro da página de croquis salvos**: como ela passa a ser uma página interna, ganha botão de voltar no topo (um toque volta para a tela anterior; segurar o botão leva direto ao `Início`). Quando a lista está vazia, um botão convida o escalador a abrir a aba `Explorar` para conhecer e baixar seu primeiro guia.
 
 ## 4. Fora de Escopo
 
-- Sincronização em nuvem da lista de croquis baixados vinculada à conta do usuário.
-- Alterações em contratos compartilhados (`proto/`, `sql/` ou `openapi/`) ou em serviços de `aresta_backend` e `aresta_db`.
-- Redesenho interno das páginas `ComunidadePage`, `CadernetaPage` ou `ExplorarPage`.
+- **Sincronizar na nuvem quais croquis foram baixados**: a lista de downloads continua sendo local de cada aparelho, evitando consumo automático de pacote de dados ao trocar de celular.
+- **Mudanças nos servidores ou contratos de dados**: toda a melhoria acontece na navegação e nas telas do aplicativo móvel.
+- **Redesenhar as abas `Comunidade`, `Explorar` ou a `Caderneta`**: mantemos o visual e o funcionamento atual dessas telas para focar a entrega na simplificação da barra principal.
 
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
+> **Anexo Técnico (referência para implementação e OpenSpec):** nomes exatos de nós da árvore de navegação, arquivos Dart, chaves de tradução e regras reativas estão detalhados em [anexos/PEA-0014-anexo-tecnico.md](anexos/PEA-0014-anexo-tecnico.md).
+
 ## 5. Impacto em Contratos e Repositórios
 
-- **Contratos aresta_api**: Nenhum (sem comunicação nova ou alterada entre processos; mudança restrita à árvore de navegação declarativa e camada de apresentação MVVM local em `aresta_app`).
-- **`aresta_app`**:
-  - `lib/navigation/`: `TreeNavigationWrapper` passa a manter 4 abas base no `IndexedStack` (`HomeNode`, `BrowseNode`, `ComunidadeNode` e `PerfilNode` autenticado, com `TickerMode` pausado nas abas inativas/cobertas); `MeusCroquisNode` passa a ser tratado como nó empilhado (`pushedNodes`) no `Navigator` declarativo via `AppNav.toMeusCroquis(context)`, preservando a regra de `ArvoreNavegacao.voltar(pularPerfil: true)` quando acionado a partir de `LoginNode` sem sessão ativa.
-  - `lib/pages/meus_croquis.dart`: adição de `BotaoVoltarComRetornoInicio` no cabeçalho e botão de estado vazio navegando para `BrowseNode`.
-  - `lib/pages/login.dart` e `lib/view/view_models/login_view_model.dart`: inclusão do comando e botão declarativo `"Meus croquis offline"` com telemetria.
-  - `lib/pages/hub_perfil_caderneta.dart`, `lib/view/function_library/funcoes_hub_perfil_caderneta.dart` e `lib/view/view_models/hub_perfil_caderneta_view_model.dart`: adição do item de menu `"Meus croquis offline"` refletindo reativamente a contagem real de `DatasetRepository.activeDataset`.
-  - `lib/view/function_library/funcoes_home.dart`, `lib/view/view_models/home_view_model.dart` e `lib/widgets/home/`: adição da seção condicional de croquis salvos offline na `HomePage` quando `downloadedPicos.isNotEmpty`.
-  - `lib/idioma/`: chaves traduzidas nos 5 idiomas (`pt`, `en`, `es`, `de`, `nl`).
-- **`aresta_backend`, `aresta_db`, `arestaclimb.com` e `fixalog`**: sem impacto.
+- **Contratos aresta_api**: Nenhum (mudança restrita à árvore de navegação declarativa e às telas locais do aplicativo móvel, sem criar nem alterar comunicação entre processos).
+
+Apenas o repositório **`aresta_app`** é alterado: a estrutura principal das abas passa de cinco para quatro posições fixas em memória, enquanto a tela de croquis baixados migra para uma página empilhada sob demanda na árvore de navegação, reaproveitando exatamente a mesma lista reativa de downloads já carregada na abertura do app. Os demais repositórios (`aresta_backend`, `aresta_db`, `arestaclimb.com` e `fixalog`) não sofrem impacto.
 
 ## 6. Fluxo de Dados e Arquitetura
 
+A mudança preserva toda a velocidade do aplicativo porque não adiciona nenhuma leitura nova de disco nem chamada de rede durante a navegação:
+
+- **Troca instantânea e leve**: tanto a contagem exibida no cartão do `Perfil` quanto a seção condicional da tela `Início` leem diretamente a lista de croquis baixados que já está pronta na memória do aplicativo, respondendo em menos de 1 milissegundo (muito abaixo do teto de meio quadro da interface).
+- **Retorno inteligente sem conta**: quando um escalador deslogado entra nos croquis offline a partir da tela de `Login` e depois aperta Voltar, a árvore de navegação salta a etapa intermediária de perfil vazio e o devolve direto para a aba original.
+- **Falha explícita e visível no Sentry**: se um guia marcado como baixado estiver com o arquivo local corrompido ou ausente no aparelho, o aplicativo não esconde o problema nem mostra tela vazia silenciosa — registra imediatamente o erro completo no Sentry e avisa o escalador na interface para que possa baixar o pacote novamente.
+
 ```mermaid
 flowchart TD
-    Barra4Abas["Barra Inferior (4 Abas: Início, Explorar, Comunidade, Perfil)"] --> AbaInicio["Aba Início (HomePage)"]
-    Barra4Abas --> AbaPerfil{"Aba Perfil tocada"}
-    AbaPerfil -- "Autenticado" --> HubPerfil["HubPerfilCadernetaPage"]
-    AbaPerfil -- "Desautenticado" --> TelaLogin["LoginPage (sem exigir conta)"]
-    AbaInicio -- "Seção condicional (>= 1 croqui salvo)" --> RotaCroquis["AppNav.toMeusCroquis -> MeusCroquisNode"]
-    HubPerfil -- "Cartão Meus croquis offline" --> RotaCroquis
-    TelaLogin -- "Botão Meus croquis offline (salta PerfilNode)" --> RotaCroquis
-    RotaCroquis --> PaginaCroquis["MeusCroquisPage (com BotaoVoltarComRetornoInicio)"]
-    PaginaCroquis --> LeituraLocal["DatasetRepository.activeDataset (memória O(1) < 1ms)"]
-    LeituraLocal -- "Integridade OK" --> AbrirPico["AppNav.toPico -> PicoNode (100% Offline)"]
-    LeituraLocal -- "Arquivo local corrompido/ausente" --> ErroSentry["Fail-Fast: AppLogger.logError no Sentry + SnackBar"]
-```
+    Barra["Barra Inferior (4 Abas: Início, Explorar, Comunidade, Perfil)"] --> Inicio["Tela Início"]
+    Barra --> ToquePerfil{"Tocou na aba Perfil"}
 
-- **Orçamento de Meio Frame (`< 4ms` a 120fps)**: a listagem e a contagem de croquis salvos consomem diretamente `DatasetRepository.activeDataset.value?.downloadedPicos` já hidratado em memória pelo `SyncIsolate` / inicialização offline-first, sem qualquer I/O síncrono de disco no UI Isolate.
-- **Fail-Fast e Observabilidade Obrigatória no Sentry**: nenhuma lista fictícia ou fallback silencioso é exibido. Caso um croqui listado como baixado falhe ao carregar seu `.binarypb` local, `handlePicoSelection` e `DatasetRepository` reportam imediatamente a quebra de integridade via `AppLogger.instance.logError` (com `StackTrace` completo enviado ao Sentry/Crashlytics) e informam o usuário de forma explícita.
+    ToquePerfil -- "Conectado" --> MenuPerfil["Menu do Perfil"]
+    ToquePerfil -- "Sem conta" --> TelaLogin["Tela de Login (uso livre sem cadastro)"]
+
+    Inicio -- "Seção rápida (1 ou mais guias salvos)" --> MeusCroquis["Página Meus Croquis Offline"]
+    MenuPerfil -- "Cartão Meus croquis offline" --> MeusCroquis
+    TelaLogin -- "Botão Meus croquis offline" --> MeusCroquis
+
+    MeusCroquis --> Memoria["Leitura instantânea em memória (< 1 ms, 100% offline)"]
+    Memoria -- "Arquivo íntegro" --> AbrirPico["Abre a página do Pico"]
+    Memoria -- "Arquivo corrompido" --> AlertaSentry["Registra erro no Sentry e avisa o escalador"]
+```
 
 ## 7. Alternativas Descartadas e Riscos
 
-- **Manter 5 abas na barra inferior reduzindo tipografia e espaçamento**: descartado por prejudicar ergonomia de toque com uma mão e manter truncamento em idiomas com palavras longas (`Deutsch` / `Nederlands`).
-- **Restringir `Meus Croquis` apenas ao menu interno do `Perfil` autenticado**: descartado por bloquear ou confundir escaladores sem conta no pé da via sem sinal de celular.
-- **Remover `Comunidade` em vez de `Meus Croquis` da barra inferior**: avaliado durante a exploração pré-PEA e descartado em favor de manter `Comunidade` visível na barra principal enquanto os croquis baixados ganham destaque contextual direto na tela `Início` (quando existentes) além dos atalhos permanentes em `Perfil` e `Login`.
+### Caminhos que consideramos e descartamos
+
+- **Manter 5 abas diminuindo o tamanho da fonte e dos ícones**: deixaria os botões ainda mais difíceis de acertar com uma mão e continuaria truncando textos em alemão e holandês em celulares menores.
+- **Colocar o atalho de croquis baixados apenas dentro do Perfil logado**: prejudicaria justamente quem usa o aplicativo sem conta na base da falésia sem sinal de internet.
+- **Tirar a aba `Comunidade` da barra inferior em vez de `Meus Croquis`**: avaliamos essa opção, mas manter `Comunidade` visível valoriza a troca entre escaladores, enquanto destacar os croquis baixados direto no topo da tela `Início` (sempre que o usuário tiver guias salvos) torna o acesso offline até mais rápido do que antes.
+
+### Riscos mapeados e como protegemos o projeto
+
+- **Hábito de quem já procurava o ícone antigo na barra inferior**: escaladores acostumados com a versão de 5 abas podem estranhar no primeiro acesso. Mitigamos colocando os guias baixados em destaque logo na primeira tela (`Início`) assim que o app abre, além de garantir o atalho tanto no `Perfil` quanto na tela de `Login`.
