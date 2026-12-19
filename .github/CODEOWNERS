@@ -1,10 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 
-# Revisão obrigatória de um mantenedor para PEAs, contratos e geradores canônicos
-* @RenatoUtsch @eduardoutsch
+# Revisão cruzada humana obrigatória de um mantenedor exclusivamente para PEAs (PEA-0001).
+# Demais caminhos (proto/, openapi/, sql/, skills/, src/) permanecem elegíveis para /approve e /aprovar.
 /peas/ @RenatoUtsch @eduardoutsch
-/proto/ @RenatoUtsch @eduardoutsch
-/sql/ @RenatoUtsch @eduardoutsch
-/openapi/ @RenatoUtsch @eduardoutsch
-/skills/ @RenatoUtsch @eduardoutsch
