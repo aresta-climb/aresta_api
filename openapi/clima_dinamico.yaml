@@ -1,0 +1,361 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API de Dados Dinâmicos de Clima em Borda e Data Lake Histórico (PEA-0017)
+  version: 1.0.0
+  description: |
+    Contratos canônicos da entrega em borda de dados climáticos dinâmicos em Protobuf
+    (`https://dinamico.arestaclimb.com`) e dos arquivos históricos diários imutáveis
+    armazenados no bucket privado Cloudflare R2 (`aresta-clima-historico`) para futura
+    validação científica (*hindcast* D+1..D+5).
+servers:
+  - url: https://dinamico.arestaclimb.com
+    description: Servidor canônico CDN/R2 público para dados dinâmicos do ecossistema Aresta Climb.
+paths:
+  /v1/indice.binarypb:
+    get:
+      operationId: obter_indice_dinamico
+      summary: Obtém o índice dinâmico global em Protobuf (`IndiceDinamico`) com suporte a cache ETag.
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último snapshot local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `IndiceDinamico` (`proto/dinamico.proto`).
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+  /v1/picos/{pico_id}/previsao.binarypb:
+    get:
+      operationId: obter_previsao_pico
+      summary: Obtém a previsão multimodelo detalhada em Protobuf (`PrevisaoPicoDetalhada`) de um pico.
+      parameters:
+        - name: pico_id
+          in: path
+          required: true
+          description: Identificador canônico do pico publicado no catálogo.
+          schema:
+            type: string
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último arquivo local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `PrevisaoPicoDetalhada` (`proto/dinamico.proto`).
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Pico sem previsão publicada no bucket dinâmico.
+components:
+  schemas:
+    CoordenadaPicoSnapshotR2:
+      type: object
+      description: Snapshot imutável da coordenada vigente de um pico na data UTC do arquivamento.
+      required:
+        - pico_id
+        - latitude
+        - longitude
+        - altitude_m
+      properties:
+        pico_id:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        altitude_m:
+          type: [number, "null"]
+          description: Altitude em metros quando disponível via SRTM; `null` quando pendente (nunca `0`).
+    SeriePrevisaoHistoricoR2:
+      type: object
+      description: Série horária colunar bruta em UTC arquivada no Data Lake histórico (R2 privado).
+      required:
+        - fonte_id
+        - nome_fonte
+        - coletado_em
+        - rodada_modelo_utc
+        - inicio_utc
+        - passo_horas
+        - horizonte_horas
+        - resolucao_nativa_horas
+      properties:
+        fonte_id:
+          type: string
+        nome_fonte:
+          type: string
+        coletado_em:
+          type: string
+        rodada_modelo_utc:
+          type: string
+        inicio_utc:
+          type: string
+        passo_horas:
+          type: integer
+        horizonte_horas:
+          type: integer
+        resolucao_nativa_horas:
+          type: integer
+        temp_c:
+          type: array
+          items:
+            type: [number, "null"]
+        ponto_orvalho_c:
+          type: array
+          items:
+            type: [number, "null"]
+        umidade_pct:
+          type: array
+          items:
+            type: [number, "null"]
+        chuva_mm:
+          type: array
+          items:
+            type: [number, "null"]
+        prob_chuva_pct:
+          type: array
+          items:
+            type: [number, "null"]
+        vento_kmh:
+          type: array
+          items:
+            type: [number, "null"]
+        rajada_kmh:
+          type: array
+          items:
+            type: [number, "null"]
+        vento_dir_graus:
+          type: array
+          items:
+            type: [number, "null"]
+        radiacao_solar_wm2:
+          type: array
+          items:
+            type: [number, "null"]
+        codigo_wmo:
+          type: array
+          items:
+            type: [integer, "null"]
+        indice_uv:
+          type: array
+          items:
+            type: [number, "null"]
+        indice_uv_ceu_limpo:
+          type: array
+          items:
+            type: [number, "null"]
+        neblina_pct:
+          type: array
+          items:
+            type: [number, "null"]
+    RodadaPrevisaoPicoR2:
+      type: object
+      description: Uma rodada coletada de uma fonte de previsão contendo as séries de todos os picos.
+      required:
+        - coletado_em
+        - fonte_id
+        - previsoes_por_pico
+      properties:
+        coletado_em:
+          type: string
+        fonte_id:
+          type: string
+        previsoes_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/SeriePrevisaoHistoricoR2"
+    ArquivoDiarioPrevisoesR2:
+      type: object
+      description: Arquivo diário imutável `v1/previsoes/ano=AAAA/mes=MM/dia=DD/previsoes_AAAA-MM-DD.json.gz`.
+      required:
+        - versao_schema
+        - data_utc
+        - gerado_em
+        - picos_coordenadas
+        - rodadas
+      properties:
+        versao_schema:
+          type: integer
+        data_utc:
+          type: string
+        gerado_em:
+          type: string
+        picos_coordenadas:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoordenadaPicoSnapshotR2"
+        rodadas:
+          type: array
+          items:
+            $ref: "#/components/schemas/RodadaPrevisaoPicoR2"
+    ObservacaoCemadenPicoR2:
+      type: object
+      description: Leitura pluviométrica CEMADEN observada em um tick de tempo real para um pico.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - medido
+            - sem_medicao
+            - sem_pluviometro
+        mm_10m:
+          type: [number, "null"]
+        acc_1h:
+          type: [number, "null"]
+        acc_24h:
+          type: [number, "null"]
+        idade_min:
+          type: [number, "null"]
+        estacao_id:
+          type: [integer, "null"]
+        estacao_nome:
+          type: [string, "null"]
+        distancia_km:
+          type: [number, "null"]
+        leitura_em:
+          type: [string, "null"]
+    ObservacaoRadarPicoR2:
+      type: object
+      description: Leitura de radar Doppler RainViewer na coordenada de um pico em um tick de tempo real.
+      required:
+        - coberto
+        - baixa_altitude
+      properties:
+        coberto:
+          type: boolean
+        baixa_altitude:
+          type: boolean
+        taxa_mm_h:
+          type: [number, "null"]
+        deslocamento_rumo_graus:
+          type: [number, "null"]
+        deslocamento_kmh:
+          type: [number, "null"]
+    TickTempoRealObservacaoR2:
+      type: object
+      description: Amostragem de tempo real (~10 min) reunindo pluviômetros CEMADEN e radar RainViewer por pico.
+      required:
+        - coletado_em
+        - cemaden_por_pico
+        - radar_por_pico
+      properties:
+        coletado_em:
+          type: string
+        cemaden_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ObservacaoCemadenPicoR2"
+        radar_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ObservacaoRadarPicoR2"
+    QuadroPardigObservacaoR2:
+      type: object
+      description: Quadro de 15 minutos do satélite PARDIG-NRT (desacoplado temporalmente dos ticks de 10 min).
+      required:
+        - quadro_utc
+        - coletado_em
+        - precipitacao_mm_por_pico
+      properties:
+        quadro_utc:
+          type: string
+        coletado_em:
+          type: string
+        precipitacao_mm_por_pico:
+          type: object
+          additionalProperties:
+            type: [number, "null"]
+    AlertaInmetHistoricoR2:
+      type: object
+      description: Registro de aviso oficial do INMET ativo durante o dia UTC arquivado.
+      required:
+        - id_aviso
+        - nivel
+        - evento
+        - inicio_utc
+        - fim_utc
+        - picos_afetados
+        - coletado_em
+      properties:
+        id_aviso:
+          type: string
+        nivel:
+          type: string
+          enum:
+            - PERIGO_POTENCIAL
+            - PERIGO
+            - GRANDE_PERIGO
+        evento:
+          type: string
+        inicio_utc:
+          type: string
+        fim_utc:
+          type: string
+        descricao:
+          type: [string, "null"]
+        riscos:
+          type: array
+          items:
+            type: string
+        picos_afetados:
+          type: array
+          items:
+            type: string
+        coletado_em:
+          type: string
+    ArquivoDiarioObservacoesR2:
+      type: object
+      description: Arquivo diário imutável `v1/observacoes/ano=AAAA/mes=MM/dia=DD/observacoes_AAAA-MM-DD.json.gz`.
+      required:
+        - versao_schema
+        - data_utc
+        - gerado_em
+        - pardig_completo
+        - picos_coordenadas
+        - ticks_tempo_real
+        - quadros_pardig
+        - alertas_inmet
+      properties:
+        versao_schema:
+          type: integer
+        data_utc:
+          type: string
+        gerado_em:
+          type: string
+        pardig_completo:
+          type: boolean
+        picos_coordenadas:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoordenadaPicoSnapshotR2"
+        ticks_tempo_real:
+          type: array
+          items:
+            $ref: "#/components/schemas/TickTempoRealObservacaoR2"
+        quadros_pardig:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuadroPardigObservacaoR2"
+        alertas_inmet:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertaInmetHistoricoR2"

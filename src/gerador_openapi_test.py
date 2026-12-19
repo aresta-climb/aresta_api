@@ -651,6 +651,7 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "colaboracao": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "feedback": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "clima": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "clima_dinamico": "https://dinamico.arestaclimb.com",
         "perfil": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "midia_perfil": "https://serving.arestaclimb.com",
         "caderneta": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
@@ -1013,3 +1014,208 @@ void main() {
         check=False,
     )
     assert resultado.returncode == 0, f"Erro no Dart: {resultado.stderr}\n{resultado.stdout}"
+
+
+def test_gerador_openapi_suporta_itens_anulaveis_anyof_ref_e_parentizacao_ts_com_dart_real(
+    tmp_path: Path,
+) -> None:
+    yaml_anulaveis = """
+openapi: 3.1.0
+info:
+  title: Teste Anulaveis Compostos
+  version: 1.0.0
+servers:
+  - url: https://dinamico.arestaclimb.com
+paths:
+  /v1/amostra:
+    get:
+      operationId: obter_amostra
+      responses:
+        "200":
+          description: ok
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+components:
+  schemas:
+    ItemFilho:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+    EnvelopeAnulavel:
+      type: object
+      required:
+        - serie_numeros
+        - serie_inteiros
+        - serie_enums
+        - serie_refs
+        - mapa_numeros
+        - mapa_refs
+        - ref_anulavel
+      properties:
+        serie_numeros:
+          type: array
+          items:
+            type: [number, "null"]
+        serie_inteiros:
+          type: array
+          items:
+            type: [integer, "null"]
+        serie_enums:
+          type: array
+          items:
+            type: string
+            enum: [ok, parcial]
+        serie_refs:
+          type: array
+          items:
+            anyOf:
+              - $ref: "#/components/schemas/ItemFilho"
+              - type: "null"
+        mapa_numeros:
+          type: object
+          additionalProperties:
+            type: [number, "null"]
+        mapa_refs:
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: "null"
+              - $ref: "#/components/schemas/ItemFilho"
+        ref_anulavel:
+          anyOf:
+            - $ref: "#/components/schemas/ItemFilho"
+            - type: "null"
+"""
+    spec = inspecionar_especificacao_openapi(yaml_anulaveis, nome_modulo="teste_anulaveis")
+
+    codigo_py = gerar_codigo_python_openapi(spec)
+    assert "serie_numeros: list[float | None]" in codigo_py
+    assert "serie_inteiros: list[int | None]" in codigo_py
+    assert 'serie_enums: list[Literal["ok", "parcial"]]' in codigo_py
+    assert "serie_refs: list[ItemFilho | None]" in codigo_py
+    assert "mapa_numeros: dict[str, float | None]" in codigo_py
+    assert "mapa_refs: dict[str, ItemFilho | None]" in codigo_py
+    assert "ref_anulavel: ItemFilho | None" in codigo_py
+    assert "| None | None" not in codigo_py
+
+    codigo_ts = gerar_codigo_ts_openapi(spec)
+    assert "serie_numeros: (number | null)[];" in codigo_ts
+    assert "serie_inteiros: (number | null)[];" in codigo_ts
+    assert 'serie_enums: ("ok" | "parcial")[];' in codigo_ts
+    assert "serie_refs: (ItemFilho | null)[];" in codigo_ts
+    assert "mapa_numeros: Record<string, number | null>;" in codigo_ts
+    assert "mapa_refs: Record<string, ItemFilho | null>;" in codigo_ts
+    assert "ref_anulavel: ItemFilho | null;" in codigo_ts
+    assert "| null | null" not in codigo_ts
+
+    codigo_dart = gerar_codigo_dart_openapi(spec)
+    assert "final List<double?> serieNumeros;" in codigo_dart
+    assert "final List<int?> serieInteiros;" in codigo_dart
+    assert "final List<ItemFilho?> serieRefs;" in codigo_dart
+    assert "final Map<String, double?> mapaNumeros;" in codigo_dart
+    assert "final Map<String, ItemFilho?> mapaRefs;" in codigo_dart
+    assert "final ItemFilho? refAnulavel;" in codigo_dart
+    assert "??" not in codigo_dart
+
+    import shutil
+    import subprocess
+
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None
+    (tmp_path / "teste_anulaveis.dart").write_text(codigo_dart, encoding="utf-8")
+    arq_main = tmp_path / "main_anulaveis.dart"
+    arq_main.write_text(
+        """
+import 'teste_anulaveis.dart';
+
+void main() {
+  final env = EnvelopeAnulavel(
+    serieNumeros: <double?>[22.5, null, 0.0],
+    serieInteiros: <int?>[0, null, 61],
+    serieEnums: <String>['ok', 'parcial'],
+    serieRefs: <ItemFilho?>[const ItemFilho(id: 'a'), null],
+    mapaNumeros: <String, double?>{'p1': 1.5, 'p2': null},
+    mapaRefs: <String, ItemFilho?>{'p1': const ItemFilho(id: 'b'), 'p2': null},
+    refAnulavel: null,
+  );
+  final mapa = env.toJson();
+  final rec = EnvelopeAnulavel.fromJson(mapa);
+  if (rec.serieNumeros[0] != 22.5 || rec.serieNumeros[1] != null) throw StateError('serieNumeros');
+  if (rec.serieInteiros[0] != 0 || rec.serieInteiros[1] != null) throw StateError('serieInteiros');
+  if (rec.serieRefs[0]?.id != 'a' || rec.serieRefs[1] != null) throw StateError('serieRefs');
+  if (rec.mapaNumeros['p1'] != 1.5 || rec.mapaNumeros['p2'] != null) throw StateError('mapaNumeros');
+  if (rec.mapaRefs['p1']?.id != 'b' || rec.mapaRefs['p2'] != null) throw StateError('mapaRefs');
+  if (rec.refAnulavel != null) throw StateError('refAnulavel');
+}
+""",
+        encoding="utf-8",
+    )
+    resultado = subprocess.run(
+        [binario_dart, "run", str(arq_main)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert resultado.returncode == 0, f"Erro no Dart: {resultado.stderr}\n{resultado.stdout}"
+
+
+def test_gerador_openapi_falha_fail_fast_em_composicao_anyof_oneof_nao_suportada() -> None:
+    yaml_invalido = """
+openapi: 3.1.0
+info:
+  title: Composicao Nao Suportada
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Invalido:
+      type: object
+      properties:
+        campo:
+          anyOf:
+            - type: string
+            - type: integer
+"""
+    with pytest.raises(ErroEspecificacaoOpenApiInvalida, match=r"anyOf|oneOf"):
+        inspecionar_especificacao_openapi(yaml_invalido, nome_modulo="invalido")
+
+
+def test_contrato_clima_dinamico_define_rotas_binarias_e_schemas_datalake_r2() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima_dinamico")
+
+    assert spec.url_servidor_padrao == "https://dinamico.arestaclimb.com"
+    rotas = {(r.metodo, r.caminho) for r in spec.rotas}
+    assert ("GET", "/v1/indice.binarypb") in rotas
+    assert ("GET", "/v1/picos/{pico_id}/previsao.binarypb") in rotas
+
+    schemas = {s.nome: s for s in spec.schemas}
+    assert {
+        "CoordenadaPicoSnapshotR2",
+        "SeriePrevisaoHistoricoR2",
+        "RodadaPrevisaoPicoR2",
+        "ArquivoDiarioPrevisoesR2",
+        "ObservacaoCemadenPicoR2",
+        "ObservacaoRadarPicoR2",
+        "TickTempoRealObservacaoR2",
+        "QuadroPardigObservacaoR2",
+        "AlertaInmetHistoricoR2",
+        "ArquivoDiarioObservacoesR2",
+    }.issubset(schemas.keys())
+
+    props_coord = {p.nome: p for p in schemas["CoordenadaPicoSnapshotR2"].propriedades}
+    assert props_coord["altitude_m"].anulavel is True
+
+    props_obs = {p.nome: p for p in schemas["ArquivoDiarioObservacoesR2"].propriedades}
+    assert {"pardig_completo", "picos_coordenadas", "ticks_tempo_real", "quadros_pardig"}.issubset(
+        props_obs.keys()
+    )
+
+    props_prev = {p.nome: p for p in schemas["ArquivoDiarioPrevisoesR2"].propriedades}
+    assert {"versao_schema", "data_utc", "picos_coordenadas", "rodadas"}.issubset(props_prev.keys())

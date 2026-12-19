@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 
-from aresta_api.proto.generated import beta_pb2, croqui_pb2, indice_pb2
+from aresta_api.proto.generated import beta_pb2, croqui_pb2, dinamico_pb2, indice_pb2
 
 
 def test_no_maximo_um_campo_conteudo_markdown_por_mensagem() -> None:
@@ -861,3 +861,76 @@ def test_no_trajeto_e_marcador_compilado_possuem_cor_opcional_com_presenca_expli
     marc_rec.ParseFromString(marc_com_cor.SerializeToString())
     assert marc_rec.HasField("cor")
     assert marc_rec.cor == "#FF1744"
+
+
+def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
+    """
+    Valida que `dinamico.proto` segue o Princípio IX (enums encapsulados com `INDEFINIDO = 0`)
+    e realiza round-trip fiel de `IndiceDinamico` e `PrevisaoPicoDetalhada` incluindo `NaN` e `-1`.
+    """
+    import math
+
+    for cls_enum in (
+        dinamico_pb2.FonteDeslocamentoChuva,
+        dinamico_pb2.StatusMedicaoChuvaDinamico,
+        dinamico_pb2.StatusSaudeFonteDinamica,
+        dinamico_pb2.NivelAlertaInmet,
+    ):
+        assert hasattr(cls_enum, "Enum")
+        assert cls_enum.INDEFINIDO == 0
+
+    previsao = dinamico_pb2.PrevisaoPicoDetalhada(
+        pico_id="br_mg_lapinha",
+        gerado_em="2026-12-19T12:00:00Z",
+    )
+    alerta = previsao.alertas_inmet.add(
+        id_aviso="AV-1",
+        nivel=dinamico_pb2.NivelAlertaInmet.PERIGO,
+        evento="Tempestade",
+        inicio_utc="2026-12-19T15:00:00Z",
+        fim_utc="2026-12-20T00:00:00Z",
+        descricao="Chuva intensa e rajadas.",
+    )
+    alerta.riscos.append("Queda de galhos")
+
+    serie = previsao.series.add(
+        fonte_id="met_norway",
+        nome_fonte="MET Norway",
+        coletado_em="2026-12-19T12:03:00Z",
+        rodada_modelo_utc="2026-12-19T06:00:00Z",
+        inicio_utc="2026-12-19T12:00:00Z",
+        passo_horas=1,
+        horizonte_horas=2,
+        resolucao_nativa_horas=1,
+    )
+    serie.temp_c.extend([22.0, math.nan])
+    serie.codigo_wmo.extend([0, -1])
+
+    prev_rec = dinamico_pb2.PrevisaoPicoDetalhada()
+    prev_rec.ParseFromString(previsao.SerializeToString())
+    assert prev_rec.pico_id == "br_mg_lapinha"
+    assert prev_rec.alertas_inmet[0].nivel == dinamico_pb2.NivelAlertaInmet.PERIGO
+    assert math.isnan(prev_rec.series[0].temp_c[1])
+    assert list(prev_rec.series[0].codigo_wmo) == [0, -1]
+    assert len(prev_rec.series[0].indice_uv) == 0
+
+    indice = dinamico_pb2.IndiceDinamico(gerado_em="2026-12-19T12:03:00Z")
+    resumo = indice.resumos_picos.add(
+        pico_id="br_mg_lapinha",
+        checksum_sha256_previsao="abc123",
+        atualizado_em="2026-12-19T12:03:00Z",
+        alerta_inmet_maximo=dinamico_pb2.NivelAlertaInmet.PERIGO,
+    )
+    resumo.dias_previsao.add(
+        data_local="2026-12-19",
+        modelos_com_chuva=5,
+        total_modelos=7,
+        chuva_min_mm=0.0,
+        chuva_mediana_mm=4.2,
+        chuva_max_mm=12.5,
+        temp_min_c=15.5,
+        temp_max_c=27.0,
+    )
+    ind_rec = dinamico_pb2.IndiceDinamico()
+    ind_rec.ParseFromString(indice.SerializeToString())
+    assert ind_rec == indice

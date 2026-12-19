@@ -4,6 +4,7 @@
 
 
 
+import { EscritorWire, codificarTimestampProtobufEscritor } from "./escritor_wire.ts";
 import { LeitorWire, TimestampProtobuf, decodificarTimestampProtobufLeitor } from "./leitor_wire.ts";
 
 export interface CroquiExperimental {
@@ -68,4 +69,52 @@ export function decodificarCroquiExperimentalLeitor(leitor: LeitorWire): CroquiE
 
 export function decodificarCroquiExperimental(bytes: Uint8Array): CroquiExperimental {
   return decodificarCroquiExperimentalLeitor(new LeitorWire(bytes));
+}
+
+export function codificarCroquiExperimentalEscritor(
+  msg: CroquiExperimental,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.autores) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.data_criacao !== undefined) {
+    const valor = msg.data_criacao;
+    escritor.escreverSubmensagem(2, (sub) => codificarTimestampProtobufEscritor(valor, sub));
+  }
+  if (msg.ultima_edicao !== undefined) {
+    const valor = msg.ultima_edicao;
+    escritor.escreverSubmensagem(3, (sub) => codificarTimestampProtobufEscritor(valor, sub));
+  }
+  if (msg.id_original.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.id_original);
+  }
+  if (msg.pull_request_url.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.pull_request_url);
+  }
+  if (msg.pull_request_branch.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.pull_request_branch);
+  }
+  if (msg.pull_request_fork_owner.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.pull_request_fork_owner);
+  }
+  if (msg.commit_base_sha.length > 0) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(msg.commit_base_sha);
+  }
+  if (msg.croqui_uid.length > 0) {
+    escritor.escreverTag(10, 2);
+    escritor.escreverString(msg.croqui_uid);
+  }
+}
+
+export function codificarCroquiExperimental(msg: CroquiExperimental): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCroquiExperimentalEscritor(msg, escritor);
+  return escritor.finalizar();
 }
