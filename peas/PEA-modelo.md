@@ -1,7 +1,6 @@
 # PEA-0000: <Título Curto e Descritivo>
 
 - **PEA**: PEA-0000
-- **Status**: Em Revisão
 - **Autor**: <Seu Nome (@seu-usuario-github)>
 - **Data**: AAAA-MM-DD
 - **Repositórios Impactados**: <ex.: aresta_api, aresta_db, aresta_backend, aresta_app, fixalog, arestaclimb.com>
@@ -33,18 +32,18 @@
 
 ## 5. Impacto em Contratos e Repositórios
 
-<!-- Obrigatório antes de mudar Status para Aprovada.
+<!-- Obrigatório antes do merge na main (propostas comunitárias iniciais só até a Camada 1 podem incluir '- **Status**: Rascunho' no cabeçalho).
      Escreva em português claro explicando o papel de cada repositório (deixando listas exatas de campos/colunas no Anexo Técnico quando necessário).
      REGRA INEGOCIÁVEL: toda comunicação entre processos (HTTP, Edge Functions, Workers, PostgREST/RPC/Storage/Auth, WebSockets, binários CDN e SQLite/D1 compartilhados) e todo arquivo `.proto` DEVEM residir em `aresta_api` e ser consumidos pelos stubs gerados (`generated/`). Pastas `supabase/` e `cloudflare/` e migrations PostgreSQL residem exclusivamente em `aresta_backend`. -->
 - **Contratos aresta_api**: <!-- ex.: `openapi/clima.yaml`, `proto/croqui.proto`, ou `Nenhum (sem comunicação nova ou alterada entre processos)` -->
 
 ## 6. Fluxo de Dados e Arquitetura
 
-<!-- Obrigatório antes de mudar Status para Aprovada.
+<!-- Obrigatório antes do merge na main (propostas comunitárias iniciais só até a Camada 1 podem incluir '- **Status**: Rascunho' no cabeçalho).
      Explique o caminho do dado como uma sequência lógica fácil de acompanhar mesmo por quem não conhece a área (explicando termos técnicos na primeira aparição), cobrindo Fail-Fast, observabilidade no Sentry e premissas de performance (ex.: orçamento de meio frame na UI).
      Inclua um diagrama `mermaid` vertical (`flowchart TD`) limpo e legível no celular. Nunca use ASCII art. -->
 
 ## 7. Alternativas Descartadas e Riscos
 
-<!-- Obrigatório antes de mudar Status para Aprovada.
+<!-- Obrigatório antes do merge na main (propostas comunitárias iniciais só até a Camada 1 podem incluir '- **Status**: Rascunho' no cabeçalho).
      Registre em linguagem clara os caminhos avaliados e descartados (para que o leitor chegue às mesmas conclusões dos autores) e os principais riscos com suas mitigações. -->

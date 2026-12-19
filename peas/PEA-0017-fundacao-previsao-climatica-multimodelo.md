@@ -1,7 +1,6 @@
 # PEA-0017: Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2)
 
 - **PEA**: PEA-0017
-- **Status**: Em Revisão
 - **Autor**: Renato Utsch (@RenatoUtsch)
 - **Data**: 2026-12-16
 - **Repositórios Impactados**: aresta_api, aresta_backend, aresta_app

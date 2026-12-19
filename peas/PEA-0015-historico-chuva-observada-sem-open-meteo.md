@@ -1,7 +1,6 @@
 # PEA-0015: Histórico de 14 Dias de Chuva Observada por Pluviômetros e Remoção do Open-Meteo
 
 - **PEA**: PEA-0015
-- **Status**: Aprovada
 - **Autor**: Eduardo Utsch (@eduardoutsch)
 - **Data**: 2026-12-16
 - **Repositórios Impactados**: aresta_api, aresta_backend, aresta_app

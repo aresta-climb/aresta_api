@@ -1,7 +1,6 @@
 # PEA-0001: Processo de Propostas de Evolução do Aresta (PEAs)
 
 - **PEA**: PEA-0001
-- **Status**: Aprovada
 - **Autor**: Renato Utsch (@RenatoUtsch), Eduardo Utsch (@eduardoutsch)
 - **Data**: 2026-12-06
 - **Repositórios Impactados**: aresta_api, aresta_app, aresta_db, aresta_backend, arestaclimb.com, fixalog, .github
