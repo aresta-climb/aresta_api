@@ -84,14 +84,15 @@ const MensagemFormatoUi_Enum$json = {
     {'1': 'ONEOF_CONTEUDO', '2': 5},
     {'1': 'MAPA', '2': 6},
     {'1': 'COORDENADA', '2': 7},
+    {'1': 'TRANSPARENTE', '2': 8},
   ],
 };
 
 /// Descriptor for `MensagemFormatoUi`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List mensagemFormatoUiDescriptor = $convert.base64Decode(
-    'ChFNZW5zYWdlbUZvcm1hdG9VaSJ4CgRFbnVtEg4KCklOREVGSU5JRE8QABIMCghTRVBBUkFETx'
-    'ABEgoKBklOTElORRACEgkKBU9ORU9GEAMSDQoJSU5WSVNJVkVMEAQSEgoOT05FT0ZfQ09OVEVV'
-    'RE8QBRIICgRNQVBBEAYSDgoKQ09PUkRFTkFEQRAH');
+    'ChFNZW5zYWdlbUZvcm1hdG9VaSKKAQoERW51bRIOCgpJTkRFRklOSURPEAASDAoIU0VQQVJBRE'
+    '8QARIKCgZJTkxJTkUQAhIJCgVPTkVPRhADEg0KCUlOVklTSVZFTBAEEhIKDk9ORU9GX0NPTlRF'
+    'VURPEAUSCAoETUFQQRAGEg4KCkNPT1JERU5BREEQBxIQCgxUUkFOU1BBUkVOVEUQCA==');
 
 @$core.Deprecated('Use croquiDescriptor instead')
 const Croqui$json = {
@@ -414,58 +415,88 @@ final $typed_data.Uint8List paginaTextoDescriptor = $convert.base64Decode(
     'bG9SCXN1YnRpdHVsbxJCCghjb250ZXVkbxgEIAEoCzIXLmFyZXN0YS5BcnF1aXZvTWFya2Rvd2'
     '5CDZK1GAlDb250ZcO6ZG9SCGNvbnRldWRvOg+KtRgHUMOhZ2luYZC1GAE=');
 
-@$core.Deprecated('Use paginasCroquiDescriptor instead')
-const PaginasCroqui$json = {
-  '1': 'PaginasCroqui',
+@$core.Deprecated('Use secaoPaginasDescriptor instead')
+const SecaoPaginas$json = {
+  '1': 'SecaoPaginas',
   '2': [
     {
-      '1': 'capa',
+      '1': 'conteudo',
       '3': 1,
       '4': 1,
       '5': 11,
       '6': '.aresta.ArquivoMarkdown',
       '8': {},
-      '10': 'capa'
+      '10': 'conteudo'
     },
     {
-      '1': 'regras',
+      '1': 'subpaginas',
       '3': 2,
       '4': 3,
       '5': 11,
       '6': '.aresta.PaginaTexto',
       '8': {},
-      '10': 'regras'
-    },
-    {
-      '1': 'explorar',
-      '3': 3,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.PaginaTexto',
-      '8': {},
-      '10': 'explorar'
-    },
-    {
-      '1': 'comunidade',
-      '3': 4,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.PaginaTexto',
-      '8': {},
-      '10': 'comunidade'
+      '10': 'subpaginas'
     },
   ],
   '7': {},
 };
 
+/// Descriptor for `SecaoPaginas`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List secaoPaginasDescriptor = $convert.base64Decode(
+    'CgxTZWNhb1BhZ2luYXMSTQoIY29udGV1ZG8YASABKAsyFy5hcmVzdGEuQXJxdWl2b01hcmtkb3'
+    'duQhiStRgUQ29udGXDumRvIGRhIFNlw6fDo29SCGNvbnRldWRvEkQKCnN1YnBhZ2luYXMYAiAD'
+    'KAsyEy5hcmVzdGEuUGFnaW5hVGV4dG9CD5K1GAtTdWJww6FnaW5hc1IKc3VicGFnaW5hczoPir'
+    'UYB1Nlw6fDo2+QtRgB');
+
+@$core.Deprecated('Use paginasCroquiDescriptor instead')
+const PaginasCroqui$json = {
+  '1': 'PaginasCroqui',
+  '2': [
+    {
+      '1': 'regras',
+      '3': 5,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.SecaoPaginas',
+      '8': {},
+      '10': 'regras'
+    },
+    {
+      '1': 'explorar',
+      '3': 6,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.SecaoPaginas',
+      '8': {},
+      '10': 'explorar'
+    },
+    {
+      '1': 'comunidade',
+      '3': 7,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.SecaoPaginas',
+      '8': {},
+      '10': 'comunidade'
+    },
+  ],
+  '7': {},
+  '9': [
+    {'1': 1, '2': 2},
+    {'1': 2, '2': 3},
+    {'1': 3, '2': 4},
+    {'1': 4, '2': 5},
+  ],
+  '10': ['capa'],
+};
+
 /// Descriptor for `PaginasCroqui`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List paginasCroquiDescriptor = $convert.base64Decode(
-    'Cg1QYWdpbmFzQ3JvcXVpEkAKBGNhcGEYASABKAsyFy5hcmVzdGEuQXJxdWl2b01hcmtkb3duQh'
-    'OStRgPQ2FwYSAoRXhwbG9yYXIpUgRjYXBhEjcKBnJlZ3JhcxgCIAMoCzITLmFyZXN0YS5QYWdp'
-    'bmFUZXh0b0IKkrUYBlJlZ3Jhc1IGcmVncmFzEj0KCGV4cGxvcmFyGAMgAygLMhMuYXJlc3RhLl'
-    'BhZ2luYVRleHRvQgyStRgIRXhwbG9yYXJSCGV4cGxvcmFyEkMKCmNvbXVuaWRhZGUYBCADKAsy'
-    'Ey5hcmVzdGEuUGFnaW5hVGV4dG9CDpK1GApDb211bmlkYWRlUgpjb211bmlkYWRlOhqKtRgSUM'
-    'OhZ2luYXMgZG8gQ3JvcXVpkLUYAQ==');
+    'Cg1QYWdpbmFzQ3JvcXVpEjgKBnJlZ3JhcxgFIAEoCzIULmFyZXN0YS5TZWNhb1BhZ2luYXNCCp'
+    'K1GAZSZWdyYXNSBnJlZ3JhcxI+CghleHBsb3JhchgGIAEoCzIULmFyZXN0YS5TZWNhb1BhZ2lu'
+    'YXNCDJK1GAhFeHBsb3JhclIIZXhwbG9yYXISRAoKY29tdW5pZGFkZRgHIAEoCzIULmFyZXN0YS'
+    '5TZWNhb1BhZ2luYXNCDpK1GApDb211bmlkYWRlUgpjb211bmlkYWRlOhqKtRgSUMOhZ2luYXMg'
+    'ZG8gQ3JvcXVpkLUYCEoECAEQAkoECAIQA0oECAMQBEoECAQQBVIEY2FwYQ==');
 
 @$core.Deprecated('Use botaoDescriptor instead')
 const Botao$json = {

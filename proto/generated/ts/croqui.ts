@@ -37,6 +37,7 @@ export const MensagemFormatoUi_Enum = {
   ONEOF_CONTEUDO: 5,
   MAPA: 6,
   COORDENADA: 7,
+  TRANSPARENTE: 8,
 } as const;
 export type MensagemFormatoUi_Enum = number;
 
@@ -641,33 +642,55 @@ export function decodificarPaginaTexto(bytes: Uint8Array): PaginaTexto {
   return decodificarPaginaTextoLeitor(new LeitorWire(bytes));
 }
 
-export interface PaginasCroqui {
-  capa?: ArquivoMarkdown;
-  regras: PaginaTexto[];
-  explorar: PaginaTexto[];
-  comunidade: PaginaTexto[];
+export interface SecaoPaginas {
+  conteudo?: ArquivoMarkdown;
+  subpaginas: PaginaTexto[];
 }
 
-export function decodificarPaginasCroquiLeitor(leitor: LeitorWire): PaginasCroqui {
-  const msg: PaginasCroqui = {
-    regras: [],
-    explorar: [],
-    comunidade: [],
+export function decodificarSecaoPaginasLeitor(leitor: LeitorWire): SecaoPaginas {
+  const msg: SecaoPaginas = {
+    subpaginas: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
     switch (campo) {
       case 1:
-        msg.capa = decodificarArquivoMarkdownLeitor(leitor.criarSubleitor());
+        msg.conteudo = decodificarArquivoMarkdownLeitor(leitor.criarSubleitor());
         break;
       case 2:
-        msg.regras.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
+        msg.subpaginas.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
         break;
-      case 3:
-        msg.explorar.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
+      default:
+        leitor.pularCampo(wireType);
         break;
-      case 4:
-        msg.comunidade.push(decodificarPaginaTextoLeitor(leitor.criarSubleitor()));
+    }
+  }
+  return msg;
+}
+
+export function decodificarSecaoPaginas(bytes: Uint8Array): SecaoPaginas {
+  return decodificarSecaoPaginasLeitor(new LeitorWire(bytes));
+}
+
+export interface PaginasCroqui {
+  regras?: SecaoPaginas;
+  explorar?: SecaoPaginas;
+  comunidade?: SecaoPaginas;
+}
+
+export function decodificarPaginasCroquiLeitor(leitor: LeitorWire): PaginasCroqui {
+  const msg: PaginasCroqui = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 5:
+        msg.regras = decodificarSecaoPaginasLeitor(leitor.criarSubleitor());
+        break;
+      case 6:
+        msg.explorar = decodificarSecaoPaginasLeitor(leitor.criarSubleitor());
+        break;
+      case 7:
+        msg.comunidade = decodificarSecaoPaginasLeitor(leitor.criarSubleitor());
         break;
       default:
         leitor.pularCampo(wireType);

@@ -190,6 +190,10 @@ class MensagemFormatoUi(_message.Message):
         """
         COORDENADA: MensagemFormatoUi._Enum.ValueType  # 7
         """A mensagem representa coordenadas geográficas (Latitude e Longitude na mesma linha com ações de Colar e Abrir no Maps)."""
+        TRANSPARENTE: MensagemFormatoUi._Enum.ValueType  # 8
+        """A mensagem é transparente na UI: não aparece como nó na árvore nem no formulário do pai,
+        promovendo seus filhos SEPARADO diretamente sob o elemento pai.
+        """
 
     class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
     INDEFINIDO: MensagemFormatoUi.Enum.ValueType  # 0
@@ -221,6 +225,10 @@ class MensagemFormatoUi(_message.Message):
     """
     COORDENADA: MensagemFormatoUi.Enum.ValueType  # 7
     """A mensagem representa coordenadas geográficas (Latitude e Longitude na mesma linha com ações de Colar e Abrir no Maps)."""
+    TRANSPARENTE: MensagemFormatoUi.Enum.ValueType  # 8
+    """A mensagem é transparente na UI: não aparece como nó na árvore nem no formulário do pai,
+    promovendo seus filhos SEPARADO diretamente sob o elemento pai.
+    """
 
     def __init__(
         self,
@@ -494,42 +502,71 @@ class PaginaTexto(_message.Message):
 Global___PaginaTexto: _TypeAlias = PaginaTexto  # noqa: Y015
 
 @_typing.final
-class PaginasCroqui(_message.Message):
-    """Agrupa toda a estrutura de páginas informativas exibidas nas seções do croqui no aplicativo."""
+class SecaoPaginas(_message.Message):
+    """Seção de páginas informativas de um croqui (ex.: Regras, Explorar, Comunidade).
+    Combina conteúdo Markdown base opcional renderizado diretamente na seção com uma lista
+    ordenada de subpáginas exibidas abaixo do conteúdo base.
+    """
 
     DESCRIPTOR: _descriptor.Descriptor
 
-    CAPA_FIELD_NUMBER: _builtins.int
-    REGRAS_FIELD_NUMBER: _builtins.int
-    EXPLORAR_FIELD_NUMBER: _builtins.int
-    COMUNIDADE_FIELD_NUMBER: _builtins.int
+    CONTEUDO_FIELD_NUMBER: _builtins.int
+    SUBPAGINAS_FIELD_NUMBER: _builtins.int
     @_builtins.property
-    def capa(self) -> Global___ArquivoMarkdown:
-        """Conteúdo opcional de capa renderizado inline no topo da seção "Explorar"."""
+    def conteudo(self) -> Global___ArquivoMarkdown:
+        """Conteúdo Markdown base opcional da seção (arquivo .md externo no YAML, inline no compilado)."""
 
     @_builtins.property
-    def regras(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
-        """Páginas da seção "Regras" (exibida primeiro no hub do croqui)."""
-
-    @_builtins.property
-    def explorar(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
-        """Páginas da seção "Explorar" (exibidas na ordem abaixo do link do Google Maps)."""
-
-    @_builtins.property
-    def comunidade(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
-        """Páginas da seção "Comunidade" (créditos, patrocinadores, parceiros, comércio, contatos, etc.)."""
+    def subpaginas(self) -> _containers.RepeatedCompositeFieldContainer[Global___PaginaTexto]:
+        """Lista ordenada de subpáginas informativas exibidas nesta seção."""
 
     def __init__(
         self,
         *,
-        capa: Global___ArquivoMarkdown | None = ...,
-        regras: _abc.Iterable[Global___PaginaTexto] | None = ...,
-        explorar: _abc.Iterable[Global___PaginaTexto] | None = ...,
-        comunidade: _abc.Iterable[Global___PaginaTexto] | None = ...,
+        conteudo: Global___ArquivoMarkdown | None = ...,
+        subpaginas: _abc.Iterable[Global___PaginaTexto] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["capa", b"capa", "comunidade", b"comunidade", "explorar", b"explorar", "regras", b"regras"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["conteudo", b"conteudo", "subpaginas", b"subpaginas"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["capa", b"capa", "comunidade", b"comunidade", "explorar", b"explorar", "regras", b"regras"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["conteudo", b"conteudo", "subpaginas", b"subpaginas"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___SecaoPaginas: _TypeAlias = SecaoPaginas  # noqa: Y015
+
+@_typing.final
+class PaginasCroqui(_message.Message):
+    """Agrupa toda a estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
+    É transparente na UI do editor: seus filhos (Regras, Explorar, Comunidade) aparecem diretamente sob Croqui.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    REGRAS_FIELD_NUMBER: _builtins.int
+    EXPLORAR_FIELD_NUMBER: _builtins.int
+    COMUNIDADE_FIELD_NUMBER: _builtins.int
+    @_builtins.property
+    def regras(self) -> Global___SecaoPaginas:
+        """Seção "Regras" (exibida primeiro no hub do croqui)."""
+
+    @_builtins.property
+    def explorar(self) -> Global___SecaoPaginas:
+        """Seção "Explorar" (conteúdo base no topo, seguido do link do Google Maps e das subpáginas em ordem)."""
+
+    @_builtins.property
+    def comunidade(self) -> Global___SecaoPaginas:
+        """Seção "Comunidade" (conteúdo base seguido de subpáginas como créditos, patrocinadores, parceiros e contatos)."""
+
+    def __init__(
+        self,
+        *,
+        regras: Global___SecaoPaginas | None = ...,
+        explorar: Global___SecaoPaginas | None = ...,
+        comunidade: Global___SecaoPaginas | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["comunidade", b"comunidade", "explorar", b"explorar", "regras", b"regras"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["comunidade", b"comunidade", "explorar", b"explorar", "regras", b"regras"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 

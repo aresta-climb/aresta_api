@@ -151,6 +151,11 @@ class MensagemFormatoUi_Enum extends $pb.ProtobufEnum {
   static const MensagemFormatoUi_Enum COORDENADA =
       MensagemFormatoUi_Enum._(7, _omitEnumNames ? '' : 'COORDENADA');
 
+  /// A mensagem é transparente na UI: não aparece como nó na árvore nem no formulário do pai,
+  /// promovendo seus filhos SEPARADO diretamente sob o elemento pai.
+  static const MensagemFormatoUi_Enum TRANSPARENTE =
+      MensagemFormatoUi_Enum._(8, _omitEnumNames ? '' : 'TRANSPARENTE');
+
   static const $core.List<MensagemFormatoUi_Enum> values =
       <MensagemFormatoUi_Enum>[
     INDEFINIDO,
@@ -161,10 +166,11 @@ class MensagemFormatoUi_Enum extends $pb.ProtobufEnum {
     ONEOF_CONTEUDO,
     MAPA,
     COORDENADA,
+    TRANSPARENTE,
   ];
 
   static final $core.List<MensagemFormatoUi_Enum?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 7);
+      $pb.ProtobufEnum.$_initByValueList(values, 8);
   static MensagemFormatoUi_Enum? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
