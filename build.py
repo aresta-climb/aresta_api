@@ -168,6 +168,7 @@ def compilar_contratos_proto_ts(
         or not arq_hash_ts.exists()
         or arq_hash_ts.read_text(encoding="utf-8").strip() != hash_atual
         or not (dir_ts / "leitor_wire.ts").exists()
+        or not (dir_ts / "escritor_wire.ts").exists()
     )
     if precisa_ts:
         compilar_protos_para_ts(dir_proto, dir_ts)

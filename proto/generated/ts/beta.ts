@@ -4,6 +4,7 @@
 
 
 
+import { EscritorWire } from "./escritor_wire.ts";
 import { LeitorWire } from "./leitor_wire.ts";
 
 export const FonteMidia_Enum = {
@@ -41,6 +42,18 @@ export function decodificarFonteMidia(bytes: Uint8Array): FonteMidia {
   return decodificarFonteMidiaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarFonteMidiaEscritor(
+  msg: FonteMidia,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarFonteMidia(msg: FonteMidia): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarFonteMidiaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ResultadoLLMBeta {
   llm_confidence_score: number;
   llm_reasoning: string;
@@ -70,6 +83,26 @@ export function decodificarResultadoLLMBetaLeitor(leitor: LeitorWire): Resultado
 
 export function decodificarResultadoLLMBeta(bytes: Uint8Array): ResultadoLLMBeta {
   return decodificarResultadoLLMBetaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarResultadoLLMBetaEscritor(
+  msg: ResultadoLLMBeta,
+  escritor: EscritorWire,
+): void {
+  if (msg.llm_confidence_score !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.llm_confidence_score);
+  }
+  if (msg.llm_reasoning.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.llm_reasoning);
+  }
+}
+
+export function codificarResultadoLLMBeta(msg: ResultadoLLMBeta): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarResultadoLLMBetaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface MidiaBeta {
@@ -106,6 +139,30 @@ export function decodificarMidiaBetaLeitor(leitor: LeitorWire): MidiaBeta {
 
 export function decodificarMidiaBeta(bytes: Uint8Array): MidiaBeta {
   return decodificarMidiaBetaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarMidiaBetaEscritor(
+  msg: MidiaBeta,
+  escritor: EscritorWire,
+): void {
+  if (msg.url.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.url);
+  }
+  if (msg.titulo.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.titulo);
+  }
+  if (msg.fonte !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.fonte);
+  }
+}
+
+export function codificarMidiaBeta(msg: MidiaBeta): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMidiaBetaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface CandidatoMidiaBeta {
@@ -152,6 +209,38 @@ export function decodificarCandidatoMidiaBeta(bytes: Uint8Array): CandidatoMidia
   return decodificarCandidatoMidiaBetaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarCandidatoMidiaBetaEscritor(
+  msg: CandidatoMidiaBeta,
+  escritor: EscritorWire,
+): void {
+  if (msg.midia !== undefined) {
+    const valor = msg.midia;
+    escritor.escreverSubmensagem(1, (sub) => codificarMidiaBetaEscritor(valor, sub));
+  }
+  if (msg.resultado_llm !== undefined) {
+    const valor = msg.resultado_llm;
+    escritor.escreverSubmensagem(2, (sub) => codificarResultadoLLMBetaEscritor(valor, sub));
+  }
+  if (msg.match_multiplas_fontes) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverBool(msg.match_multiplas_fontes);
+  }
+  if (msg.match_nome_no_snippet) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverBool(msg.match_nome_no_snippet);
+  }
+  for (const item of msg.snippets) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(item);
+  }
+}
+
+export function codificarCandidatoMidiaBeta(msg: CandidatoMidiaBeta): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCandidatoMidiaBetaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface CuradoriaBetasEscalada {
   escalada_uid: string;
   betas_nao_scorados: CandidatoMidiaBeta[];
@@ -193,6 +282,31 @@ export function decodificarCuradoriaBetasEscalada(bytes: Uint8Array): CuradoriaB
   return decodificarCuradoriaBetasEscaladaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarCuradoriaBetasEscaladaEscritor(
+  msg: CuradoriaBetasEscalada,
+  escritor: EscritorWire,
+): void {
+  if (msg.escalada_uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.escalada_uid);
+  }
+  for (const item of msg.betas_nao_scorados) {
+    escritor.escreverSubmensagem(2, (sub) => codificarCandidatoMidiaBetaEscritor(item, sub));
+  }
+  for (const item of msg.betas_nao_revisados) {
+    escritor.escreverSubmensagem(3, (sub) => codificarCandidatoMidiaBetaEscritor(item, sub));
+  }
+  for (const item of msg.betas_rejeitados) {
+    escritor.escreverSubmensagem(4, (sub) => codificarMidiaBetaEscritor(item, sub));
+  }
+}
+
+export function codificarCuradoriaBetasEscalada(msg: CuradoriaBetasEscalada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCuradoriaBetasEscaladaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ColecaoCuradoriaBetas {
   escaladas: CuradoriaBetasEscalada[];
 }
@@ -217,4 +331,19 @@ export function decodificarColecaoCuradoriaBetasLeitor(leitor: LeitorWire): Cole
 
 export function decodificarColecaoCuradoriaBetas(bytes: Uint8Array): ColecaoCuradoriaBetas {
   return decodificarColecaoCuradoriaBetasLeitor(new LeitorWire(bytes));
+}
+
+export function codificarColecaoCuradoriaBetasEscritor(
+  msg: ColecaoCuradoriaBetas,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.escaladas) {
+    escritor.escreverSubmensagem(1, (sub) => codificarCuradoriaBetasEscaladaEscritor(item, sub));
+  }
+}
+
+export function codificarColecaoCuradoriaBetas(msg: ColecaoCuradoriaBetas): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarColecaoCuradoriaBetasEscritor(msg, escritor);
+  return escritor.finalizar();
 }

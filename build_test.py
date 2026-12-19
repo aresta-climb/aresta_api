@@ -294,11 +294,15 @@ def test_compilar_contratos_proto_ts_com_cache_e_diretorio_ausente(tmp_path: Pat
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
     dir_ts = dir_proto / "generated" / "ts"
     assert (dir_ts / "leitor_wire.ts").exists()
+    assert (dir_ts / "escritor_wire.ts").exists()
     assert (dir_ts / "exemplo.ts").exists()
     assert (dir_ts / ".protos_ts_hash").exists()
 
-    # 2ª chamada reutiliza cache; 3ª chamada com forcar=True regera
+    # 2ª chamada reutiliza cache; remover escritor_wire.ts invalida cache; 4ª com forcar=True regera
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
+    (dir_ts / "escritor_wire.ts").unlink()
+    build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
+    assert (dir_ts / "escritor_wire.ts").exists()
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=True)
 
 

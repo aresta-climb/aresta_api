@@ -4,7 +4,8 @@
 
 
 
-import { ColecaoCuradoriaBetas, MidiaBeta, decodificarColecaoCuradoriaBetasLeitor, decodificarMidiaBetaLeitor } from "./beta.ts";
+import { ColecaoCuradoriaBetas, MidiaBeta, codificarColecaoCuradoriaBetasEscritor, codificarMidiaBetaEscritor, decodificarColecaoCuradoriaBetasLeitor, decodificarMidiaBetaLeitor } from "./beta.ts";
+import { EscritorWire } from "./escritor_wire.ts";
 import { LeitorWire } from "./leitor_wire.ts";
 
 export const TipoConteudo_Enum = {
@@ -372,6 +373,18 @@ export function decodificarTipoConteudo(bytes: Uint8Array): TipoConteudo {
   return decodificarTipoConteudoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarTipoConteudoEscritor(
+  msg: TipoConteudo,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarTipoConteudo(msg: TipoConteudo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTipoConteudoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface CampoFormatoUi {
 
 }
@@ -392,6 +405,18 @@ export function decodificarCampoFormatoUiLeitor(leitor: LeitorWire): CampoFormat
 
 export function decodificarCampoFormatoUi(bytes: Uint8Array): CampoFormatoUi {
   return decodificarCampoFormatoUiLeitor(new LeitorWire(bytes));
+}
+
+export function codificarCampoFormatoUiEscritor(
+  msg: CampoFormatoUi,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarCampoFormatoUi(msg: CampoFormatoUi): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCampoFormatoUiEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface MensagemFormatoUi {
@@ -416,6 +441,18 @@ export function decodificarMensagemFormatoUi(bytes: Uint8Array): MensagemFormato
   return decodificarMensagemFormatoUiLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMensagemFormatoUiEscritor(
+  msg: MensagemFormatoUi,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarMensagemFormatoUi(msg: MensagemFormatoUi): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMensagemFormatoUiEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Croqui_StatusDesenhoExtraivel {
 
 }
@@ -436,6 +473,18 @@ export function decodificarCroqui_StatusDesenhoExtraivelLeitor(leitor: LeitorWir
 
 export function decodificarCroqui_StatusDesenhoExtraivel(bytes: Uint8Array): Croqui_StatusDesenhoExtraivel {
   return decodificarCroqui_StatusDesenhoExtraivelLeitor(new LeitorWire(bytes));
+}
+
+export function codificarCroqui_StatusDesenhoExtraivelEscritor(
+  msg: Croqui_StatusDesenhoExtraivel,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarCroqui_StatusDesenhoExtraivel(msg: Croqui_StatusDesenhoExtraivel): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCroqui_StatusDesenhoExtraivelEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Croqui {
@@ -602,6 +651,133 @@ export function decodificarCroqui(bytes: Uint8Array): Croqui {
   return decodificarCroquiLeitor(new LeitorWire(bytes));
 }
 
+export function codificarCroquiEscritor(
+  msg: Croqui,
+  escritor: EscritorWire,
+): void {
+  if (msg.id.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.id);
+  }
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  for (const item of msg.creditos) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(item);
+  }
+  for (const item of msg.picos) {
+    escritor.escreverSubmensagem(6, (sub) => codificarPicoEscritor(item, sub));
+  }
+  for (const item of msg.arquivos_externos) {
+    escritor.escreverSubmensagem(7, (sub) => codificarArquivoExternoEscritor(item, sub));
+  }
+  if (msg.caminho_thumbnail.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.caminho_thumbnail);
+  }
+  if (msg.revisado_manualmente) {
+    escritor.escreverTag(9, 0);
+    escritor.escreverBool(msg.revisado_manualmente);
+  }
+  if (msg.revisado_bounding_circle) {
+    escritor.escreverTag(11, 0);
+    escritor.escreverBool(msg.revisado_bounding_circle);
+  }
+  if (msg.status_desenho_extraivel !== 0) {
+    escritor.escreverTag(13, 0);
+    escritor.escreverInt32(msg.status_desenho_extraivel);
+  }
+  for (const item of msg.botoes) {
+    escritor.escreverSubmensagem(14, (sub) => codificarBotaoEscritor(item, sub));
+  }
+  if (msg.ultima_migracao !== 0) {
+    escritor.escreverTag(15, 0);
+    escritor.escreverInt32(msg.ultima_migracao);
+  }
+  if (msg.publicar_croqui) {
+    escritor.escreverTag(16, 0);
+    escritor.escreverBool(msg.publicar_croqui);
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(17, 2);
+    escritor.escreverString(msg.uid);
+  }
+  if (msg.curadoria_betas !== undefined) {
+    const valor = msg.curadoria_betas;
+    escritor.escreverSubmensagem(18, (sub) => codificarArquivoCuradoriaBetasEscritor(valor, sub));
+  }
+  if (msg.cidade.length > 0) {
+    escritor.escreverTag(19, 2);
+    escritor.escreverString(msg.cidade);
+  }
+  if (msg.estado.length > 0) {
+    escritor.escreverTag(20, 2);
+    escritor.escreverString(msg.estado);
+  }
+  if (msg.resumo.length > 0) {
+    escritor.escreverTag(21, 2);
+    escritor.escreverString(msg.resumo);
+  }
+  if (msg.localizacao !== undefined) {
+    const valor = msg.localizacao;
+    escritor.escreverSubmensagem(22, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+  if (msg.url_google_maps.length > 0) {
+    escritor.escreverTag(23, 2);
+    escritor.escreverString(msg.url_google_maps);
+  }
+  if (msg.mapas_gerais !== undefined) {
+    const valor = msg.mapas_gerais;
+    escritor.escreverSubmensagem(24, (sub) => codificarArquivoMapasEscritor(valor, sub));
+  }
+  if (msg.mapa_navegacao !== undefined) {
+    const valor = msg.mapa_navegacao;
+    escritor.escreverSubmensagem(25, (sub) => codificarArquivoMapaNavegacaoEscritor(valor, sub));
+  }
+  for (const item of msg.setores_ou_grupos) {
+    escritor.escreverSubmensagem(26, (sub) => codificarSetorOuGrupoEscritor(item, sub));
+  }
+  if (msg.nome_associacao.length > 0) {
+    escritor.escreverTag(27, 2);
+    escritor.escreverString(msg.nome_associacao);
+  }
+  if (msg.url_filiacao_associacao.length > 0) {
+    escritor.escreverTag(28, 2);
+    escritor.escreverString(msg.url_filiacao_associacao);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(29, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  for (const item of msg.patrocinadores) {
+    escritor.escreverSubmensagem(30, (sub) => codificarPatrocinadorEscritor(item, sub));
+  }
+  if (msg.precomputados !== undefined) {
+    const valor = msg.precomputados;
+    escritor.escreverSubmensagem(31, (sub) => codificarPrecomputadosCroquiEscritor(valor, sub));
+  }
+  if (msg.malha_estrada !== undefined) {
+    const valor = msg.malha_estrada;
+    escritor.escreverSubmensagem(32, (sub) => codificarArquivoMalhaEstradaEscritor(valor, sub));
+  }
+  if (msg.paginas !== undefined) {
+    const valor = msg.paginas;
+    escritor.escreverSubmensagem(33, (sub) => codificarPaginasCroquiEscritor(valor, sub));
+  }
+}
+
+export function codificarCroqui(msg: Croqui): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCroquiEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface PaginaTexto {
   uid: string;
   titulo: string;
@@ -642,6 +818,34 @@ export function decodificarPaginaTexto(bytes: Uint8Array): PaginaTexto {
   return decodificarPaginaTextoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPaginaTextoEscritor(
+  msg: PaginaTexto,
+  escritor: EscritorWire,
+): void {
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.uid);
+  }
+  if (msg.titulo.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.titulo);
+  }
+  if (msg.subtitulo.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.subtitulo);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(4, (sub) => codificarArquivoMarkdownEscritor(valor, sub));
+  }
+}
+
+export function codificarPaginaTexto(msg: PaginaTexto): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPaginaTextoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface SecaoPaginas {
   conteudo?: ArquivoMarkdown;
   subpaginas: PaginaTexto[];
@@ -670,6 +874,25 @@ export function decodificarSecaoPaginasLeitor(leitor: LeitorWire): SecaoPaginas 
 
 export function decodificarSecaoPaginas(bytes: Uint8Array): SecaoPaginas {
   return decodificarSecaoPaginasLeitor(new LeitorWire(bytes));
+}
+
+export function codificarSecaoPaginasEscritor(
+  msg: SecaoPaginas,
+  escritor: EscritorWire,
+): void {
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(1, (sub) => codificarArquivoMarkdownEscritor(valor, sub));
+  }
+  for (const item of msg.subpaginas) {
+    escritor.escreverSubmensagem(2, (sub) => codificarPaginaTextoEscritor(item, sub));
+  }
+}
+
+export function codificarSecaoPaginas(msg: SecaoPaginas): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarSecaoPaginasEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface PaginasCroqui {
@@ -702,6 +925,30 @@ export function decodificarPaginasCroquiLeitor(leitor: LeitorWire): PaginasCroqu
 
 export function decodificarPaginasCroqui(bytes: Uint8Array): PaginasCroqui {
   return decodificarPaginasCroquiLeitor(new LeitorWire(bytes));
+}
+
+export function codificarPaginasCroquiEscritor(
+  msg: PaginasCroqui,
+  escritor: EscritorWire,
+): void {
+  if (msg.regras !== undefined) {
+    const valor = msg.regras;
+    escritor.escreverSubmensagem(5, (sub) => codificarSecaoPaginasEscritor(valor, sub));
+  }
+  if (msg.explorar !== undefined) {
+    const valor = msg.explorar;
+    escritor.escreverSubmensagem(6, (sub) => codificarSecaoPaginasEscritor(valor, sub));
+  }
+  if (msg.comunidade !== undefined) {
+    const valor = msg.comunidade;
+    escritor.escreverSubmensagem(7, (sub) => codificarSecaoPaginasEscritor(valor, sub));
+  }
+}
+
+export function codificarPaginasCroqui(msg: PaginasCroqui): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPaginasCroquiEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Botao {
@@ -739,6 +986,30 @@ export function decodificarBotao(bytes: Uint8Array): Botao {
   return decodificarBotaoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarBotaoEscritor(
+  msg: Botao,
+  escritor: EscritorWire,
+): void {
+  if (msg.texto.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.texto);
+  }
+  if (msg.destino !== undefined) {
+    const valor = msg.destino;
+    escritor.escreverSubmensagem(2, (sub) => codificarDestinoBotaoEscritor(valor, sub));
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.uid);
+  }
+}
+
+export function codificarBotao(msg: Botao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBotaoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface DestinoBotao {
   secao_textual?: ArquivoMarkdown;
 }
@@ -761,6 +1032,22 @@ export function decodificarDestinoBotaoLeitor(leitor: LeitorWire): DestinoBotao 
 
 export function decodificarDestinoBotao(bytes: Uint8Array): DestinoBotao {
   return decodificarDestinoBotaoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarDestinoBotaoEscritor(
+  msg: DestinoBotao,
+  escritor: EscritorWire,
+): void {
+  if (msg.secao_textual !== undefined) {
+    const valor = msg.secao_textual;
+    escritor.escreverSubmensagem(1, (sub) => codificarArquivoMarkdownEscritor(valor, sub));
+  }
+}
+
+export function codificarDestinoBotao(msg: DestinoBotao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarDestinoBotaoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface ArquivoExterno {
@@ -792,6 +1079,26 @@ export function decodificarArquivoExternoLeitor(leitor: LeitorWire): ArquivoExte
 
 export function decodificarArquivoExterno(bytes: Uint8Array): ArquivoExterno {
   return decodificarArquivoExternoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArquivoExternoEscritor(
+  msg: ArquivoExterno,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.checksum_sha256.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.checksum_sha256);
+  }
+}
+
+export function codificarArquivoExterno(msg: ArquivoExterno): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoExternoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface MetadadosArquivoNoEditor {
@@ -830,6 +1137,30 @@ export function decodificarMetadadosArquivoNoEditor(bytes: Uint8Array): Metadado
   return decodificarMetadadosArquivoNoEditorLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMetadadosArquivoNoEditorEscritor(
+  msg: MetadadosArquivoNoEditor,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho_original.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho_original);
+  }
+  if (msg.caminho_novo.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.caminho_novo);
+  }
+  if (msg.dados_json_originais.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.dados_json_originais);
+  }
+}
+
+export function codificarMetadadosArquivoNoEditor(msg: MetadadosArquivoNoEditor): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMetadadosArquivoNoEditorEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoMarkdown {
   caminho?: string;
   conteudo?: string;
@@ -858,6 +1189,26 @@ export function decodificarArquivoMarkdownLeitor(leitor: LeitorWire): ArquivoMar
 
 export function decodificarArquivoMarkdown(bytes: Uint8Array): ArquivoMarkdown {
   return decodificarArquivoMarkdownLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArquivoMarkdownEscritor(
+  msg: ArquivoMarkdown,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.conteudo);
+  }
+}
+
+export function codificarArquivoMarkdown(msg: ArquivoMarkdown): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoMarkdownEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface PrecomputadosSetor {
@@ -911,6 +1262,42 @@ export function decodificarPrecomputadosSetor(bytes: Uint8Array): PrecomputadosS
   return decodificarPrecomputadosSetorLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPrecomputadosSetorEscritor(
+  msg: PrecomputadosSetor,
+  escritor: EscritorWire,
+): void {
+  if (msg.total_escaladas !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.total_escaladas);
+  }
+  if (msg.total_esportivas !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.total_esportivas);
+  }
+  if (msg.total_moveis !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.total_moveis);
+  }
+  if (msg.total_boulders !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.total_boulders);
+  }
+  if (msg.total_multiplas_enfiadas !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.total_multiplas_enfiadas);
+  }
+  if (msg.total_highlines !== 0) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverInt32(msg.total_highlines);
+  }
+}
+
+export function codificarPrecomputadosSetor(msg: PrecomputadosSetor): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPrecomputadosSetorEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface PrecomputadosGrupo {
   total_escaladas: number;
   total_esportivas: number;
@@ -960,6 +1347,42 @@ export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): Precomp
 
 export function decodificarPrecomputadosGrupo(bytes: Uint8Array): PrecomputadosGrupo {
   return decodificarPrecomputadosGrupoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarPrecomputadosGrupoEscritor(
+  msg: PrecomputadosGrupo,
+  escritor: EscritorWire,
+): void {
+  if (msg.total_escaladas !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.total_escaladas);
+  }
+  if (msg.total_esportivas !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.total_esportivas);
+  }
+  if (msg.total_moveis !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.total_moveis);
+  }
+  if (msg.total_boulders !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.total_boulders);
+  }
+  if (msg.total_multiplas_enfiadas !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.total_multiplas_enfiadas);
+  }
+  if (msg.total_highlines !== 0) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverInt32(msg.total_highlines);
+  }
+}
+
+export function codificarPrecomputadosGrupo(msg: PrecomputadosGrupo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPrecomputadosGrupoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface PrecomputadosCroqui {
@@ -1023,6 +1446,50 @@ export function decodificarPrecomputadosCroqui(bytes: Uint8Array): Precomputados
   return decodificarPrecomputadosCroquiLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPrecomputadosCroquiEscritor(
+  msg: PrecomputadosCroqui,
+  escritor: EscritorWire,
+): void {
+  if (msg.total_escaladas !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.total_escaladas);
+  }
+  if (msg.total_setores !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.total_setores);
+  }
+  if (msg.total_grupos !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.total_grupos);
+  }
+  if (msg.total_esportivas !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.total_esportivas);
+  }
+  if (msg.total_moveis !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.total_moveis);
+  }
+  if (msg.total_boulders !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.total_boulders);
+  }
+  if (msg.total_multiplas_enfiadas !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.total_multiplas_enfiadas);
+  }
+  if (msg.total_highlines !== 0) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverInt32(msg.total_highlines);
+  }
+}
+
+export function codificarPrecomputadosCroqui(msg: PrecomputadosCroqui): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPrecomputadosCroquiEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface NoMalhaEstrada {
   no_osm_id: number;
   latitude_e7: number;
@@ -1074,6 +1541,42 @@ export function decodificarNoMalhaEstrada(bytes: Uint8Array): NoMalhaEstrada {
   return decodificarNoMalhaEstradaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarNoMalhaEstradaEscritor(
+  msg: NoMalhaEstrada,
+  escritor: EscritorWire,
+): void {
+  if (msg.no_osm_id !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt64(msg.no_osm_id);
+  }
+  if (msg.latitude_e7 !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverSint32(msg.latitude_e7);
+  }
+  if (msg.longitude_e7 !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverSint32(msg.longitude_e7);
+  }
+  if (msg.distancia_metros !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.distancia_metros);
+  }
+  if (msg.na_borda) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverBool(msg.na_borda);
+  }
+  if (msg.duracao_minutos !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.duracao_minutos);
+  }
+}
+
+export function codificarNoMalhaEstrada(msg: NoMalhaEstrada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarNoMalhaEstradaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface MalhaEstrada {
   latitude_referencia_e7: number;
   longitude_referencia_e7: number;
@@ -1113,6 +1616,33 @@ export function decodificarMalhaEstradaLeitor(leitor: LeitorWire): MalhaEstrada 
 
 export function decodificarMalhaEstrada(bytes: Uint8Array): MalhaEstrada {
   return decodificarMalhaEstradaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarMalhaEstradaEscritor(
+  msg: MalhaEstrada,
+  escritor: EscritorWire,
+): void {
+  if (msg.latitude_referencia_e7 !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverSint32(msg.latitude_referencia_e7);
+  }
+  if (msg.longitude_referencia_e7 !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverSint32(msg.longitude_referencia_e7);
+  }
+  for (const item of msg.nos) {
+    escritor.escreverSubmensagem(3, (sub) => codificarNoMalhaEstradaEscritor(item, sub));
+  }
+  if (msg.versao !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.versao);
+  }
+}
+
+export function codificarMalhaEstrada(msg: MalhaEstrada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMalhaEstradaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Pico {
@@ -1206,6 +1736,76 @@ export function decodificarPico(bytes: Uint8Array): Pico {
   return decodificarPicoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPicoEscritor(
+  msg: Pico,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.estado.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.estado);
+  }
+  if (msg.localizacao !== undefined) {
+    const valor = msg.localizacao;
+    escritor.escreverSubmensagem(4, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+  if (msg.url_google_maps.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.url_google_maps);
+  }
+  if (msg.nome_associacao.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.nome_associacao);
+  }
+  if (msg.url_filiacao_associacao.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.url_filiacao_associacao);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  for (const item of msg.patrocinadores) {
+    escritor.escreverSubmensagem(9, (sub) => codificarPatrocinadorEscritor(item, sub));
+  }
+  for (const item of msg.setores_ou_grupos) {
+    escritor.escreverSubmensagem(11, (sub) => codificarSetorOuGrupoEscritor(item, sub));
+  }
+  if (msg.mapas_gerais !== undefined) {
+    const valor = msg.mapas_gerais;
+    escritor.escreverSubmensagem(12, (sub) => codificarArquivoMapasEscritor(valor, sub));
+  }
+  if (msg.precomputados !== undefined) {
+    const valor = msg.precomputados;
+    escritor.escreverSubmensagem(13, (sub) => codificarPrecomputadosCroquiEscritor(valor, sub));
+  }
+  if (msg.cidade.length > 0) {
+    escritor.escreverTag(14, 2);
+    escritor.escreverString(msg.cidade);
+  }
+  if (msg.malha_estrada !== undefined) {
+    const valor = msg.malha_estrada;
+    escritor.escreverSubmensagem(15, (sub) => codificarArquivoMalhaEstradaEscritor(valor, sub));
+  }
+  if (msg.mapa_navegacao !== undefined) {
+    const valor = msg.mapa_navegacao;
+    escritor.escreverSubmensagem(16, (sub) => codificarArquivoMapaNavegacaoEscritor(valor, sub));
+  }
+}
+
+export function codificarPico(msg: Pico): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPicoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoMapaNavegacao {
   caminho?: string;
   conteudo?: MapaNavegacao;
@@ -1234,6 +1834,26 @@ export function decodificarArquivoMapaNavegacaoLeitor(leitor: LeitorWire): Arqui
 
 export function decodificarArquivoMapaNavegacao(bytes: Uint8Array): ArquivoMapaNavegacao {
   return decodificarArquivoMapaNavegacaoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArquivoMapaNavegacaoEscritor(
+  msg: ArquivoMapaNavegacao,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarMapaNavegacaoEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoMapaNavegacao(msg: ArquivoMapaNavegacao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoMapaNavegacaoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface MapaNavegacao {
@@ -1281,6 +1901,34 @@ export function decodificarMapaNavegacao(bytes: Uint8Array): MapaNavegacao {
   return decodificarMapaNavegacaoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMapaNavegacaoEscritor(
+  msg: MapaNavegacao,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.trechos) {
+    escritor.escreverSubmensagem(1, (sub) => codificarTrechoNavegacaoEscritor(item, sub));
+  }
+  for (const item of msg.estacionamentos) {
+    escritor.escreverSubmensagem(2, (sub) => codificarEstacionamentoEscritor(item, sub));
+  }
+  for (const item of msg.destinos) {
+    escritor.escreverSubmensagem(3, (sub) => codificarPontoDestinoEscaladaEscritor(item, sub));
+  }
+  for (const item of msg.marcos) {
+    escritor.escreverSubmensagem(4, (sub) => codificarMarcoNavegacaoEscritor(item, sub));
+  }
+  if (msg.base_vetorial !== undefined) {
+    const valor = msg.base_vetorial;
+    escritor.escreverSubmensagem(5, (sub) => codificarArquivoBaseVetorialEscritor(valor, sub));
+  }
+}
+
+export function codificarMapaNavegacao(msg: MapaNavegacao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMapaNavegacaoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ModalidadeTrecho {
 
 }
@@ -1303,6 +1951,18 @@ export function decodificarModalidadeTrecho(bytes: Uint8Array): ModalidadeTrecho
   return decodificarModalidadeTrechoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarModalidadeTrechoEscritor(
+  msg: ModalidadeTrecho,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarModalidadeTrecho(msg: ModalidadeTrecho): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarModalidadeTrechoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface SentidoTrecho {
 
 }
@@ -1323,6 +1983,18 @@ export function decodificarSentidoTrechoLeitor(leitor: LeitorWire): SentidoTrech
 
 export function decodificarSentidoTrecho(bytes: Uint8Array): SentidoTrecho {
   return decodificarSentidoTrechoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarSentidoTrechoEscritor(
+  msg: SentidoTrecho,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarSentidoTrecho(msg: SentidoTrecho): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarSentidoTrechoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface PrecomputadosTrecho {
@@ -1381,6 +2053,44 @@ export function decodificarPrecomputadosTrecho(bytes: Uint8Array): Precomputados
   return decodificarPrecomputadosTrechoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPrecomputadosTrechoEscritor(
+  msg: PrecomputadosTrecho,
+  escritor: EscritorWire,
+): void {
+  if (msg.extensao_metros !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.extensao_metros);
+  }
+  if (msg.subida_ida_metros !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.subida_ida_metros);
+  }
+  if (msg.descida_ida_metros !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.descida_ida_metros);
+  }
+  if (msg.duracao_ida_segundos !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.duracao_ida_segundos);
+  }
+  if (msg.duracao_volta_segundos !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.duracao_volta_segundos);
+  }
+  if (msg.cotas_metros.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.cotas_metros) sub.escreverSint32(item);
+    escritor.escreverTag(6, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+}
+
+export function codificarPrecomputadosTrecho(msg: PrecomputadosTrecho): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPrecomputadosTrechoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface TrechoNavegacao {
   nome: string;
   modalidade: ModalidadeTrecho_Enum;
@@ -1431,6 +2141,41 @@ export function decodificarTrechoNavegacao(bytes: Uint8Array): TrechoNavegacao {
   return decodificarTrechoNavegacaoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarTrechoNavegacaoEscritor(
+  msg: TrechoNavegacao,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.modalidade !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.modalidade);
+  }
+  if (msg.sentido !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.sentido);
+  }
+  for (const item of msg.pontos) {
+    escritor.escreverSubmensagem(4, (sub) => codificarCoordenadaEscritor(item, sub));
+  }
+  if (msg.ocultar_exportacao_osm) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverBool(msg.ocultar_exportacao_osm);
+  }
+  if (msg.precomputados !== undefined) {
+    const valor = msg.precomputados;
+    escritor.escreverSubmensagem(6, (sub) => codificarPrecomputadosTrechoEscritor(valor, sub));
+  }
+}
+
+export function codificarTrechoNavegacao(msg: TrechoNavegacao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTrechoNavegacaoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface TipoAcessoVeiculo {
 
 }
@@ -1451,6 +2196,18 @@ export function decodificarTipoAcessoVeiculoLeitor(leitor: LeitorWire): TipoAces
 
 export function decodificarTipoAcessoVeiculo(bytes: Uint8Array): TipoAcessoVeiculo {
   return decodificarTipoAcessoVeiculoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarTipoAcessoVeiculoEscritor(
+  msg: TipoAcessoVeiculo,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarTipoAcessoVeiculo(msg: TipoAcessoVeiculo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTipoAcessoVeiculoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Estacionamento {
@@ -1498,6 +2255,38 @@ export function decodificarEstacionamento(bytes: Uint8Array): Estacionamento {
   return decodificarEstacionamentoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarEstacionamentoEscritor(
+  msg: Estacionamento,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.localizacao !== undefined) {
+    const valor = msg.localizacao;
+    escritor.escreverSubmensagem(2, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+  if (msg.tipo_veiculo !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.tipo_veiculo);
+  }
+  if (msg.url_google_maps.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.url_google_maps);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.descricao);
+  }
+}
+
+export function codificarEstacionamento(msg: Estacionamento): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarEstacionamentoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface PontoDestinoEscalada {
   alvo_uid: string;
   localizacao?: Coordenada;
@@ -1538,6 +2327,32 @@ export function decodificarPontoDestinoEscalada(bytes: Uint8Array): PontoDestino
   return decodificarPontoDestinoEscaladaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPontoDestinoEscaladaEscritor(
+  msg: PontoDestinoEscalada,
+  escritor: EscritorWire,
+): void {
+  if (msg.alvo_uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.alvo_uid);
+  }
+  if (msg.localizacao !== undefined) {
+    const valor = msg.localizacao;
+    escritor.escreverSubmensagem(2, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+  for (const item of msg.poligono_area) {
+    escritor.escreverSubmensagem(3, (sub) => codificarCoordenadaEscritor(item, sub));
+  }
+  for (const item of msg.variantes_conflito) {
+    escritor.escreverSubmensagem(4, (sub) => codificarVarianteConflitoWaypointEscritor(item, sub));
+  }
+}
+
+export function codificarPontoDestinoEscalada(msg: PontoDestinoEscalada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPontoDestinoEscaladaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface TipoMarco {
 
 }
@@ -1558,6 +2373,18 @@ export function decodificarTipoMarcoLeitor(leitor: LeitorWire): TipoMarco {
 
 export function decodificarTipoMarco(bytes: Uint8Array): TipoMarco {
   return decodificarTipoMarcoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarTipoMarcoEscritor(
+  msg: TipoMarco,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarTipoMarco(msg: TipoMarco): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTipoMarcoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface VarianteConflitoWaypoint {
@@ -1598,6 +2425,34 @@ export function decodificarVarianteConflitoWaypointLeitor(leitor: LeitorWire): V
 
 export function decodificarVarianteConflitoWaypoint(bytes: Uint8Array): VarianteConflitoWaypoint {
   return decodificarVarianteConflitoWaypointLeitor(new LeitorWire(bytes));
+}
+
+export function codificarVarianteConflitoWaypointEscritor(
+  msg: VarianteConflitoWaypoint,
+  escritor: EscritorWire,
+): void {
+  if (msg.arquivo_origem.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.arquivo_origem);
+  }
+  if (msg.titulo.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.titulo);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.localizacao_original !== undefined) {
+    const valor = msg.localizacao_original;
+    escritor.escreverSubmensagem(4, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+}
+
+export function codificarVarianteConflitoWaypoint(msg: VarianteConflitoWaypoint): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarVarianteConflitoWaypointEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface MarcoNavegacao {
@@ -1650,6 +2505,41 @@ export function decodificarMarcoNavegacao(bytes: Uint8Array): MarcoNavegacao {
   return decodificarMarcoNavegacaoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMarcoNavegacaoEscritor(
+  msg: MarcoNavegacao,
+  escritor: EscritorWire,
+): void {
+  if (msg.localizacao !== undefined) {
+    const valor = msg.localizacao;
+    escritor.escreverSubmensagem(1, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+  if (msg.tipo !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.tipo);
+  }
+  if (msg.titulo.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.titulo);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.caminho_foto.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.caminho_foto);
+  }
+  for (const item of msg.variantes_conflito) {
+    escritor.escreverSubmensagem(6, (sub) => codificarVarianteConflitoWaypointEscritor(item, sub));
+  }
+}
+
+export function codificarMarcoNavegacao(msg: MarcoNavegacao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMarcoNavegacaoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoBaseVetorial {
   caminho?: string;
   conteudo?: BaseContextoVetorial;
@@ -1678,6 +2568,26 @@ export function decodificarArquivoBaseVetorialLeitor(leitor: LeitorWire): Arquiv
 
 export function decodificarArquivoBaseVetorial(bytes: Uint8Array): ArquivoBaseVetorial {
   return decodificarArquivoBaseVetorialLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArquivoBaseVetorialEscritor(
+  msg: ArquivoBaseVetorial,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarBaseContextoVetorialEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoBaseVetorial(msg: ArquivoBaseVetorial): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoBaseVetorialEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface CaixaGeografica {
@@ -1721,6 +2631,34 @@ export function decodificarCaixaGeografica(bytes: Uint8Array): CaixaGeografica {
   return decodificarCaixaGeograficaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarCaixaGeograficaEscritor(
+  msg: CaixaGeografica,
+  escritor: EscritorWire,
+): void {
+  if (msg.min_latitude_e7 !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverSint32(msg.min_latitude_e7);
+  }
+  if (msg.min_longitude_e7 !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverSint32(msg.min_longitude_e7);
+  }
+  if (msg.max_latitude_e7 !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverSint32(msg.max_latitude_e7);
+  }
+  if (msg.max_longitude_e7 !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverSint32(msg.max_longitude_e7);
+  }
+}
+
+export function codificarCaixaGeografica(msg: CaixaGeografica): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCaixaGeograficaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface CategoriaFeicaoOsm {
 
 }
@@ -1741,6 +2679,18 @@ export function decodificarCategoriaFeicaoOsmLeitor(leitor: LeitorWire): Categor
 
 export function decodificarCategoriaFeicaoOsm(bytes: Uint8Array): CategoriaFeicaoOsm {
   return decodificarCategoriaFeicaoOsmLeitor(new LeitorWire(bytes));
+}
+
+export function codificarCategoriaFeicaoOsmEscritor(
+  msg: CategoriaFeicaoOsm,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarCategoriaFeicaoOsm(msg: CategoriaFeicaoOsm): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCategoriaFeicaoOsmEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface FeicaoLinearCompacta {
@@ -1794,6 +2744,40 @@ export function decodificarFeicaoLinearCompacta(bytes: Uint8Array): FeicaoLinear
   return decodificarFeicaoLinearCompactaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarFeicaoLinearCompactaEscritor(
+  msg: FeicaoLinearCompacta,
+  escritor: EscritorWire,
+): void {
+  if (msg.categoria !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.categoria);
+  }
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.lat_inicial_e7 !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverSint32(msg.lat_inicial_e7);
+  }
+  if (msg.lon_inicial_e7 !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverSint32(msg.lon_inicial_e7);
+  }
+  if (msg.deltas_lat_lon_e7.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.deltas_lat_lon_e7) sub.escreverSint32(item);
+    escritor.escreverTag(5, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+}
+
+export function codificarFeicaoLinearCompacta(msg: FeicaoLinearCompacta): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarFeicaoLinearCompactaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface PoligonoCompacto {
   categoria: CategoriaFeicaoOsm_Enum;
   nome: string;
@@ -1843,6 +2827,40 @@ export function decodificarPoligonoCompactoLeitor(leitor: LeitorWire): PoligonoC
 
 export function decodificarPoligonoCompacto(bytes: Uint8Array): PoligonoCompacto {
   return decodificarPoligonoCompactoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarPoligonoCompactoEscritor(
+  msg: PoligonoCompacto,
+  escritor: EscritorWire,
+): void {
+  if (msg.categoria !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.categoria);
+  }
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.lat_inicial_e7 !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverSint32(msg.lat_inicial_e7);
+  }
+  if (msg.lon_inicial_e7 !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverSint32(msg.lon_inicial_e7);
+  }
+  if (msg.deltas_lat_lon_e7.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.deltas_lat_lon_e7) sub.escreverSint32(item);
+    escritor.escreverTag(5, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+}
+
+export function codificarPoligonoCompacto(msg: PoligonoCompacto): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPoligonoCompactoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface CurvaNivelCompacta {
@@ -1896,6 +2914,40 @@ export function decodificarCurvaNivelCompacta(bytes: Uint8Array): CurvaNivelComp
   return decodificarCurvaNivelCompactaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarCurvaNivelCompactaEscritor(
+  msg: CurvaNivelCompacta,
+  escritor: EscritorWire,
+): void {
+  if (msg.cota_metros !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverSint32(msg.cota_metros);
+  }
+  if (msg.mestra) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverBool(msg.mestra);
+  }
+  if (msg.lat_inicial_e7 !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverSint32(msg.lat_inicial_e7);
+  }
+  if (msg.lon_inicial_e7 !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverSint32(msg.lon_inicial_e7);
+  }
+  if (msg.deltas_lat_lon_e7.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.deltas_lat_lon_e7) sub.escreverSint32(item);
+    escritor.escreverTag(5, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+}
+
+export function codificarCurvaNivelCompacta(msg: CurvaNivelCompacta): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCurvaNivelCompactaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface BaseContextoVetorial {
   envelope?: CaixaGeografica;
   versao: number;
@@ -1941,6 +2993,35 @@ export function decodificarBaseContextoVetorial(bytes: Uint8Array): BaseContexto
   return decodificarBaseContextoVetorialLeitor(new LeitorWire(bytes));
 }
 
+export function codificarBaseContextoVetorialEscritor(
+  msg: BaseContextoVetorial,
+  escritor: EscritorWire,
+): void {
+  if (msg.envelope !== undefined) {
+    const valor = msg.envelope;
+    escritor.escreverSubmensagem(1, (sub) => codificarCaixaGeograficaEscritor(valor, sub));
+  }
+  if (msg.versao !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.versao);
+  }
+  for (const item of msg.feicoes_lineares) {
+    escritor.escreverSubmensagem(3, (sub) => codificarFeicaoLinearCompactaEscritor(item, sub));
+  }
+  for (const item of msg.poligonos) {
+    escritor.escreverSubmensagem(4, (sub) => codificarPoligonoCompactoEscritor(item, sub));
+  }
+  for (const item of msg.curvas_nivel) {
+    escritor.escreverSubmensagem(5, (sub) => codificarCurvaNivelCompactaEscritor(item, sub));
+  }
+}
+
+export function codificarBaseContextoVetorial(msg: BaseContextoVetorial): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBaseContextoVetorialEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoMalhaEstrada {
   caminho?: string;
   conteudo?: MalhaEstrada;
@@ -1971,6 +3052,26 @@ export function decodificarArquivoMalhaEstrada(bytes: Uint8Array): ArquivoMalhaE
   return decodificarArquivoMalhaEstradaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarArquivoMalhaEstradaEscritor(
+  msg: ArquivoMalhaEstrada,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarMalhaEstradaEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoMalhaEstrada(msg: ArquivoMalhaEstrada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoMalhaEstradaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ColecaoDeMapas {
   mapas: Mapa[];
 }
@@ -1995,6 +3096,21 @@ export function decodificarColecaoDeMapasLeitor(leitor: LeitorWire): ColecaoDeMa
 
 export function decodificarColecaoDeMapas(bytes: Uint8Array): ColecaoDeMapas {
   return decodificarColecaoDeMapasLeitor(new LeitorWire(bytes));
+}
+
+export function codificarColecaoDeMapasEscritor(
+  msg: ColecaoDeMapas,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.mapas) {
+    escritor.escreverSubmensagem(1, (sub) => codificarMapaEscritor(item, sub));
+  }
+}
+
+export function codificarColecaoDeMapas(msg: ColecaoDeMapas): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarColecaoDeMapasEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface ArquivoMapas {
@@ -2027,6 +3143,26 @@ export function decodificarArquivoMapas(bytes: Uint8Array): ArquivoMapas {
   return decodificarArquivoMapasLeitor(new LeitorWire(bytes));
 }
 
+export function codificarArquivoMapasEscritor(
+  msg: ArquivoMapas,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarColecaoDeMapasEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoMapas(msg: ArquivoMapas): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoMapasEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoCuradoriaBetas {
   caminho?: string;
   conteudo?: ColecaoCuradoriaBetas;
@@ -2055,6 +3191,26 @@ export function decodificarArquivoCuradoriaBetasLeitor(leitor: LeitorWire): Arqu
 
 export function decodificarArquivoCuradoriaBetas(bytes: Uint8Array): ArquivoCuradoriaBetas {
   return decodificarArquivoCuradoriaBetasLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArquivoCuradoriaBetasEscritor(
+  msg: ArquivoCuradoriaBetas,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarColecaoCuradoriaBetasEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoCuradoriaBetas(msg: ArquivoCuradoriaBetas): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoCuradoriaBetasEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface SetorOuGrupo {
@@ -2087,6 +3243,26 @@ export function decodificarSetorOuGrupo(bytes: Uint8Array): SetorOuGrupo {
   return decodificarSetorOuGrupoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarSetorOuGrupoEscritor(
+  msg: SetorOuGrupo,
+  escritor: EscritorWire,
+): void {
+  if (msg.setor !== undefined) {
+    const valor = msg.setor;
+    escritor.escreverSubmensagem(1, (sub) => codificarArquivoSetorEscritor(valor, sub));
+  }
+  if (msg.grupo !== undefined) {
+    const valor = msg.grupo;
+    escritor.escreverSubmensagem(2, (sub) => codificarArquivoGrupoEscritor(valor, sub));
+  }
+}
+
+export function codificarSetorOuGrupo(msg: SetorOuGrupo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarSetorOuGrupoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoSetor {
   caminho?: string;
   conteudo?: Setor;
@@ -2117,6 +3293,26 @@ export function decodificarArquivoSetor(bytes: Uint8Array): ArquivoSetor {
   return decodificarArquivoSetorLeitor(new LeitorWire(bytes));
 }
 
+export function codificarArquivoSetorEscritor(
+  msg: ArquivoSetor,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarSetorEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoSetor(msg: ArquivoSetor): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoSetorEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArquivoGrupo {
   caminho?: string;
   conteudo?: Grupo;
@@ -2145,6 +3341,26 @@ export function decodificarArquivoGrupoLeitor(leitor: LeitorWire): ArquivoGrupo 
 
 export function decodificarArquivoGrupo(bytes: Uint8Array): ArquivoGrupo {
   return decodificarArquivoGrupoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArquivoGrupoEscritor(
+  msg: ArquivoGrupo,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho !== undefined) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarGrupoEscritor(valor, sub));
+  }
+}
+
+export function codificarArquivoGrupo(msg: ArquivoGrupo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArquivoGrupoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Grupo {
@@ -2200,6 +3416,44 @@ export function decodificarGrupoLeitor(leitor: LeitorWire): Grupo {
 
 export function decodificarGrupo(bytes: Uint8Array): Grupo {
   return decodificarGrupoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarGrupoEscritor(
+  msg: Grupo,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  for (const item of msg.mapas) {
+    escritor.escreverSubmensagem(3, (sub) => codificarMapaEscritor(item, sub));
+  }
+  for (const item of msg.setores) {
+    escritor.escreverSubmensagem(4, (sub) => codificarArquivoSetorEscritor(item, sub));
+  }
+  if (msg.caminho_imagem_capa.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.caminho_imagem_capa);
+  }
+  if (msg.precomputados !== undefined) {
+    const valor = msg.precomputados;
+    escritor.escreverSubmensagem(9, (sub) => codificarPrecomputadosGrupoEscritor(valor, sub));
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(10, 2);
+    escritor.escreverString(msg.uid);
+  }
+}
+
+export function codificarGrupo(msg: Grupo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarGrupoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Setor {
@@ -2270,6 +3524,56 @@ export function decodificarSetorLeitor(leitor: LeitorWire): Setor {
 
 export function decodificarSetor(bytes: Uint8Array): Setor {
   return decodificarSetorLeitor(new LeitorWire(bytes));
+}
+
+export function codificarSetorEscritor(
+  msg: Setor,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.caminho_imagem_capa.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.caminho_imagem_capa);
+  }
+  if (msg.sinal_de_celular) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverBool(msg.sinal_de_celular);
+  }
+  if (msg.amigavel_a_criancas) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverBool(msg.amigavel_a_criancas);
+  }
+  if (msg.amigavel_a_bebes) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverBool(msg.amigavel_a_bebes);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  for (const item of msg.escaladas) {
+    escritor.escreverSubmensagem(11, (sub) => codificarEscaladaEscritor(item, sub));
+  }
+  for (const item of msg.mapas) {
+    escritor.escreverSubmensagem(13, (sub) => codificarMapaEscritor(item, sub));
+  }
+  if (msg.precomputados !== undefined) {
+    const valor = msg.precomputados;
+    escritor.escreverSubmensagem(15, (sub) => codificarPrecomputadosSetorEscritor(valor, sub));
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(16, 2);
+    escritor.escreverString(msg.uid);
+  }
+}
+
+export function codificarSetor(msg: Setor): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarSetorEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Mapa_PontoDeInteresse {
@@ -2373,6 +3677,70 @@ export function decodificarMapa_PontoDeInteresse(bytes: Uint8Array): Mapa_PontoD
   return decodificarMapa_PontoDeInteresseLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMapa_PontoDeInteresseEscritor(
+  msg: Mapa_PontoDeInteresse,
+  escritor: EscritorWire,
+): void {
+  if (msg.id.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.id);
+  }
+  if (msg.label.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.label);
+  }
+  if (msg.retangulo !== undefined) {
+    const valor = msg.retangulo;
+    escritor.escreverSubmensagem(3, (sub) => codificarBoundingRetanguloEscritor(valor, sub));
+  }
+  if (msg.circulo !== undefined) {
+    const valor = msg.circulo;
+    escritor.escreverSubmensagem(6, (sub) => codificarBoundingCirculoEscritor(valor, sub));
+  }
+  if (msg.poligono !== undefined) {
+    const valor = msg.poligono;
+    escritor.escreverSubmensagem(7, (sub) => codificarBoundingPoligonoEscritor(valor, sub));
+  }
+  if (msg.quadrado !== undefined) {
+    const valor = msg.quadrado;
+    escritor.escreverSubmensagem(8, (sub) => codificarBoundingQuadradoEscritor(valor, sub));
+  }
+  if (msg.linha !== undefined) {
+    const valor = msg.linha;
+    escritor.escreverSubmensagem(9, (sub) => codificarLinhaTrajetoEscritor(valor, sub));
+  }
+  if (msg.cor.length > 0) {
+    escritor.escreverTag(10, 2);
+    escritor.escreverString(msg.cor);
+  }
+  if (msg.texto_visivel.length > 0) {
+    escritor.escreverTag(11, 2);
+    escritor.escreverString(msg.texto_visivel);
+  }
+  if (msg.rotulo.length > 0) {
+    escritor.escreverTag(12, 2);
+    escritor.escreverString(msg.rotulo);
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(13, 2);
+    escritor.escreverString(msg.uid);
+  }
+  if (msg.tamanho_fonte !== 0) {
+    escritor.escreverTag(14, 0);
+    escritor.escreverInt32(msg.tamanho_fonte);
+  }
+  if (msg.preenchido) {
+    escritor.escreverTag(15, 0);
+    escritor.escreverBool(msg.preenchido);
+  }
+}
+
+export function codificarMapa_PontoDeInteresse(msg: Mapa_PontoDeInteresse): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMapa_PontoDeInteresseEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Mapa_AjusteDeCamera {
   foco_id_indice: number;
   posicao_vertical: number;
@@ -2412,6 +3780,34 @@ export function decodificarMapa_AjusteDeCameraLeitor(leitor: LeitorWire): Mapa_A
 
 export function decodificarMapa_AjusteDeCamera(bytes: Uint8Array): Mapa_AjusteDeCamera {
   return decodificarMapa_AjusteDeCameraLeitor(new LeitorWire(bytes));
+}
+
+export function codificarMapa_AjusteDeCameraEscritor(
+  msg: Mapa_AjusteDeCamera,
+  escritor: EscritorWire,
+): void {
+  if (msg.foco_id_indice !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.foco_id_indice);
+  }
+  if (msg.posicao_vertical !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.posicao_vertical);
+  }
+  if (msg.posicao_horizontal !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.posicao_horizontal);
+  }
+  if (!Object.is(msg.zoom, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.zoom);
+  }
+}
+
+export function codificarMapa_AjusteDeCamera(msg: Mapa_AjusteDeCamera): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMapa_AjusteDeCameraEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Mapa_Referencia {
@@ -2469,6 +3865,46 @@ export function decodificarMapa_Referencia(bytes: Uint8Array): Mapa_Referencia {
   return decodificarMapa_ReferenciaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMapa_ReferenciaEscritor(
+  msg: Mapa_Referencia,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.ids) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.grupo.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.grupo);
+  }
+  if (msg.setor.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.setor);
+  }
+  if (msg.escalada.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.escalada);
+  }
+  if (msg.ajuste_de_camera !== undefined) {
+    const valor = msg.ajuste_de_camera;
+    escritor.escreverSubmensagem(6, (sub) => codificarMapa_AjusteDeCameraEscritor(valor, sub));
+  }
+  if (msg.alvo_uid.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.alvo_uid);
+  }
+  for (const item of msg.pontos_uids) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(item);
+  }
+}
+
+export function codificarMapa_Referencia(msg: Mapa_Referencia): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMapa_ReferenciaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Mapa {
   caminho_imagem_mapa: string;
   largura_mapa: number;
@@ -2515,6 +3951,36 @@ export function decodificarMapa(bytes: Uint8Array): Mapa {
   return decodificarMapaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarMapaEscritor(
+  msg: Mapa,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho_imagem_mapa.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho_imagem_mapa);
+  }
+  if (msg.largura_mapa !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.largura_mapa);
+  }
+  if (msg.altura_mapa !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.altura_mapa);
+  }
+  for (const item of msg.pontos_de_interesse) {
+    escritor.escreverSubmensagem(4, (sub) => codificarMapa_PontoDeInteresseEscritor(item, sub));
+  }
+  for (const item of msg.referencias) {
+    escritor.escreverSubmensagem(6, (sub) => codificarMapa_ReferenciaEscritor(item, sub));
+  }
+}
+
+export function codificarMapa(msg: Mapa): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMapaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface BoundingCirculo {
   x: number;
   y: number;
@@ -2551,6 +4017,30 @@ export function decodificarBoundingCirculo(bytes: Uint8Array): BoundingCirculo {
   return decodificarBoundingCirculoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarBoundingCirculoEscritor(
+  msg: BoundingCirculo,
+  escritor: EscritorWire,
+): void {
+  if (msg.x !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.x);
+  }
+  if (msg.y !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.y);
+  }
+  if (msg.raio !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.raio);
+  }
+}
+
+export function codificarBoundingCirculo(msg: BoundingCirculo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBoundingCirculoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface BoundingQuadrado {
   x: number;
   y: number;
@@ -2585,6 +4075,30 @@ export function decodificarBoundingQuadradoLeitor(leitor: LeitorWire): BoundingQ
 
 export function decodificarBoundingQuadrado(bytes: Uint8Array): BoundingQuadrado {
   return decodificarBoundingQuadradoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarBoundingQuadradoEscritor(
+  msg: BoundingQuadrado,
+  escritor: EscritorWire,
+): void {
+  if (msg.x !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.x);
+  }
+  if (msg.y !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.y);
+  }
+  if (msg.lado !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.lado);
+  }
+}
+
+export function codificarBoundingQuadrado(msg: BoundingQuadrado): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBoundingQuadradoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface BoundingRetangulo {
@@ -2633,6 +4147,38 @@ export function decodificarBoundingRetangulo(bytes: Uint8Array): BoundingRetangu
   return decodificarBoundingRetanguloLeitor(new LeitorWire(bytes));
 }
 
+export function codificarBoundingRetanguloEscritor(
+  msg: BoundingRetangulo,
+  escritor: EscritorWire,
+): void {
+  if (msg.x !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.x);
+  }
+  if (msg.y !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.y);
+  }
+  if (msg.comprimento !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.comprimento);
+  }
+  if (msg.largura !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.largura);
+  }
+  if (msg.angulo_graus_x100 !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverSint32(msg.angulo_graus_x100);
+  }
+}
+
+export function codificarBoundingRetangulo(msg: BoundingRetangulo): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBoundingRetanguloEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface BoundingPoligono {
   coordenadas: number[];
 }
@@ -2662,6 +4208,24 @@ export function decodificarBoundingPoligonoLeitor(leitor: LeitorWire): BoundingP
 
 export function decodificarBoundingPoligono(bytes: Uint8Array): BoundingPoligono {
   return decodificarBoundingPoligonoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarBoundingPoligonoEscritor(
+  msg: BoundingPoligono,
+  escritor: EscritorWire,
+): void {
+  if (msg.coordenadas.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.coordenadas) sub.escreverInt32(item);
+    escritor.escreverTag(1, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+}
+
+export function codificarBoundingPoligono(msg: BoundingPoligono): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBoundingPoligonoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface LinhaTrajeto {
@@ -2705,6 +4269,34 @@ export function decodificarLinhaTrajeto(bytes: Uint8Array): LinhaTrajeto {
   return decodificarLinhaTrajetoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarLinhaTrajetoEscritor(
+  msg: LinhaTrajeto,
+  escritor: EscritorWire,
+): void {
+  if (msg.estilo !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.estilo);
+  }
+  if (msg.conteudo !== undefined) {
+    const valor = msg.conteudo;
+    escritor.escreverSubmensagem(2, (sub) => codificarDadosConteudoLinhaEscritor(valor, sub));
+  }
+  if (msg.compilado !== undefined) {
+    const valor = msg.compilado;
+    escritor.escreverSubmensagem(3, (sub) => codificarDadosCompiladosLinhaEscritor(valor, sub));
+  }
+  if (msg.espessura !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.espessura);
+  }
+}
+
+export function codificarLinhaTrajeto(msg: LinhaTrajeto): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarLinhaTrajetoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface DadosConteudoLinha {
   nos: NoTrajeto[];
 }
@@ -2729,6 +4321,21 @@ export function decodificarDadosConteudoLinhaLeitor(leitor: LeitorWire): DadosCo
 
 export function decodificarDadosConteudoLinha(bytes: Uint8Array): DadosConteudoLinha {
   return decodificarDadosConteudoLinhaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarDadosConteudoLinhaEscritor(
+  msg: DadosConteudoLinha,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.nos) {
+    escritor.escreverSubmensagem(1, (sub) => codificarNoTrajetoEscritor(item, sub));
+  }
+}
+
+export function codificarDadosConteudoLinha(msg: DadosConteudoLinha): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarDadosConteudoLinhaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface NoTrajeto {
@@ -2787,6 +4394,46 @@ export function decodificarNoTrajeto(bytes: Uint8Array): NoTrajeto {
   return decodificarNoTrajetoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarNoTrajetoEscritor(
+  msg: NoTrajeto,
+  escritor: EscritorWire,
+): void {
+  if (msg.x !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.x);
+  }
+  if (msg.y !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.y);
+  }
+  if (msg.tipo !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.tipo);
+  }
+  if (msg.rotulo.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.rotulo);
+  }
+  if (msg.raio !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.raio);
+  }
+  if (msg.tamanho_fonte !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.tamanho_fonte);
+  }
+  if (msg.cor.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.cor);
+  }
+}
+
+export function codificarNoTrajeto(msg: NoTrajeto): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarNoTrajetoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface DadosCompiladosLinha {
   caminho_svg: string;
   caixa_delimitadora?: BoundingRetangulo;
@@ -2820,6 +4467,29 @@ export function decodificarDadosCompiladosLinhaLeitor(leitor: LeitorWire): Dados
 
 export function decodificarDadosCompiladosLinha(bytes: Uint8Array): DadosCompiladosLinha {
   return decodificarDadosCompiladosLinhaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarDadosCompiladosLinhaEscritor(
+  msg: DadosCompiladosLinha,
+  escritor: EscritorWire,
+): void {
+  if (msg.caminho_svg.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.caminho_svg);
+  }
+  if (msg.caixa_delimitadora !== undefined) {
+    const valor = msg.caixa_delimitadora;
+    escritor.escreverSubmensagem(2, (sub) => codificarBoundingRetanguloEscritor(valor, sub));
+  }
+  for (const item of msg.marcadores) {
+    escritor.escreverSubmensagem(3, (sub) => codificarMarcadorCompiladoEscritor(item, sub));
+  }
+}
+
+export function codificarDadosCompiladosLinha(msg: DadosCompiladosLinha): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarDadosCompiladosLinhaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface MarcadorCompilado {
@@ -2881,6 +4551,50 @@ export function decodificarMarcadorCompiladoLeitor(leitor: LeitorWire): Marcador
 
 export function decodificarMarcadorCompilado(bytes: Uint8Array): MarcadorCompilado {
   return decodificarMarcadorCompiladoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarMarcadorCompiladoEscritor(
+  msg: MarcadorCompilado,
+  escritor: EscritorWire,
+): void {
+  if (msg.x !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.x);
+  }
+  if (msg.y !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.y);
+  }
+  if (msg.angulo_graus_x100 !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverSint32(msg.angulo_graus_x100);
+  }
+  if (msg.tipo !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.tipo);
+  }
+  if (msg.rotulo.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.rotulo);
+  }
+  if (msg.raio !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.raio);
+  }
+  if (msg.tamanho_fonte !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.tamanho_fonte);
+  }
+  if (msg.cor.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.cor);
+  }
+}
+
+export function codificarMarcadorCompilado(msg: MarcadorCompilado): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMarcadorCompiladoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface Escalada {
@@ -2957,6 +4671,48 @@ export function decodificarEscaladaLeitor(leitor: LeitorWire): Escalada {
 
 export function decodificarEscalada(bytes: Uint8Array): Escalada {
   return decodificarEscaladaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarEscaladaEscritor(
+  msg: Escalada,
+  escritor: EscritorWire,
+): void {
+  if (msg.via_esportiva !== undefined) {
+    const valor = msg.via_esportiva;
+    escritor.escreverSubmensagem(1, (sub) => codificarViaEsportivaEscritor(valor, sub));
+  }
+  if (msg.via_movel !== undefined) {
+    const valor = msg.via_movel;
+    escritor.escreverSubmensagem(2, (sub) => codificarViaMovelEscritor(valor, sub));
+  }
+  if (msg.boulder !== undefined) {
+    const valor = msg.boulder;
+    escritor.escreverSubmensagem(3, (sub) => codificarBoulderEscritor(valor, sub));
+  }
+  if (msg.via_multiplas_enfiadas !== undefined) {
+    const valor = msg.via_multiplas_enfiadas;
+    escritor.escreverSubmensagem(4, (sub) => codificarViaMultiplasEnfiadasEscritor(valor, sub));
+  }
+  if (msg.highline !== undefined) {
+    const valor = msg.highline;
+    escritor.escreverSubmensagem(5, (sub) => codificarHighlineEscritor(valor, sub));
+  }
+  for (const item of msg.betas) {
+    escritor.escreverSubmensagem(6, (sub) => codificarMidiaBetaEscritor(item, sub));
+  }
+  for (const item of msg.mapas) {
+    escritor.escreverSubmensagem(7, (sub) => codificarMapaEscritor(item, sub));
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.uid);
+  }
+}
+
+export function codificarEscalada(msg: Escalada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarEscaladaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface ViaEsportiva {
@@ -3058,6 +4814,82 @@ export function decodificarViaEsportivaLeitor(leitor: LeitorWire): ViaEsportiva 
 
 export function decodificarViaEsportiva(bytes: Uint8Array): ViaEsportiva {
   return decodificarViaEsportivaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarViaEsportivaEscritor(
+  msg: ViaEsportiva,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.dificuldade !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.dificuldade);
+  }
+  if (msg.dificuldade_artificial !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.dificuldade_artificial);
+  }
+  if (msg.exposicao !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.exposicao);
+  }
+  if (msg.tipo_parede !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.tipo_parede);
+  }
+  if (msg.extensao !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.extensao);
+  }
+  if (msg.quantidade_protecoes_intermediarias !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.quantidade_protecoes_intermediarias);
+  }
+  if (msg.quantidade_protecoes_parada !== 0) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverInt32(msg.quantidade_protecoes_parada);
+  }
+  if (msg.tipo_ancoragem.length > 0) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(msg.tipo_ancoragem);
+  }
+  for (const item of msg.conquistadores) {
+    escritor.escreverTag(10, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.data_abertura.length > 0) {
+    escritor.escreverTag(11, 2);
+    escritor.escreverString(msg.data_abertura);
+  }
+  if (msg.data_manutencao.length > 0) {
+    escritor.escreverTag(12, 2);
+    escritor.escreverString(msg.data_manutencao);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(13, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.url_video_beta.length > 0) {
+    escritor.escreverTag(14, 2);
+    escritor.escreverString(msg.url_video_beta);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(15, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  if (msg.destaque) {
+    escritor.escreverTag(18, 0);
+    escritor.escreverBool(msg.destaque);
+  }
+}
+
+export function codificarViaEsportiva(msg: ViaEsportiva): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarViaEsportivaEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface ViaMovel {
@@ -3171,6 +5003,90 @@ export function decodificarViaMovel(bytes: Uint8Array): ViaMovel {
   return decodificarViaMovelLeitor(new LeitorWire(bytes));
 }
 
+export function codificarViaMovelEscritor(
+  msg: ViaMovel,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.dificuldade !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.dificuldade);
+  }
+  if (msg.exposicao !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.exposicao);
+  }
+  if (msg.tipo_parede !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.tipo_parede);
+  }
+  if (msg.extensao !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.extensao);
+  }
+  if (msg.quantidade_protecoes_intermediarias !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.quantidade_protecoes_intermediarias);
+  }
+  if (msg.quantidade_protecoes_parada !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.quantidade_protecoes_parada);
+  }
+  if (msg.protecoes_moveis.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.protecoes_moveis);
+  }
+  if (msg.tipo_ancoragem.length > 0) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(msg.tipo_ancoragem);
+  }
+  for (const item of msg.conquistadores) {
+    escritor.escreverTag(10, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.data_abertura.length > 0) {
+    escritor.escreverTag(11, 2);
+    escritor.escreverString(msg.data_abertura);
+  }
+  if (msg.data_manutencao.length > 0) {
+    escritor.escreverTag(12, 2);
+    escritor.escreverString(msg.data_manutencao);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(13, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.url_video_beta.length > 0) {
+    escritor.escreverTag(14, 2);
+    escritor.escreverString(msg.url_video_beta);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(15, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  if (msg.dificuldade_artificial !== 0) {
+    escritor.escreverTag(17, 0);
+    escritor.escreverInt32(msg.dificuldade_artificial);
+  }
+  if (msg.dificuldade_artificial_em_livre !== 0) {
+    escritor.escreverTag(18, 0);
+    escritor.escreverInt32(msg.dificuldade_artificial_em_livre);
+  }
+  if (msg.destaque) {
+    escritor.escreverTag(20, 0);
+    escritor.escreverBool(msg.destaque);
+  }
+}
+
+export function codificarViaMovel(msg: ViaMovel): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarViaMovelEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Boulder {
   nome: string;
   destaque: boolean;
@@ -3235,6 +5151,54 @@ export function decodificarBoulderLeitor(leitor: LeitorWire): Boulder {
 
 export function decodificarBoulder(bytes: Uint8Array): Boulder {
   return decodificarBoulderLeitor(new LeitorWire(bytes));
+}
+
+export function codificarBoulderEscritor(
+  msg: Boulder,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.dificuldade !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.dificuldade);
+  }
+  if (msg.tipo_parede !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.tipo_parede);
+  }
+  for (const item of msg.conquistadores) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.data_abertura.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.data_abertura);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.url_video_beta.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.url_video_beta);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  if (msg.destaque) {
+    escritor.escreverTag(11, 0);
+    escritor.escreverBool(msg.destaque);
+  }
+}
+
+export function codificarBoulder(msg: Boulder): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBoulderEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface ViaMultiplasEnfiadas {
@@ -3368,6 +5332,105 @@ export function decodificarViaMultiplasEnfiadas(bytes: Uint8Array): ViaMultiplas
   return decodificarViaMultiplasEnfiadasLeitor(new LeitorWire(bytes));
 }
 
+export function codificarViaMultiplasEnfiadasEscritor(
+  msg: ViaMultiplasEnfiadas,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.dificuldade_media !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.dificuldade_media);
+  }
+  if (msg.dificuldade_maxima !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.dificuldade_maxima);
+  }
+  if (msg.dificuldade_artificial !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.dificuldade_artificial);
+  }
+  if (msg.dificuldade_artificial_em_livre !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.dificuldade_artificial_em_livre);
+  }
+  if (msg.exposicao !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.exposicao);
+  }
+  if (msg.duracao !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.duracao);
+  }
+  if (msg.numero_enfiadas !== 0) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverInt32(msg.numero_enfiadas);
+  }
+  if (msg.comprimento_total !== 0) {
+    escritor.escreverTag(9, 0);
+    escritor.escreverInt32(msg.comprimento_total);
+  }
+  if (msg.comprimento_maior_enfiada !== 0) {
+    escritor.escreverTag(10, 0);
+    escritor.escreverInt32(msg.comprimento_maior_enfiada);
+  }
+  if (msg.tipo_via_multiplas_enfiadas !== 0) {
+    escritor.escreverTag(11, 0);
+    escritor.escreverInt32(msg.tipo_via_multiplas_enfiadas);
+  }
+  if (msg.equipamento_recomendado.length > 0) {
+    escritor.escreverTag(12, 2);
+    escritor.escreverString(msg.equipamento_recomendado);
+  }
+  for (const item of msg.enfiadas) {
+    escritor.escreverSubmensagem(13, (sub) => codificarEscaladaEscritor(item, sub));
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(14, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  for (const item of msg.conquistadores) {
+    escritor.escreverTag(15, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.data_abertura.length > 0) {
+    escritor.escreverTag(16, 2);
+    escritor.escreverString(msg.data_abertura);
+  }
+  if (msg.data_manutencao.length > 0) {
+    escritor.escreverTag(17, 2);
+    escritor.escreverString(msg.data_manutencao);
+  }
+  if (msg.url_video_beta.length > 0) {
+    escritor.escreverTag(18, 2);
+    escritor.escreverString(msg.url_video_beta);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(19, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  if (msg.quantidade_costuras_intermediarias !== 0) {
+    escritor.escreverTag(22, 0);
+    escritor.escreverInt32(msg.quantidade_costuras_intermediarias);
+  }
+  if (msg.quantidade_equipamentos_parada !== 0) {
+    escritor.escreverTag(23, 0);
+    escritor.escreverInt32(msg.quantidade_equipamentos_parada);
+  }
+  if (msg.destaque) {
+    escritor.escreverTag(25, 0);
+    escritor.escreverBool(msg.destaque);
+  }
+}
+
+export function codificarViaMultiplasEnfiadas(msg: ViaMultiplasEnfiadas): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarViaMultiplasEnfiadasEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Highline {
   nome: string;
   destaque: boolean;
@@ -3454,6 +5517,70 @@ export function decodificarHighline(bytes: Uint8Array): Highline {
   return decodificarHighlineLeitor(new LeitorWire(bytes));
 }
 
+export function codificarHighlineEscritor(
+  msg: Highline,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.distancia !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.distancia);
+  }
+  if (msg.altura !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.altura);
+  }
+  if (msg.exposicao !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.exposicao);
+  }
+  for (const item of msg.conquistadores) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(item);
+  }
+  if (msg.data_abertura.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.data_abertura);
+  }
+  if (msg.data_manutencao.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.data_manutencao);
+  }
+  if (msg.descricao_acesso.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.descricao_acesso);
+  }
+  if (msg.descricao_ancoragem.length > 0) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(msg.descricao_ancoragem);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(10, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.url_video_beta.length > 0) {
+    escritor.escreverTag(11, 2);
+    escritor.escreverString(msg.url_video_beta);
+  }
+  if (msg.chave_pix_manutencao.length > 0) {
+    escritor.escreverTag(12, 2);
+    escritor.escreverString(msg.chave_pix_manutencao);
+  }
+  if (msg.destaque) {
+    escritor.escreverTag(15, 0);
+    escritor.escreverBool(msg.destaque);
+  }
+}
+
+export function codificarHighline(msg: Highline): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarHighlineEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Patrocinador {
   nome: string;
   mensagem: string;
@@ -3495,6 +5622,34 @@ export function decodificarPatrocinador(bytes: Uint8Array): Patrocinador {
   return decodificarPatrocinadorLeitor(new LeitorWire(bytes));
 }
 
+export function codificarPatrocinadorEscritor(
+  msg: Patrocinador,
+  escritor: EscritorWire,
+): void {
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.mensagem.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.mensagem);
+  }
+  if (msg.url_logo.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.url_logo);
+  }
+  if (msg.url_link.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.url_link);
+  }
+}
+
+export function codificarPatrocinador(msg: Patrocinador): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPatrocinadorEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface Coordenada {
   latitude: number;
   longitude: number;
@@ -3526,6 +5681,26 @@ export function decodificarCoordenada(bytes: Uint8Array): Coordenada {
   return decodificarCoordenadaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarCoordenadaEscritor(
+  msg: Coordenada,
+  escritor: EscritorWire,
+): void {
+  if (msg.latitude !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverSint32(msg.latitude);
+  }
+  if (msg.longitude !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverSint32(msg.longitude);
+  }
+}
+
+export function codificarCoordenada(msg: Coordenada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCoordenadaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface TipoParede {
 
 }
@@ -3546,6 +5721,18 @@ export function decodificarTipoParedeLeitor(leitor: LeitorWire): TipoParede {
 
 export function decodificarTipoParede(bytes: Uint8Array): TipoParede {
   return decodificarTipoParedeLeitor(new LeitorWire(bytes));
+}
+
+export function codificarTipoParedeEscritor(
+  msg: TipoParede,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarTipoParede(msg: TipoParede): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTipoParedeEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface GrauVia {
@@ -3570,6 +5757,18 @@ export function decodificarGrauVia(bytes: Uint8Array): GrauVia {
   return decodificarGrauViaLeitor(new LeitorWire(bytes));
 }
 
+export function codificarGrauViaEscritor(
+  msg: GrauVia,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarGrauVia(msg: GrauVia): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarGrauViaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface GrauBoulder {
 
 }
@@ -3590,6 +5789,18 @@ export function decodificarGrauBoulderLeitor(leitor: LeitorWire): GrauBoulder {
 
 export function decodificarGrauBoulder(bytes: Uint8Array): GrauBoulder {
   return decodificarGrauBoulderLeitor(new LeitorWire(bytes));
+}
+
+export function codificarGrauBoulderEscritor(
+  msg: GrauBoulder,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarGrauBoulder(msg: GrauBoulder): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarGrauBoulderEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface GrauArtificial {
@@ -3614,6 +5825,18 @@ export function decodificarGrauArtificial(bytes: Uint8Array): GrauArtificial {
   return decodificarGrauArtificialLeitor(new LeitorWire(bytes));
 }
 
+export function codificarGrauArtificialEscritor(
+  msg: GrauArtificial,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarGrauArtificial(msg: GrauArtificial): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarGrauArtificialEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface GrauDuracao {
 
 }
@@ -3636,6 +5859,18 @@ export function decodificarGrauDuracao(bytes: Uint8Array): GrauDuracao {
   return decodificarGrauDuracaoLeitor(new LeitorWire(bytes));
 }
 
+export function codificarGrauDuracaoEscritor(
+  msg: GrauDuracao,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarGrauDuracao(msg: GrauDuracao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarGrauDuracaoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface GrauExposicao {
 
 }
@@ -3656,4 +5891,16 @@ export function decodificarGrauExposicaoLeitor(leitor: LeitorWire): GrauExposica
 
 export function decodificarGrauExposicao(bytes: Uint8Array): GrauExposicao {
   return decodificarGrauExposicaoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarGrauExposicaoEscritor(
+  msg: GrauExposicao,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarGrauExposicao(msg: GrauExposicao): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarGrauExposicaoEscritor(msg, escritor);
+  return escritor.finalizar();
 }
