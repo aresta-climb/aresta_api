@@ -7,6 +7,7 @@ const String rotaAutorizarOauthAuth = '/auth/v1/authorize';
 const String rotaSolicitarOtpAuth = '/auth/v1/otp';
 const String rotaVerificarOtpAuth = '/auth/v1/verify';
 const String rotaTrocarTokenAuth = '/auth/v1/token';
+const String rotaEncerrarSessaoAuth = '/auth/v1/logout';
 const String rotaObterUsuarioAuth = '/auth/v1/user';
 const String rotaAtualizarUsuarioAuth = '/auth/v1/user';
 const String rotaConsultarPerfis = '/rest/v1/perfis';

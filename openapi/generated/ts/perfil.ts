@@ -7,6 +7,7 @@ export const ROTA_AUTORIZAR_OAUTH_AUTH = "/auth/v1/authorize";
 export const ROTA_SOLICITAR_OTP_AUTH = "/auth/v1/otp";
 export const ROTA_VERIFICAR_OTP_AUTH = "/auth/v1/verify";
 export const ROTA_TROCAR_TOKEN_AUTH = "/auth/v1/token";
+export const ROTA_ENCERRAR_SESSAO_AUTH = "/auth/v1/logout";
 export const ROTA_OBTER_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_ATUALIZAR_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_CONSULTAR_PERFIS = "/rest/v1/perfis";
