@@ -25,7 +25,7 @@ flowchart TD
     E --> P["3. Abertura do Pull Request em aresta_api/peas/ (/propor-pea)"]
     P --> R{"4. Revisão e Aprovação de Mantenedor"}
     R -- "Ajustes solicitados" --> P
-    R -- "Merge na main (Aprovada)" --> O["5. OpenSpec local nos repositórios impactados + Código TDD"]
+    R -- "Merge na main (Aprovada)" --> O["5. Implementação multi-repositório (/implementar-pea): OpenSpec + TDD + Revisão Swarm"]
 ```
 
 1. **Numeração sem colisão**: toda PEA recebe os 4 dígitos do seu Pull Request em `aresta-climb/aresta_api` (por exemplo, o PR `#42` origina `PEA-0042-meu-titulo.md`). Durante o rascunho local antes da abertura do PR, utilize `PEA-0000-meu-titulo.md`.
