@@ -63,6 +63,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RespostaSessaoAuth"
+  /auth/v1/logout:
+    post:
+      operationId: encerrar_sessao_auth
+      summary: Revoga no servidor a sessão JWT e o `refresh_token` associados ao usuário autenticado.
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          description: Escopo da revogação (`local` encerra apenas a sessão atual; `global` encerra todas; `others` preserva apenas a atual).
+          schema:
+            type: string
+            enum:
+              - global
+              - local
+              - others
+      responses:
+        "204":
+          description: Sessão revogada com sucesso no servidor.
   /auth/v1/user:
     get:
       operationId: obter_usuario_auth

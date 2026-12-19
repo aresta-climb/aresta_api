@@ -776,6 +776,54 @@ def test_contrato_clima_nao_referencia_open_meteo() -> None:
     assert "open_meteo" not in conteudo
 
 
+def test_contrato_perfil_expoe_rota_logout_auth_para_revogacao_de_sessao() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    spec_perfil = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+
+    rotas = {(r.metodo, r.operation_id, r.caminho) for r in spec_perfil.rotas}
+    assert ("POST", "encerrar_sessao_auth", "/auth/v1/logout") in rotas
+
+    doc_bruto = yaml.safe_load(conteudo)
+    params_logout = doc_bruto["paths"]["/auth/v1/logout"]["post"]["parameters"]
+    escopo = next(p for p in params_logout if p["name"] == "scope")
+    assert escopo["in"] == "query"
+    assert escopo["schema"]["enum"] == ["global", "local", "others"]
+
+    codigo_dart = gerar_codigo_dart_openapi(spec_perfil)
+    assert "const String rotaEncerrarSessaoAuth = '/auth/v1/logout';" in codigo_dart
+
+
+def test_contrato_previa_restringe_atalho_lan_a_ipv4_privado_rfc1918() -> None:
+    import re
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "previa.yaml").read_text(encoding="utf-8")
+    inspecionar_especificacao_openapi(conteudo, nome_modulo="previa")
+    schemas = yaml.safe_load(conteudo)["components"]["schemas"]
+
+    for nome_schema in ("RequisicaoCriarSessaoPrevia", "MetadadosSessaoPrevia"):
+        props = schemas[nome_schema]["properties"]
+        padrao_ip = re.compile(props["ipLocal"]["pattern"])
+        assert padrao_ip.match("192.168.1.42")
+        assert padrao_ip.match("10.0.0.5")
+        assert padrao_ip.match("172.16.0.1")
+        assert padrao_ip.match("172.31.255.254")
+        assert not padrao_ip.match("127.0.0.1")
+        assert not padrao_ip.match("169.254.169.254")
+        assert not padrao_ip.match("8.8.8.8")
+        assert not padrao_ip.match("172.32.0.1")
+        assert props["portaLocal"]["minimum"] == 1024
+        assert props["portaLocal"]["maximum"] == 65535
+
+    padrao_url = re.compile(schemas["MetadadosSessaoPrevia"]["properties"]["urlLocal"]["pattern"])
+    assert padrao_url.match("http://192.168.1.42:8765")
+    assert not padrao_url.match("http://127.0.0.1:8765")
+    assert not padrao_url.match("http://192.168.1.42:8765/admin?x=1")
+    assert not padrao_url.match("http://user:pass@192.168.1.42:8765")
+    assert not padrao_url.match("https://evil.example.com:8765")
+
+
 def test_execucao_real_typescript_openapi_no_deno(tmp_path: Path) -> None:
     import shutil
     import subprocess
