@@ -1,0 +1,188 @@
+// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+// SPDX-License-Identifier: MPL-2.0
+
+edition = "2023";
+
+option features.field_presence = IMPLICIT;
+
+package aresta;
+
+// Origem da medição de deslocamento de uma célula de chuva (PEA-0015 / PEA-0017).
+message FonteDeslocamentoChuva {
+  enum Enum {
+    INDEFINIDO = 0;
+    RADAR = 1;
+    INDISPONIVEL = 2;
+  }
+}
+
+// Situação da medição pluviométrica das últimas 24 h em um pico.
+message StatusMedicaoChuvaDinamico {
+  enum Enum {
+    INDEFINIDO = 0;
+    MEDIDO = 1;
+    SEM_MEDICAO = 2;
+    SEM_PLUVIOMETRO = 3;
+  }
+}
+
+// Situação operacional de uma fonte externa monitorada pelo orquestrador climático.
+message StatusSaudeFonteDinamica {
+  enum Enum {
+    INDEFINIDO = 0;
+    OK = 1;
+    PARCIAL = 2;
+    DEGRADADA = 3;
+    INDISPONIVEL = 4;
+  }
+}
+
+// Severidade máxima dos avisos meteorológicos oficiais emitidos pelo INMET.
+message NivelAlertaInmet {
+  enum Enum {
+    INDEFINIDO = 0;
+    NENHUM = 1;
+    PERIGO_POTENCIAL = 2;
+    PERIGO = 3;
+    GRANDE_PERIGO = 4;
+  }
+}
+
+// Anel geográfico compacto com pares empacotados `[lon0, lat0, lon1, lat1, ...]` em graus WGS84.
+message AnelGeoDinamico {
+  repeated float lon_lat_graus = 1;
+}
+
+// Pegada histórica de uma célula de chuva horas atrás.
+message RastroPassadoDinamico {
+  int32 horas_atras = 1;
+  repeated float contorno_lon_lat_graus = 2;
+}
+
+// Sistema de chuva ao vivo medido por radar Doppler e pluviômetros.
+message BolhaChuvaDinamica {
+  string id = 1;
+  float lat = 2;
+  float lon = 3;
+  float intensidade_mm_h = 4;
+  float deslocamento_rumo_graus = 5;
+  float deslocamento_kmh = 6;
+  FonteDeslocamentoChuva.Enum fonte_deslocamento = 7;
+  repeated float contorno_externo_lon_lat_graus = 8;
+  repeated AnelGeoDinamico nucleos_intensos = 9;
+  repeated RastroPassadoDinamico rastros_passados = 10;
+}
+
+// Zona ativa de incêndio florestal detectada por satélite (NASA FIRMS / INPE).
+message BolhaIncendioDinamica {
+  string id = 1;
+  float lat = 2;
+  float lon = 3;
+  float potencia_frp_mw = 4;
+  int32 total_focos = 5;
+  string fonte_satelite = 6;
+  repeated float contorno_externo_lon_lat_graus = 7;
+  repeated AnelGeoDinamico nucleos_intensos = 8;
+}
+
+// Acumulado de chuva observado nas últimas 24 h por pluviômetro CEMADEN associado a um pico.
+// `mm` só é significativo quando `status == MEDIDO` (onde `0.0` representa 0,0 mm medidos).
+// `distancia_km` usa NaN IEEE-754 quando não há estação associada.
+message Chuva24hPicoDinamico {
+  string pico_id = 1;
+  StatusMedicaoChuvaDinamico.Enum status = 2;
+  float mm = 3;
+  string estacao_nome = 4;
+  float distancia_km = 5;
+  string leitura_em = 6;
+}
+
+// Diagnóstico de saúde e frescor de uma fonte externa no orquestrador climático.
+message SaudeFonteDinamica {
+  string fonte_id = 1;
+  StatusSaudeFonteDinamica.Enum status = 2;
+  string verificado_em = 3;
+  string ultima_coleta_valida_em = 4;
+  string detalhe = 5;
+}
+
+// Resumo diário pré-calculado de consenso multimodelo para um pico (limiar >= 1,0 mm/dia).
+// Campos contínuos usam NaN IEEE-754 quando `total_modelos == 0` ou a variável está indisponível.
+message ResumoDiaPrevisao {
+  string data_local = 1;
+  int32 modelos_com_chuva = 2;
+  int32 total_modelos = 3;
+  float chuva_min_mm = 4;
+  float chuva_mediana_mm = 5;
+  float chuva_max_mm = 6;
+  float temp_min_c = 7;
+  float temp_max_c = 8;
+}
+
+// Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`).
+message ResumoDinamicoPico {
+  string pico_id = 1;
+  string checksum_sha256_previsao = 2;
+  string atualizado_em = 3;
+  NivelAlertaInmet.Enum alerta_inmet_maximo = 4;
+  repeated ResumoDiaPrevisao dias_previsao = 5;
+}
+
+// Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`).
+message IndiceDinamico {
+  string gerado_em = 1;
+  repeated BolhaChuvaDinamica bolhas_chuva = 2;
+  repeated BolhaIncendioDinamica bolhas_incendio = 3;
+  repeated Chuva24hPicoDinamico chuva_24h_por_pico = 4;
+  repeated string picos_sob_radar = 5;
+  repeated SaudeFonteDinamica saude_fontes = 6;
+  repeated ResumoDinamicoPico resumos_picos = 7;
+}
+
+// Aviso meteorológico oficial ativo do INMET cujo polígono intersecta o pico.
+message AlertaOficialInmet {
+  string id_aviso = 1;
+  NivelAlertaInmet.Enum nivel = 2;
+  string evento = 3;
+  string inicio_utc = 4;
+  string fim_utc = 5;
+  string descricao = 6;
+  repeated string riscos = 7;
+}
+
+// Série horária colunar bruta em UTC de uma única fonte/modelo meteorológico.
+// Vetores vazios indicam que a fonte não fornece a variável (proibido fabricar zeros).
+// Ausências pontuais dentro de uma série usam NaN IEEE-754 em `float` e `-1` em `codigo_wmo`
+// (códigos WMO válidos pertencem estritamente ao intervalo 0..99).
+message SeriePrevisaoFonte {
+  string fonte_id = 1;
+  string nome_fonte = 2;
+  string coletado_em = 3;
+  string rodada_modelo_utc = 4;
+  string inicio_utc = 5;
+  int32 passo_horas = 6;
+  int32 horizonte_horas = 7;
+  int32 resolucao_nativa_horas = 8;
+  repeated float temp_c = 9;
+  repeated float ponto_orvalho_c = 10;
+  repeated float umidade_pct = 11;
+  repeated float chuva_mm = 12;
+  repeated float prob_chuva_pct = 13;
+  repeated float vento_kmh = 14;
+  repeated float rajada_kmh = 15;
+  repeated float vento_dir_graus = 16;
+  repeated float radiacao_solar_wm2 = 17;
+  repeated sint32 codigo_wmo = 18;
+  repeated float indice_uv = 19;
+  repeated float indice_uv_ceu_limpo = 20;
+  repeated float neblina_pct = 21;
+}
+
+// Previsão multimodelo detalhada por pico (`https://dinamico.arestaclimb.com/v1/picos/{pico_id}/previsao.binarypb`).
+// Não contém consenso horário pré-calculado para permitir ocultação dinâmica de modelos na UI.
+message PrevisaoPicoDetalhada {
+  string pico_id = 1;
+  string gerado_em = 2;
+  repeated AlertaOficialInmet alertas_inmet = 3;
+  repeated SeriePrevisaoFonte series = 4;
+}

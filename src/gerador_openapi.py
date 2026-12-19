@@ -57,6 +57,7 @@ class TipoValorOpenApi:
     ref_schema: str | None = None
     valores_enum: tuple[str, ...] = ()
     subtipo: TipoValorOpenApi | None = None
+    anulavel: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,24 @@ def _extrair_nome_ref(ref_str: str) -> str:
 
 def _extrair_tipo_valor(definicao: dict[str, Any]) -> tuple[TipoValorOpenApi, bool]:
     """Extrai recursivamente o `TipoValorOpenApi` e a flag `anulavel` de um nó de schema."""
+    for chave_comp in ("anyOf", "oneOf"):
+        if chave_comp in definicao:
+            ramos = definicao[chave_comp]
+            ramos_ref = [r for r in ramos if isinstance(r, dict) and "$ref" in r]
+            ramos_null = [r for r in ramos if isinstance(r, dict) and r.get("type") == "null"]
+            if len(ramos) == 2 and len(ramos_ref) == 1 and len(ramos_null) == 1:
+                return (
+                    TipoValorOpenApi(
+                        categoria="ref",
+                        ref_schema=_extrair_nome_ref(str(ramos_ref[0]["$ref"])),
+                        anulavel=True,
+                    ),
+                    True,
+                )
+            raise ErroEspecificacaoOpenApiInvalida(
+                f"Composição '{chave_comp}' não suportada: apenas '[{{$ref}}, {{type: null}}]' é aceito."
+            )
+
     if "$ref" in definicao:
         return (
             TipoValorOpenApi(
@@ -136,14 +155,19 @@ def _extrair_tipo_valor(definicao: dict[str, Any]) -> tuple[TipoValorOpenApi, bo
     if tipo_principal == "array":
         itens_def = definicao.get("items", {"type": "string"})
         subtipo, _ = _extrair_tipo_valor(itens_def)
-        return TipoValorOpenApi(categoria="lista", subtipo=subtipo), anulavel
+        return TipoValorOpenApi(categoria="lista", subtipo=subtipo, anulavel=anulavel), anulavel
 
     if tipo_principal == "object":
         adicionais = definicao.get("additionalProperties")
-        if isinstance(adicionais, dict) and ("$ref" in adicionais or "type" in adicionais):
+        if isinstance(adicionais, dict) and (
+            "$ref" in adicionais
+            or "type" in adicionais
+            or "anyOf" in adicionais
+            or "oneOf" in adicionais
+        ):
             subtipo, _ = _extrair_tipo_valor(adicionais)
-            return TipoValorOpenApi(categoria="mapa", subtipo=subtipo), anulavel
-        return TipoValorOpenApi(categoria="objeto_livre"), anulavel
+            return TipoValorOpenApi(categoria="mapa", subtipo=subtipo, anulavel=anulavel), anulavel
+        return TipoValorOpenApi(categoria="objeto_livre", anulavel=anulavel), anulavel
 
     valores_enum = tuple(str(v) for v in definicao.get("enum", []) if v is not None)
     return (
@@ -151,6 +175,7 @@ def _extrair_tipo_valor(definicao: dict[str, Any]) -> tuple[TipoValorOpenApi, bo
             categoria="primitivo",
             tipo_primitivo=tipo_principal,
             valores_enum=valores_enum,
+            anulavel=anulavel,
         ),
         anulavel,
     )
@@ -169,7 +194,7 @@ def _extrair_propriedade(
             nome=nome_prop,
             tipo_base="object",
             obrigatoria=obrigatoria,
-            anulavel=False,
+            anulavel=anulavel,
             eh_lista=False,
             ref_schema=tipo_valor.ref_schema,
             tipo=tipo_valor,
@@ -290,22 +315,24 @@ def _contem_ref(tipo: TipoValorOpenApi) -> bool:
     return tipo.subtipo is not None and _contem_ref(tipo.subtipo)
 
 
-def _renderizar_tipo_python(tipo: TipoValorOpenApi) -> str:
+def _renderizar_tipo_python(tipo: TipoValorOpenApi, *, incluir_anulavel: bool = False) -> str:
     if tipo.categoria == "lista":
         assert tipo.subtipo is not None
-        return f"list[{_renderizar_tipo_python(tipo.subtipo)}]"
-    if tipo.categoria == "mapa":
+        base = f"list[{_renderizar_tipo_python(tipo.subtipo, incluir_anulavel=True)}]"
+    elif tipo.categoria == "mapa":
         assert tipo.subtipo is not None
-        return f"dict[str, {_renderizar_tipo_python(tipo.subtipo)}]"
-    if tipo.categoria == "ref":
+        base = f"dict[str, {_renderizar_tipo_python(tipo.subtipo, incluir_anulavel=True)}]"
+    elif tipo.categoria == "ref":
         assert tipo.ref_schema is not None
-        return tipo.ref_schema
-    if tipo.categoria == "objeto_livre":
-        return TIPOS_PRIMITIVOS_OPENAPI["object"][0]
-    if tipo.valores_enum:
+        base = tipo.ref_schema
+    elif tipo.categoria == "objeto_livre":
+        base = TIPOS_PRIMITIVOS_OPENAPI["object"][0]
+    elif tipo.valores_enum:
         literais = ", ".join(f'"{v}"' for v in tipo.valores_enum)
-        return f"Literal[{literais}]"
-    return TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][0]
+        base = f"Literal[{literais}]"
+    else:
+        base = TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][0]
+    return f"{base} | None" if (incluir_anulavel and tipo.anulavel) else base
 
 
 def _tipo_python_propriedade(prop: PropriedadeOpenApi) -> str:
@@ -359,50 +386,56 @@ def gerar_codigo_python_openapi(spec: EspecificacaoOpenApi) -> str:
     return "\n".join(linhas)
 
 
-def _renderizar_tipo_dart(tipo: TipoValorOpenApi) -> str:
+def _renderizar_tipo_dart(tipo: TipoValorOpenApi, *, incluir_anulavel: bool = False) -> str:
     if tipo.categoria == "lista":
         assert tipo.subtipo is not None
-        return f"List<{_renderizar_tipo_dart(tipo.subtipo)}>"
-    if tipo.categoria == "mapa":
+        base = f"List<{_renderizar_tipo_dart(tipo.subtipo, incluir_anulavel=True)}>"
+    elif tipo.categoria == "mapa":
         assert tipo.subtipo is not None
-        return f"Map<String, {_renderizar_tipo_dart(tipo.subtipo)}>"
-    if tipo.categoria == "ref":
+        base = f"Map<String, {_renderizar_tipo_dart(tipo.subtipo, incluir_anulavel=True)}>"
+    elif tipo.categoria == "ref":
         assert tipo.ref_schema is not None
-        return tipo.ref_schema
-    if tipo.categoria == "objeto_livre":
-        return TIPOS_PRIMITIVOS_OPENAPI["object"][1]
-    return TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][1]
+        base = tipo.ref_schema
+    elif tipo.categoria == "objeto_livre":
+        base = TIPOS_PRIMITIVOS_OPENAPI["object"][1]
+    else:
+        base = TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][1]
+    return f"{base}?" if (incluir_anulavel and tipo.anulavel) else base
 
 
 def _expressao_valor_leitura_dart(tipo: TipoValorOpenApi, expr: str, nivel: int = 0) -> str:
-    """Gera a expressão Dart que converte um valor dinâmico não nulo `expr` para `tipo`."""
+    """Gera a expressão Dart que converte um valor dinâmico `expr` para `tipo`."""
+    item_anulavel = nivel > 0 and tipo.anulavel
+
     if tipo.categoria == "lista":
         assert tipo.subtipo is not None
         var_item = "e" if nivel == 0 else f"e{nivel}"
         conv_item = _expressao_valor_leitura_dart(tipo.subtipo, var_item, nivel + 1)
-        return f"({expr} as List<dynamic>).map(({var_item}) => {conv_item}).toList()"
-
-    if tipo.categoria == "mapa":
+        conv = f"({expr} as List<dynamic>).map(({var_item}) => {conv_item}).toList()"
+    elif tipo.categoria == "mapa":
         assert tipo.subtipo is not None
         var_k = "k" if nivel == 0 else f"k{nivel}"
         var_v = "v" if nivel == 0 else f"v{nivel}"
         conv_v = _expressao_valor_leitura_dart(tipo.subtipo, var_v, nivel + 1)
-        return (
+        conv = (
             f"({expr} as Map<dynamic, dynamic>)"
             f".map(({var_k}, {var_v}) => MapEntry({var_k} as String, {conv_v}))"
         )
-
-    if tipo.categoria == "ref":
+    elif tipo.categoria == "ref":
         assert tipo.ref_schema is not None
-        return f"{tipo.ref_schema}.fromJson({expr} as Map<String, dynamic>)"
+        conv = f"{tipo.ref_schema}.fromJson({expr} as Map<String, dynamic>)"
+    elif tipo.categoria == "objeto_livre":
+        conv = f"Map<String, dynamic>.from({expr} as Map)"
+    else:
+        tipo_dart = TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][1]
+        if tipo_dart == "double":
+            return (
+                f"({expr} as num?)?.toDouble()" if item_anulavel else f"({expr} as num).toDouble()"
+            )
+        sufixo = "?" if item_anulavel else ""
+        return f"{expr} as {tipo_dart}{sufixo}"
 
-    if tipo.categoria == "objeto_livre":
-        return f"Map<String, dynamic>.from({expr} as Map)"
-
-    tipo_dart = TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][1]
-    if tipo_dart == "double":
-        return f"({expr} as num).toDouble()"
-    return f"{expr} as {tipo_dart}"
+    return f"{expr} != null ? {conv} : null" if item_anulavel else conv
 
 
 def _expressao_leitura_dart_openapi(prop: PropriedadeOpenApi) -> str:
@@ -432,7 +465,8 @@ def _expressao_valor_escrita_dart(
     if not _contem_ref(tipo):
         return expr
 
-    op = "?." if (nivel == 0 and raiz_anulavel) else "."
+    eh_nulo_aqui = raiz_anulavel if nivel == 0 else tipo.anulavel
+    op = "?." if eh_nulo_aqui else "."
 
     if tipo.categoria == "lista":
         assert tipo.subtipo is not None
@@ -524,21 +558,24 @@ def gerar_codigo_dart_openapi(spec: EspecificacaoOpenApi) -> str:
     return "\n".join(linhas)
 
 
-def _renderizar_tipo_ts(tipo: TipoValorOpenApi) -> str:
+def _renderizar_tipo_ts(tipo: TipoValorOpenApi, *, incluir_anulavel: bool = False) -> str:
     if tipo.categoria == "lista":
         assert tipo.subtipo is not None
-        return f"{_renderizar_tipo_ts(tipo.subtipo)}[]"
-    if tipo.categoria == "mapa":
+        sub_render = _renderizar_tipo_ts(tipo.subtipo, incluir_anulavel=True)
+        base = f"({sub_render})[]" if " | " in sub_render else f"{sub_render}[]"
+    elif tipo.categoria == "mapa":
         assert tipo.subtipo is not None
-        return f"Record<string, {_renderizar_tipo_ts(tipo.subtipo)}>"
-    if tipo.categoria == "ref":
+        base = f"Record<string, {_renderizar_tipo_ts(tipo.subtipo, incluir_anulavel=True)}>"
+    elif tipo.categoria == "ref":
         assert tipo.ref_schema is not None
-        return tipo.ref_schema
-    if tipo.categoria == "objeto_livre":
-        return TIPOS_PRIMITIVOS_OPENAPI["object"][2]
-    if tipo.valores_enum:
-        return " | ".join(f'"{v}"' for v in tipo.valores_enum)
-    return TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][2]
+        base = tipo.ref_schema
+    elif tipo.categoria == "objeto_livre":
+        base = TIPOS_PRIMITIVOS_OPENAPI["object"][2]
+    elif tipo.valores_enum:
+        base = " | ".join(f'"{v}"' for v in tipo.valores_enum)
+    else:
+        base = TIPOS_PRIMITIVOS_OPENAPI[tipo.tipo_primitivo][2]
+    return f"{base} | null" if (incluir_anulavel and tipo.anulavel) else base
 
 
 def _tipo_ts_propriedade(prop: PropriedadeOpenApi) -> str:

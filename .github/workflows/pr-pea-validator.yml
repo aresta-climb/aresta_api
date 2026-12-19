@@ -32,6 +32,9 @@ jobs:
       - name: Configurar Dart
         uses: dart-lang/setup-dart@v1
 
+      - name: Instalar Plugin Dart Protoc (fornece package:protobuf para round-trip Dart)
+        run: dart pub global activate protoc_plugin
+
       - name: Configurar Deno
         uses: denoland/setup-deno@v2
 

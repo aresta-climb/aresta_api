@@ -338,3 +338,441 @@ def test_compilar_protos_para_ts_falha_quando_diretorio_vazio_ou_proto_invalido(
     (dir_invalido / "quebrado.proto").write_text("isto nao eh proto valido {{{", encoding="utf-8")
     with pytest.raises(ErroGeracaoProtoTs, match="Falha ao compilar FileDescriptorSet"):
         compilar_protos_para_ts(dir_invalido, tmp_path / "saida2")
+
+
+def test_escritor_wire_ts_round_trip_completo_com_python_para_todos_os_tipos_e_casos_de_borda(
+    tmp_path: Path,
+) -> None:
+    """
+    Valida paridade binária TS -> Python -> TS cobrindo todos os tipos escalares,
+    inteiros negativos/64-bit, ZigZag >= 2^30, float/double NaN e -0.0, [packed = false],
+    EXPANDED em edition 2023, oneof com valor default, submensagem singular vazia e Timestamp.
+    """
+    dir_proto = tmp_path / "proto"
+    dir_proto.mkdir()
+    (dir_proto / "amostra_wire.proto").write_text(
+        """
+edition = "2023";
+option features.field_presence = IMPLICIT;
+option features.repeated_field_encoding = EXPANDED;
+package teste_wire;
+import "google/protobuf/timestamp.proto";
+
+message SubVazia {
+  int32 valor = 1;
+}
+
+message TipoStatus {
+  enum Enum {
+    INDEFINIDO = 0;
+    ATIVO = 1;
+    PAUSADO = 2;
+  }
+}
+
+message AmostraWire {
+  double taxa_double = 1;
+  float taxa_float = 2;
+  float valor_nan = 3;
+  float zero_negativo = 4;
+  int32 negativo32 = 5;
+  uint32 positivo32 = 6;
+  int64 grande64 = 7;
+  uint64 ugrande64 = 8;
+  sint32 zigzag32_alto = 9;
+  sint64 zigzag64_neg = 10;
+  fixed32 fixo32 = 11;
+  sfixed32 sfixo32 = 12;
+  fixed64 fixo64 = 13;
+  sfixed64 sfixo64 = 14;
+  bool ativo = 15;
+  string texto = 16;
+  bytes binario = 17;
+  TipoStatus.Enum status = 18;
+  repeated int32 expandidos = 19;
+  repeated sint32 deltas_packed = 20 [features.repeated_field_encoding = PACKED];
+  repeated float serie_float = 21 [features.repeated_field_encoding = PACKED];
+  repeated TipoStatus.Enum lista_status = 22 [features.repeated_field_encoding = PACKED];
+  repeated string tags = 23;
+  SubVazia sub_vazia = 24;
+  google.protobuf.Timestamp carimbo = 25;
+  oneof escolha {
+    string texto_vazio_ativo = 26;
+    int32 numero_zero_ativo = 27;
+  }
+}
+""",
+        encoding="utf-8",
+    )
+
+    dir_ts = tmp_path / "ts"
+    arquivos = compilar_protos_para_ts(dir_proto, dir_ts)
+    nomes = {p.name for p in arquivos}
+    assert {"leitor_wire.ts", "escritor_wire.ts", "amostra_wire.ts"}.issubset(nomes)
+
+    # Também compila para Python com grpc_tools.protoc para validar round-trip real
+    from importlib.resources import files
+
+    from grpc_tools import protoc as _protoc
+
+    dir_py = tmp_path / "py"
+    dir_py.mkdir()
+    wkt = str(files("grpc_tools").joinpath("_proto"))
+    assert (
+        _protoc.main(
+            [
+                "grpc_tools.protoc",
+                f"-I{dir_proto}",
+                f"-I{wkt}",
+                f"--python_out={dir_py}",
+                str(dir_proto / "amostra_wire.proto"),
+            ]
+        )
+        == 0
+    )
+
+    arq_bin_ts = tmp_path / "amostra_ts.bin"
+    script_ts = tmp_path / "emitir.ts"
+    script_ts.write_text(
+        f"""
+import {{ codificarAmostraWire, decodificarAmostraWire, TipoStatus_Enum }} from "./ts/amostra_wire.ts";
+import {{ codificarTimestampProtobuf, EscritorWire }} from "./ts/escritor_wire.ts";
+import {{ decodificarTimestampProtobufLeitor, LeitorWire }} from "./ts/leitor_wire.ts";
+
+// Verifica que capacidadeInicial <= 0 não entra em loop infinito ao expandir buffer
+const escritorZero = new EscritorWire(0);
+escritorZero.escreverString("ok");
+const bytesZero = escritorZero.finalizar();
+
+// Verifica codificarTimestampProtobuf com seconds e nanos não-zero
+const bytesTsNaoZero = codificarTimestampProtobuf({{ seconds: 1766150400, nanos: 123456789 }});
+const tsRec = decodificarTimestampProtobufLeitor(new LeitorWire(bytesTsNaoZero));
+if (tsRec.seconds !== 1766150400 || tsRec.nanos !== 123456789 || bytesZero.length === 0) {{
+  throw new Error("Falha em EscritorWire(0) ou codificarTimestampProtobuf");
+}}
+
+const bytes = codificarAmostraWire({{
+  taxa_double: -19.5622616,
+  taxa_float: 1.5,
+  valor_nan: Number.NaN,
+  zero_negativo: -0.0,
+  negativo32: -42,
+  positivo32: 3000000000,
+  grande64: 9876543210123,
+  ugrande64: 9876543210999,
+  zigzag32_alto: -1500000000,
+  zigzag64_neg: -9876543210123,
+  fixo32: 4000000000,
+  sfixo32: -123456,
+  fixo64: 9007199254740000,
+  sfixo64: -9007199254740000,
+  ativo: true,
+  texto: "Serra do Cipó 🧗",
+  binario: new Uint8Array([0, 255, 16]),
+  status: TipoStatus_Enum.ATIVO,
+  expandidos: [7, -1, 0],
+  deltas_packed: [-1, 0, 61],
+  serie_float: [22.5, Number.NaN, 0.0],
+  lista_status: [TipoStatus_Enum.ATIVO, TipoStatus_Enum.PAUSADO],
+  tags: ["mg", "calcario"],
+  sub_vazia: {{ valor: 0 }},
+  carimbo: {{ seconds: 0, nanos: 0 }},
+  texto_vazio_ativo: "",
+}});
+
+await Deno.writeFile({json.dumps(arq_bin_ts.as_posix())}, bytes);
+const rec = decodificarAmostraWire(bytes);
+console.log(JSON.stringify({{
+  nanOk: Number.isNaN(rec.valor_nan),
+  zeroNegOk: Object.is(rec.zero_negativo, -0),
+  neg32: rec.negativo32,
+  grande64: rec.grande64,
+  zigzag32: rec.zigzag32_alto,
+  zigzag64: rec.zigzag64_neg,
+  subVaziaPresente: rec.sub_vazia !== undefined,
+  carimboPresente: rec.carimbo !== undefined,
+  textoVazioOneof: rec.texto_vazio_ativo,
+  expandidos: rec.expandidos,
+  deltas: rec.deltas_packed,
+}}));
+""",
+        encoding="utf-8",
+    )
+    saida = _executar_deno(["run", "--allow-write", str(script_ts)])
+    assert json.loads(saida) == {
+        "nanOk": True,
+        "zeroNegOk": True,
+        "neg32": -42,
+        "grande64": 9876543210123,
+        "zigzag32": -1500000000,
+        "zigzag64": -9876543210123,
+        "subVaziaPresente": True,
+        "carimboPresente": True,
+        "textoVazioOneof": "",
+        "expandidos": [7, -1, 0],
+        "deltas": [-1, 0, 61],
+    }
+
+    # Decodifica os bytes produzidos pelo TS com o runtime oficial Python do Google Protobuf
+    import importlib.util
+    import math
+
+    spec_mod = importlib.util.spec_from_file_location(
+        "amostra_wire_pb2", dir_py / "amostra_wire_pb2.py"
+    )
+    assert spec_mod is not None
+    assert spec_mod.loader is not None
+    mod_pb = importlib.util.module_from_spec(spec_mod)
+    spec_mod.loader.exec_module(mod_pb)
+
+    bytes_ts = arq_bin_ts.read_bytes()
+    msg_py = mod_pb.AmostraWire()
+    msg_py.ParseFromString(bytes_ts)
+    assert math.isnan(msg_py.valor_nan)
+    assert math.copysign(1.0, msg_py.zero_negativo) == -1.0
+    assert msg_py.negativo32 == -42
+    assert msg_py.grande64 == 9876543210123
+    assert msg_py.zigzag32_alto == -1500000000
+    assert msg_py.zigzag64_neg == -9876543210123
+    assert msg_py.texto == "Serra do Cipó 🧗"
+    assert list(msg_py.expandidos) == [7, -1, 0]
+    assert list(msg_py.deltas_packed) == [-1, 0, 61]
+    assert math.isnan(msg_py.serie_float[1])
+    assert msg_py.HasField("sub_vazia")
+    assert msg_py.HasField("carimbo")
+    assert msg_py.WhichOneof("escolha") == "texto_vazio_ativo"
+    assert msg_py.texto_vazio_ativo == ""
+    # Paridade binária byte a byte: TS == Python!
+    assert msg_py.SerializeToString() == bytes_ts
+
+
+def test_dinamico_proto_round_trip_paridade_binaria_ts_python_e_dart(tmp_path: Path) -> None:
+    """
+    Valida paridade binária real (incluindo SHA-256) entre TypeScript (Deno), Python e Dart
+    para `IndiceDinamico` e `PrevisaoPicoDetalhada` definidos em `proto/dinamico.proto`.
+    """
+    import hashlib
+    import math
+
+    from aresta_api.proto.generated import dinamico_pb2
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_ts = tmp_path / "ts"
+    compilar_protos_para_ts(raiz_api / "proto", dir_ts)
+
+    arq_indice_ts = tmp_path / "indice_dinamico_ts.binarypb"
+    arq_prev_ts = tmp_path / "previsao_pico_ts.binarypb"
+    script_ts = tmp_path / "emitir_dinamico.ts"
+    script_ts.write_text(
+        f"""
+import {{
+  codificarIndiceDinamico,
+  codificarPrevisaoPicoDetalhada,
+  decodificarIndiceDinamico,
+  decodificarPrevisaoPicoDetalhada,
+  FonteDeslocamentoChuva_Enum,
+  NivelAlertaInmet_Enum,
+  StatusMedicaoChuvaDinamico_Enum,
+  StatusSaudeFonteDinamica_Enum,
+}} from "./ts/dinamico.ts";
+
+const bytesPrev = codificarPrevisaoPicoDetalhada({{
+  pico_id: "br_mg_serra_do_cipo",
+  gerado_em: "2026-12-19T12:00:00Z",
+  alertas_inmet: [
+    {{
+      id_aviso: "INMET-001",
+      nivel: NivelAlertaInmet_Enum.PERIGO_POTENCIAL,
+      evento: "Chuvas Intensas",
+      inicio_utc: "2026-12-19T15:00:00Z",
+      fim_utc: "2026-12-20T13:00:00Z",
+      descricao: "Chuva entre 20 e 30 mm/h.",
+      riscos: ["Corte de energia", "Alagamentos"],
+    }},
+  ],
+  series: [
+    {{
+      fonte_id: "open_meteo_gfs",
+      nome_fonte: "GFS",
+      coletado_em: "2026-12-19T12:03:00Z",
+      rodada_modelo_utc: "2026-12-19T06:00:00Z",
+      inicio_utc: "2026-12-19T12:00:00Z",
+      passo_horas: 1,
+      horizonte_horas: 3,
+      resolucao_nativa_horas: 1,
+      temp_c: [24.5, Number.NaN, 21.0],
+      ponto_orvalho_c: [16.0, 15.5, 15.0],
+      umidade_pct: [60, 65, 70],
+      chuva_mm: [0.0, 2.5, 0.0],
+      prob_chuva_pct: [10, 80, 20],
+      vento_kmh: [8.0, 12.5, 6.0],
+      rajada_kmh: [15.0, 24.0, 11.0],
+      vento_dir_graus: [90, 120, 110],
+      radiacao_solar_wm2: [650, 320, 0],
+      codigo_wmo: [0, -1, 61],
+      indice_uv: [8.5, 4.0, 0.0],
+      indice_uv_ceu_limpo: [],
+      neblina_pct: [],
+    }},
+  ],
+}});
+
+const digestBuf = await crypto.subtle.digest("SHA-256", bytesPrev);
+const shaHex = Array.from(new Uint8Array(digestBuf))
+  .map((b) => b.toString(16).padStart(2, "0"))
+  .join("");
+
+const bytesIndice = codificarIndiceDinamico({{
+  gerado_em: "2026-12-19T12:03:00Z",
+  bolhas_chuva: [
+    {{
+      id: "chuva-1",
+      lat: -19.35,
+      lon: -43.61,
+      intensidade_mm_h: 3.5,
+      deslocamento_rumo_graus: 45,
+      deslocamento_kmh: 18,
+      fonte_deslocamento: FonteDeslocamentoChuva_Enum.RADAR,
+      contorno_externo_lon_lat_graus: [-43.7, -19.4, -43.5, -19.4, -43.6, -19.3],
+      nucleos_intensos: [{{ lon_lat_graus: [-43.65, -19.36, -43.58, -19.36, -43.61, -19.33] }}],
+      rastros_passados: [{{ horas_atras: 1, contorno_lon_lat_graus: [-43.8, -19.5, -43.6, -19.5, -43.7, -19.4] }}],
+    }},
+  ],
+  bolhas_incendio: [],
+  chuva_24h_por_pico: [
+    {{
+      pico_id: "br_mg_serra_do_cipo",
+      status: StatusMedicaoChuvaDinamico_Enum.MEDIDO,
+      mm: 0.0,
+      estacao_nome: "Santana do Riacho",
+      distancia_km: 7.2,
+      leitura_em: "2026-12-19T12:00:00Z",
+    }},
+  ],
+  picos_sob_radar: ["br_mg_serra_do_cipo"],
+  saude_fontes: [
+    {{
+      fonte_id: "radar_rainviewer",
+      status: StatusSaudeFonteDinamica_Enum.OK,
+      verificado_em: "2026-12-19T12:03:00Z",
+      ultima_coleta_valida_em: "2026-12-19T12:03:00Z",
+      detalhe: "ok",
+    }},
+  ],
+  resumos_picos: [
+    {{
+      pico_id: "br_mg_serra_do_cipo",
+      checksum_sha256_previsao: shaHex,
+      atualizado_em: "2026-12-19T12:03:00Z",
+      alerta_inmet_maximo: NivelAlertaInmet_Enum.PERIGO_POTENCIAL,
+      dias_previsao: [
+        {{
+          data_local: "2026-12-19",
+          modelos_com_chuva: 0,
+          total_modelos: 7,
+          chuva_min_mm: 0.0,
+          chuva_mediana_mm: 0.2,
+          chuva_max_mm: 0.8,
+          temp_min_c: 16.0,
+          temp_max_c: 28.5,
+        }},
+      ],
+    }},
+  ],
+}});
+
+await Deno.writeFile({json.dumps(arq_prev_ts.as_posix())}, bytesPrev);
+await Deno.writeFile({json.dumps(arq_indice_ts.as_posix())}, bytesIndice);
+const recPrev = decodificarPrevisaoPicoDetalhada(bytesPrev);
+const recIndice = decodificarIndiceDinamico(bytesIndice);
+console.log(JSON.stringify({{
+  shaHex,
+  uvVazioLimpo: recPrev.series[0].indice_uv_ceu_limpo.length,
+  wmo: recPrev.series[0].codigo_wmo,
+  chuvaZeroMedida: recIndice.chuva_24h_por_pico[0].mm,
+}}));
+""",
+        encoding="utf-8",
+    )
+    saida_ts = json.loads(_executar_deno(["run", "--allow-write", str(script_ts)]))
+    assert saida_ts["uvVazioLimpo"] == 0
+    assert saida_ts["wmo"] == [0, -1, 61]
+    assert saida_ts["chuvaZeroMedida"] == 0
+
+    bytes_prev_ts = arq_prev_ts.read_bytes()
+    bytes_ind_ts = arq_indice_ts.read_bytes()
+
+    # 1. Validação em Python: paridade byte-a-byte e SHA-256 idêntico!
+    prev_py = dinamico_pb2.PrevisaoPicoDetalhada()
+    prev_py.ParseFromString(bytes_prev_ts)
+    assert prev_py.pico_id == "br_mg_serra_do_cipo"
+    assert math.isnan(prev_py.series[0].temp_c[1])
+    assert list(prev_py.series[0].codigo_wmo) == [0, -1, 61]
+    assert len(prev_py.series[0].indice_uv_ceu_limpo) == 0
+    assert prev_py.SerializeToString() == bytes_prev_ts
+    assert hashlib.sha256(prev_py.SerializeToString()).hexdigest() == saida_ts["shaHex"]
+
+    ind_py = dinamico_pb2.IndiceDinamico()
+    ind_py.ParseFromString(bytes_ind_ts)
+    assert ind_py.chuva_24h_por_pico[0].status == dinamico_pb2.StatusMedicaoChuvaDinamico.MEDIDO
+    assert ind_py.chuva_24h_por_pico[0].mm == 0.0
+    assert ind_py.resumos_picos[0].checksum_sha256_previsao == saida_ts["shaHex"]
+    assert ind_py.SerializeToString() == bytes_ind_ts
+
+    # 2. Validação real em Dart (TS -> Dart -> bytes idênticos byte-a-byte aos bytes TS/Python!)
+    import os
+
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None, "Executável 'dart' não encontrado no PATH"
+    candidatos_pkg = [
+        Path(p) / "global_packages" / "protoc_plugin" / ".dart_tool" / "package_config.json"
+        for p in (
+            os.environ.get("PUB_CACHE"),
+            str(Path(os.environ["LOCALAPPDATA"]) / "Pub" / "Cache")
+            if "LOCALAPPDATA" in os.environ
+            else None,
+            str(Path.home() / ".pub-cache"),
+        )
+        if p
+    ]
+    candidatos_pkg.append(raiz_api.parent.parent / ".dart_tool" / "package_config.json")
+    pkg_config = next((c for c in candidatos_pkg if c.exists()), None)
+    assert pkg_config is not None, (
+        f"package_config.json com package:protobuf não encontrado em: {candidatos_pkg}"
+    )
+
+    arq_ind_dart = tmp_path / "indice_dinamico_dart.binarypb"
+    arq_prev_dart = tmp_path / "previsao_pico_dart.binarypb"
+    arq_dart = tmp_path / "validar_dinamico.dart"
+    arq_dart.write_text(
+        f"""
+import 'dart:io';
+import '{(raiz_api / "proto" / "generated" / "dinamico.pb.dart").as_uri()}';
+
+void main() {{
+  final ind = IndiceDinamico.fromBuffer(File({json.dumps(arq_indice_ts.as_posix())}).readAsBytesSync());
+  final prev = PrevisaoPicoDetalhada.fromBuffer(File({json.dumps(arq_prev_ts.as_posix())}).readAsBytesSync());
+  if (ind.resumosPicos.first.checksumSha256Previsao != {json.dumps(saida_ts["shaHex"])}) {{
+    throw StateError('Checksum divergente no Dart');
+  }}
+  if (!prev.series.first.tempC[1].isNaN) {{
+    throw StateError('NaN nao preservado no Dart');
+  }}
+  if (prev.series.first.codigoWmo[1] != -1) {{
+    throw StateError('codigoWmo -1 nao preservado no Dart');
+  }}
+  File({json.dumps(arq_ind_dart.as_posix())}).writeAsBytesSync(ind.writeToBuffer());
+  File({json.dumps(arq_prev_dart.as_posix())}).writeAsBytesSync(prev.writeToBuffer());
+}}
+""",
+        encoding="utf-8",
+    )
+    proc_dart = subprocess.run(
+        [binario_dart, "run", f"--packages={pkg_config}", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_dart.returncode == 0, f"Erro Dart: {proc_dart.stderr}\n{proc_dart.stdout}"
+    assert arq_ind_dart.read_bytes() == bytes_ind_ts
+    assert arq_prev_dart.read_bytes() == bytes_prev_ts

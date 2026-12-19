@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: MPL-2.0
 
 """
-Gerador determinístico de contratos e decodificadores binários Protobuf em TypeScript.
+Gerador determinístico de contratos, decodificadores e serializadores binários Protobuf em TypeScript.
 
 Compila arquivos `.proto` (incluindo Protobuf Edition 2023 e proto3) utilizando o
-`FileDescriptorSet` oficial do `grpc_tools.protoc`, emitindo interfaces TypeScript
-e decodificadores wire (`Uint8Array`) sem dependências externas em tempo de execução.
+`FileDescriptorSet` oficial do `grpc_tools.protoc`, emitindo interfaces TypeScript,
+decodificadores (`LeitorWire`) e serializadores (`EscritorWire`) sobre `Uint8Array`
+sem dependências externas em tempo de execução.
 """
 
 from __future__ import annotations
@@ -21,23 +22,23 @@ from grpc_tools import protoc as _protoc
 
 FDP = descriptor_pb2.FieldDescriptorProto
 
-MAPA_ESCALARES_TS: dict[int, tuple[str, str, str, bool]] = {
-    # tipo_proto: (tipo_ts, valor_padrao_ts, metodo_leitor, empacotavel)
-    FDP.TYPE_DOUBLE: ("number", "0", "lerDouble", True),
-    FDP.TYPE_FLOAT: ("number", "0", "lerFloat", True),
-    FDP.TYPE_INT64: ("number", "0", "lerInt64", True),
-    FDP.TYPE_UINT64: ("number", "0", "lerUint64", True),
-    FDP.TYPE_INT32: ("number", "0", "lerInt32", True),
-    FDP.TYPE_FIXED64: ("number", "0", "lerFixed64", True),
-    FDP.TYPE_FIXED32: ("number", "0", "lerFixed32", True),
-    FDP.TYPE_BOOL: ("boolean", "false", "lerBool", True),
-    FDP.TYPE_STRING: ("string", '""', "lerString", False),
-    FDP.TYPE_BYTES: ("Uint8Array", "new Uint8Array(0)", "lerBytes", False),
-    FDP.TYPE_UINT32: ("number", "0", "lerUint32", True),
-    FDP.TYPE_SFIXED32: ("number", "0", "lerSfixed32", True),
-    FDP.TYPE_SFIXED64: ("number", "0", "lerSfixed64", True),
-    FDP.TYPE_SINT32: ("number", "0", "lerSint32", True),
-    FDP.TYPE_SINT64: ("number", "0", "lerSint64", True),
+MAPA_ESCALARES_TS: dict[int, tuple[str, str, str, str, int, bool]] = {
+    # tipo_proto: (tipo_ts, padrao_ts, metodo_leitor, metodo_escritor, wire_type, empacotavel)
+    FDP.TYPE_DOUBLE: ("number", "0", "lerDouble", "escreverDouble", 1, True),
+    FDP.TYPE_FLOAT: ("number", "0", "lerFloat", "escreverFloat", 5, True),
+    FDP.TYPE_INT64: ("number", "0", "lerInt64", "escreverInt64", 0, True),
+    FDP.TYPE_UINT64: ("number", "0", "lerUint64", "escreverUint64", 0, True),
+    FDP.TYPE_INT32: ("number", "0", "lerInt32", "escreverInt32", 0, True),
+    FDP.TYPE_FIXED64: ("number", "0", "lerFixed64", "escreverFixed64", 1, True),
+    FDP.TYPE_FIXED32: ("number", "0", "lerFixed32", "escreverFixed32", 5, True),
+    FDP.TYPE_BOOL: ("boolean", "false", "lerBool", "escreverBool", 0, True),
+    FDP.TYPE_STRING: ("string", '""', "lerString", "escreverString", 2, False),
+    FDP.TYPE_BYTES: ("Uint8Array", "new Uint8Array(0)", "lerBytes", "escreverBytes", 2, False),
+    FDP.TYPE_UINT32: ("number", "0", "lerUint32", "escreverUint32", 0, True),
+    FDP.TYPE_SFIXED32: ("number", "0", "lerSfixed32", "escreverSfixed32", 5, True),
+    FDP.TYPE_SFIXED64: ("number", "0", "lerSfixed64", "escreverSfixed64", 1, True),
+    FDP.TYPE_SINT32: ("number", "0", "lerSint32", "escreverSint32", 0, True),
+    FDP.TYPE_SINT64: ("number", "0", "lerSint64", "escreverSint64", 0, True),
 }
 
 CONTEUDO_LEITOR_WIRE_TS = """\
@@ -197,6 +198,167 @@ export function decodificarTimestampProtobufLeitor(leitor: LeitorWire): Timestam
 }
 """
 
+CONTEUDO_ESCRITOR_WIRE_TS = """\
+// ARQUIVO GERADO AUTOMATICAMENTE A PARTIR DE proto/*.proto — NÃO EDITE MANUALMENTE.
+// SPDX-License-Identifier: MPL-2.0
+
+import type { TimestampProtobuf } from "./leitor_wire.ts";
+
+const CODIFICADOR_UTF8 = new TextEncoder();
+
+/** Escritor binário enxuto do formato wire do Protocol Buffers sobre `Uint8Array`. */
+export class EscritorWire {
+  private buffer: Uint8Array;
+  private view: DataView;
+  private pos = 0;
+
+  constructor(capacidadeInicial = 256) {
+    const cap = Math.max(16, Math.trunc(capacidadeInicial));
+    this.buffer = new Uint8Array(cap);
+    this.view = new DataView(this.buffer.buffer);
+  }
+
+  private garantirCapacidade(adicional: number): void {
+    const necessario = this.pos + adicional;
+    if (necessario <= this.buffer.length) {
+      return;
+    }
+    let novaCapacidade = Math.max(16, this.buffer.length * 2);
+    while (novaCapacidade < necessario) {
+      novaCapacidade *= 2;
+    }
+    const novo = new Uint8Array(novaCapacidade);
+    novo.set(this.buffer.subarray(0, this.pos));
+    this.buffer = novo;
+    this.view = new DataView(this.buffer.buffer);
+  }
+
+  escreverVarintBigInt(valor: bigint): void {
+    let v = BigInt.asUintN(64, valor);
+    while (v > 0x7fn) {
+      this.garantirCapacidade(1);
+      this.buffer[this.pos++] = Number((v & 0x7fn) | 0x80n);
+      v >>= 7n;
+    }
+    this.garantirCapacidade(1);
+    this.buffer[this.pos++] = Number(v);
+  }
+
+  escreverTag(campo: number, wireType: number): void {
+    this.escreverVarintBigInt((BigInt(campo) << 3n) | BigInt(wireType));
+  }
+
+  escreverInt32(valor: number): void {
+    this.escreverVarintBigInt(BigInt.asUintN(64, BigInt(valor | 0)));
+  }
+
+  escreverUint32(valor: number): void {
+    this.escreverVarintBigInt(BigInt(valor >>> 0));
+  }
+
+  escreverInt64(valor: number): void {
+    this.escreverVarintBigInt(BigInt.asUintN(64, BigInt(Math.trunc(valor))));
+  }
+
+  escreverUint64(valor: number): void {
+    this.escreverVarintBigInt(BigInt.asUintN(64, BigInt(Math.trunc(valor))));
+  }
+
+  escreverSint32(valor: number): void {
+    const n = valor | 0;
+    this.escreverVarintBigInt(BigInt(((n << 1) ^ (n >> 31)) >>> 0));
+  }
+
+  escreverSint64(valor: number): void {
+    const n = BigInt(Math.trunc(valor));
+    this.escreverVarintBigInt(BigInt.asUintN(64, (n << 1n) ^ (n >> 63n)));
+  }
+
+  escreverBool(valor: boolean): void {
+    this.escreverVarintBigInt(valor ? 1n : 0n);
+  }
+
+  escreverFloat(valor: number): void {
+    this.garantirCapacidade(4);
+    this.view.setFloat32(this.pos, valor, true);
+    this.pos += 4;
+  }
+
+  escreverDouble(valor: number): void {
+    this.garantirCapacidade(8);
+    this.view.setFloat64(this.pos, valor, true);
+    this.pos += 8;
+  }
+
+  escreverFixed32(valor: number): void {
+    this.garantirCapacidade(4);
+    this.view.setUint32(this.pos, valor >>> 0, true);
+    this.pos += 4;
+  }
+
+  escreverSfixed32(valor: number): void {
+    this.garantirCapacidade(4);
+    this.view.setInt32(this.pos, valor | 0, true);
+    this.pos += 4;
+  }
+
+  escreverFixed64(valor: number): void {
+    this.garantirCapacidade(8);
+    this.view.setBigUint64(this.pos, BigInt.asUintN(64, BigInt(Math.trunc(valor))), true);
+    this.pos += 8;
+  }
+
+  escreverSfixed64(valor: number): void {
+    this.garantirCapacidade(8);
+    this.view.setBigInt64(this.pos, BigInt.asIntN(64, BigInt(Math.trunc(valor))), true);
+    this.pos += 8;
+  }
+
+  escreverBytes(dados: Uint8Array): void {
+    this.escreverUint32(dados.length);
+    this.garantirCapacidade(dados.length);
+    this.buffer.set(dados, this.pos);
+    this.pos += dados.length;
+  }
+
+  escreverString(texto: string): void {
+    this.escreverBytes(CODIFICADOR_UTF8.encode(texto));
+  }
+
+  escreverSubmensagem(campo: number, preencher: (sub: EscritorWire) => void): void {
+    const sub = new EscritorWire();
+    preencher(sub);
+    const bytes = sub.finalizar();
+    this.escreverTag(campo, 2);
+    this.escreverBytes(bytes);
+  }
+
+  finalizar(): Uint8Array {
+    return this.buffer.slice(0, this.pos);
+  }
+}
+
+export function codificarTimestampProtobufEscritor(
+  msg: TimestampProtobuf,
+  escritor: EscritorWire,
+): void {
+  if (msg.seconds !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt64(msg.seconds);
+  }
+  if (msg.nanos !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.nanos);
+  }
+}
+
+export function codificarTimestampProtobuf(msg: TimestampProtobuf): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTimestampProtobufEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+"""
+
 
 class ErroGeracaoProtoTs(RuntimeError):
     """Exceção levantada quando a compilação de `.proto` para TypeScript falha."""
@@ -217,6 +379,7 @@ class MensagemAchatada:
 
     nome_ts: str
     descritor: descriptor_pb2.DescriptorProto
+    empacotamento_padrao: bool = True
 
 
 @dataclass(frozen=True)
@@ -227,12 +390,24 @@ class EnumAchatado:
     descritor: descriptor_pb2.EnumDescriptorProto
 
 
+def _resolver_empacotamento_features(
+    features: descriptor_pb2.FeatureSet,
+    padrao_pai: bool,
+) -> bool:
+    if features.repeated_field_encoding == descriptor_pb2.FeatureSet.EXPANDED:
+        return False
+    if features.repeated_field_encoding == descriptor_pb2.FeatureSet.PACKED:
+        return True
+    return padrao_pai
+
+
 def _coletar_tipos_arquivo(
     pacote: str,
     modulo_ts: str,
     mensagens_topo: list[descriptor_pb2.DescriptorProto],
     enums_topo: list[descriptor_pb2.EnumDescriptorProto],
     registro_global: dict[str, RegistroTipoProto],
+    empacotamento_padrao_arquivo: bool = True,
 ) -> tuple[list[EnumAchatado], list[MensagemAchatada]]:
     prefixo_fqn = f".{pacote}" if pacote else ""
     enums_coletados: list[EnumAchatado] = []
@@ -252,7 +427,9 @@ def _coletar_tipos_arquivo(
         msg_desc: descriptor_pb2.DescriptorProto,
         caminho_fqn: str,
         caminho_ts: list[str],
+        padrao_pai: bool,
     ) -> None:
+        padrao_msg = _resolver_empacotamento_features(msg_desc.options.features, padrao_pai)
         novo_ts = [*caminho_ts, msg_desc.name]
         nome_ts = "_".join(novo_ts)
         fqn = f"{caminho_fqn}.{msg_desc.name}"
@@ -262,13 +439,19 @@ def _coletar_tipos_arquivo(
         for sub_enum in msg_desc.enum_type:
             visitar_enum(sub_enum, fqn, novo_ts)
         for sub_msg in msg_desc.nested_type:
-            visitar_mensagem(sub_msg, fqn, novo_ts)
-        mensagens_coletadas.append(MensagemAchatada(nome_ts=nome_ts, descritor=msg_desc))
+            visitar_mensagem(sub_msg, fqn, novo_ts, padrao_msg)
+        mensagens_coletadas.append(
+            MensagemAchatada(
+                nome_ts=nome_ts,
+                descritor=msg_desc,
+                empacotamento_padrao=padrao_msg,
+            )
+        )
 
     for enum_topo in enums_topo:
         visitar_enum(enum_topo, prefixo_fqn, [])
     for msg_topo in mensagens_topo:
-        visitar_mensagem(msg_topo, prefixo_fqn, [])
+        visitar_mensagem(msg_topo, prefixo_fqn, [], empacotamento_padrao_arquivo)
 
     return enums_coletados, mensagens_coletadas
 
@@ -279,13 +462,107 @@ def _eh_campo_em_oneof_real(
     return campo.HasField("oneof_index") and not campo.proto3_optional
 
 
+def _eh_campo_repetido_empacotado(
+    campo: descriptor_pb2.FieldDescriptorProto,
+    empacotamento_padrao: bool,
+) -> bool:
+    if campo.options.HasField("packed"):
+        return bool(campo.options.packed)
+    return _resolver_empacotamento_features(campo.options.features, empacotamento_padrao)
+
+
+def _condicao_escalar_presente(tipo_campo: int, expr: str) -> str:
+    if tipo_campo in (FDP.TYPE_FLOAT, FDP.TYPE_DOUBLE):
+        return f"!Object.is({expr}, 0)"
+    if tipo_campo == FDP.TYPE_BOOL:
+        return expr
+    if tipo_campo in (FDP.TYPE_STRING, FDP.TYPE_BYTES):
+        return f"{expr}.length > 0"
+    return f"{expr} !== 0"
+
+
+def _gerar_linhas_codificacao_campo(
+    campo: descriptor_pb2.FieldDescriptorProto,
+    *,
+    tipo_ts: str,
+    eh_mensagem: bool,
+    em_oneof: bool,
+    empacotamento_padrao: bool,
+) -> str:
+    repetido = campo.label == FDP.LABEL_REPEATED
+    num = campo.number
+    acesso = f"msg.{campo.name}"
+
+    if repetido:
+        if eh_mensagem:
+            cod_fn = f"codificar{tipo_ts}Escritor"
+            return (
+                f"  for (const item of {acesso}) {{\n"
+                f"    escritor.escreverSubmensagem({num}, (sub) => {cod_fn}(item, sub));\n"
+                f"  }}"
+            )
+        if campo.type == FDP.TYPE_ENUM:
+            metodo_esc, wt, empacotavel = "escreverInt32", 0, True
+        else:
+            _, _, _, metodo_esc, wt, empacotavel = MAPA_ESCALARES_TS[campo.type]
+
+        if empacotavel and _eh_campo_repetido_empacotado(campo, empacotamento_padrao):
+            return (
+                f"  if ({acesso}.length > 0) {{\n"
+                f"    const sub = new EscritorWire();\n"
+                f"    for (const item of {acesso}) sub.{metodo_esc}(item);\n"
+                f"    escritor.escreverTag({num}, 2);\n"
+                f"    escritor.escreverBytes(sub.finalizar());\n"
+                f"  }}"
+            )
+        return (
+            f"  for (const item of {acesso}) {{\n"
+            f"    escritor.escreverTag({num}, {wt});\n"
+            f"    escritor.{metodo_esc}(item);\n"
+            f"  }}"
+        )
+
+    if eh_mensagem:
+        cod_fn = f"codificar{tipo_ts}Escritor"
+        return (
+            f"  if ({acesso} !== undefined) {{\n"
+            f"    const valor = {acesso};\n"
+            f"    escritor.escreverSubmensagem({num}, (sub) => {cod_fn}(valor, sub));\n"
+            f"  }}"
+        )
+
+    if campo.type == FDP.TYPE_ENUM:
+        metodo_esc, wt = "escreverInt32", 0
+    else:
+        _, _, _, metodo_esc, wt, _ = MAPA_ESCALARES_TS[campo.type]
+
+    if em_oneof:
+        return (
+            f"  if ({acesso} !== undefined) {{\n"
+            f"    escritor.escreverTag({num}, {wt});\n"
+            f"    escritor.{metodo_esc}({acesso});\n"
+            f"  }}"
+        )
+
+    cond = _condicao_escalar_presente(campo.type, acesso)
+    return (
+        f"  if ({cond}) {{\n"
+        f"    escritor.escreverTag({num}, {wt});\n"
+        f"    escritor.{metodo_esc}({acesso});\n"
+        f"  }}"
+    )
+
+
 def _gerar_modulo_ts_arquivo(
     modulo_ts: str,
     enums: list[EnumAchatado],
     mensagens: list[MensagemAchatada],
     registro_global: dict[str, RegistroTipoProto],
 ) -> str:
-    imports_por_modulo: dict[str, set[str]] = {"leitor_wire": {"LeitorWire"}}
+    imports_por_modulo: dict[str, set[str]] = {
+        "leitor_wire": {"LeitorWire"},
+        "escritor_wire": {"EscritorWire"},
+    }
 
     def registrar_import(alvo: RegistroTipoProto) -> None:
         if alvo.modulo_ts == modulo_ts:
@@ -294,6 +571,10 @@ def _gerar_modulo_ts_arquivo(
         simbolos.add(alvo.nome_ts)
         if not alvo.eh_enum:
             simbolos.add(f"decodificar{alvo.nome_ts}Leitor")
+            if alvo.modulo_ts == "leitor_wire":
+                imports_por_modulo["escritor_wire"].add(f"codificar{alvo.nome_ts}Escritor")
+            else:
+                simbolos.add(f"codificar{alvo.nome_ts}Escritor")
 
     blocos_enums: list[str] = []
     for item_enum in enums:
@@ -315,6 +596,7 @@ def _gerar_modulo_ts_arquivo(
         linhas_interface: list[str] = []
         linhas_init: list[str] = []
         linhas_cases: list[str] = []
+        campos_codificacao: list[tuple[int, str]] = []
 
         for campo in msg_desc.field:
             repetido = campo.label == FDP.LABEL_REPEATED
@@ -326,8 +608,23 @@ def _gerar_modulo_ts_arquivo(
                 tipo_ts = info_tipo.nome_ts
                 eh_mensagem = not info_tipo.eh_enum
             else:
-                tipo_ts, padrao_escalar, metodo_leitor, empacotavel = MAPA_ESCALARES_TS[campo.type]
+                tipo_ts, padrao_escalar, metodo_leitor, _, _, empacotavel = MAPA_ESCALARES_TS[
+                    campo.type
+                ]
                 eh_mensagem = False
+
+            campos_codificacao.append(
+                (
+                    campo.number,
+                    _gerar_linhas_codificacao_campo(
+                        campo,
+                        tipo_ts=tipo_ts,
+                        eh_mensagem=eh_mensagem,
+                        em_oneof=em_oneof,
+                        empacotamento_padrao=item_msg.empacotamento_padrao,
+                    ),
+                )
+            )
 
             if repetido:
                 linhas_interface.append(f"  {campo.name}: {tipo_ts}[];")
@@ -404,7 +701,7 @@ def _gerar_modulo_ts_arquivo(
                         f"        break;"
                     )
                 else:
-                    _, padrao_escalar, metodo_leitor, _ = MAPA_ESCALARES_TS[campo.type]
+                    _, padrao_escalar, metodo_leitor, _, _, _ = MAPA_ESCALARES_TS[campo.type]
                     linhas_interface.append(f"  {campo.name}: {tipo_ts};")
                     linhas_init.append(f"    {campo.name}: {padrao_escalar},")
                     linhas_cases.append(
@@ -420,6 +717,7 @@ def _gerar_modulo_ts_arquivo(
         )
         corpo_init = "\n".join(linhas_init)
         bloco_init = f"{{\n{corpo_init}\n  }}" if corpo_init else "{}"
+        corpo_codificacao = "\n".join(bloco for _, bloco in sorted(campos_codificacao))
 
         blocos_mensagens.append(
             f"export interface {item_msg.nome_ts} {{\n"
@@ -435,6 +733,17 @@ def _gerar_modulo_ts_arquivo(
             + "}\n\n"
             + f"export function decodificar{item_msg.nome_ts}(bytes: Uint8Array): {item_msg.nome_ts} {{\n"
             + f"  return decodificar{item_msg.nome_ts}Leitor(new LeitorWire(bytes));\n"
+            + "}\n\n"
+            + f"export function codificar{item_msg.nome_ts}Escritor(\n"
+            + f"  msg: {item_msg.nome_ts},\n"
+            + "  escritor: EscritorWire,\n"
+            + "): void {\n"
+            + (f"{corpo_codificacao}\n" if corpo_codificacao else "")
+            + "}\n\n"
+            + f"export function codificar{item_msg.nome_ts}(msg: {item_msg.nome_ts}): Uint8Array {{\n"
+            + "  const escritor = new EscritorWire();\n"
+            + f"  codificar{item_msg.nome_ts}Escritor(msg, escritor);\n"
+            + "  return escritor.finalizar();\n"
             + "}"
         )
 
@@ -492,6 +801,8 @@ def compilar_protos_para_ts(
     diretorio_saida_ts.mkdir(parents=True, exist_ok=True)
     caminho_leitor = diretorio_saida_ts / "leitor_wire.ts"
     caminho_leitor.write_text(CONTEUDO_LEITOR_WIRE_TS, encoding="utf-8")
+    caminho_escritor = diretorio_saida_ts / "escritor_wire.ts"
+    caminho_escritor.write_text(CONTEUDO_ESCRITOR_WIRE_TS, encoding="utf-8")
 
     nomes_locais = {p.name for p in arquivos_proto}
     registro_global: dict[str, RegistroTipoProto] = {
@@ -507,16 +818,21 @@ def compilar_protos_para_ts(
         if arq_desc.name not in nomes_locais:
             continue
         modulo_ts = Path(arq_desc.name).stem
+        padrao_arquivo = _resolver_empacotamento_features(
+            arq_desc.options.features,
+            padrao_pai=arq_desc.syntax != "",
+        )
         enums, mensagens = _coletar_tipos_arquivo(
             pacote=arq_desc.package,
             modulo_ts=modulo_ts,
             mensagens_topo=list(arq_desc.message_type),
             enums_topo=list(arq_desc.enum_type),
             registro_global=registro_global,
+            empacotamento_padrao_arquivo=padrao_arquivo,
         )
         ast_por_modulo.append((modulo_ts, enums, mensagens))
 
-    arquivos_emitidos: list[Path] = [caminho_leitor]
+    arquivos_emitidos: list[Path] = [caminho_leitor, caminho_escritor]
     for modulo_ts, enums, mensagens in ast_por_modulo:
         conteudo_ts = _gerar_modulo_ts_arquivo(modulo_ts, enums, mensagens, registro_global)
         caminho_ts = diretorio_saida_ts / f"{modulo_ts}.ts"

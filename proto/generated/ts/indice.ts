@@ -4,7 +4,8 @@
 
 
 
-import { Coordenada, decodificarCoordenadaLeitor } from "./croqui.ts";
+import { Coordenada, codificarCoordenadaEscritor, decodificarCoordenadaLeitor } from "./croqui.ts";
+import { EscritorWire, codificarTimestampProtobufEscritor } from "./escritor_wire.ts";
 import { LeitorWire, TimestampProtobuf, decodificarTimestampProtobufLeitor } from "./leitor_wire.ts";
 
 export interface Indice {
@@ -36,6 +37,25 @@ export function decodificarIndiceLeitor(leitor: LeitorWire): Indice {
 
 export function decodificarIndice(bytes: Uint8Array): Indice {
   return decodificarIndiceLeitor(new LeitorWire(bytes));
+}
+
+export function codificarIndiceEscritor(
+  msg: Indice,
+  escritor: EscritorWire,
+): void {
+  for (const item of msg.croquis) {
+    escritor.escreverSubmensagem(2, (sub) => codificarResumoCroquiEscritor(item, sub));
+  }
+  if (msg.versao_catalogo.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.versao_catalogo);
+  }
+}
+
+export function codificarIndice(msg: Indice): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarIndiceEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface PrecomputadosResumoCroqui {
@@ -107,6 +127,58 @@ export function decodificarPrecomputadosResumoCroquiLeitor(leitor: LeitorWire): 
 
 export function decodificarPrecomputadosResumoCroqui(bytes: Uint8Array): PrecomputadosResumoCroqui {
   return decodificarPrecomputadosResumoCroquiLeitor(new LeitorWire(bytes));
+}
+
+export function codificarPrecomputadosResumoCroquiEscritor(
+  msg: PrecomputadosResumoCroqui,
+  escritor: EscritorWire,
+): void {
+  if (msg.total_escaladas !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.total_escaladas);
+  }
+  if (msg.total_setores !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.total_setores);
+  }
+  if (msg.total_grupos !== 0) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.total_grupos);
+  }
+  if (msg.total_esportivas !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.total_esportivas);
+  }
+  if (msg.total_moveis !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.total_moveis);
+  }
+  if (msg.total_boulders !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.total_boulders);
+  }
+  if (msg.total_multiplas_enfiadas !== 0) {
+    escritor.escreverTag(7, 0);
+    escritor.escreverInt32(msg.total_multiplas_enfiadas);
+  }
+  if (msg.total_highlines !== 0) {
+    escritor.escreverTag(8, 0);
+    escritor.escreverInt32(msg.total_highlines);
+  }
+  if (msg.tamanho_download_bytes !== 0) {
+    escritor.escreverTag(9, 0);
+    escritor.escreverInt64(msg.tamanho_download_bytes);
+  }
+  if (msg.nota_qualidade !== 0) {
+    escritor.escreverTag(10, 0);
+    escritor.escreverInt32(msg.nota_qualidade);
+  }
+}
+
+export function codificarPrecomputadosResumoCroqui(msg: PrecomputadosResumoCroqui): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarPrecomputadosResumoCroquiEscritor(msg, escritor);
+  return escritor.finalizar();
 }
 
 export interface ResumoCroqui {
@@ -190,4 +262,68 @@ export function decodificarResumoCroquiLeitor(leitor: LeitorWire): ResumoCroqui 
 
 export function decodificarResumoCroqui(bytes: Uint8Array): ResumoCroqui {
   return decodificarResumoCroquiLeitor(new LeitorWire(bytes));
+}
+
+export function codificarResumoCroquiEscritor(
+  msg: ResumoCroqui,
+  escritor: EscritorWire,
+): void {
+  if (msg.id.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.id);
+  }
+  if (msg.nome.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.nome);
+  }
+  if (msg.descricao.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.descricao);
+  }
+  if (msg.caminho_relativo.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.caminho_relativo);
+  }
+  if (msg.checksum_sha256_croqui.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.checksum_sha256_croqui);
+  }
+  if (msg.checksum_sha256_thumbnail.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.checksum_sha256_thumbnail);
+  }
+  if (msg.timestamp_update !== undefined) {
+    const valor = msg.timestamp_update;
+    escritor.escreverSubmensagem(9, (sub) => codificarTimestampProtobufEscritor(valor, sub));
+  }
+  if (msg.localizacao !== undefined) {
+    const valor = msg.localizacao;
+    escritor.escreverSubmensagem(10, (sub) => codificarCoordenadaEscritor(valor, sub));
+  }
+  if (msg.precomputados !== undefined) {
+    const valor = msg.precomputados;
+    escritor.escreverSubmensagem(11, (sub) => codificarPrecomputadosResumoCroquiEscritor(valor, sub));
+  }
+  if (msg.croqui_uid.length > 0) {
+    escritor.escreverTag(12, 2);
+    escritor.escreverString(msg.croqui_uid);
+  }
+  if (msg.resumo.length > 0) {
+    escritor.escreverTag(13, 2);
+    escritor.escreverString(msg.resumo);
+  }
+  if (msg.cidade.length > 0) {
+    escritor.escreverTag(14, 2);
+    escritor.escreverString(msg.cidade);
+  }
+  if (msg.estado.length > 0) {
+    escritor.escreverTag(15, 2);
+    escritor.escreverString(msg.estado);
+  }
+}
+
+export function codificarResumoCroqui(msg: ResumoCroqui): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarResumoCroquiEscritor(msg, escritor);
+  return escritor.finalizar();
 }
