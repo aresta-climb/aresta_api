@@ -1,7 +1,6 @@
 # PEA-0014: Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline
 
 - **PEA**: PEA-0014
-- **Status**: Aprovada
 - **Autor**: Eduardo Utsch (@eduardoutsch)
 - **Data**: 2026-12-15
 - **Repositórios Impactados**: aresta_app

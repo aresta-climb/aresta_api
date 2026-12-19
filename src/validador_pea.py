@@ -7,7 +7,9 @@ Biblioteca validadora das Propostas de Evolução do Aresta (PEAs).
 Garante que todo documento `PEA-NNNN-<slug>.md` em `aresta_api/peas/` cumpra
 o contrato de metadados de cabeçalho, a separação explícita em duas camadas
 (Visão de Produto e Arquitetura de Engenharia) e o preenchimento das seções
-exigidas conforme o status da proposta.
+exigidas (exigindo Camadas 1 e 2 completas por padrão, sem campo `Status`
+redundante, e aceitando `Status` opcional apenas para exceções como `Rascunho`,
+`Rejeitada` ou `Substituída por PEA-NNNN`).
 """
 
 from __future__ import annotations
@@ -18,10 +20,11 @@ from pathlib import Path
 
 PADRAO_NOME_ARQUIVO_PEA = re.compile(r"^PEA-(\d{4})-[a-z0-9-]+\.md$")
 PADRAO_DATA_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PADRAO_STATUS_OPCIONAL = re.compile(r"^-\s+\*\*Status\*\*:\s*(.+?)\s*$", re.MULTILINE)
 PADRAO_STATUS_SUBSTITUIDA = re.compile(r"^Substituída por PEA-\d{4}$")
 PADRAO_COMENTARIO_HTML = re.compile(r"<!--[\s\S]*?-->")
 
-STATUS_FIXOS_PERMITIDOS = frozenset({"Rascunho", "Em Revisão", "Aprovada", "Rejeitada"})
+STATUS_EXCECAO_PERMITIDOS = frozenset({"Rascunho", "Rejeitada"})
 ARQUIVOS_AUXILIARES_IGNORADOS = frozenset({"README.md", "PEA-modelo.md"})
 MARCADOR_LINHA_DE_CORTE = "Fim da Camada 1 (Produto):"
 PADRAO_DIVISOR_CORTE = re.compile(
@@ -31,7 +34,6 @@ PADRAO_DIVISOR_CORTE = re.compile(
 
 CAMPOS_METADADOS_OBRIGATORIOS = (
     "PEA",
-    "Status",
     "Autor",
     "Data",
     "Repositórios Impactados",
@@ -126,15 +128,19 @@ def validar_arquivo_pea(caminho: Path) -> None:
             f"'{codigo_esperado}'."
         )
 
-    status = metadados["Status"]
-    status_valido = (
-        status in STATUS_FIXOS_PERMITIDOS or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None
-    )
-    if not status_valido:
-        raise ErroValidacaoPea(
-            f"{nome_arquivo}: Status inválido '{status}'. Valores aceitos: "
-            f"{sorted(STATUS_FIXOS_PERMITIDOS)} ou 'Substituída por PEA-NNNN'."
+    match_status = PADRAO_STATUS_OPCIONAL.search(bloco_camada_1)
+    status = match_status.group(1).strip() if match_status is not None else None
+    if status is not None:
+        status_valido = (
+            status in STATUS_EXCECAO_PERMITIDOS
+            or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None
         )
+        if not status_valido:
+            raise ErroValidacaoPea(
+                f"{nome_arquivo}: Status inválido '{status}'. Omita a linha '- **Status**:' "
+                "para propostas completas ou use um valor excepcional: "
+                f"{sorted(STATUS_EXCECAO_PERMITIDOS)} ou 'Substituída por PEA-NNNN'."
+            )
 
     if PADRAO_DATA_ISO.match(metadados["Data"]) is None:
         raise ErroValidacaoPea(
@@ -148,7 +154,7 @@ def validar_arquivo_pea(caminho: Path) -> None:
         rotulo_camada="Camada 1",
     )
 
-    if status == "Aprovada" or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None:
+    if status is None or PADRAO_STATUS_SUBSTITUIDA.match(status) is not None:
         mapa_camada_2 = _validar_secoes_obrigatorias(
             bloco_camada_2,
             SECOES_CAMADA_2,

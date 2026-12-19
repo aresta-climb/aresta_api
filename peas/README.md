@@ -25,24 +25,24 @@ flowchart TD
     E --> P["3. Abertura do Pull Request em aresta_api/peas/ (/propor-pea)"]
     P --> R{"4. Revisão e Aprovação de Mantenedor"}
     R -- "Ajustes solicitados" --> P
-    R -- "Merge na main (Status: Aprovada)" --> O["5. OpenSpec local nos repositórios impactados + Código TDD"]
+    R -- "Merge na main (Aprovada)" --> O["5. OpenSpec local nos repositórios impactados + Código TDD"]
 ```
 
 1. **Numeração sem colisão**: toda PEA recebe os 4 dígitos do seu Pull Request em `aresta-climb/aresta_api` (por exemplo, o PR `#42` origina `PEA-0042-meu-titulo.md`). Durante o rascunho local antes da abertura do PR, utilize `PEA-0000-meu-titulo.md`.
 2. **Modelo em duas camadas (`PEA-modelo.md`) focado em leitura humana**:
    - Toda PEA deve ser escrita como uma **história clara e fluida para humanos** (com resumo executivo no início, parágrafos curtos confortáveis no celular e raciocínio passo a passo compreensível mesmo sem contexto prévio).
-   - **Camada 1 (Produto)**: escrita em linguagem acessível, sem exigir conhecimento do código interno. Contribuidores externos podem submeter um PR preenchendo apenas até a linha de corte (`Fim da Camada 1 (Produto):`), deixando a Camada 2 em aberto para coautoria técnica na revisão.
-   - **Camada 2 (Engenharia)**: obrigatória para que a proposta alcance `Status: Aprovada` e seja integrada à branch `main`.
+   - **Camada 1 (Produto)**: escrita em linguagem acessível, sem exigir conhecimento do código interno. Contribuidores externos podem submeter um PR inicial adicionando `- **Status**: Rascunho` e preenchendo apenas até a linha de corte (`Fim da Camada 1 (Produto):`), deixando a Camada 2 em aberto para coautoria técnica na revisão.
+   - **Camada 2 (Engenharia)**: obrigatória para propostas completas — que dispensam qualquer linha `Status`, pois o próprio estado do Pull Request no GitHub (aberto vs. integrado na `main`) indica se a PEA ainda está em revisão ou já foi aprovada.
 3. **Anexo técnico opcional (`peas/anexos/PEA-NNNN-anexo-tecnico.md`)**: detalhes de baixo nível (campos exatos de `.proto`, tabelas SQL, parâmetros de API e cotas) úteis para gerar os OpenSpecs e o código podem ser separados em `peas/anexos/` e referenciados na Camada 2, mantendo a PEA principal leve e fácil de ler.
 
 ---
 
 ## Índice de PEAs
 
-| PEA | Título | Status |
-|---|---|---|
-| [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) | Aprovada |
-| [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline | Aprovada |
-| [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 14 Dias de Chuva Observada e Remoção do Open-Meteo | Aprovada |
-| [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) | Em Revisão |
-| [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo | Aprovada |
+| PEA | Título |
+|---|---|
+| [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) |
+| [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline |
+| [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 14 Dias de Chuva Observada e Remoção do Open-Meteo |
+| [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) |
+| [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo |

@@ -10,7 +10,7 @@ Você está em **modo de exploração pré-PEA** — um parceiro estratégico de
 ## 1. Regra Inegociável de Modo Somente-Leitura
 
 - **Explorar é pensar, nunca implementar**: você pode ler arquivos, pesquisar código e rodar comandos somente-leitura livremente, mas **JAMAIS** deve criar mudanças OpenSpec, alterar código de produção ou gravar arquivos durante esta skill.
-- Se o usuário pedir para implementar uma funcionalidade nova sem que exista uma `PEA-NNNN` com `Status: Aprovada` em `aresta_api/peas/`, explique que novas funcionalidades exigem PEA aprovada primeiro e conduza a exploração por aqui.
+- Se o usuário pedir para implementar uma funcionalidade nova sem que exista uma `PEA-NNNN` aprovada e integrada na `main` em `aresta_api/peas/`, explique que novas funcionalidades exigem PEA aprovada primeiro e conduza a exploração por aqui.
 - **Formatação amigável para celular**: **NUNCA** desenhe tabelas ou diagramas em ASCII art (`+---+`, `┌───┐`). Utilize exclusivamente diagramas **`mermaid`** (preferindo `flowchart TD` com rótulos entre aspas, sem tags HTML) e tabelas nativas em Markdown (GFM) com poucas colunas.
 - **Tudo em Português Brasileiro (PT-BR)**: conforme o `AGENTS.md`.
 

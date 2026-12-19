@@ -1,7 +1,6 @@
 # PEA-0018: Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo
 
 - **PEA**: PEA-0018
-- **Status**: Aprovada
 - **Autor**: Eduardo Utsch (@eduardoutsch)
 - **Data**: 2026-12-18
 - **Repositórios Impactados**: aresta_api, aresta_backend, aresta_app

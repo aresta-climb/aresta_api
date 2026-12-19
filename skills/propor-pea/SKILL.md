@@ -18,8 +18,8 @@ Transforma uma ideia já discutida (idealmente após `/explorar-pea` e `/grill-m
    - `3. Experiência do Usuário e Operação Offline`
    - `4. Fora de Escopo`
 3. Se faltar informação essencial para a Camada 1, faça perguntas curtas e diretas antes de criar arquivos.
-   - Se o autor for técnico (ou se a arquitetura já foi explorada), preencha também a **Camada 2 (Engenharia)** (`5. Impacto em Contratos e Repositórios` iniciando obrigatoriamente por `- **Contratos aresta_api**: ...` e respeitando o confinamento de `supabase/` e `cloudflare/` em `aresta_backend`; `6. Fluxo de Dados e Arquitetura` com diagrama `mermaid` vertical sem ASCII art, detalhando comportamento *Fail-Fast* e observabilidade no Sentry sem degradação silenciosa; e `7. Alternativas Descartadas e Riscos`).
-   - Se for uma proposta inicial apenas de produto, mantenha `Status: Em Revisão` e deixe a Camada 2 sinalizada para preenchimento conjunto na revisão técnica.
+   - Se o autor for técnico (ou se a arquitetura já foi explorada), preencha também a **Camada 2 (Engenharia)** (`5. Impacto em Contratos e Repositórios` iniciando obrigatoriamente por `- **Contratos aresta_api**: ...` e respeitando o confinamento de `supabase/` e `cloudflare/` em `aresta_backend`; `6. Fluxo de Dados e Arquitetura` com diagrama `mermaid` vertical sem ASCII art, detalhando comportamento *Fail-Fast* e observabilidade no Sentry sem degradação silenciosa; e `7. Alternativas Descartadas e Riscos`) — **sem linha `- **Status**:`**, pois o próprio estado do Pull Request no GitHub (aberto vs. integrado na `main`) representa se a proposta está em revisão ou aprovada.
+   - Se for uma proposta comunitária inicial apenas de produto (sem Camada 2 preenchida), adicione `- **Status**: Rascunho` no cabeçalho e deixe a Camada 2 sinalizada para preenchimento conjunto na revisão técnica (removendo a linha `Status` ao concluir a Camada 2).
 
 ---
 
@@ -62,7 +62,7 @@ Nunca deixe alterações soltas ou troque a branch de trabalho principal do repo
    - Execute `git fetch origin main` nesse repositório `aresta_api`.
    - Crie a worktree isolada na branch `pea/<slug-kebab>`:
      `git worktree add -b pea/<slug-kebab> "<pasta-temp>/pea-<slug-kebab>" origin/main`
-2. Redija inicialmente o documento principal como `peas/PEA-0000-<slug-kebab>.md` com `- **PEA**: PEA-0000` e `- **Status**: Em Revisão` (e, se aplicável, `peas/anexos/PEA-0000-anexo-tecnico.md`).
+2. Redija inicialmente o documento principal como `peas/PEA-0000-<slug-kebab>.md` com `- **PEA**: PEA-0000` (sem linha `- **Status**:` quando as duas camadas estiverem preenchidas; adicione `- **Status**: Rascunho` apenas se for proposta inicial somente da Camada 1), além de `peas/anexos/PEA-0000-anexo-tecnico.md` se aplicável.
 3. Valide o rascunho executando o validador oficial do `aresta_api`:
    `uv run python -m src.validador_pea peas/` (ou `python -m src.validador_pea peas/`).
 
@@ -85,7 +85,7 @@ Para evitar conflitos entre propostas simultâneas, o número definitivo `NNNN` 
      1. Renomeie `peas/PEA-0000-<slug-kebab>.md` para `peas/PEA-NNNN-<slug-kebab>.md` (`git mv`);
      2. Se houver anexo técnico, renomeie `peas/anexos/PEA-0000-anexo-tecnico.md` para `peas/anexos/PEA-NNNN-anexo-tecnico.md` (`git mv`) e atualize seu título/link de volta;
      3. Atualize o título `# PEA-NNNN: ...`, o metadado `- **PEA**: PEA-NNNN` e o link para o anexo dentro da PEA principal, e adicione a nova linha no índice em `peas/README.md`;
-     4. Revalide com `uv run python -m src.validador_pea peas/` (e simule `Status: Aprovada` se a Camada 2 já estiver preenchida);
+     4. Revalide com `uv run python -m src.validador_pea peas/`;
      5. Faça `git commit -s --amend` (ou novo commit assinado) + `git push`, atualizando o título do PR para `PEA-NNNN: <Título>` e colocando logo no topo da descrição do PR os **links diretos de leitura renderizada (`/blob/pea/<slug-kebab>/peas/PEA-NNNN-<slug-kebab>.md`)** e do anexo técnico (se houver).
    - **Caso não haja credencial de API para abrir o PR automaticamente**: forneça ao usuário o link direto `https://github.com/aresta-climb/aresta_api/pull/new/pea/<slug-kebab>`, peça o número do PR gerado e, assim que informado, renomeie `PEA-0000` para `PEA-NNNN` e faça push.
 3. Remova a worktree temporária ao concluir (`git worktree remove "<pasta-temp>/pea-<slug-kebab>"`).
@@ -97,7 +97,7 @@ Para evitar conflitos entre propostas simultâneas, o número definitivo `NNNN` 
 Ao concluir o PR, entregue sempre ao usuário:
 
 1. O **link do Pull Request** e o **link direto de leitura formatada** da PEA;
-2. O lembrete explícito de governança: **nenhum OpenSpec ou código de funcionalidade nova deve ser iniciado antes de a PEA receber aprovação (`Approve`) e merge na `main` com `Status: Aprovada`**;
+2. O lembrete explícito de governança: **nenhum OpenSpec ou código de funcionalidade nova deve ser iniciado antes de a PEA receber aprovação (`Approve`) e merge na `main`**;
 3. Um **bloco pronto para copiar e colar no WhatsApp** (em bloco de texto simples, sem Markdown que quebre no WhatsApp — usando apenas `*negrito*` e parágrafos curtos), seguindo este formato:
    - **Gancho curto (2–4 linhas)** em linguagem cotidiana explicando qual dor estamos resolvendo e qual é a ideia principal;
    - **Link direto de leitura bonita** (`https://github.com/aresta-climb/aresta_api/blob/pea/<slug-kebab>/peas/PEA-NNNN-<slug-kebab>.md`) — **nunca** envie apenas o link `/pull/NNNN`, pois no celular o link de PR abre a aba de conversa/diff e esconde o texto da proposta;
