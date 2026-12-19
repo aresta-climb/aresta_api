@@ -154,10 +154,13 @@ components:
       properties:
         ipLocal:
           type: string
-          description: Endereço IPv4 na rede local (LAN) da máquina que executa o Editor Desktop (ex. `192.168.1.42`).
+          pattern: '^(?:10(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|172\.(?:1[6-9]|2[0-9]|3[0-1])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){2}|192\.168(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){2})$'
+          description: "Endereço IPv4 privado na rede local (RFC-1918: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) da máquina que executa o Editor Desktop (ex. `192.168.1.42`)."
         portaLocal:
           type: integer
-          description: Porta TCP onde o servidor HTTP local do Editor Desktop está escutando (ex. `8765`).
+          minimum: 1024
+          maximum: 65535
+          description: "Porta TCP não privilegiada (`1024..65535`) onde o servidor HTTP local do Editor Desktop está escutando (ex. `8765`)."
         nomeCroqui:
           type: string
           description: Nome do croqui atualmente aberto em edição para exibição amigável.
@@ -206,17 +209,21 @@ components:
           type:
             - string
             - "null"
-          description: Endereço IP local (LAN) do Editor Desktop, quando informado diretamente.
+          pattern: '^(?:10(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|172\.(?:1[6-9]|2[0-9]|3[0-1])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){2}|192\.168(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){2})$'
+          description: Endereço IPv4 privado local (LAN RFC-1918) do Editor Desktop, quando informado e válido; `null` caso contrário (mantendo fallback pelo túnel `previa.arestaclimb.com`).
         portaLocal:
           type:
             - integer
             - "null"
-          description: Porta TCP local do Editor Desktop, quando informada diretamente.
+          minimum: 1024
+          maximum: 65535
+          description: Porta TCP local (`1024..65535`) do Editor Desktop, quando informada diretamente.
         urlLocal:
           type:
             - string
             - "null"
-          description: URL HTTP completa na rede local (`http://{ipLocal}:{portaLocal}`), quando disponível.
+          pattern: '^http://(?:10(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|172\.(?:1[6-9]|2[0-9]|3[0-1])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){2}|192\.168(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){2}):(?:102[4-9]|10[3-9][0-9]|1[1-9][0-9]{2}|[2-9][0-9]{3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$'
+          description: "URL HTTP limpa na rede local (`http://{ipLocal}:{portaLocal}` sem credenciais, caminho ou query string), quando disponível; `null` quando indisponível ou descartada para uso exclusivo do túnel `previa.arestaclimb.com`."
         editorConectado:
           type: boolean
           description: Indica se o túnel WebSocket do Editor Desktop está ativo no momento da consulta.
