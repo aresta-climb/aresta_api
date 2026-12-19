@@ -141,6 +141,10 @@ message MensagemFormatoUi {
 
     // A mensagem representa coordenadas geográficas (Latitude e Longitude na mesma linha com ações de Colar e Abrir no Maps).
     COORDENADA = 7;
+
+    // A mensagem é transparente na UI: não aparece como nó na árvore nem no formulário do pai,
+    // promovendo seus filhos SEPARADO diretamente sob o elemento pai.
+    TRANSPARENTE = 8;
   }
 }
 
@@ -319,22 +323,37 @@ message PaginaTexto {
   ArquivoMarkdown conteudo = 4 [(aresta.texto_na_ui) = "Conteúdo"];
 }
 
-// Agrupa toda a estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
-message PaginasCroqui {
+// Seção de páginas informativas de um croqui (ex.: Regras, Explorar, Comunidade).
+// Combina conteúdo Markdown base opcional renderizado diretamente na seção com uma lista
+// ordenada de subpáginas exibidas abaixo do conteúdo base.
+message SecaoPaginas {
   option (aresta.mensagem_formato_na_ui) = SEPARADO;
+  option (aresta.mensagem_texto_na_ui) = "Seção";
+
+  // Conteúdo Markdown base opcional da seção (arquivo .md externo no YAML, inline no compilado).
+  ArquivoMarkdown conteudo = 1 [(aresta.texto_na_ui) = "Conteúdo da Seção"];
+
+  // Lista ordenada de subpáginas informativas exibidas nesta seção.
+  repeated PaginaTexto subpaginas = 2 [(aresta.texto_na_ui) = "Subpáginas"];
+}
+
+// Agrupa toda a estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
+// É transparente na UI do editor: seus filhos (Regras, Explorar, Comunidade) aparecem diretamente sob Croqui.
+message PaginasCroqui {
+  option (aresta.mensagem_formato_na_ui) = TRANSPARENTE;
   option (aresta.mensagem_texto_na_ui) = "Páginas do Croqui";
 
-  // Conteúdo opcional de capa renderizado inline no topo da seção "Explorar".
-  ArquivoMarkdown capa = 1 [(aresta.texto_na_ui) = "Capa (Explorar)"];
+  // Seção "Regras" (exibida primeiro no hub do croqui).
+  SecaoPaginas regras = 5 [(aresta.texto_na_ui) = "Regras"];
 
-  // Páginas da seção "Regras" (exibida primeiro no hub do croqui).
-  repeated PaginaTexto regras = 2 [(aresta.texto_na_ui) = "Regras"];
+  // Seção "Explorar" (conteúdo base no topo, seguido do link do Google Maps e das subpáginas em ordem).
+  SecaoPaginas explorar = 6 [(aresta.texto_na_ui) = "Explorar"];
 
-  // Páginas da seção "Explorar" (exibidas na ordem abaixo do link do Google Maps).
-  repeated PaginaTexto explorar = 3 [(aresta.texto_na_ui) = "Explorar"];
+  // Seção "Comunidade" (conteúdo base seguido de subpáginas como créditos, patrocinadores, parceiros e contatos).
+  SecaoPaginas comunidade = 7 [(aresta.texto_na_ui) = "Comunidade"];
 
-  // Páginas da seção "Comunidade" (créditos, patrocinadores, parceiros, comércio, contatos, etc.).
-  repeated PaginaTexto comunidade = 4 [(aresta.texto_na_ui) = "Comunidade"];
+  reserved 1, 2, 3, 4;
+  reserved capa;
 }
 
 // Mensagem legada deprecada em favor de PaginaTexto em PaginasCroqui (mantida oculta para dual-write v4).

@@ -703,9 +703,12 @@ def test_remocao_trilha_e_reserva_campos_legados_em_setor_e_grupo() -> None:
 
 def test_paginas_croqui_estruturadas_e_deprecacao_botoes_v4() -> None:
     """
-    Valida a estrutura PaginasCroqui (capa, regras, explorar, comunidade) e PaginaTexto
-    no campo Croqui.paginas (tag 33), além da deprecação e invisibilidade de botoes/Botao/DestinoBotao.
+    Valida MensagemFormatoUi.TRANSPARENTE, SecaoPaginas (conteudo + subpaginas) e PaginasCroqui
+    transparente (regras=5, explorar=6, comunidade=7 com tags 1..4 e campo capa reservados),
+    além da deprecação e invisibilidade de botoes/Botao/DestinoBotao.
     """
+    assert croqui_pb2.MensagemFormatoUi.TRANSPARENTE == 8
+
     desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
     assert "paginas" in desc_croqui.fields_by_name
     campo_paginas = desc_croqui.fields_by_name["paginas"]
@@ -730,19 +733,43 @@ def test_paginas_croqui_estruturadas_e_deprecacao_botoes_v4() -> None:
             == croqui_pb2.MensagemFormatoUi.INVISIVEL
         )
 
-    # Estrutura de PaginasCroqui
+    # Estrutura de PaginasCroqui (TRANSPARENTE na UI)
     desc_paginas = croqui_pb2.PaginasCroqui.DESCRIPTOR
     assert (
         desc_paginas.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
-        == croqui_pb2.MensagemFormatoUi.SEPARADO
+        == croqui_pb2.MensagemFormatoUi.TRANSPARENTE
     )
-    assert desc_paginas.fields_by_name["capa"].number == 1
-    assert desc_paginas.fields_by_name["capa"].message_type.name == "ArquivoMarkdown"
-    for nome_secao, tag_esperada in (("regras", 2), ("explorar", 3), ("comunidade", 4)):
+    assert "capa" not in desc_paginas.fields_by_name
+    for tag_reservada in (1, 2, 3, 4):
+        assert tag_reservada not in desc_paginas.fields_by_number
+
+    for nome_secao, tag_esperada, rotulo_esperado in (
+        ("regras", 5, "Regras"),
+        ("explorar", 6, "Explorar"),
+        ("comunidade", 7, "Comunidade"),
+    ):
         f_sec = desc_paginas.fields_by_name[nome_secao]
         assert f_sec.number == tag_esperada
-        assert f_sec.is_repeated is True
-        assert f_sec.message_type.name == "PaginaTexto"
+        assert f_sec.is_repeated is False
+        assert f_sec.message_type.name == "SecaoPaginas"
+        assert f_sec.GetOptions().Extensions[croqui_pb2.texto_na_ui] == rotulo_esperado
+
+    # Estrutura de SecaoPaginas (SEPARADO na UI com conteudo base + subpaginas)
+    desc_secao = croqui_pb2.SecaoPaginas.DESCRIPTOR
+    assert (
+        desc_secao.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.SEPARADO
+    )
+    assert desc_secao.GetOptions().Extensions[croqui_pb2.mensagem_texto_na_ui] == "Seção"
+    f_conteudo = desc_secao.fields_by_name["conteudo"]
+    assert f_conteudo.number == 1
+    assert f_conteudo.message_type.name == "ArquivoMarkdown"
+    assert f_conteudo.GetOptions().Extensions[croqui_pb2.texto_na_ui] == "Conteúdo da Seção"
+    f_subpaginas = desc_secao.fields_by_name["subpaginas"]
+    assert f_subpaginas.number == 2
+    assert f_subpaginas.is_repeated is True
+    assert f_subpaginas.message_type.name == "PaginaTexto"
+    assert f_subpaginas.GetOptions().Extensions[croqui_pb2.texto_na_ui] == "Subpáginas"
 
     # Estrutura de PaginaTexto
     desc_pagina = croqui_pb2.PaginaTexto.DESCRIPTOR
@@ -765,25 +792,29 @@ def test_paginas_croqui_estruturadas_e_deprecacao_botoes_v4() -> None:
     assert desc_pagina.fields_by_name["conteudo"].number == 4
     assert desc_pagina.fields_by_name["conteudo"].message_type.name == "ArquivoMarkdown"
 
-    # Serialização round-trip
+    # Serialização round-trip de conteúdo base e subpáginas nas três seções
     croqui = croqui_pb2.Croqui(nome="Pedra Teste")
-    croqui.paginas.capa.conteudo = "# Capa"
-    p_regra = croqui.paginas.regras.add(
+    croqui.paginas.regras.conteudo.conteudo = "# Regras Gerais"
+    p_regra = croqui.paginas.regras.subpaginas.add(
         uid="A1b2C3d4E5f6G7", titulo="Conduta", subtitulo="Mínimo impacto"
     )
     p_regra.conteudo.conteudo = "Leve seu lixo."
-    p_exp = croqui.paginas.explorar.add(uid="H8i9J0k1L2m3N4", titulo="Como Chegar")
+    croqui.paginas.explorar.conteudo.caminho = "capa.md"
+    p_exp = croqui.paginas.explorar.subpaginas.add(uid="H8i9J0k1L2m3N4", titulo="Como Chegar")
     p_exp.conteudo.caminho = "como_chegar.md"
-    p_com = croqui.paginas.comunidade.add(uid="P5q6R7s8T9u0V1", titulo="Créditos")
+    croqui.paginas.comunidade.conteudo.conteudo = "Créditos da comunidade."
+    p_com = croqui.paginas.comunidade.subpaginas.add(uid="P5q6R7s8T9u0V1", titulo="Apoiadores")
     p_com.conteudo.conteudo = "Equipe local."
 
     recuperado = croqui_pb2.Croqui()
     recuperado.ParseFromString(croqui.SerializeToString())
-    assert recuperado.paginas.capa.conteudo == "# Capa"
-    assert recuperado.paginas.regras[0].uid == "A1b2C3d4E5f6G7"
-    assert recuperado.paginas.regras[0].subtitulo == "Mínimo impacto"
-    assert recuperado.paginas.explorar[0].conteudo.caminho == "como_chegar.md"
-    assert recuperado.paginas.comunidade[0].titulo == "Créditos"
+    assert recuperado.paginas.regras.conteudo.conteudo == "# Regras Gerais"
+    assert recuperado.paginas.regras.subpaginas[0].uid == "A1b2C3d4E5f6G7"
+    assert recuperado.paginas.regras.subpaginas[0].subtitulo == "Mínimo impacto"
+    assert recuperado.paginas.explorar.conteudo.caminho == "capa.md"
+    assert recuperado.paginas.explorar.subpaginas[0].conteudo.caminho == "como_chegar.md"
+    assert recuperado.paginas.comunidade.conteudo.conteudo == "Créditos da comunidade."
+    assert recuperado.paginas.comunidade.subpaginas[0].titulo == "Apoiadores"
 
 
 def test_no_trajeto_e_marcador_compilado_possuem_cor_opcional_com_presenca_explicita() -> None:
