@@ -46,3 +46,4 @@ flowchart TD
 | [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 14 Dias de Chuva Observada e Remoção do Open-Meteo |
 | [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) |
 | [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo |
+| [PEA-0027](PEA-0027-agente-ia-embutido-editor-acp.md) | Assistente de IA Embutido no Editor Aresta via ACP e MCP |
