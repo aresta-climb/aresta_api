@@ -47,3 +47,4 @@ flowchart TD
 | [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) |
 | [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo |
 | [PEA-0027](PEA-0027-agente-ia-embutido-editor-acp.md) | Assistente de IA Embutido no Editor Aresta via ACP e MCP |
+| [PEA-0029](PEA-0029-padronizacao-feedback-e-fechamento-ios.md) | Padronização do Botão de Feedback e Controles de Voltar em Modais no iOS |
