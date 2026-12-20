@@ -20,7 +20,10 @@ Respeitando o Princípio IX do `aresta_api` (enums encapsulados iniciando em `IN
     - `saude_fontes` (status estruturado por `fonte_id`: `ok`, `parcial`, `degradada`, `indisponivel`, última coleta válida e mensagem resumida)
   - `resumos_picos` (lista de `ResumoDinamicoPico`):
     - `pico_id` (`string`)
-    - `checksum_sha256_previsao` (`string`, hash SHA-256 canônico do `PrevisaoPicoDetalhada` correspondente)
+    - `arquivos` (`repeated ArtefatoDinamicoPico`, lista tipada de sub-arquivos dinâmicos por pico; tag `2` / `checksum_sha256_previsao` reservadas em corte limpo):
+      - `tipo` (`TipoArtefatoDinamico.Enum`: `INDEFINIDO = 0`, `PREVISAO = 1`; extensível para futuras camadas como `COMUNIDADE` sem desperdiçar banda em versões antigas do app)
+      - `caminho_relativo` (`string`, ex.: `v1/picos/{pico_id}/previsao.binarypb`)
+      - `checksum_sha256` (`string`, hash SHA-256 canônico do binário publicado)
     - `atualizado_em` (`string` ISO-8601 UTC)
     - `alerta_inmet_maximo` (`NivelAlertaInmet`: `INDEFINIDO = 0`, `NENHUM = 1`, `PERIGO_POTENCIAL = 2`, `PERIGO = 3`, `GRANDE_PERIGO = 4`)
     - `dias_previsao` (5 entradas de `ResumoDiaPrevisao`):
@@ -140,9 +143,11 @@ Upload direto da Edge Function via S3 `PutObject` assinado com **SigV4** (Web Cr
   - Guarda interna de orçamento (*soft deadline* de wall-clock e processamento) interrompe novas coletas antes de um *hard-kill* (`504` / `WORKER_LIMIT`), enviando evento explícito ao Sentry.
   - Check-ins de **Sentry Crons** (`in_progress` → `ok`/`error`) para detectar mortes abruptas de isolate fora do bloco `catch`.
   - Transições de saúde de fonte reportadas via `reportarTransicoesSaudeSentry`.
-- **Orçamento de meio frame no `aresta_app` (`< 4 ms` / `< 8 ms`)**:
-  - Substitui a leitura PostgREST de `estado_clima_picos` em `cliente_clima_altimetria_supabase.dart` por leitura HTTP de `dinamico.arestaclimb.com/v1/indice.binarypb` via `ClienteHttpAresta` com `ETag`/`If-None-Match` (`HTTP 304 Not Modified`).
-  - Desserialização Protobuf em `Isolate.run` (`< 0,5 ms`) e atualização coalescida dos notifiers de UI, preservando `ArmazenamentoClimaLocal`.
+- **Orçamento de meio frame e arquitetura de sincronização por composição no `aresta_app` (`< 4 ms` / `< 8 ms`)**:
+  - Extrai bibliotecas compartilhadas por composição em `services/http/` (`BuscadorIndiceEtag` e `ArmazemArtefatoSha256`, reutilizando `SyncStorage` e `executarLoteComConcorrenciaLimitada`) consumidas tanto pelo `SyncService` (`serving.arestaclimb.com`) quanto pelo novo `SyncDinamicoService` (`dinamico.arestaclimb.com`).
+  - `SyncDinamicoService` sincroniza `dinamico.arestaclimb.com/v1/indice.binarypb` via `ETag`/`If-None-Match` (`HTTP 304`) com decodificação em `Isolate.run` (`< 0,5 ms`), filtra `ResumoDinamicoPico.arquivos` pelo conjunto de `TipoArtefatoDinamico` suportados (`{PREVISAO}`), mantém cópia offline dos artefatos de todos os picos baixados em `<docs>/dinamico/picos/<picoId>/...` (isolado do Modo Experimental) e atende picos online via hierarquia de 4 etapas (`RAM` → `offline` → `<temp>/temp_cache/dinamico/<picoId>/<arquivo>.<sha256>` → `CDN ?v=<sha256>` + salva-vidas offline).
+  - Coordena o ciclo de vida nos 4 ganchos do aplicativo (independente da flag beta de UI): boot (`setupAppServices`) + retorno ao foreground + timer de 10 min; botões manuais de atualizar / pull-to-refresh (`forcar: true`); `downloadCrag` (melhor esforço, sem bloquear o croqui em falha dinâmica); e `deleteCrag` (limpeza dos artefatos dinâmicos offline do pico).
+  - `ServicoClimaAltimetria` consome reativamente o índice dinâmico do `SyncDinamicoService`, preservando altimetria SRTM, histórico observado de 14 dias no Supabase e `ArmazenamentoClimaLocal`.
   - Erros HTTP definitivos e quebras de contrato Protobuf reportados via `AppLogger` com `StackTrace` completo.
 - **Sequência segura de deploy (corte limpo, coordenado com Etapa 2 da `PEA-0015`)**:
   1. Merge da `PEA-0017` aprovada → implementação de contratos em `aresta_api`.

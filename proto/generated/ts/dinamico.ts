@@ -40,6 +40,12 @@ export const NivelAlertaInmet_Enum = {
 } as const;
 export type NivelAlertaInmet_Enum = number;
 
+export const TipoArtefatoDinamico_Enum = {
+  INDEFINIDO: 0,
+  PREVISAO: 1,
+} as const;
+export type TipoArtefatoDinamico_Enum = number;
+
 export interface FonteDeslocamentoChuva {
 
 }
@@ -792,30 +798,121 @@ export function codificarResumoDiaPrevisao(msg: ResumoDiaPrevisao): Uint8Array {
   return escritor.finalizar();
 }
 
+export interface TipoArtefatoDinamico {
+
+}
+
+export function decodificarTipoArtefatoDinamicoLeitor(leitor: LeitorWire): TipoArtefatoDinamico {
+  const msg: TipoArtefatoDinamico = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarTipoArtefatoDinamico(bytes: Uint8Array): TipoArtefatoDinamico {
+  return decodificarTipoArtefatoDinamicoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarTipoArtefatoDinamicoEscritor(
+  msg: TipoArtefatoDinamico,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarTipoArtefatoDinamico(msg: TipoArtefatoDinamico): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTipoArtefatoDinamicoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ArtefatoDinamicoPico {
+  tipo: TipoArtefatoDinamico_Enum;
+  caminho_relativo: string;
+  checksum_sha256: string;
+}
+
+export function decodificarArtefatoDinamicoPicoLeitor(leitor: LeitorWire): ArtefatoDinamicoPico {
+  const msg: ArtefatoDinamicoPico = {
+    tipo: 0,
+    caminho_relativo: "",
+    checksum_sha256: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.tipo = leitor.lerInt32();
+        break;
+      case 2:
+        msg.caminho_relativo = leitor.lerString();
+        break;
+      case 3:
+        msg.checksum_sha256 = leitor.lerString();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarArtefatoDinamicoPico(bytes: Uint8Array): ArtefatoDinamicoPico {
+  return decodificarArtefatoDinamicoPicoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarArtefatoDinamicoPicoEscritor(
+  msg: ArtefatoDinamicoPico,
+  escritor: EscritorWire,
+): void {
+  if (msg.tipo !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt32(msg.tipo);
+  }
+  if (msg.caminho_relativo.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.caminho_relativo);
+  }
+  if (msg.checksum_sha256.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.checksum_sha256);
+  }
+}
+
+export function codificarArtefatoDinamicoPico(msg: ArtefatoDinamicoPico): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarArtefatoDinamicoPicoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ResumoDinamicoPico {
   pico_id: string;
-  checksum_sha256_previsao: string;
   atualizado_em: string;
   alerta_inmet_maximo: NivelAlertaInmet_Enum;
   dias_previsao: ResumoDiaPrevisao[];
+  arquivos: ArtefatoDinamicoPico[];
 }
 
 export function decodificarResumoDinamicoPicoLeitor(leitor: LeitorWire): ResumoDinamicoPico {
   const msg: ResumoDinamicoPico = {
     pico_id: "",
-    checksum_sha256_previsao: "",
     atualizado_em: "",
     alerta_inmet_maximo: 0,
     dias_previsao: [],
+    arquivos: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
     switch (campo) {
       case 1:
         msg.pico_id = leitor.lerString();
-        break;
-      case 2:
-        msg.checksum_sha256_previsao = leitor.lerString();
         break;
       case 3:
         msg.atualizado_em = leitor.lerString();
@@ -825,6 +922,9 @@ export function decodificarResumoDinamicoPicoLeitor(leitor: LeitorWire): ResumoD
         break;
       case 5:
         msg.dias_previsao.push(decodificarResumoDiaPrevisaoLeitor(leitor.criarSubleitor()));
+        break;
+      case 6:
+        msg.arquivos.push(decodificarArtefatoDinamicoPicoLeitor(leitor.criarSubleitor()));
         break;
       default:
         leitor.pularCampo(wireType);
@@ -846,10 +946,6 @@ export function codificarResumoDinamicoPicoEscritor(
     escritor.escreverTag(1, 2);
     escritor.escreverString(msg.pico_id);
   }
-  if (msg.checksum_sha256_previsao.length > 0) {
-    escritor.escreverTag(2, 2);
-    escritor.escreverString(msg.checksum_sha256_previsao);
-  }
   if (msg.atualizado_em.length > 0) {
     escritor.escreverTag(3, 2);
     escritor.escreverString(msg.atualizado_em);
@@ -860,6 +956,9 @@ export function codificarResumoDinamicoPicoEscritor(
   }
   for (const item of msg.dias_previsao) {
     escritor.escreverSubmensagem(5, (sub) => codificarResumoDiaPrevisaoEscritor(item, sub));
+  }
+  for (const item of msg.arquivos) {
+    escritor.escreverSubmensagem(6, (sub) => codificarArtefatoDinamicoPicoEscritor(item, sub));
   }
 }
 

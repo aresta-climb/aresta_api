@@ -875,9 +875,17 @@ def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
         dinamico_pb2.StatusMedicaoChuvaDinamico,
         dinamico_pb2.StatusSaudeFonteDinamica,
         dinamico_pb2.NivelAlertaInmet,
+        dinamico_pb2.TipoArtefatoDinamico,
     ):
         assert hasattr(cls_enum, "Enum")
         assert cls_enum.INDEFINIDO == 0
+    assert dinamico_pb2.TipoArtefatoDinamico.PREVISAO == 1
+
+    desc_resumo_din = dinamico_pb2.ResumoDinamicoPico.DESCRIPTOR
+    assert "checksum_sha256_previsao" not in desc_resumo_din.fields_by_name
+    assert 2 not in desc_resumo_din.fields_by_number
+    assert "arquivos" in desc_resumo_din.fields_by_name
+    assert desc_resumo_din.fields_by_name["arquivos"].number == 6
 
     previsao = dinamico_pb2.PrevisaoPicoDetalhada(
         pico_id="br_mg_lapinha",
@@ -917,9 +925,13 @@ def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
     indice = dinamico_pb2.IndiceDinamico(gerado_em="2026-12-19T12:03:00Z")
     resumo = indice.resumos_picos.add(
         pico_id="br_mg_lapinha",
-        checksum_sha256_previsao="abc123",
         atualizado_em="2026-12-19T12:03:00Z",
         alerta_inmet_maximo=dinamico_pb2.NivelAlertaInmet.PERIGO,
+    )
+    resumo.arquivos.add(
+        tipo=dinamico_pb2.TipoArtefatoDinamico.PREVISAO,
+        caminho_relativo="v1/picos/br_mg_lapinha/previsao.binarypb",
+        checksum_sha256="abc123",
     )
     resumo.dias_previsao.add(
         data_local="2026-12-19",

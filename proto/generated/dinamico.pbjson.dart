@@ -324,18 +324,54 @@ final $typed_data.Uint8List resumoDiaPrevisaoDescriptor = $convert.base64Decode(
     'bRgGIAEoAlIKY2h1dmFNYXhNbRIcCgp0ZW1wX21pbl9jGAcgASgCUgh0ZW1wTWluQxIcCgp0ZW'
     '1wX21heF9jGAggASgCUgh0ZW1wTWF4Qw==');
 
+@$core.Deprecated('Use tipoArtefatoDinamicoDescriptor instead')
+const TipoArtefatoDinamico$json = {
+  '1': 'TipoArtefatoDinamico',
+  '4': [TipoArtefatoDinamico_Enum$json],
+};
+
+@$core.Deprecated('Use tipoArtefatoDinamicoDescriptor instead')
+const TipoArtefatoDinamico_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'PREVISAO', '2': 1},
+  ],
+};
+
+/// Descriptor for `TipoArtefatoDinamico`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tipoArtefatoDinamicoDescriptor = $convert.base64Decode(
+    'ChRUaXBvQXJ0ZWZhdG9EaW5hbWljbyIkCgRFbnVtEg4KCklOREVGSU5JRE8QABIMCghQUkVWSV'
+    'NBTxAB');
+
+@$core.Deprecated('Use artefatoDinamicoPicoDescriptor instead')
+const ArtefatoDinamicoPico$json = {
+  '1': 'ArtefatoDinamicoPico',
+  '2': [
+    {
+      '1': 'tipo',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.TipoArtefatoDinamico.Enum',
+      '10': 'tipo'
+    },
+    {'1': 'caminho_relativo', '3': 2, '4': 1, '5': 9, '10': 'caminhoRelativo'},
+    {'1': 'checksum_sha256', '3': 3, '4': 1, '5': 9, '10': 'checksumSha256'},
+  ],
+};
+
+/// Descriptor for `ArtefatoDinamicoPico`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List artefatoDinamicoPicoDescriptor = $convert.base64Decode(
+    'ChRBcnRlZmF0b0RpbmFtaWNvUGljbxI1CgR0aXBvGAEgASgOMiEuYXJlc3RhLlRpcG9BcnRlZm'
+    'F0b0RpbmFtaWNvLkVudW1SBHRpcG8SKQoQY2FtaW5ob19yZWxhdGl2bxgCIAEoCVIPY2FtaW5o'
+    'b1JlbGF0aXZvEicKD2NoZWNrc3VtX3NoYTI1NhgDIAEoCVIOY2hlY2tzdW1TaGEyNTY=');
+
 @$core.Deprecated('Use resumoDinamicoPicoDescriptor instead')
 const ResumoDinamicoPico$json = {
   '1': 'ResumoDinamicoPico',
   '2': [
     {'1': 'pico_id', '3': 1, '4': 1, '5': 9, '10': 'picoId'},
-    {
-      '1': 'checksum_sha256_previsao',
-      '3': 2,
-      '4': 1,
-      '5': 9,
-      '10': 'checksumSha256Previsao'
-    },
     {'1': 'atualizado_em', '3': 3, '4': 1, '5': 9, '10': 'atualizadoEm'},
     {
       '1': 'alerta_inmet_maximo',
@@ -353,17 +389,29 @@ const ResumoDinamicoPico$json = {
       '6': '.aresta.ResumoDiaPrevisao',
       '10': 'diasPrevisao'
     },
+    {
+      '1': 'arquivos',
+      '3': 6,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ArtefatoDinamicoPico',
+      '10': 'arquivos'
+    },
   ],
+  '9': [
+    {'1': 2, '2': 3},
+  ],
+  '10': ['checksum_sha256_previsao'],
 };
 
 /// Descriptor for `ResumoDinamicoPico`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List resumoDinamicoPicoDescriptor = $convert.base64Decode(
-    'ChJSZXN1bW9EaW5hbWljb1BpY28SFwoHcGljb19pZBgBIAEoCVIGcGljb0lkEjgKGGNoZWNrc3'
-    'VtX3NoYTI1Nl9wcmV2aXNhbxgCIAEoCVIWY2hlY2tzdW1TaGEyNTZQcmV2aXNhbxIjCg1hdHVh'
-    'bGl6YWRvX2VtGAMgASgJUgxhdHVhbGl6YWRvRW0STQoTYWxlcnRhX2lubWV0X21heGltbxgEIA'
-    'EoDjIdLmFyZXN0YS5OaXZlbEFsZXJ0YUlubWV0LkVudW1SEWFsZXJ0YUlubWV0TWF4aW1vEj4K'
-    'DWRpYXNfcHJldmlzYW8YBSADKAsyGS5hcmVzdGEuUmVzdW1vRGlhUHJldmlzYW9SDGRpYXNQcm'
-    'V2aXNhbw==');
+    'ChJSZXN1bW9EaW5hbWljb1BpY28SFwoHcGljb19pZBgBIAEoCVIGcGljb0lkEiMKDWF0dWFsaX'
+    'phZG9fZW0YAyABKAlSDGF0dWFsaXphZG9FbRJNChNhbGVydGFfaW5tZXRfbWF4aW1vGAQgASgO'
+    'Mh0uYXJlc3RhLk5pdmVsQWxlcnRhSW5tZXQuRW51bVIRYWxlcnRhSW5tZXRNYXhpbW8SPgoNZG'
+    'lhc19wcmV2aXNhbxgFIAMoCzIZLmFyZXN0YS5SZXN1bW9EaWFQcmV2aXNhb1IMZGlhc1ByZXZp'
+    'c2FvEjgKCGFycXVpdm9zGAYgAygLMhwuYXJlc3RhLkFydGVmYXRvRGluYW1pY29QaWNvUghhcn'
+    'F1aXZvc0oECAIQA1IYY2hlY2tzdW1fc2hhMjU2X3ByZXZpc2Fv');
 
 @$core.Deprecated('Use indiceDinamicoDescriptor instead')
 const IndiceDinamico$json = {
