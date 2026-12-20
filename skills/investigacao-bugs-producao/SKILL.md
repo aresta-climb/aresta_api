@@ -1,6 +1,6 @@
 ---
 name: investigacao-bugs-producao
-description: Investiga automaticamente bugs de produção (origem:producao), feedbacks reais de usuários e comandos /ai-fix nos 6 repositórios do ecossistema Aresta (aresta_app, aresta_db, fixalog, aresta_backend, arestaclimb.com, umami), propondo Draft PRs verificadas em TDD ou publicando pré-investigação técnica via Aresta Climb Triagem.
+description: Investiga automaticamente bugs de produção (origem:producao), feedbacks reais de usuários e comandos /ai-fix nos 6 repositórios do ecossistema Aresta (aresta_app, aresta_db, fixalog, aresta_backend, arestaclimb.com, umami), propondo Draft PRs verificadas em TDD, publicando pré-investigação técnica ou fechando issues já corrigidas e não recorrentes via Aresta Climb Triagem.
 ---
 
 # Investigação de Bugs de Produção e Feedbacks (Ecossistema Aresta)
@@ -12,7 +12,7 @@ Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-pr
 ## 1. Regras Inegociáveis de Escopo e Segurança
 
 1. **Identidade Exclusiva `aresta-climb-triagem[bot]` com Downscoping**:
-   - Todas as chamadas à API do GitHub (listagem, comentários, labels, push de branches e abertura de Draft PR) DEVEM usar o *Installation Token* efêmero restrito ao repositório alvo emitido por `src/triagem_github_bot.py` (usando as credenciais do GitHub App dedicado `Aresta Climb Triagem` — sem bypass de proteção de branch — em `ARESTA_CLIMB_BOT_GITHUB_APP_CLIENT_ID`, `ARESTA_CLIMB_BOT_GITHUB_APP_PRIVATE_KEY` e `ARESTA_CLIMB_BOT_GITHUB_APP_INSTALLATION_ID`).
+   - Todas as chamadas à API do GitHub (listagem, comentários, labels, fechamento de issue já corrigida, push de branches e abertura de Draft PR) DEVEM usar o *Installation Token* efêmero restrito ao repositório alvo emitido por `src/triagem_github_bot.py` (usando as credenciais do GitHub App dedicado `Aresta Climb Triagem` — sem bypass de proteção de branch — em `ARESTA_CLIMB_BOT_GITHUB_APP_CLIENT_ID`, `ARESTA_CLIMB_BOT_GITHUB_APP_PRIVATE_KEY` e `ARESTA_CLIMB_BOT_GITHUB_APP_INSTALLATION_ID`).
    - Nunca publique commits, comentários ou PRs com a conta pessoal de mantenedor. Todos os commits DEVEM ter assinatura DCO (`git commit -s`).
 2. **Filtro Anti-Dev Estrito**:
    - **Nunca** processe Issues rotuladas com `origem:dev`, `origem:teste`, builds `-dev`/`debug` ou `feedback:croqui` (que pertence exclusivamente à skill `triagem-de-feedbacks` do `aresta_db`), **exceto** quando um mantenedor autorizado (`OWNER`, `MEMBER`, `COLLABORATOR`) tiver publicado explicitamente um comando `/ai-fix` posterior à última resposta do bot.
@@ -101,3 +101,30 @@ Aplique somente se o bug **não** exigir alteração em `aresta_api` nem compila
    - Motivo objetivo pelo qual a Draft PR automática não foi aberta (ex.: altera contrato em `aresta_api`, código nativo Swift/iOS ou ambiguidade de regra de negócio);
    - Plano cirúrgico de correção sugerido + lembrete de que o mantenedor pode responder `/ai-fix <instruções>` para orientar uma nova tentativa.
 2. Aplique a label `ia:investigado` via `marcar-estado`.
+
+#### Caminho D — Issue Já Corrigida e Não Recorrente (Fechamento Automático)
+Aplique **somente** quando houver prova objetiva de que a causa-raiz já foi corrigida na branch padrão (`main`/`master`) **e** o problema **não está recorrendo**. Em caso de qualquer dúvida ou evidência inconclusiva, **NÃO feche** — siga pelo Caminho C (`ia:investigado`).
+
+1. **Critérios obrigatórios de comprovação (todos devem ser atendidos):**
+   - **Issues de GitHub Actions / CI (`[FALHA DE CI/CD]`, `[ERRO NO WORKFLOW DE PR]`, `[FALHA DE DEPLOY/CI]`):**
+     - A causa-raiz foi corrigida em commit/PR já mesclada na branch padrão **posterior** à última ocorrência registrada na Issue (incluindo comentários `### 🔄 Nova Ocorrência Detectada`); **E**
+     - Execuções subsequentes do workflow/branch crítica após a correção concluíram com `success`, sem recorrência do mesmo erro.
+   - **Issues originadas do Sentry (`[PROD • ERRO]`, `[PROD • FATAL]`, etc.):**
+     - Consultar o **MCP do Sentry** (`get_issue_details`) e comprovar que existe correção integrada/publicada **posterior** ao `lastSeen` (ou que a causa-raiz foi mitigada em código/infraestrutura), **sem** novos eventos pós-correção e sem recorrência ativa (*flapping*).
+   - **Issues de feedback de usuários (`feedback:*`) ou manuais:**
+     - Comprovar no código atual da branch padrão o commit/PR exato que corrigiu o defeito reportado, sem relato de persistência em versão posterior à correção.
+2. **Proibições estritas (NUNCA fechar automaticamente):**
+   - **Issues recorrentes ou sem correção publicada:** falhas transitórias que voltam a ocorrer ou permanecem sem mitigação no código (ex.: `HTTP 429` em cascata, timeouts repetidos de cron sem correção em `main` ou bugs ainda presentes no código) **NUNCA** devem ser fechadas só porque o último evento parou temporariamente — siga pelo Caminho B ou C.
+   - **Sugestões / evoluções de produto (`feedback:sugestao` ou pedidos de feature):** sempre seguem pelo Caminho A (`ia:investigado`).
+   - **Issues com comando `/ai-fix` pendente:** não feche automaticamente, salvo instrução explícita do mantenedor no próprio `/ai-fix`.
+3. **Execução auditável via `fechar-issue`:**
+   - Publique comentário objetivo com a causa-raiz, a referência exata do commit/PR/run que corrigiu, a confirmação de ausência de recorrência (GitHub Actions e/ou Sentry) e a nota de que o mantenedor pode reabrir a issue (ou comentar `/ai-fix`) se o problema voltar a ocorrer.
+   - Execute o subcomando `fechar-issue` (que publica o comentário, aplica `ia:investigado` para trilha de auditoria e fecha a issue com `state_reason: completed`):
+     ```bash
+     uv run --directory <CAMINHO_ARESTA_API> python -m src.triagem_github_bot fechar-issue \
+       --repositorio "<dono/repo>" \
+       --numero <NUMERO> \
+       --motivo completed \
+       --comentario "<JUSTIFICATIVA_COM_EVIDENCIAS>"
+     ```
+

@@ -701,3 +701,107 @@ def test_identidade_bot_triagem_dedicado_e_inclusao_do_umami_na_fila_padrao() ->
     assert len(fila) == 1
     assert fila[0].repositorio == "aresta-climb/umami"
     assert fila[0].numero == 12
+
+
+def test_cliente_http_real_fecha_issue_com_motivo_validado() -> None:
+    """Deve enviar PATCH com state=closed e state_reason, falhando rápido para motivo inválido ou erro HTTP."""
+    requisicoes_patch: list[tuple[str, dict[str, Any]]] = []
+
+    class HandlerFechamento(BaseHTTPRequestHandler):
+        def do_PATCH(self) -> None:
+            tamanho = int(self.headers.get("Content-Length", "0"))
+            corpo = json.loads(self.rfile.read(tamanho).decode("utf-8"))
+            requisicoes_patch.append((self.path, corpo))
+            if self.path.endswith("/999"):
+                self.send_response(404)
+                self.end_headers()
+                self.wfile.write(b'{"message":"Not Found"}')
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"state": "closed"}).encode("utf-8"))
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+    servidor, url_base = _iniciar_servidor_github_local(HandlerFechamento)
+    try:
+        cliente = ClienteGithubTriagemHttp(token="ghs_fake", url_base_api=url_base)
+        cliente.fechar_issue("aresta-climb/aresta_db", 148)
+        cliente.fechar_issue("aresta-climb/aresta_db", 149, motivo="not_planned")
+
+        assert requisicoes_patch == [
+            (
+                "/repos/aresta-climb/aresta_db/issues/148",
+                {"state": "closed", "state_reason": "completed"},
+            ),
+            (
+                "/repos/aresta-climb/aresta_db/issues/149",
+                {"state": "closed", "state_reason": "not_planned"},
+            ),
+        ]
+
+        with pytest.raises(ValueError, match="Motivo de fechamento inválido"):
+            cliente.fechar_issue("aresta-climb/aresta_db", 148, motivo="invalido")
+
+        with pytest.raises(ErroComunicacaoGithubTriagem, match="HTTP 404"):
+            cliente.fechar_issue("aresta-climb/aresta_db", 999)
+    finally:
+        servidor.shutdown()
+        servidor.server_close()
+
+
+def test_executar_cli_fechar_issue_comenta_aplica_ia_investigado_e_encerra() -> None:
+    """Subcomando `fechar-issue` deve publicar justificativa, marcar `ia:investigado`, fechar e exigir comentário não vazio."""
+    issue = IssueResumoGithub(
+        "aresta-climb/aresta_db",
+        148,
+        "Falha de CI corrigida na PR #147",
+        "Logs",
+        ("origem:producao", "prioridade:p0-critica"),
+        False,
+        "2026-12-20T16:17:09Z",
+        "https://github.com/aresta-climb/aresta_db/issues/148",
+    )
+    fake = ClienteGithubTriagemFake(issues_por_repo={"aresta-climb/aresta_db": [issue]})
+
+    codigo = executar_cli(
+        [
+            "fechar-issue",
+            "--repositorio",
+            "aresta-climb/aresta_db",
+            "--numero",
+            "148",
+            "--motivo",
+            "completed",
+            "--comentario",
+            "Corrigido na PR #147 sem recorrência.",
+        ],
+        fabrica_cliente=lambda _repo: fake,
+    )
+    assert codigo == 0
+    assert fake.comentarios_publicados == [
+        ("aresta-climb/aresta_db", 148, "Corrigido na PR #147 sem recorrência.")
+    ]
+    assert fake.labels_por_issue[("aresta-climb/aresta_db", 148)] == (
+        "origem:producao",
+        "prioridade:p0-critica",
+        "ia:investigado",
+    )
+    assert fake.issues_fechadas == [("aresta-climb/aresta_db", 148, "completed")]
+    assert fake.listar_issues_abertas("aresta-climb/aresta_db") == []
+
+    with pytest.raises(ValueError, match="Comentário de justificativa é obrigatório"):
+        executar_cli(
+            [
+                "fechar-issue",
+                "--repositorio",
+                "aresta-climb/aresta_db",
+                "--numero",
+                "148",
+                "--comentario",
+                "   ",
+            ],
+            fabrica_cliente=lambda _repo: fake,
+        )

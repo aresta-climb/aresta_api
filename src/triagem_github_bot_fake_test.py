@@ -100,3 +100,30 @@ def test_fake_rejeita_label_estado_invalida_e_simula_erro_deterministico() -> No
         fake_erro.publicar_comentario("aresta-climb/aresta_db", 1, "oi")
     with pytest.raises(ErroComunicacaoGithubTriagem, match="503"):
         fake_erro.obter_identidade_git_bot()
+    with pytest.raises(ErroComunicacaoGithubTriagem, match="503"):
+        fake_erro.fechar_issue("aresta-climb/aresta_db", 1)
+
+
+def test_fake_fecha_issue_removendo_da_fila_aberta_e_rejeita_motivo_invalido() -> None:
+    """Fechar issue deve removê-la das abertas, registrar o motivo e falhar rápido para motivo inválido."""
+    issue = IssueResumoGithub(
+        repositorio="aresta-climb/aresta_db",
+        numero=148,
+        titulo="Falha de CI já corrigida",
+        corpo="Logs",
+        labels=("origem:producao",),
+        eh_pull_request=False,
+        criado_em="2026-12-20T16:17:09Z",
+        url_html="https://github.com/aresta-climb/aresta_db/issues/148",
+    )
+    fake = ClienteGithubTriagemFake(issues_por_repo={"aresta-climb/aresta_db": [issue]})
+
+    fake.fechar_issue("aresta-climb/aresta_db", 148, motivo="completed")
+    assert fake.listar_issues_abertas("aresta-climb/aresta_db") == []
+    assert fake.issues_fechadas == [("aresta-climb/aresta_db", 148, "completed")]
+
+    fake.fechar_issue("aresta-climb/aresta_app", 99, motivo="not_planned")
+    assert fake.issues_fechadas[-1] == ("aresta-climb/aresta_app", 99, "not_planned")
+
+    with pytest.raises(ValueError, match="Motivo de fechamento inválido"):
+        fake.fechar_issue("aresta-climb/aresta_db", 148, motivo="duplicada")
