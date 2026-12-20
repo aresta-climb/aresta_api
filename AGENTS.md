@@ -60,7 +60,7 @@ Os arquivos `.proto` definem o contrato canônico de dados entre todos os sistem
 - **Geração Sincronizada de Stubs**: Qualquer alteração nos arquivos `.proto` deve ser acompanhada pela execução de `python build.py` para atualizar os artefatos gerados de forma determinística.
 
 ## X. Governança de Propostas de Evolução do Aresta (PEAs)
-Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Evolução do Aresta (`PEA-NNNN`)** previamente discutida e com `Status: Aprovada` em `peas/`:
+Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Evolução do Aresta (`PEA-NNNN`)** previamente aprovada e integrada na branch `main` em `peas/` (sem campo `Status` de exceção como `Rascunho` ou `Rejeitada`):
 - Utilize `/explorar-pea` (seguido de `/grill-me`) para amadurecer a proposta considerando todos os repositórios do ecossistema, e `/propor-pea` para abrir o Pull Request numerado em `peas/`.
 - Alterações na branch `main` ocorrem exclusivamente via Pull Request (sem `git push` direto na `main`). Correções de bugs internos nos geradores/validadores dispensam PEA, devendo declarar isso no template do Pull Request.
 
