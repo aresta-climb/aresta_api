@@ -574,6 +574,7 @@ import {{
   NivelAlertaInmet_Enum,
   StatusMedicaoChuvaDinamico_Enum,
   StatusSaudeFonteDinamica_Enum,
+  TipoArtefatoDinamico_Enum,
 }} from "./ts/dinamico.ts";
 
 const bytesPrev = codificarPrevisaoPicoDetalhada({{
@@ -662,7 +663,6 @@ const bytesIndice = codificarIndiceDinamico({{
   resumos_picos: [
     {{
       pico_id: "br_mg_serra_do_cipo",
-      checksum_sha256_previsao: shaHex,
       atualizado_em: "2026-12-19T12:03:00Z",
       alerta_inmet_maximo: NivelAlertaInmet_Enum.PERIGO_POTENCIAL,
       dias_previsao: [
@@ -675,6 +675,13 @@ const bytesIndice = codificarIndiceDinamico({{
           chuva_max_mm: 0.8,
           temp_min_c: 16.0,
           temp_max_c: 28.5,
+        }},
+      ],
+      arquivos: [
+        {{
+          tipo: TipoArtefatoDinamico_Enum.PREVISAO,
+          caminho_relativo: "v1/picos/br_mg_serra_do_cipo/previsao.binarypb",
+          checksum_sha256: shaHex,
         }},
       ],
     }},
@@ -716,7 +723,11 @@ console.log(JSON.stringify({{
     ind_py.ParseFromString(bytes_ind_ts)
     assert ind_py.chuva_24h_por_pico[0].status == dinamico_pb2.StatusMedicaoChuvaDinamico.MEDIDO
     assert ind_py.chuva_24h_por_pico[0].mm == 0.0
-    assert ind_py.resumos_picos[0].checksum_sha256_previsao == saida_ts["shaHex"]
+    assert len(ind_py.resumos_picos[0].arquivos) == 1
+    arq_py = ind_py.resumos_picos[0].arquivos[0]
+    assert arq_py.tipo == dinamico_pb2.TipoArtefatoDinamico.PREVISAO
+    assert arq_py.caminho_relativo == "v1/picos/br_mg_serra_do_cipo/previsao.binarypb"
+    assert arq_py.checksum_sha256 == saida_ts["shaHex"]
     assert ind_py.SerializeToString() == bytes_ind_ts
 
     # 2. Validação real em Dart (TS -> Dart -> bytes idênticos byte-a-byte aos bytes TS/Python!)
@@ -752,8 +763,11 @@ import '{(raiz_api / "proto" / "generated" / "dinamico.pb.dart").as_uri()}';
 void main() {{
   final ind = IndiceDinamico.fromBuffer(File({json.dumps(arq_indice_ts.as_posix())}).readAsBytesSync());
   final prev = PrevisaoPicoDetalhada.fromBuffer(File({json.dumps(arq_prev_ts.as_posix())}).readAsBytesSync());
-  if (ind.resumosPicos.first.checksumSha256Previsao != {json.dumps(saida_ts["shaHex"])}) {{
-    throw StateError('Checksum divergente no Dart');
+  final arq = ind.resumosPicos.first.arquivos.first;
+  if (arq.tipo != TipoArtefatoDinamico_Enum.PREVISAO ||
+      arq.caminhoRelativo != 'v1/picos/br_mg_serra_do_cipo/previsao.binarypb' ||
+      arq.checksumSha256 != {json.dumps(saida_ts["shaHex"])}) {{
+    throw StateError('Artefato dinamico divergente no Dart');
   }}
   if (!prev.series.first.tempC[1].isNaN) {{
     throw StateError('NaN nao preservado no Dart');

@@ -418,34 +418,99 @@ class ResumoDiaPrevisao(_message.Message):
 Global___ResumoDiaPrevisao: _TypeAlias = ResumoDiaPrevisao  # noqa: Y015
 
 @_typing.final
+class TipoArtefatoDinamico(_message.Message):
+    """Tipo semântico de um sub-arquivo dinâmico versionado publicado por pico em `dinamico.arestaclimb.com`.
+    Toda nova camada dinâmica por pico (ex.: comunidade/votos) DEVE ser registrada neste enum para garantir
+    governança de contrato e permitir que versões antigas do app ignorem tipos que ainda não sabem consumir.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[TipoArtefatoDinamico._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: TipoArtefatoDinamico._Enum.ValueType  # 0
+        PREVISAO: TipoArtefatoDinamico._Enum.ValueType  # 1
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: TipoArtefatoDinamico.Enum.ValueType  # 0
+    PREVISAO: TipoArtefatoDinamico.Enum.ValueType  # 1
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___TipoArtefatoDinamico: _TypeAlias = TipoArtefatoDinamico  # noqa: Y015
+
+@_typing.final
+class ArtefatoDinamicoPico(_message.Message):
+    """Referência versionada por SHA-256 a um sub-arquivo dinâmico de um pico servido na borda R2."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    TIPO_FIELD_NUMBER: _builtins.int
+    CAMINHO_RELATIVO_FIELD_NUMBER: _builtins.int
+    CHECKSUM_SHA256_FIELD_NUMBER: _builtins.int
+    tipo: Global___TipoArtefatoDinamico.Enum.ValueType
+    caminho_relativo: _builtins.str
+    """Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/previsao.binarypb")."""
+    checksum_sha256: _builtins.str
+    """Checksum SHA-256 hexadecimal do binário publicado."""
+    def __init__(
+        self,
+        *,
+        tipo: Global___TipoArtefatoDinamico.Enum.ValueType = ...,
+        caminho_relativo: _builtins.str = ...,
+        checksum_sha256: _builtins.str = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_relativo", b"caminho_relativo", "checksum_sha256", b"checksum_sha256", "tipo", b"tipo"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ArtefatoDinamicoPico: _TypeAlias = ArtefatoDinamicoPico  # noqa: Y015
+
+@_typing.final
 class ResumoDinamicoPico(_message.Message):
     """Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`)."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
     PICO_ID_FIELD_NUMBER: _builtins.int
-    CHECKSUM_SHA256_PREVISAO_FIELD_NUMBER: _builtins.int
     ATUALIZADO_EM_FIELD_NUMBER: _builtins.int
     ALERTA_INMET_MAXIMO_FIELD_NUMBER: _builtins.int
     DIAS_PREVISAO_FIELD_NUMBER: _builtins.int
+    ARQUIVOS_FIELD_NUMBER: _builtins.int
     pico_id: _builtins.str
-    checksum_sha256_previsao: _builtins.str
     atualizado_em: _builtins.str
     alerta_inmet_maximo: Global___NivelAlertaInmet.Enum.ValueType
     @_builtins.property
     def dias_previsao(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoDiaPrevisao]: ...
+    @_builtins.property
+    def arquivos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ArtefatoDinamicoPico]:
+        """Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (espelhando `arquivos_externos`)."""
+
     def __init__(
         self,
         *,
         pico_id: _builtins.str = ...,
-        checksum_sha256_previsao: _builtins.str = ...,
         atualizado_em: _builtins.str = ...,
         alerta_inmet_maximo: Global___NivelAlertaInmet.Enum.ValueType = ...,
         dias_previsao: _abc.Iterable[Global___ResumoDiaPrevisao] = ...,
+        arquivos: _abc.Iterable[Global___ArtefatoDinamicoPico] = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["alerta_inmet_maximo", b"alerta_inmet_maximo", "atualizado_em", b"atualizado_em", "checksum_sha256_previsao", b"checksum_sha256_previsao", "dias_previsao", b"dias_previsao", "pico_id", b"pico_id"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["alerta_inmet_maximo", b"alerta_inmet_maximo", "arquivos", b"arquivos", "atualizado_em", b"atualizado_em", "dias_previsao", b"dias_previsao", "pico_id", b"pico_id"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
