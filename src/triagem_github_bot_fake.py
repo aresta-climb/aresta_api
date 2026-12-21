@@ -9,6 +9,7 @@ from dataclasses import replace
 
 from .triagem_github_bot import (
     LABELS_ESTADO_IA,
+    MOTIVOS_FECHAMENTO_VALIDOS,
     NOME_BOT_ARESTA,
     PALETA_LABELS_IA,
     ComentarioGithub,
@@ -35,6 +36,7 @@ class ClienteGithubTriagemFake:
         self._erro_forcar = erro_forcar
         self.labels_criadas: list[tuple[str, str]] = []
         self.comentarios_publicados: list[tuple[str, int, str]] = []
+        self.issues_fechadas: list[tuple[str, int, str]] = []
         self.labels_por_issue: dict[tuple[str, int], tuple[str, ...]] = {
             (repo, issue.numero): issue.labels
             for repo, itens in self._issues_por_repo.items()
@@ -99,6 +101,26 @@ class ClienteGithubTriagemFake:
         """Registra o comentário publicado na trilha de auditoria do Fake."""
         self._verificar_erro()
         self.comentarios_publicados.append((repositorio, numero, corpo))
+
+    def fechar_issue(
+        self,
+        repositorio: str,
+        numero: int,
+        motivo: str = "completed",
+    ) -> None:
+        """Fecha uma Issue em memória removendo-a das abertas e validando o motivo."""
+        self._verificar_erro()
+        if motivo not in MOTIVOS_FECHAMENTO_VALIDOS:
+            raise ValueError(
+                f"Motivo de fechamento inválido: '{motivo}'. "
+                f"Esperado um de: {sorted(MOTIVOS_FECHAMENTO_VALIDOS)}."
+            )
+        self.issues_fechadas.append((repositorio, numero, motivo))
+        lista_repo = self._issues_por_repo.get(repositorio)
+        if lista_repo is not None:
+            self._issues_por_repo[repositorio] = [
+                item for item in lista_repo if item.numero != numero
+            ]
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
         """Retorna identidade determinística compatível com `aresta-climb-triagem[bot]`."""

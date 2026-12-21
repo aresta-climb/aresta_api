@@ -40,6 +40,7 @@ PALETA_LABELS_IA: dict[str, tuple[str, str]] = {
     "ia:aguardando-humano": ("FBCA04", "Aguardando esclarecimento ou confirmação via /ai-fix"),
 }
 LABELS_ESTADO_IA: frozenset[str] = frozenset(PALETA_LABELS_IA.keys())
+MOTIVOS_FECHAMENTO_VALIDOS: frozenset[str] = frozenset({"completed", "not_planned"})
 LABELS_ORIGEM_EXCLUIDAS_PRODUCAO: frozenset[str] = frozenset({"origem:dev", "origem:teste"})
 REPOSITORIOS_PRODUCAO_PADRAO: tuple[str, ...] = (
     "aresta-climb/aresta_app",
@@ -49,6 +50,7 @@ REPOSITORIOS_PRODUCAO_PADRAO: tuple[str, ...] = (
     "aresta-climb/arestaclimb.com",
     "aresta-climb/umami",
 )
+LIMITE_FILA_PRODUCAO_PADRAO = 5
 _REGEX_AI_FIX = re.compile(r"/ai-fix(?:\s+(.*))?$", re.IGNORECASE | re.DOTALL)
 _REGEX_VERSAO_APP = re.compile(r"\*\*Vers[aã]o do App:\*\*\s*`([^`]+)`", re.IGNORECASE)
 
@@ -133,6 +135,13 @@ class InterfaceClienteGithubTriagem(Protocol):
     ) -> None: ...
 
     def publicar_comentario(self, repositorio: str, numero: int, corpo: str) -> None: ...
+
+    def fechar_issue(
+        self,
+        repositorio: str,
+        numero: int,
+        motivo: str = "completed",
+    ) -> None: ...
 
     def obter_identidade_git_bot(self) -> tuple[str, str]: ...
 
@@ -335,10 +344,10 @@ def _calcular_prioridade_producao(labels: set[str]) -> int:
 def selecionar_fila_producao(
     cliente: InterfaceClienteGithubTriagem,
     repositorios: Sequence[str] = REPOSITORIOS_PRODUCAO_PADRAO,
-    limite: int = 2,
+    limite: int = LIMITE_FILA_PRODUCAO_PADRAO,
 ) -> list[ItemFilaTriagem]:
     """
-    Seleciona até `limite` pendências nos 5 repositórios para a Automation 2
+    Seleciona até `limite` pendências nos 6 repositórios para a Automation 2
     (`investigacao-bugs-producao`), bloqueando `origem:dev`, `origem:teste`,
     builds `-dev` e `feedback:croqui` (salvo *override* explícito via `/ai-fix`).
     """
@@ -549,6 +558,24 @@ class ClienteGithubTriagemHttp:
             {"body": corpo},
         )
 
+    def fechar_issue(
+        self,
+        repositorio: str,
+        numero: int,
+        motivo: str = "completed",
+    ) -> None:
+        """Fecha uma Issue no GitHub com `state_reason` validado (`completed` ou `not_planned`)."""
+        if motivo not in MOTIVOS_FECHAMENTO_VALIDOS:
+            raise ValueError(
+                f"Motivo de fechamento inválido: '{motivo}'. "
+                f"Esperado um de: {sorted(MOTIVOS_FECHAMENTO_VALIDOS)}."
+            )
+        self._requisitar_json(
+            "PATCH",
+            f"/repos/{repositorio}/issues/{numero}",
+            {"state": "closed", "state_reason": motivo},
+        )
+
     def obter_identidade_git_bot(self) -> tuple[str, str]:
         """Consulta o ID numérico do `aresta-climb-triagem[bot]` e devolve `(user.name, user.email)`."""
         dados: dict[str, Any] = self._requisitar_json("GET", f"/users/{NOME_BOT_ARESTA}")
@@ -577,7 +604,10 @@ def executar_cli(
     """Ponto de entrada CLI determinístico reutilizado pelas Automations no Antigravity."""
     env = os.environ if ambiente is None else ambiente
     parser = argparse.ArgumentParser(
-        description="Utilitário do Aresta Climb Bot (token downscoped, fila de triagem e labels ia:*)."
+        description=(
+            "Utilitário do Aresta Climb Bot (token downscoped, fila de triagem, "
+            "labels ia:* e fechamento auditável de issues já corrigidas)."
+        )
     )
     sub = parser.add_subparsers(dest="subcomando", required=True)
 
@@ -599,6 +629,19 @@ def executar_cli(
     p_estado.add_argument("--numero", type=int, required=True)
     p_estado.add_argument("--estado", choices=tuple(sorted(PALETA_LABELS_IA)), required=True)
     p_estado.add_argument("--comentario", default="")
+
+    p_fechar = sub.add_parser(
+        "fechar-issue",
+        help="Publica justificativa, aplica ia:investigado e fecha uma Issue já corrigida.",
+    )
+    p_fechar.add_argument("--repositorio", required=True)
+    p_fechar.add_argument("--numero", type=int, required=True)
+    p_fechar.add_argument("--comentario", required=True)
+    p_fechar.add_argument(
+        "--motivo",
+        choices=tuple(sorted(MOTIVOS_FECHAMENTO_VALIDOS)),
+        default="completed",
+    )
 
     args = parser.parse_args(argv)
 
@@ -629,7 +672,7 @@ def executar_cli(
             repos_alvo = (
                 tuple(args.repositorio) if args.repositorio else REPOSITORIOS_PRODUCAO_PADRAO
             )
-            limite_efetivo = args.limite if args.limite > 0 else 2
+            limite_efetivo = args.limite if args.limite > 0 else LIMITE_FILA_PRODUCAO_PADRAO
             itens_acumulados: list[ItemFilaTriagem] = []
             for repo_atual in repos_alvo:
                 itens_acumulados.extend(
@@ -644,6 +687,20 @@ def executar_cli(
             )
             itens = itens_acumulados[:limite_efetivo]
         print(json.dumps({"itens": [asdict(item) for item in itens]}, ensure_ascii=False))
+        return 0
+
+    if args.subcomando == "fechar-issue":
+        comentario = args.comentario.strip()
+        if not comentario:
+            raise ValueError("Comentário de justificativa é obrigatório ao fechar uma Issue.")
+        cliente_fechamento = _cliente(args.repositorio)
+        cliente_fechamento.publicar_comentario(args.repositorio, args.numero, comentario)
+        cliente_fechamento.aplicar_label_estado_ia(
+            args.repositorio,
+            args.numero,
+            "ia:investigado",
+        )
+        cliente_fechamento.fechar_issue(args.repositorio, args.numero, motivo=args.motivo)
         return 0
 
     cliente_estado = _cliente(args.repositorio)
