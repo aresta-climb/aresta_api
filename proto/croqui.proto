@@ -164,7 +164,7 @@ extend google.protobuf.EnumValueOptions {
 }
 
 // Representa um croqui de escalada unificado para um local específico.
-// NEXT_ID: 34
+// NEXT_ID: 35
 message Croqui {
   // Identificador único descentralizado permanente (NanoID 14c) do croqui.
   string uid = 17 [(aresta.formato_na_ui) = INVISIVEL];
@@ -208,6 +208,9 @@ message Croqui {
     (aresta.booleano_texto_nao) = "Rascunho",
     (aresta.booleano_texto_indefinido) = "Não informado"
   ];
+
+  // Código ISO 639-1 em minúsculas do idioma em que o croqui foi redigido (ex.: "pt", "fr", "en", "ja").
+  string idioma_original = 34 [(aresta.texto_na_ui) = "Idioma Original"];
 
   // Estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
   PaginasCroqui paginas = 33 [(aresta.texto_na_ui) = "Páginas do Croqui"];
@@ -655,9 +658,12 @@ message PrecomputadosTrecho {
   repeated sint32 cotas_metros = 6 [features.repeated_field_encoding = PACKED];
 }
 
-// Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7).
+// Aresta topológica de trilha, estrada interna ou rapel (conecta por extremidades E7; uid endereça traduções).
 message TrechoNavegacao {
   option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  string uid = 7 [(aresta.formato_na_ui) = INVISIVEL];
 
   // Nome opcional do trecho (ex: "Trilha Principal", "Descida do Cume").
   string nome = 1 [(aresta.titulo_na_ui) = true, (aresta.texto_na_ui) = "Nome"];
@@ -693,6 +699,9 @@ message TipoAcessoVeiculo {
 // Ponto canônico de estacionamento e origem de caminhada no croqui.
 message Estacionamento {
   option (aresta.mensagem_formato_na_ui) = INLINE;
+
+  // Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  string uid = 6 [(aresta.formato_na_ui) = INVISIVEL];
 
   // Nome identificador do estacionamento (ex: "Estacionamento Principal").
   string nome = 1 [(aresta.titulo_na_ui) = true, (aresta.texto_na_ui) = "Nome"];
@@ -786,6 +795,9 @@ message MarcoNavegacao {
 
   // Lista temporária de variantes conflitantes quando múltiplos GPXs divergem neste ponto.
   repeated VarianteConflitoWaypoint variantes_conflito = 6 [(aresta.texto_na_ui) = "Variantes em Conflito"];
+
+  // Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  string uid = 7 [(aresta.formato_na_ui) = INVISIVEL];
 }
 
 // Arquivo externo que contém a BaseContextoVetorial em formato YAML (base_navegacao.yaml).
@@ -1725,6 +1737,9 @@ message Highline {
 message Patrocinador {
   option (aresta.mensagem_formato_na_ui) = INLINE;
 
+  // Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  string uid = 5 [(aresta.formato_na_ui) = INVISIVEL];
+
   // Nome da empresa ou entidade apoiadora.
   string nome = 1;
   
@@ -2141,4 +2156,55 @@ message GrauExposicao {
     // Vias muito perigosas em caso de queda.
     E5 = 5;
   }
+}
+
+// Origem editorial de um campo traduzido em um pacote de tradução de croqui (PEA-0023).
+message OrigemTraducao {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  enum Enum {
+    INDEFINIDO = 0;
+    IA = 1;
+    HUMANO = 2;
+  }
+}
+
+// Valor traduzido de um único campo textual de uma entidade do croqui.
+message CampoTraduzido {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  // Texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original).
+  string texto = 1 [features.field_presence = IMPLICIT];
+
+  // Indica se a tradução atual foi produzida por IA ou revisada por humano.
+  OrigemTraducao.Enum origem = 2 [features.field_presence = IMPLICIT];
+
+  // Verdadeiro quando hash_origem no sidecar diverge do SHA-256 atual do texto original no build.
+  bool desatualizada = 3 [features.field_presence = IMPLICIT];
+}
+
+// Conjunto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c.
+message TraducaoEntidade {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  // Chave: nome canônico do campo traduzível (ex.: "resumo", "paginas.regras.conteudo", "descricao").
+  map<string, CampoTraduzido> campos = 1;
+}
+
+// Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
+// Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb` e indexado em `Croqui.arquivos_externos`.
+message PacoteTraducaoCroqui {
+  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
+
+  // UID NanoID 14c do Croqui correspondente.
+  string croqui_uid = 1 [features.field_presence = IMPLICIT];
+
+  // Código ISO 639-1 em minúsculas do idioma deste pacote (ex.: "en", "ja", "ar").
+  string idioma = 2 [features.field_presence = IMPLICIT];
+
+  // Código ISO 639-1 em minúsculas do idioma original do croqui no momento da compilação.
+  string idioma_original = 3 [features.field_presence = IMPLICIT];
+
+  // Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
+  map<string, TraducaoEntidade> entidades = 4;
 }

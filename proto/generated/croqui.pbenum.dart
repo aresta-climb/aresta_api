@@ -1112,5 +1112,27 @@ class GrauExposicao_GrauExposicao extends $pb.ProtobufEnum {
   const GrauExposicao_GrauExposicao._(super.value, super.name);
 }
 
+class OrigemTraducao_Enum extends $pb.ProtobufEnum {
+  static const OrigemTraducao_Enum INDEFINIDO =
+      OrigemTraducao_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const OrigemTraducao_Enum IA =
+      OrigemTraducao_Enum._(1, _omitEnumNames ? '' : 'IA');
+  static const OrigemTraducao_Enum HUMANO =
+      OrigemTraducao_Enum._(2, _omitEnumNames ? '' : 'HUMANO');
+
+  static const $core.List<OrigemTraducao_Enum> values = <OrigemTraducao_Enum>[
+    INDEFINIDO,
+    IA,
+    HUMANO,
+  ];
+
+  static final $core.List<OrigemTraducao_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static OrigemTraducao_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const OrigemTraducao_Enum._(super.value, super.name);
+}
+
 const $core.bool _omitEnumNames =
     $core.bool.fromEnvironment('protobuf.omit_enum_names');

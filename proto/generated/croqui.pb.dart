@@ -199,7 +199,7 @@ class Croqui_StatusDesenhoExtraivel extends $pb.GeneratedMessage {
 }
 
 /// Representa um croqui de escalada unificado para um local específico.
-/// NEXT_ID: 34
+/// NEXT_ID: 35
 class Croqui extends $pb.GeneratedMessage {
   factory Croqui({
     $core.String? id,
@@ -233,6 +233,7 @@ class Croqui extends $pb.GeneratedMessage {
     PrecomputadosCroqui? precomputados,
     ArquivoMalhaEstrada? malhaEstrada,
     PaginasCroqui? paginas,
+    $core.String? idiomaOriginal,
   }) {
     final result = Croqui._();
     if (id != null) result.id = id;
@@ -271,6 +272,7 @@ class Croqui extends $pb.GeneratedMessage {
     if (precomputados != null) result.precomputados = precomputados;
     if (malhaEstrada != null) result.malhaEstrada = malhaEstrada;
     if (paginas != null) result.paginas = paginas;
+    if (idiomaOriginal != null) result.idiomaOriginal = idiomaOriginal;
     return result;
   }
 
@@ -331,6 +333,7 @@ class Croqui extends $pb.GeneratedMessage {
         subBuilder: ArquivoMalhaEstrada.$_createMessage)
     ..aOM<PaginasCroqui>(33, _omitFieldNames ? '' : 'paginas',
         subBuilder: PaginasCroqui.$_createMessage)
+    ..aOS(34, _omitFieldNames ? '' : 'idiomaOriginal')
     ..hasExtensions = true;
   static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
       _omitMessageNames ? '' : 'aresta.Croqui',
@@ -645,6 +648,16 @@ class Croqui extends $pb.GeneratedMessage {
   void clearPaginas() => $_clearField(33);
   @$pb.TagNumber(33)
   PaginasCroqui ensurePaginas() => $_ensure(29);
+
+  /// Código ISO 639-1 em minúsculas do idioma em que o croqui foi redigido (ex.: "pt", "fr", "en", "ja").
+  @$pb.TagNumber(34)
+  $core.String get idiomaOriginal => $_getSZ(30);
+  @$pb.TagNumber(34)
+  set idiomaOriginal($core.String value) => $_setString(30, value);
+  @$pb.TagNumber(34)
+  $core.bool hasIdiomaOriginal() => $_has(30);
+  @$pb.TagNumber(34)
+  void clearIdiomaOriginal() => $_clearField(34);
 }
 
 /// Página informativa em Markdown exibida em uma seção específica do croqui no aplicativo.
@@ -2585,7 +2598,7 @@ class PrecomputadosTrecho extends $pb.GeneratedMessage {
   $pb.PbList<$core.int> get cotasMetros => $_getList(5);
 }
 
-/// Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7).
+/// Aresta topológica de trilha, estrada interna ou rapel (conecta por extremidades E7; uid endereça traduções).
 class TrechoNavegacao extends $pb.GeneratedMessage {
   factory TrechoNavegacao({
     $core.String? nome,
@@ -2594,6 +2607,7 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
     $core.Iterable<Coordenada>? pontos,
     $core.bool? ocultarExportacaoOsm,
     PrecomputadosTrecho? precomputados,
+    $core.String? uid,
   }) {
     final result = TrechoNavegacao._();
     if (nome != null) result.nome = nome;
@@ -2603,6 +2617,7 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
     if (ocultarExportacaoOsm != null)
       result.ocultarExportacaoOsm = ocultarExportacaoOsm;
     if (precomputados != null) result.precomputados = precomputados;
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -2629,6 +2644,7 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
     ..aOB(5, _omitFieldNames ? '' : 'ocultarExportacaoOsm')
     ..aOM<PrecomputadosTrecho>(6, _omitFieldNames ? '' : 'precomputados',
         subBuilder: PrecomputadosTrecho.$_createMessage)
+    ..aOS(7, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2708,6 +2724,16 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
   void clearPrecomputados() => $_clearField(6);
   @$pb.TagNumber(6)
   PrecomputadosTrecho ensurePrecomputados() => $_ensure(5);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(7)
+  $core.String get uid => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set uid($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUid() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUid() => $_clearField(7);
 }
 
 /// Exigência de veículo para chegar a um estacionamento do pico.
@@ -2760,6 +2786,7 @@ class Estacionamento extends $pb.GeneratedMessage {
     TipoAcessoVeiculo_Enum? tipoVeiculo,
     $core.String? urlGoogleMaps,
     $core.String? descricao,
+    $core.String? uid,
   }) {
     final result = Estacionamento._();
     if (nome != null) result.nome = nome;
@@ -2767,6 +2794,7 @@ class Estacionamento extends $pb.GeneratedMessage {
     if (tipoVeiculo != null) result.tipoVeiculo = tipoVeiculo;
     if (urlGoogleMaps != null) result.urlGoogleMaps = urlGoogleMaps;
     if (descricao != null) result.descricao = descricao;
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -2790,6 +2818,7 @@ class Estacionamento extends $pb.GeneratedMessage {
         enumValues: TipoAcessoVeiculo_Enum.values)
     ..aOS(4, _omitFieldNames ? '' : 'urlGoogleMaps')
     ..aOS(5, _omitFieldNames ? '' : 'descricao')
+    ..aOS(6, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2865,6 +2894,16 @@ class Estacionamento extends $pb.GeneratedMessage {
   $core.bool hasDescricao() => $_has(4);
   @$pb.TagNumber(5)
   void clearDescricao() => $_clearField(5);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(6)
+  $core.String get uid => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set uid($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasUid() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearUid() => $_clearField(6);
 }
 
 /// Ponto ou área de chegada vinculada a um Grupo, Setor ou Escalada do catálogo via alvo_uid.
@@ -3115,6 +3154,7 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
     $core.String? descricao,
     $core.String? caminhoFoto,
     $core.Iterable<VarianteConflitoWaypoint>? variantesConflito,
+    $core.String? uid,
   }) {
     final result = MarcoNavegacao._();
     if (localizacao != null) result.localizacao = localizacao;
@@ -3124,6 +3164,7 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
     if (caminhoFoto != null) result.caminhoFoto = caminhoFoto;
     if (variantesConflito != null)
       result.variantesConflito.addAll(variantesConflito);
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -3150,6 +3191,7 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
     ..pPM<VarianteConflitoWaypoint>(
         6, _omitFieldNames ? '' : 'variantesConflito',
         subBuilder: VarianteConflitoWaypoint.$_createMessage)
+    ..aOS(7, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3229,6 +3271,16 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
   /// Lista temporária de variantes conflitantes quando múltiplos GPXs divergem neste ponto.
   @$pb.TagNumber(6)
   $pb.PbList<VarianteConflitoWaypoint> get variantesConflito => $_getList(5);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(7)
+  $core.String get uid => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set uid($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUid() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUid() => $_clearField(7);
 }
 
 enum ArquivoBaseVetorial_Arquivo { caminho, conteudo, notSet }
@@ -7768,12 +7820,14 @@ class Patrocinador extends $pb.GeneratedMessage {
     $core.String? mensagem,
     $core.String? urlLogo,
     $core.String? urlLink,
+    $core.String? uid,
   }) {
     final result = Patrocinador._();
     if (nome != null) result.nome = nome;
     if (mensagem != null) result.mensagem = mensagem;
     if (urlLogo != null) result.urlLogo = urlLogo;
     if (urlLink != null) result.urlLink = urlLink;
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -7794,6 +7848,7 @@ class Patrocinador extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'mensagem')
     ..aOS(3, _omitFieldNames ? '' : 'urlLogo')
     ..aOS(4, _omitFieldNames ? '' : 'urlLink')
+    ..aOS(5, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -7857,6 +7912,16 @@ class Patrocinador extends $pb.GeneratedMessage {
   $core.bool hasUrlLink() => $_has(3);
   @$pb.TagNumber(4)
   void clearUrlLink() => $_clearField(4);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(5)
+  $core.String get uid => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set uid($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasUid() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearUid() => $_clearField(5);
 }
 
 /// Estrutura de geolocalização.
@@ -8191,6 +8256,293 @@ class GrauExposicao extends $pb.GeneratedMessage {
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<GrauExposicao>(
           GrauExposicao.$_createMessage);
   static GrauExposicao? _defaultInstance;
+}
+
+/// Origem editorial de um campo traduzido em um pacote de tradução de croqui (PEA-0023).
+class OrigemTraducao extends $pb.GeneratedMessage {
+  factory OrigemTraducao() => OrigemTraducao._();
+
+  OrigemTraducao._();
+
+  factory OrigemTraducao.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      OrigemTraducao()..mergeFromBuffer(data, registry);
+  factory OrigemTraducao.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      OrigemTraducao()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'OrigemTraducao',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: OrigemTraducao.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  OrigemTraducao clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  OrigemTraducao copyWith(void Function(OrigemTraducao) updates) =>
+      super.copyWith((message) => updates(message as OrigemTraducao))
+          as OrigemTraducao;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use OrigemTraducao() / OrigemTraducao.new instead')
+  static OrigemTraducao create() => OrigemTraducao._();
+  static $pb.GeneratedMessage $_createMessage() => OrigemTraducao._();
+  @$core.override
+  OrigemTraducao createEmptyInstance() => OrigemTraducao._();
+  @$core.pragma('dart2js:noInline')
+  static OrigemTraducao getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<OrigemTraducao>(
+          OrigemTraducao.$_createMessage);
+  static OrigemTraducao? _defaultInstance;
+}
+
+/// Valor traduzido de um único campo textual de uma entidade do croqui.
+class CampoTraduzido extends $pb.GeneratedMessage {
+  factory CampoTraduzido({
+    $core.String? texto,
+    OrigemTraducao_Enum? origem,
+    $core.bool? desatualizada,
+  }) {
+    final result = CampoTraduzido._();
+    if (texto != null) result.texto = texto;
+    if (origem != null) result.origem = origem;
+    if (desatualizada != null) result.desatualizada = desatualizada;
+    return result;
+  }
+
+  CampoTraduzido._();
+
+  factory CampoTraduzido.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CampoTraduzido()..mergeFromBuffer(data, registry);
+  factory CampoTraduzido.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CampoTraduzido()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CampoTraduzido',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: CampoTraduzido.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'texto')
+    ..aE<OrigemTraducao_Enum>(2, _omitFieldNames ? '' : 'origem',
+        enumValues: OrigemTraducao_Enum.values)
+    ..aOB(3, _omitFieldNames ? '' : 'desatualizada')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CampoTraduzido clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CampoTraduzido copyWith(void Function(CampoTraduzido) updates) =>
+      super.copyWith((message) => updates(message as CampoTraduzido))
+          as CampoTraduzido;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CampoTraduzido() / CampoTraduzido.new instead')
+  static CampoTraduzido create() => CampoTraduzido._();
+  static $pb.GeneratedMessage $_createMessage() => CampoTraduzido._();
+  @$core.override
+  CampoTraduzido createEmptyInstance() => CampoTraduzido._();
+  @$core.pragma('dart2js:noInline')
+  static CampoTraduzido getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CampoTraduzido>(
+          CampoTraduzido.$_createMessage);
+  static CampoTraduzido? _defaultInstance;
+
+  /// Texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original).
+  @$pb.TagNumber(1)
+  $core.String get texto => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set texto($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTexto() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTexto() => $_clearField(1);
+
+  /// Indica se a tradução atual foi produzida por IA ou revisada por humano.
+  @$pb.TagNumber(2)
+  OrigemTraducao_Enum get origem => $_getN(1);
+  @$pb.TagNumber(2)
+  set origem(OrigemTraducao_Enum value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasOrigem() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearOrigem() => $_clearField(2);
+
+  /// Verdadeiro quando hash_origem no sidecar diverge do SHA-256 atual do texto original no build.
+  @$pb.TagNumber(3)
+  $core.bool get desatualizada => $_getBF(2);
+  @$pb.TagNumber(3)
+  set desatualizada($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDesatualizada() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDesatualizada() => $_clearField(3);
+}
+
+/// Conjunto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c.
+class TraducaoEntidade extends $pb.GeneratedMessage {
+  factory TraducaoEntidade({
+    $core.Iterable<$core.MapEntry<$core.String, CampoTraduzido>>? campos,
+  }) {
+    final result = TraducaoEntidade._();
+    if (campos != null) result.campos.addEntries(campos);
+    return result;
+  }
+
+  TraducaoEntidade._();
+
+  factory TraducaoEntidade.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TraducaoEntidade()..mergeFromBuffer(data, registry);
+  factory TraducaoEntidade.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TraducaoEntidade()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TraducaoEntidade',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: TraducaoEntidade.$_createMessage)
+    ..m<$core.String, CampoTraduzido>(1, _omitFieldNames ? '' : 'campos',
+        entryClassName: 'TraducaoEntidade.CamposEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OM,
+        valueCreator: CampoTraduzido.$_createMessage,
+        valueDefaultOrMaker: CampoTraduzido.getDefault,
+        packageName: const $pb.PackageName('aresta'))
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TraducaoEntidade clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TraducaoEntidade copyWith(void Function(TraducaoEntidade) updates) =>
+      super.copyWith((message) => updates(message as TraducaoEntidade))
+          as TraducaoEntidade;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TraducaoEntidade() / TraducaoEntidade.new instead')
+  static TraducaoEntidade create() => TraducaoEntidade._();
+  static $pb.GeneratedMessage $_createMessage() => TraducaoEntidade._();
+  @$core.override
+  TraducaoEntidade createEmptyInstance() => TraducaoEntidade._();
+  @$core.pragma('dart2js:noInline')
+  static TraducaoEntidade getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TraducaoEntidade>(
+          TraducaoEntidade.$_createMessage);
+  static TraducaoEntidade? _defaultInstance;
+
+  /// Chave: nome canônico do campo traduzível (ex.: "resumo", "paginas.regras.conteudo", "descricao").
+  @$pb.TagNumber(1)
+  $pb.PbMap<$core.String, CampoTraduzido> get campos => $_getMap(0);
+}
+
+/// Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
+/// Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb` e indexado em `Croqui.arquivos_externos`.
+class PacoteTraducaoCroqui extends $pb.GeneratedMessage {
+  factory PacoteTraducaoCroqui({
+    $core.String? croquiUid,
+    $core.String? idioma,
+    $core.String? idiomaOriginal,
+    $core.Iterable<$core.MapEntry<$core.String, TraducaoEntidade>>? entidades,
+  }) {
+    final result = PacoteTraducaoCroqui._();
+    if (croquiUid != null) result.croquiUid = croquiUid;
+    if (idioma != null) result.idioma = idioma;
+    if (idiomaOriginal != null) result.idiomaOriginal = idiomaOriginal;
+    if (entidades != null) result.entidades.addEntries(entidades);
+    return result;
+  }
+
+  PacoteTraducaoCroqui._();
+
+  factory PacoteTraducaoCroqui.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PacoteTraducaoCroqui()..mergeFromBuffer(data, registry);
+  factory PacoteTraducaoCroqui.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PacoteTraducaoCroqui()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PacoteTraducaoCroqui',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: PacoteTraducaoCroqui.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'croquiUid')
+    ..aOS(2, _omitFieldNames ? '' : 'idioma')
+    ..aOS(3, _omitFieldNames ? '' : 'idiomaOriginal')
+    ..m<$core.String, TraducaoEntidade>(4, _omitFieldNames ? '' : 'entidades',
+        entryClassName: 'PacoteTraducaoCroqui.EntidadesEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OM,
+        valueCreator: TraducaoEntidade.$_createMessage,
+        valueDefaultOrMaker: TraducaoEntidade.getDefault,
+        packageName: const $pb.PackageName('aresta'))
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PacoteTraducaoCroqui clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PacoteTraducaoCroqui copyWith(void Function(PacoteTraducaoCroqui) updates) =>
+      super.copyWith((message) => updates(message as PacoteTraducaoCroqui))
+          as PacoteTraducaoCroqui;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use PacoteTraducaoCroqui() / PacoteTraducaoCroqui.new instead')
+  static PacoteTraducaoCroqui create() => PacoteTraducaoCroqui._();
+  static $pb.GeneratedMessage $_createMessage() => PacoteTraducaoCroqui._();
+  @$core.override
+  PacoteTraducaoCroqui createEmptyInstance() => PacoteTraducaoCroqui._();
+  @$core.pragma('dart2js:noInline')
+  static PacoteTraducaoCroqui getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PacoteTraducaoCroqui>(
+          PacoteTraducaoCroqui.$_createMessage);
+  static PacoteTraducaoCroqui? _defaultInstance;
+
+  /// UID NanoID 14c do Croqui correspondente.
+  @$pb.TagNumber(1)
+  $core.String get croquiUid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set croquiUid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCroquiUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCroquiUid() => $_clearField(1);
+
+  /// Código ISO 639-1 em minúsculas do idioma deste pacote (ex.: "en", "ja", "ar").
+  @$pb.TagNumber(2)
+  $core.String get idioma => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set idioma($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasIdioma() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearIdioma() => $_clearField(2);
+
+  /// Código ISO 639-1 em minúsculas do idioma original do croqui no momento da compilação.
+  @$pb.TagNumber(3)
+  $core.String get idiomaOriginal => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set idiomaOriginal($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasIdiomaOriginal() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearIdiomaOriginal() => $_clearField(3);
+
+  /// Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
+  @$pb.TagNumber(4)
+  $pb.PbMap<$core.String, TraducaoEntidade> get entidades => $_getMap(3);
 }
 
 class CroquiExt {
