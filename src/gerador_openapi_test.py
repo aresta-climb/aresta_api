@@ -738,32 +738,31 @@ def test_contrato_clima_expoe_historico_diario_de_chuva_observada_por_pluviometr
     assert chuva_24h["mm"].obrigatoria is False
 
 
-def test_contrato_clima_etapa_1_adiciona_campos_observados_e_preserva_legados_depreciados() -> None:
+def test_contrato_clima_fase_2_remove_estado_clima_picos_e_campos_legados() -> None:
     spec, schemas_brutos = _carregar_contrato_clima()
+    rotas = {(r.metodo, r.caminho) for r in spec.rotas}
+    assert ("GET", "/rest/v1/estado_clima_picos") not in rotas
+    assert ("POST", "/rest/v1/rpc/rotacionar_estado_clima_picos") not in rotas
+
     schemas = {s.nome: {p.nome: p for p in s.propriedades} for s in spec.schemas}
+    for legado_removido in (
+        "LinhaEstadoClimaPicos",
+        "ParametrosRotacionarEstadoClima",
+        "EventoChuvaJson",
+    ):
+        assert legado_removido not in schemas
+        assert legado_removido not in schemas_brutos
 
     bolha_chuva = schemas["BolhaChuvaJson"]
     for campo in ("deslocamento_rumo_graus", "deslocamento_kmh", "fonte_deslocamento"):
         assert bolha_chuva[campo].obrigatoria is True
     assert bolha_chuva["fonte_deslocamento"].valores_enum == ("radar", "indisponivel")
+    assert "vento_rumo_graus" not in bolha_chuva
+    assert "vento_kmh" not in bolha_chuva
 
-    for schema in ("LinhaEstadoClimaPicos", "ParametrosRotacionarEstadoClima"):
-        prefixo = "p_" if schema.startswith("Parametros") else ""
-        assert f"{prefixo}chuva_24h_por_pico" in schemas[schema]
-        assert f"{prefixo}picos_sob_radar" in schemas[schema]
-
-    legados = {
-        "BolhaChuvaJson": ("vento_rumo_graus", "vento_kmh"),
-        "BolhaIncendioJson": ("vento_rumo_graus", "vento_kmh"),
-        "LinhaEstadoClimaPicos": ("chuva_por_pico",),
-        "ParametrosRotacionarEstadoClima": ("p_chuva_por_pico",),
-    }
-    for schema, campos in legados.items():
-        for campo in campos:
-            definicao = schemas_brutos[schema]["properties"][campo]
-            assert definicao.get("deprecated") is True, f"{schema}.{campo} deve ser depreciado"
-            assert campo in schemas[schema]
-    assert schemas_brutos["EventoChuvaJson"].get("deprecated") is True
+    bolha_incendio = schemas["BolhaIncendioJson"]
+    assert "vento_rumo_graus" not in bolha_incendio
+    assert "vento_kmh" not in bolha_incendio
 
     resposta = schemas["RespostaSincronizarClimaPicos"]
     assert "picos_sem_pluviometro" in resposta

@@ -4,33 +4,20 @@
 openapi: 3.1.0
 info:
   title: API de Clima Regional, Incêndios, Altimetria SRTM e Malha Viária Aresta
-  version: 1.1.0
+  version: 2.0.0
   description: |
     Contratos HTTP/PostgREST e Edge Function de sincronização hidrometeorológica observada
     (pluviômetros CEMADEN e radar Doppler), focos orbitais de incêndio florestal, altimetria
-    DEM 30m (NASA SRTM) e malha viária pavimentada (OpenStreetMap) com rotação atômica em dois
+    DEM 30m (NASA SRTM), malha viária pavimentada (OpenStreetMap) com rotação atômica em dois
     slots (`atual` e `copia_seguranca`) e histórico diário de chuva medida por pico (PEA-0015).
 
-    Etapa 1 da PEA-0015: campos marcados `deprecated` permanecem publicados apenas para
-    compatibilidade com versões do app já instaladas, preenchidos exclusivamente com dados
-    observados, e serão removidos na Etapa 2.
+    Fase 2 da PEA-0017 / Etapa 2 da PEA-0015: a tabela legada `estado_clima_picos`, sua RPC
+    `rotacionar_estado_clima_picos` e os campos depreciados (`EventoChuvaJson`, `vento_*`)
+    foram definitivamente removidos após migração do estado ao vivo para `dinamico.arestaclimb.com`.
 servers:
   - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
     description: Servidor canônico Supabase do ecossistema Aresta Climb.
 paths:
-  /rest/v1/estado_clima_picos:
-    get:
-      operationId: consultar_estado_clima_picos
-      summary: Consulta o snapshot de clima regional, tempestades ao vivo, incêndios e saúde das fontes por slot.
-      responses:
-        "200":
-          description: Lista contendo o registro do slot solicitado (`atual` ou `copia_seguranca`).
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/LinhaEstadoClimaPicos"
   /rest/v1/snapshots_altimetria_picos:
     get:
       operationId: consultar_snapshots_altimetria_picos
@@ -83,19 +70,6 @@ paths:
       responses:
         "204":
           description: Registros gravados com sucesso.
-  /rest/v1/rpc/rotacionar_estado_clima_picos:
-    post:
-      operationId: rotacionar_estado_clima_picos
-      summary: Rotaciona atomicamente `atual` para `copia_seguranca` em `estado_clima_picos` (restrito a `service_role`).
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ParametrosRotacionarEstadoClima"
-      responses:
-        "204":
-          description: Rotação concluída com sucesso.
   /rest/v1/rpc/rotacionar_snapshot_altimetria_picos:
     post:
       operationId: rotacionar_snapshot_altimetria_picos
@@ -172,22 +146,6 @@ components:
           type: array
           items:
             type: number
-    EventoChuvaJson:
-      type: object
-      deprecated: true
-      description: |
-        Depreciado (PEA-0015, Etapa 1). Publicado apenas para versões antigas do app, contendo
-        exclusivamente acumulados diários medidos por pluviômetro; será removido na Etapa 2.
-      required:
-        - data
-        - mm
-      properties:
-        data:
-          type: string
-        mm:
-          type: number
-        bolha_id:
-          type: string
     RastroPassadoJson:
       type: object
       required:
@@ -209,8 +167,6 @@ components:
         - lat
         - lon
         - intensidade_mm_h
-        - vento_rumo_graus
-        - vento_kmh
         - deslocamento_rumo_graus
         - deslocamento_kmh
         - fonte_deslocamento
@@ -224,14 +180,6 @@ components:
           type: number
         intensidade_mm_h:
           type: number
-        vento_rumo_graus:
-          type: number
-          deprecated: true
-          description: Depreciado (PEA-0015). Espelha `deslocamento_rumo_graus` para versões antigas do app.
-        vento_kmh:
-          type: number
-          deprecated: true
-          description: Depreciado (PEA-0015). Espelha `deslocamento_kmh` (`0` quando indisponível).
         deslocamento_rumo_graus:
           type: number
           description: Rumo (graus a partir do norte) do deslocamento da célula medido entre quadros do radar; `0` quando indisponível.
@@ -270,8 +218,6 @@ components:
         - lon
         - potencia_frp_mw
         - total_focos
-        - vento_rumo_graus
-        - vento_kmh
         - fonte_satelite
         - contorno_externo
       properties:
@@ -285,14 +231,6 @@ components:
           type: number
         total_focos:
           type: integer
-        vento_rumo_graus:
-          type: number
-          deprecated: true
-          description: Depreciado (PEA-0015). Sempre `0`; a pluma de fumaça é vertical.
-        vento_kmh:
-          type: number
-          deprecated: true
-          description: Depreciado (PEA-0015). Sempre `0`; a pluma de fumaça é vertical.
         fonte_satelite:
           type: string
         contorno_externo:
@@ -400,49 +338,6 @@ components:
           type: number
         leitura_em:
           type: string
-    LinhaEstadoClimaPicos:
-      type: object
-      required:
-        - gerado_em
-      properties:
-        slot:
-          type: string
-          enum:
-            - atual
-            - copia_seguranca
-        gerado_em:
-          type: string
-        bolhas_chuva:
-          type: array
-          items:
-            $ref: "#/components/schemas/BolhaChuvaJson"
-        bolhas_incendio:
-          type: array
-          items:
-            $ref: "#/components/schemas/BolhaIncendioJson"
-        chuva_por_pico:
-          type: object
-          deprecated: true
-          description: Depreciado (PEA-0015). Apenas acumulados diários medidos por pluviômetro; dias sem medição são omitidos.
-          additionalProperties:
-            type: array
-            items:
-              $ref: "#/components/schemas/EventoChuvaJson"
-        chuva_24h_por_pico:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/Chuva24hPicoJson"
-        picos_sob_radar:
-          type: array
-          description: Identificadores dos picos cobertos por célula de chuva ativa do radar no instante da sincronização.
-          items:
-            type: string
-        saude_fontes:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/EstadoFonteJson"
-        atualizado_em:
-          type: string
     LinhaSnapshotAltimetriaPicos:
       type: object
       properties:
@@ -477,47 +372,6 @@ components:
             $ref: "#/components/schemas/RodoviaMalhaViariaJson"
         atualizado_em:
           type: string
-    ParametrosRotacionarEstadoClima:
-      type: object
-      required:
-        - p_gerado_em
-        - p_bolhas_chuva
-        - p_chuva_por_pico
-        - p_chuva_24h_por_pico
-        - p_picos_sob_radar
-        - p_bolhas_incendio
-        - p_saude_fontes
-      properties:
-        p_gerado_em:
-          type: string
-        p_bolhas_chuva:
-          type: array
-          items:
-            $ref: "#/components/schemas/BolhaChuvaJson"
-        p_chuva_por_pico:
-          type: object
-          deprecated: true
-          description: Depreciado (PEA-0015). Apenas acumulados diários medidos por pluviômetro.
-          additionalProperties:
-            type: array
-            items:
-              $ref: "#/components/schemas/EventoChuvaJson"
-        p_chuva_24h_por_pico:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/Chuva24hPicoJson"
-        p_picos_sob_radar:
-          type: array
-          items:
-            type: string
-        p_bolhas_incendio:
-          type: array
-          items:
-            $ref: "#/components/schemas/BolhaIncendioJson"
-        p_saude_fontes:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/EstadoFonteJson"
     ParametrosRotacionarAltimetria:
       type: object
       required:

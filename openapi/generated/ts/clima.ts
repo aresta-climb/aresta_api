@@ -3,12 +3,10 @@
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/gerador_openapi.py — NÃO EDITE MANUALMENTE.
 
 export const URL_SERVIDOR_PADRAO = "https://yzkhiaoqtxvvcyyuwmqg.supabase.co";
-export const ROTA_CONSULTAR_ESTADO_CLIMA_PICOS = "/rest/v1/estado_clima_picos";
 export const ROTA_CONSULTAR_SNAPSHOTS_ALTIMETRIA_PICOS = "/rest/v1/snapshots_altimetria_picos";
 export const ROTA_CONSULTAR_SNAPSHOTS_MALHA_VIARIA_PICOS = "/rest/v1/snapshots_malha_viaria_picos";
 export const ROTA_CONSULTAR_HISTORICO_CHUVA_PICOS = "/rest/v1/historico_chuva_picos";
 export const ROTA_REGISTRAR_HISTORICO_CHUVA_PICOS = "/rest/v1/rpc/registrar_historico_chuva_picos";
-export const ROTA_ROTACIONAR_ESTADO_CLIMA_PICOS = "/rest/v1/rpc/rotacionar_estado_clima_picos";
 export const ROTA_ROTACIONAR_SNAPSHOT_ALTIMETRIA_PICOS = "/rest/v1/rpc/rotacionar_snapshot_altimetria_picos";
 export const ROTA_ROTACIONAR_SNAPSHOT_MALHA_VIARIA_PICOS = "/rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos";
 export const ROTA_SINCRONIZAR_CLIMA_PICOS = "/functions/v1/sincronizar-clima-picos";
@@ -28,12 +26,6 @@ export interface CotaAltimetricaDem {
   grade_dem_m?: number[];
 }
 
-export interface EventoChuvaJson {
-  data: string;
-  mm: number;
-  bolha_id?: string;
-}
-
 export interface RastroPassadoJson {
   horas_atras: number;
   contorno: number[][];
@@ -44,8 +36,6 @@ export interface BolhaChuvaJson {
   lat: number;
   lon: number;
   intensidade_mm_h: number;
-  vento_rumo_graus: number;
-  vento_kmh: number;
   deslocamento_rumo_graus: number;
   deslocamento_kmh: number;
   fonte_deslocamento: "radar" | "indisponivel";
@@ -60,8 +50,6 @@ export interface BolhaIncendioJson {
   lon: number;
   potencia_frp_mw: number;
   total_focos: number;
-  vento_rumo_graus: number;
-  vento_kmh: number;
   fonte_satelite: string;
   contorno_externo: number[][];
   nucleos_intensos?: number[][][];
@@ -98,18 +86,6 @@ export interface Chuva24hPicoJson {
   leitura_em?: string;
 }
 
-export interface LinhaEstadoClimaPicos {
-  slot?: "atual" | "copia_seguranca";
-  gerado_em: string;
-  bolhas_chuva?: BolhaChuvaJson[];
-  bolhas_incendio?: BolhaIncendioJson[];
-  chuva_por_pico?: Record<string, EventoChuvaJson[]>;
-  chuva_24h_por_pico?: Record<string, Chuva24hPicoJson>;
-  picos_sob_radar?: string[];
-  saude_fontes?: Record<string, EstadoFonteJson>;
-  atualizado_em?: string;
-}
-
 export interface LinhaSnapshotAltimetriaPicos {
   slot?: "atual" | "copia_seguranca";
   gerado_em?: string;
@@ -123,16 +99,6 @@ export interface LinhaSnapshotMalhaViariaPicos {
   versao_hash?: string;
   rodovias?: RodoviaMalhaViariaJson[];
   atualizado_em?: string;
-}
-
-export interface ParametrosRotacionarEstadoClima {
-  p_gerado_em: string;
-  p_bolhas_chuva: BolhaChuvaJson[];
-  p_chuva_por_pico: Record<string, EventoChuvaJson[]>;
-  p_chuva_24h_por_pico: Record<string, Chuva24hPicoJson>;
-  p_picos_sob_radar: string[];
-  p_bolhas_incendio: BolhaIncendioJson[];
-  p_saude_fontes: Record<string, EstadoFonteJson>;
 }
 
 export interface ParametrosRotacionarAltimetria {
