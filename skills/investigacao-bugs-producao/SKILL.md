@@ -5,7 +5,7 @@ description: Investiga automaticamente bugs de produção (origem:producao), fee
 
 # Investigação de Bugs de Produção e Feedbacks (Ecossistema Aresta)
 
-Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-producao`** no Google Antigravity (**Gemini 4 Neon / `Pro`**, `2x/dia` às `06h` e `18h` `America/Sao_Paulo`, teto de **`2 issues` por rodada**) ou sob demanda via botão **`Run Now`** e slash command `/investigacao-bugs-producao`.
+Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-producao`** no Google Antigravity (**Gemini 4 Neon / `Pro`**, `2x/dia` às `06h` e `18h` `America/Sao_Paulo`, teto de **`5 issues` por rodada**, com **subteto de `2 Draft PRs`**) ou sob demanda via botão **`Run Now`** e slash command `/investigacao-bugs-producao`.
 
 ---
 
@@ -16,8 +16,9 @@ Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-pr
    - Nunca publique commits, comentários ou PRs com a conta pessoal de mantenedor. Todos os commits DEVEM ter assinatura DCO (`git commit -s`).
 2. **Filtro Anti-Dev Estrito**:
    - **Nunca** processe Issues rotuladas com `origem:dev`, `origem:teste`, builds `-dev`/`debug` ou `feedback:croqui` (que pertence exclusivamente à skill `triagem-de-feedbacks` do `aresta_db`), **exceto** quando um mantenedor autorizado (`OWNER`, `MEMBER`, `COLLABORATOR`) tiver publicado explicitamente um comando `/ai-fix` posterior à última resposta do bot.
-3. **Teto Rígido de Cota**:
-   - Processe no máximo **`2` itens por rodada** (`--limite 2`), na ordem de prioridade retornada pela CLI: `/ai-fix` (0) $\rightarrow$ `prioridade:p0-critica` / `severidade:fatal` (1) $\rightarrow$ `prioridade:p1-alta` / `origem:producao` (2) $\rightarrow$ `feedback:*` e issues manuais (3).
+3. **Teto Rígido de Cota e Subteto de Draft PRs**:
+   - Processe no máximo **`5` itens por rodada** (`--limite 5`), na ordem de prioridade retornada pela CLI: `/ai-fix` (0) $\rightarrow$ `prioridade:p0-critica` / `severidade:fatal` (1) $\rightarrow$ `prioridade:p1-alta` / `origem:producao` (2) $\rightarrow$ `feedback:*` e issues manuais (3).
+   - **Subteto de `2` Draft PRs com TDD completo (Caminho B) por rodada**: após abrir ou atualizar `2` Draft PRs na mesma rodada, continue processando os itens restantes da fila apenas para desfechos leves (Caminho A — sugestão/PEA, Caminho C — pré-investigação sem PR ou Caminho D — fechamento de issue já corrigida). Se um item adicional exigir Draft PR de código (Caminho B), **não** aplique nenhuma label `ia:*` nele — deixe-o aberto na fila para ser tratado integralmente na próxima rodada.
 4. **Rigor de Draft PR e Governança PEA (Princípio XII)**:
    - **NUNCA** abra PR de código para sugestões de novas funcionalidades ou mudanças de produto (`feedback:sugestao` ou pedido de feature em `feedback:app`).
    - **NUNCA** abra PR que altere contratos compartilhados no submódulo `aresta_api` (`.proto`, `openapi/`, `sql/`).
@@ -33,13 +34,13 @@ Localize o diretório do `aresta_api` (anexado ao projeto remoto ou dentro do su
 ```bash
 uv run --directory <CAMINHO_ARESTA_API> python -m src.triagem_github_bot listar-fila \
   --modo producao \
-  --limite 2
+  --limite 5
 ```
 
 - Se o usuário passou uma Issue específica no disparo manual (ex.: `/investigacao-bugs-producao aresta-climb/aresta_app#142`), foque diretamente nessa Issue.
 - Se `itens` vier **vazio (`[]`)**, encerre imediatamente no mesmo turno relatando *"Nenhuma pendência elegível nos 6 repositórios"* para economizar cota.
 
-### Passo 2 — Coleta de Contexto Completo para Cada Item (Máx. 2)
+### Passo 2 — Coleta de Contexto Completo para Cada Item (Máx. 5)
 Para cada item selecionado:
 1. Leia o `AGENTS.md` do repositório alvo (`aresta_app`, `aresta_db`, `fixalog`, `aresta_backend`, `arestaclimb.com` ou `umami`, quando presente).
 2. Obtenha o corpo completo, comentários e capturas de tela da Issue usando um token downscoped emitido exclusivamente para aquele repositório:

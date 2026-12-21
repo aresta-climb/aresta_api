@@ -50,6 +50,7 @@ REPOSITORIOS_PRODUCAO_PADRAO: tuple[str, ...] = (
     "aresta-climb/arestaclimb.com",
     "aresta-climb/umami",
 )
+LIMITE_FILA_PRODUCAO_PADRAO = 5
 _REGEX_AI_FIX = re.compile(r"/ai-fix(?:\s+(.*))?$", re.IGNORECASE | re.DOTALL)
 _REGEX_VERSAO_APP = re.compile(r"\*\*Vers[aã]o do App:\*\*\s*`([^`]+)`", re.IGNORECASE)
 
@@ -343,7 +344,7 @@ def _calcular_prioridade_producao(labels: set[str]) -> int:
 def selecionar_fila_producao(
     cliente: InterfaceClienteGithubTriagem,
     repositorios: Sequence[str] = REPOSITORIOS_PRODUCAO_PADRAO,
-    limite: int = 2,
+    limite: int = LIMITE_FILA_PRODUCAO_PADRAO,
 ) -> list[ItemFilaTriagem]:
     """
     Seleciona até `limite` pendências nos 6 repositórios para a Automation 2
@@ -671,7 +672,7 @@ def executar_cli(
             repos_alvo = (
                 tuple(args.repositorio) if args.repositorio else REPOSITORIOS_PRODUCAO_PADRAO
             )
-            limite_efetivo = args.limite if args.limite > 0 else 2
+            limite_efetivo = args.limite if args.limite > 0 else LIMITE_FILA_PRODUCAO_PADRAO
             itens_acumulados: list[ItemFilaTriagem] = []
             for repo_atual in repos_alvo:
                 itens_acumulados.extend(

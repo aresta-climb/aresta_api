@@ -805,3 +805,34 @@ def test_executar_cli_fechar_issue_comenta_aplica_ia_investigado_e_encerra() -> 
             ],
             fabrica_cliente=lambda _repo: fake,
         )
+
+
+def test_selecionar_fila_producao_e_cli_usam_limite_padrao_cinco(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Sem `--limite` explícito, a fila de produção e a CLI devem selecionar até 5 itens."""
+    issues = [
+        IssueResumoGithub(
+            "aresta-climb/aresta_app",
+            numero,
+            f"Erro de produção #{numero}",
+            "stack",
+            ("origem:producao",),
+            False,
+            f"2026-12-20T10:0{numero}:00Z",
+            f"https://github.com/aresta-climb/aresta_app/issues/{numero}",
+        )
+        for numero in range(1, 8)
+    ]
+    fake = ClienteGithubTriagemFake(issues_por_repo={"aresta-climb/aresta_app": issues})
+
+    fila_funcao = selecionar_fila_producao(fake, repositorios=("aresta-climb/aresta_app",))
+    assert [item.numero for item in fila_funcao] == [1, 2, 3, 4, 5]
+
+    codigo = executar_cli(
+        ["listar-fila", "--modo", "producao", "--repositorio", "aresta-climb/aresta_app"],
+        fabrica_cliente=lambda _repo: fake,
+    )
+    assert codigo == 0
+    itens_cli = json.loads(capsys.readouterr().out)["itens"]
+    assert [item["numero"] for item in itens_cli] == [1, 2, 3, 4, 5]
