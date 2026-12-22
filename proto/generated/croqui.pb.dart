@@ -649,7 +649,7 @@ class Croqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(33)
   PaginasCroqui ensurePaginas() => $_ensure(29);
 
-  /// Código ISO 639-1 em minúsculas do idioma em que o croqui foi redigido (ex.: "pt", "fr", "en", "ja").
+  /// Tag IETF BCP 47 do idioma em que o croqui foi redigido (ex.: "pt-BR", "en", "fr", "ja", "zh-Hans").
   @$pb.TagNumber(34)
   $core.String get idiomaOriginal => $_getSZ(30);
   @$pb.TagNumber(34)
@@ -8520,7 +8520,7 @@ class PacoteTraducaoCroqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearCroquiUid() => $_clearField(1);
 
-  /// Código ISO 639-1 em minúsculas do idioma deste pacote (ex.: "en", "ja", "ar").
+  /// Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar").
   @$pb.TagNumber(2)
   $core.String get idioma => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -8530,7 +8530,7 @@ class PacoteTraducaoCroqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearIdioma() => $_clearField(2);
 
-  /// Código ISO 639-1 em minúsculas do idioma original do croqui no momento da compilação.
+  /// Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR").
   @$pb.TagNumber(3)
   $core.String get idiomaOriginal => $_getSZ(2);
   @$pb.TagNumber(3)

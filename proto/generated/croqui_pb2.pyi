@@ -344,7 +344,7 @@ class Croqui(_message.Message):
     Se false (padrão do proto3), ele funcionará apenas como rascunho.
     """
     idioma_original: _builtins.str
-    """Código ISO 639-1 em minúsculas do idioma em que o croqui foi redigido (ex.: "pt", "fr", "en", "ja")."""
+    """Tag IETF BCP 47 do idioma em que o croqui foi redigido (ex.: "pt-BR", "en", "fr", "ja", "zh-Hans")."""
     id: _builtins.str
     """Identificador único textual (slug) do croqui. Ideal formato como "br_mg_igarape_pedra_grande"."""
     nome_associacao: _builtins.str
@@ -4173,9 +4173,9 @@ class PacoteTraducaoCroqui(_message.Message):
     croqui_uid: _builtins.str
     """UID NanoID 14c do Croqui correspondente."""
     idioma: _builtins.str
-    """Código ISO 639-1 em minúsculas do idioma deste pacote (ex.: "en", "ja", "ar")."""
+    """Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar")."""
     idioma_original: _builtins.str
-    """Código ISO 639-1 em minúsculas do idioma original do croqui no momento da compilação."""
+    """Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR")."""
     @_builtins.property
     def entidades(self) -> _containers.MessageMap[_builtins.str, Global___TraducaoEntidade]:
         """Mapa indexado pelo uid NanoID 14c de cada entidade traduzível."""

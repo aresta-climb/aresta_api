@@ -977,7 +977,7 @@ def test_croqui_idioma_original_e_uids_traducao_entidades() -> None:
     croqui = croqui_pb2.Croqui(
         uid="CrqUid12345678",
         nome="Serra do Cipó",
-        idioma_original="pt",
+        idioma_original="pt-BR",
     )
     pat = croqui.patrocinadores.add(
         uid="PatUid12345678",
@@ -1003,7 +1003,7 @@ def test_croqui_idioma_original_e_uids_traducao_entidades() -> None:
 
     recuperado = croqui_pb2.Croqui()
     recuperado.ParseFromString(croqui.SerializeToString())
-    assert recuperado.idioma_original == "pt"
+    assert recuperado.idioma_original == "pt-BR"
     assert recuperado.patrocinadores[0].uid == "PatUid12345678"
     assert recuperado.mapa_navegacao.conteudo.estacionamentos[0].uid == "EstUid12345678"
     assert recuperado.mapa_navegacao.conteudo.trechos[0].uid == "TrcUid12345678"
@@ -1045,7 +1045,7 @@ def test_pacote_traducao_croqui_serializacao_round_trip_e_origem_enum() -> None:
     pacote = croqui_pb2.PacoteTraducaoCroqui(
         croqui_uid="Cj7ql1orkaqEyg",
         idioma="ar",
-        idioma_original="pt",
+        idioma_original="pt-BR",
     )
     ent_croqui = pacote.entidades["Cj7ql1orkaqEyg"]
     ent_croqui.campos["resumo"].CopyFrom(
@@ -1076,7 +1076,7 @@ def test_pacote_traducao_croqui_serializacao_round_trip_e_origem_enum() -> None:
     assert recuperado == pacote
     assert recuperado.croqui_uid == "Cj7ql1orkaqEyg"
     assert recuperado.idioma == "ar"
-    assert recuperado.idioma_original == "pt"
+    assert recuperado.idioma_original == "pt-BR"
     assert (
         recuperado.entidades["Cj7ql1orkaqEyg"].campos["resumo"].origem
         == croqui_pb2.OrigemTraducao.IA

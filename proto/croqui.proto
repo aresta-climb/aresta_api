@@ -209,7 +209,7 @@ message Croqui {
     (aresta.booleano_texto_indefinido) = "Não informado"
   ];
 
-  // Código ISO 639-1 em minúsculas do idioma em que o croqui foi redigido (ex.: "pt", "fr", "en", "ja").
+  // Tag IETF BCP 47 do idioma em que o croqui foi redigido (ex.: "pt-BR", "en", "fr", "ja", "zh-Hans").
   string idioma_original = 34 [(aresta.texto_na_ui) = "Idioma Original"];
 
   // Estrutura de páginas informativas exibidas nas seções do croqui no aplicativo.
@@ -2199,10 +2199,10 @@ message PacoteTraducaoCroqui {
   // UID NanoID 14c do Croqui correspondente.
   string croqui_uid = 1 [features.field_presence = IMPLICIT];
 
-  // Código ISO 639-1 em minúsculas do idioma deste pacote (ex.: "en", "ja", "ar").
+  // Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar").
   string idioma = 2 [features.field_presence = IMPLICIT];
 
-  // Código ISO 639-1 em minúsculas do idioma original do croqui no momento da compilação.
+  // Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR").
   string idioma_original = 3 [features.field_presence = IMPLICIT];
 
   // Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
