@@ -48,3 +48,4 @@ flowchart TD
 | [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo |
 | [PEA-0023](PEA-0023-internacionalizacao-global-ui-e-croquis.md) | Internacionalização Global do Aresta (9 Idiomas na UI e Tradução Offline-First de Croquis) |
 | [PEA-0027](PEA-0027-agente-ia-embutido-editor-acp.md) | Assistente de IA Embutido no Editor Aresta via ACP e MCP |
+| [PEA-0035](PEA-0035-integracao-weathernext-3-bigquery-datalake.md) | Integração do Google DeepMind WeatherNext 3 no Data Lake Climático Privado |

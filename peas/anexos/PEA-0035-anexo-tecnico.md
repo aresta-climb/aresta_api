@@ -1,6 +1,6 @@
-# PEA-0000 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
+# PEA-0035 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
 
-> Este documento complementa a [PEA-0000](../PEA-0000-integracao-weathernext-3-bigquery-datalake.md) concentrando contratos exatos em `openapi/clima_dinamico.yaml`, SQL otimizado para o BigQuery, autenticação OAuth2/JWT, conversões de unidades, regras de agendamento/fechamento, filtro geográfico de países restritos e arquitetura futura de conformidade na Cloudflare destinados à geração dos OpenSpecs em `aresta_api` e `aresta_backend`.
+> Este documento complementa a [PEA-0035](../PEA-0035-integracao-weathernext-3-bigquery-datalake.md) concentrando contratos exatos em `openapi/clima_dinamico.yaml`, SQL otimizado para o BigQuery, autenticação OAuth2/JWT, conversões de unidades, regras de agendamento/fechamento, filtro geográfico de países restritos e arquitetura futura de conformidade na Cloudflare destinados à geração dos OpenSpecs em `aresta_api` e `aresta_backend`.
 
 ---
 

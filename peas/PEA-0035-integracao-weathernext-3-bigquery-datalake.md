@@ -1,6 +1,6 @@
-# PEA-0000: Integração do Google DeepMind WeatherNext 3 no Data Lake Climático Privado
+# PEA-0035: Integração do Google DeepMind WeatherNext 3 no Data Lake Climático Privado
 
-- **PEA**: PEA-0000
+- **PEA**: PEA-0035
 - **Autor**: Renato Utsch (@RenatoUtsch)
 - **Data**: 2026-12-22
 - **Repositórios Impactados**: aresta_api, aresta_backend
@@ -45,7 +45,7 @@ Para começar a acumular histórico real rapidamente e com risco jurídico e fin
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
-> **Anexo Técnico (referência para implementação e OpenSpec):** para manter esta proposta fluida e acessível, nomes exatos de campos do contrato, consulta SQL otimizada, conversões de unidades, caixas geográficas de países restritos, cotas e regras operacionais de baixo nível estão concentrados em [anexos/PEA-0000-anexo-tecnico.md](anexos/PEA-0000-anexo-tecnico.md).
+> **Anexo Técnico (referência para implementação e OpenSpec):** para manter esta proposta fluida e acessível, nomes exatos de campos do contrato, consulta SQL otimizada, conversões de unidades, caixas geográficas de países restritos, cotas e regras operacionais de baixo nível estão concentrados em [anexos/PEA-0035-anexo-tecnico.md](anexos/PEA-0035-anexo-tecnico.md).
 
 ## 5. Impacto em Contratos e Repositórios
 
