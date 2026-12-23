@@ -3,13 +3,14 @@
 
 openapi: 3.1.0
 info:
-  title: API de Dados Dinâmicos de Clima em Borda e Data Lake Histórico (PEA-0017)
-  version: 1.0.0
+  title: API de Dados Dinâmicos de Clima em Borda e Data Lake Histórico (PEA-0017 / PEA-0035)
+  version: 1.1.0
   description: |
     Contratos canônicos da entrega em borda de dados climáticos dinâmicos em Protobuf
-    (`https://dinamico.arestaclimb.com`) e dos arquivos históricos diários imutáveis
-    armazenados no bucket privado Cloudflare R2 (`aresta-clima-historico`) para futura
-    validação científica (*hindcast* D+1..D+5).
+    (`https://dinamico.arestaclimb.com`, janela de 120 h para o app móvel) e dos arquivos
+    históricos diários imutáveis armazenados no bucket privado Cloudflare R2
+    (`aresta-clima-historico`) no horizonte máximo de cada fonte (até D+16) para futura
+    validação científica (*hindcast*) e calibração de pesos por pico.
 servers:
   - url: https://dinamico.arestaclimb.com
     description: Servidor canônico CDN/R2 público para dados dinâmicos do ecossistema Aresta Climb.
@@ -86,7 +87,13 @@ components:
           description: Altitude em metros quando disponível via SRTM; `null` quando pendente (nunca `0`).
     SeriePrevisaoHistoricoR2:
       type: object
-      description: Série horária colunar bruta em UTC arquivada no Data Lake histórico (R2 privado).
+      description: |
+        Série horária colunar bruta em UTC arquivada no Data Lake histórico (R2 privado).
+        Variáveis não fornecidas por uma fonte são omitidas do JSON (nunca preenchidas com `0`).
+        Em horizontes longos onde modelos adotam resolução mais esparsa (ex.: passo de 3 h ou 6 h
+        no MET Norway acima de ~60 h, ECMWF IFS/AIFS, GFS, ICON ou GEM), os slots intermediários
+        da grade de `passo_horas: 1` preservam `null` estrutural sem interpolação pelo pipeline
+        Aresta (valores da fonte arquivados como recebidos).
       required:
         - fonte_id
         - nome_fonte
@@ -165,6 +172,86 @@ components:
           type: array
           items:
             type: [number, "null"]
+        temp_p10_c:
+          type: array
+          description: "Percentil 10 da temperatura a 2 m (°C) do ensemble (ex.: WeatherNext 3); omitido quando a fonte não fornece."
+          items:
+            type: [number, "null"]
+        temp_p50_c:
+          type: array
+          description: Mediana (percentil 50) da temperatura a 2 m (°C) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        temp_p90_c:
+          type: array
+          description: Percentil 90 da temperatura a 2 m (°C) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p10_mm:
+          type: array
+          description: Percentil 10 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p25_mm:
+          type: array
+          description: Percentil 25 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p50_mm:
+          type: array
+          description: Mediana (percentil 50) da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p75_mm:
+          type: array
+          description: Percentil 75 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p90_mm:
+          type: array
+          description: Percentil 90 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_imerg_mm:
+          type: array
+          description: Média da precipitação horária calibrada contra satélite IMERG (mm/h, WeatherNext 3); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_imerg_p50_mm:
+          type: array
+          description: Mediana (percentil 50) da precipitação horária calibrada IMERG (mm/h); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_imerg_p90_mm:
+          type: array
+          description: Percentil 90 da precipitação horária calibrada IMERG (mm/h); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        vento_p90_kmh:
+          type: array
+          description: Percentil 90 da velocidade do vento a 10 m (km/h) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        cobertura_nuvens_pct:
+          type: array
+          description: Cobertura total de nuvens (0..100 %); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        nuvens_baixas_pct:
+          type: array
+          description: Cobertura de nuvens baixas (0..100 %, relevante para neblina/teto baixo em serras); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        radiacao_solar_direta_wm2:
+          type: array
+          description: Radiação solar direta média na superfície horizontal na hora anterior (W/m²); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        pressao_nivel_mar_hpa:
+          type: array
+          description: Pressão atmosférica reduzida ao nível médio do mar (hPa); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
     RodadaPrevisaoPicoR2:
       type: object
       description: Uma rodada coletada de uma fonte de previsão contendo as séries de todos os picos.
@@ -197,6 +284,12 @@ components:
           type: string
         gerado_em:
           type: string
+        weathernext_completo:
+          type: boolean
+          description: |
+            Indica se todas as 24 rodadas distintas (`00:00Z`..`23:00Z`) do WeatherNext 3 para `data_utc`
+            foram arquivadas antes do fechamento diário. Ausente nos arquivos gerados antes da PEA-0035
+            (compatibilidade aditiva com `versao_schema: 1`) e sempre preenchido após sua implantação.
         picos_coordenadas:
           type: array
           items:

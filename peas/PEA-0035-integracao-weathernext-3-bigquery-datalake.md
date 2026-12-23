@@ -63,7 +63,7 @@ A solução nasce de quatro perguntas práticas verificadas diretamente com test
 
 ### Passo 1 — Como consultar um banco global de terabytes ficando no plano gratuito?
 
-O Google disponibiliza o WeatherNext 3 já pré-processado em tabelas do **Google BigQuery** (serviço de consulta analítica em nuvem que oferece **1 TiB gratuito por mês** para qualquer projeto). Em vez de baixar arquivos globais gigantescos para o nosso servidor, enviamos uma consulta SQL filtrada para os nossos picos: o BigQuery faz o trabalho pesado dentro dos servidores do Google e devolve para a nossa função na nuvem apenas um pequeno pacote JSON (~350 KB) com as horas previstas dos nossos picos.
+O Google disponibiliza o WeatherNext 3 já pré-processado em tabelas do **Google BigQuery** (serviço de consulta analítica em nuvem que oferece **1 TiB gratuito por mês** para qualquer projeto). Em vez de baixar arquivos globais gigantescos para o nosso servidor, enviamos uma consulta SQL filtrada para os nossos picos: o BigQuery faz o trabalho pesado dentro dos servidores do Google e devolve para a nossa função na nuvem apenas um pequeno pacote JSON (`~150 KB` nas rodadas de 48h a `~1 MB` nas rodadas principais de 15 dias) com as horas previstas dos nossos picos.
 
 Durante a exploração, descobrimos nos testes reais um detalhe decisivo: juntar nossa lista de picos com a tabela do Google usando uma junção tradicional (`JOIN`) quebra a organização geográfica interna do BigQuery e faz a consulta ler **682 vezes mais dados** (estourando a cota gratuita em poucos dias). Já arredondando as coordenadas dos picos para o centro da grade do modelo e filtrando com um único conjunto de pontos geográficos (`MULTIPOINT`), o BigQuery descarta **99,96%** do planeta antes de ler o disco — reduzindo cada consulta de 32 picos para cerca de `800–850 MB` lidos internamente no Google (com as 21 métricas completas), ou cerca de **60% da cota gratuita mensal** mesmo coletando 24 rodadas por dia.
 
@@ -97,7 +97,7 @@ flowchart TD
     Janela -->|"Nao"| Fim["0 bytes lidos no BigQuery"]
     Janela -->|"Sim"| Ping["Passo 1: Ping leve de 1 ponto (10 MB)"]
     Ping -->|"Ainda nao saiu"| TentarDepois["Mantem ponteiro e tenta no proximo tick"]
-    Ping -->|"Nova rodada publicada"| Query["Passo 2: Consulta completa 21 metricas (~850 MB, 350 KB JSON)"]
+    Ping -->|"Nova rodada publicada"| Query["Passo 2: Consulta completa 21 metricas (~850 MB, ~150 KB a ~1 MB JSON)"]
 
     Query -->|"Erro auth ou HTTP"| SentryErro["Backoff exponencial + alerta Sentry (outras 12 fontes intactas)"]
     Query -->|"Sucesso"| Cota["Soma bytes do mes -> alerta Sentry em 80% de 1 TiB"]
@@ -120,5 +120,11 @@ flowchart TD
 ### Riscos mapeados, conformidade legal e evolução futura
 
 - **Crescimento do número de picos acima da cota gratuita do BigQuery:** com 32 picos e 24 rodadas/dia usamos cerca de `60%` do `1 TiB/mês` gratuito (o excedente custaria `US$ 6,25` por TiB adicional). O alerta preventivo no Sentry em `80%` avisa com antecedência, e após os 30 dias iniciais podemos reduzir a cadência (por exemplo, para 4 ou 11 rodadas/dia ou menos colunas) mudando apenas a configuração declarativa do coletor — com 4 rodadas/dia, mesmo 150 células geográficas (~250 picos) seguem dentro do gratuito.
-- **Crescimento do rascunho diário no banco Supabase:** somando as 24 rodadas completas do WeatherNext 3, o rascunho diário sobe para cerca de `8,6 MB/dia` (~`60 MB` na retenção de emergência de 7 dias caso o R2 privado fique fora do ar — ainda cerca de `12%` dos `500 MB` gratuitos, além do alerta já existente de `80%` de ocupação do banco).
+- **Crescimento do rascunho diário no banco Supabase:** somando as 24 rodadas completas do WeatherNext 3 (15 dias nas 4 rodadas principais e 48h nas 20 intermediárias) e a captura dos horizontes máximos dos outros 7 modelos no Data Lake, o rascunho diário fica em torno de `14–16 MB/dia` (~`110 MB` na retenção de emergência de 7 dias caso o R2 privado fique fora do ar — cerca de `22%` dos `500 MB` gratuitos, além do alerta já existente de `80%` de ocupação do banco).
 - **Licença de exposição pública e países restritos (decisão documentada para a próxima etapa):** Japão, Coreia do Sul e Indonésia possuem leis meteorológicas nacionais rígidas (junto aos territórios sancionados pelos EUA), motivo pelo qual constam como *Restricted Countries* nos termos do WeatherNext. Nesta proposta, o dado fica 100% privado e eventuais picos nessas regiões já são bloqueados na coleta. Para a futura proposta de exposição no aplicativo (após a resposta do e-mail enviado a `weathernext@google.com`), caso o Google exija filtrar também usuários acessando o app a partir desses países, já temos mapeada a solução a **custo zero** sem retirar o aplicativo das lojas globais: uma regra gratuita de reescrita de URL na borda da Cloudflare (`Transform Rule` usando o país do IP) redirecionando apenas os acessos desses países para um Worker gratuito que lê direto do R2 e remove/recalcula o WeatherNext sem impactar os 99,99% restantes do tráfego.
+
+---
+
+### Adendo (aprovado pelo mantenedor em 2026-12-23) — Horizontes Máximos no Data Lake Privado
+
+Para viabilizar estudos futuros de acurácia de médio prazo (planejamento de viagens de 7 a 15 dias) e estender a cobertura definida originalmente na `PEA-0017` (5 dias), o Data Lake histórico privado passa a arquivar o **horizonte máximo nativo** de todos os 8 modelos — `15 dias` (`360h`) nas 4 rodadas principais do WeatherNext 3 (`0 MB` extras no BigQuery), até `15–16 dias` nos modelos globais do Open-Meteo (incluindo nuvens totais/baixas, radiação solar direta e pressão ao nível do mar, consumindo apenas ~`10,5%` da cota gratuita diária) e o horizonte completo (~`9–10 dias`, com nuvens e pressão) já retornado gratuitamente pelo MET Norway. O arquivo público servido aos celulares (`dinamico.arestaclimb.com`) permanece estritamente recortado em **`120 horas` (5 dias)** e com **zero** dados meteorológicos do WeatherNext 3.
