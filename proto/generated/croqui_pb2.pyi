@@ -739,6 +739,7 @@ class PrecomputadosSetor(_message.Message):
     TOTAL_BOULDERS_FIELD_NUMBER: _builtins.int
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
+    IDIOMAS_TRADUCAO_DISPONIVEIS_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
     """Soma total de todas as escaladas neste setor."""
     total_esportivas: _builtins.int
@@ -746,6 +747,13 @@ class PrecomputadosSetor(_message.Message):
     total_boulders: _builtins.int
     total_multiplas_enfiadas: _builtins.int
     total_highlines: _builtins.int
+    @_builtins.property
+    def idiomas_traducao_disponiveis(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
+        """Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+        (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+        em `Croqui.arquivos_externos`.
+        """
+
     def __init__(
         self,
         *,
@@ -755,10 +763,11 @@ class PrecomputadosSetor(_message.Message):
         total_boulders: _builtins.int | None = ...,
         total_multiplas_enfiadas: _builtins.int | None = ...,
         total_highlines: _builtins.int | None = ...,
+        idiomas_traducao_disponiveis: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -776,6 +785,7 @@ class PrecomputadosGrupo(_message.Message):
     TOTAL_BOULDERS_FIELD_NUMBER: _builtins.int
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
+    IDIOMAS_TRADUCAO_DISPONIVEIS_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
     """Soma total de todas as escaladas em todos os setores deste grupo."""
     total_esportivas: _builtins.int
@@ -783,6 +793,13 @@ class PrecomputadosGrupo(_message.Message):
     total_boulders: _builtins.int
     total_multiplas_enfiadas: _builtins.int
     total_highlines: _builtins.int
+    @_builtins.property
+    def idiomas_traducao_disponiveis(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
+        """Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+        (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+        em `Croqui.arquivos_externos`.
+        """
+
     def __init__(
         self,
         *,
@@ -792,10 +809,11 @@ class PrecomputadosGrupo(_message.Message):
         total_boulders: _builtins.int | None = ...,
         total_multiplas_enfiadas: _builtins.int | None = ...,
         total_highlines: _builtins.int | None = ...,
+        idiomas_traducao_disponiveis: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -815,6 +833,7 @@ class PrecomputadosCroqui(_message.Message):
     TOTAL_BOULDERS_FIELD_NUMBER: _builtins.int
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
+    IDIOMAS_TRADUCAO_DISPONIVEIS_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
     """Soma total de todas as escaladas de todos os setores e grupos do croqui."""
     total_setores: _builtins.int
@@ -826,6 +845,13 @@ class PrecomputadosCroqui(_message.Message):
     total_boulders: _builtins.int
     total_multiplas_enfiadas: _builtins.int
     total_highlines: _builtins.int
+    @_builtins.property
+    def idiomas_traducao_disponiveis(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
+        """Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+        (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+        em `Croqui.arquivos_externos`.
+        """
+
     def __init__(
         self,
         *,
@@ -837,10 +863,11 @@ class PrecomputadosCroqui(_message.Message):
         total_boulders: _builtins.int | None = ...,
         total_multiplas_enfiadas: _builtins.int | None = ...,
         total_highlines: _builtins.int | None = ...,
+        idiomas_traducao_disponiveis: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -4029,172 +4056,6 @@ class GrauExposicao(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___GrauExposicao: _TypeAlias = GrauExposicao  # noqa: Y015
-
-@_typing.final
-class OrigemTraducao(_message.Message):
-    """Origem editorial de um campo traduzido em um pacote de tradução de croqui (PEA-0023)."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    class _Enum:
-        ValueType = _typing.NewType("ValueType", _builtins.int)
-        V: _TypeAlias = ValueType  # noqa: Y015
-
-    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[OrigemTraducao._Enum.ValueType], _builtins.type):
-        DESCRIPTOR: _descriptor.EnumDescriptor
-        INDEFINIDO: OrigemTraducao._Enum.ValueType  # 0
-        IA: OrigemTraducao._Enum.ValueType  # 1
-        HUMANO: OrigemTraducao._Enum.ValueType  # 2
-
-    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
-    INDEFINIDO: OrigemTraducao.Enum.ValueType  # 0
-    IA: OrigemTraducao.Enum.ValueType  # 1
-    HUMANO: OrigemTraducao.Enum.ValueType  # 2
-
-    def __init__(
-        self,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___OrigemTraducao: _TypeAlias = OrigemTraducao  # noqa: Y015
-
-@_typing.final
-class CampoTraduzido(_message.Message):
-    """Valor traduzido de um único campo textual de uma entidade do croqui."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    TEXTO_FIELD_NUMBER: _builtins.int
-    ORIGEM_FIELD_NUMBER: _builtins.int
-    DESATUALIZADA_FIELD_NUMBER: _builtins.int
-    texto: _builtins.str
-    """Texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original)."""
-    origem: Global___OrigemTraducao.Enum.ValueType
-    """Indica se a tradução atual foi produzida por IA ou revisada por humano."""
-    desatualizada: _builtins.bool
-    """Verdadeiro quando hash_origem no sidecar diverge do SHA-256 atual do texto original no build."""
-    def __init__(
-        self,
-        *,
-        texto: _builtins.str = ...,
-        origem: Global___OrigemTraducao.Enum.ValueType = ...,
-        desatualizada: _builtins.bool = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["desatualizada", b"desatualizada", "origem", b"origem", "texto", b"texto"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___CampoTraduzido: _TypeAlias = CampoTraduzido  # noqa: Y015
-
-@_typing.final
-class TraducaoEntidade(_message.Message):
-    """Conjunto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    @_typing.final
-    class CamposEntry(_message.Message):
-        DESCRIPTOR: _descriptor.Descriptor
-
-        KEY_FIELD_NUMBER: _builtins.int
-        VALUE_FIELD_NUMBER: _builtins.int
-        key: _builtins.str
-        @_builtins.property
-        def value(self) -> Global___CampoTraduzido: ...
-        def __init__(
-            self,
-            *,
-            key: _builtins.str | None = ...,
-            value: Global___CampoTraduzido | None = ...,
-        ) -> None: ...
-        _HasFieldArgType: _TypeAlias = _typing.Literal["key", b"key", "value", b"value"]  # noqa: Y015
-        def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-        _ClearFieldArgType: _TypeAlias = _typing.Literal["key", b"key", "value", b"value"]  # noqa: Y015
-        def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-        def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-    CAMPOS_FIELD_NUMBER: _builtins.int
-    @_builtins.property
-    def campos(self) -> _containers.MessageMap[_builtins.str, Global___CampoTraduzido]:
-        """Chave: nome canônico do campo traduzível (ex.: "resumo", "paginas.regras.conteudo", "descricao")."""
-
-    def __init__(
-        self,
-        *,
-        campos: _abc.Mapping[_builtins.str, Global___CampoTraduzido] | None = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["campos", b"campos"]  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["campos", b"campos"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___TraducaoEntidade: _TypeAlias = TraducaoEntidade  # noqa: Y015
-
-@_typing.final
-class PacoteTraducaoCroqui(_message.Message):
-    """Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
-    Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb` e indexado em `Croqui.arquivos_externos`.
-    """
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    @_typing.final
-    class EntidadesEntry(_message.Message):
-        DESCRIPTOR: _descriptor.Descriptor
-
-        KEY_FIELD_NUMBER: _builtins.int
-        VALUE_FIELD_NUMBER: _builtins.int
-        key: _builtins.str
-        @_builtins.property
-        def value(self) -> Global___TraducaoEntidade: ...
-        def __init__(
-            self,
-            *,
-            key: _builtins.str | None = ...,
-            value: Global___TraducaoEntidade | None = ...,
-        ) -> None: ...
-        _HasFieldArgType: _TypeAlias = _typing.Literal["key", b"key", "value", b"value"]  # noqa: Y015
-        def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-        _ClearFieldArgType: _TypeAlias = _typing.Literal["key", b"key", "value", b"value"]  # noqa: Y015
-        def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-        def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-    CROQUI_UID_FIELD_NUMBER: _builtins.int
-    IDIOMA_FIELD_NUMBER: _builtins.int
-    IDIOMA_ORIGINAL_FIELD_NUMBER: _builtins.int
-    ENTIDADES_FIELD_NUMBER: _builtins.int
-    croqui_uid: _builtins.str
-    """UID NanoID 14c do Croqui correspondente."""
-    idioma: _builtins.str
-    """Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar")."""
-    idioma_original: _builtins.str
-    """Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR")."""
-    @_builtins.property
-    def entidades(self) -> _containers.MessageMap[_builtins.str, Global___TraducaoEntidade]:
-        """Mapa indexado pelo uid NanoID 14c de cada entidade traduzível."""
-
-    def __init__(
-        self,
-        *,
-        croqui_uid: _builtins.str = ...,
-        idioma: _builtins.str = ...,
-        idioma_original: _builtins.str = ...,
-        entidades: _abc.Mapping[_builtins.str, Global___TraducaoEntidade] | None = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["entidades", b"entidades"]  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["croqui_uid", b"croqui_uid", "entidades", b"entidades", "idioma", b"idioma", "idioma_original", b"idioma_original"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___PacoteTraducaoCroqui: _TypeAlias = PacoteTraducaoCroqui  # noqa: Y015
 
 MIME_TYPE_FIELD_NUMBER: _builtins.int
 TEXTO_NA_UI_FIELD_NUMBER: _builtins.int

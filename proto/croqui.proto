@@ -445,6 +445,11 @@ message PrecomputadosSetor {
   int32 total_boulders = 6;
   int32 total_multiplas_enfiadas = 7;
   int32 total_highlines = 8;
+
+  // Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+  // (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+  // em `Croqui.arquivos_externos`.
+  repeated string idiomas_traducao_disponiveis = 9;
 }
 
 // Pré-computados para um Grupo.
@@ -459,6 +464,11 @@ message PrecomputadosGrupo {
   int32 total_boulders = 6;
   int32 total_multiplas_enfiadas = 7;
   int32 total_highlines = 8;
+
+  // Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+  // (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+  // em `Croqui.arquivos_externos`.
+  repeated string idiomas_traducao_disponiveis = 9;
 }
 
 // Pré-computados para o Croqui.
@@ -479,6 +489,11 @@ message PrecomputadosCroqui {
   int32 total_boulders = 6;
   int32 total_multiplas_enfiadas = 7;
   int32 total_highlines = 8;
+
+  // Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+  // (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+  // em `Croqui.arquivos_externos`.
+  repeated string idiomas_traducao_disponiveis = 9;
 }
 
 // Nó rodoviário do OpenStreetMap pré-computado para estimativa offline de distância por estrada.
@@ -2156,55 +2171,4 @@ message GrauExposicao {
     // Vias muito perigosas em caso de queda.
     E5 = 5;
   }
-}
-
-// Origem editorial de um campo traduzido em um pacote de tradução de croqui (PEA-0023).
-message OrigemTraducao {
-  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
-
-  enum Enum {
-    INDEFINIDO = 0;
-    IA = 1;
-    HUMANO = 2;
-  }
-}
-
-// Valor traduzido de um único campo textual de uma entidade do croqui.
-message CampoTraduzido {
-  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
-
-  // Texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original).
-  string texto = 1 [features.field_presence = IMPLICIT];
-
-  // Indica se a tradução atual foi produzida por IA ou revisada por humano.
-  OrigemTraducao.Enum origem = 2 [features.field_presence = IMPLICIT];
-
-  // Verdadeiro quando hash_origem no sidecar diverge do SHA-256 atual do texto original no build.
-  bool desatualizada = 3 [features.field_presence = IMPLICIT];
-}
-
-// Conjunto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c.
-message TraducaoEntidade {
-  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
-
-  // Chave: nome canônico do campo traduzível (ex.: "resumo", "paginas.regras.conteudo", "descricao").
-  map<string, CampoTraduzido> campos = 1;
-}
-
-// Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
-// Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb` e indexado em `Croqui.arquivos_externos`.
-message PacoteTraducaoCroqui {
-  option (aresta.mensagem_formato_na_ui) = INVISIVEL;
-
-  // UID NanoID 14c do Croqui correspondente.
-  string croqui_uid = 1 [features.field_presence = IMPLICIT];
-
-  // Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar").
-  string idioma = 2 [features.field_presence = IMPLICIT];
-
-  // Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR").
-  string idioma_original = 3 [features.field_presence = IMPLICIT];
-
-  // Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
-  map<string, TraducaoEntidade> entidades = 4;
 }

@@ -1,7 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 
-from aresta_api.proto.generated import beta_pb2, croqui_pb2, dinamico_pb2, indice_pb2
+from aresta_api.proto.generated import (
+    beta_pb2,
+    croqui_pb2,
+    dinamico_pb2,
+    indice_pb2,
+    traducao_croqui_pb2,
+)
 
 
 def test_no_maximo_um_campo_conteudo_markdown_por_mensagem() -> None:
@@ -1010,87 +1016,84 @@ def test_croqui_idioma_original_e_uids_traducao_entidades() -> None:
     assert recuperado.mapa_navegacao.conteudo.marcos[0].uid == "MrcUid12345678"
 
 
-def test_pacote_traducao_croqui_serializacao_round_trip_e_origem_enum() -> None:
+def test_pacote_traducao_croqui_serializacao_round_trip_e_precomputados() -> None:
     """
-    Valida OrigemTraducao.Enum (Princípio IX), invisibilidade na UI das mensagens de tradução,
-    presença IMPLICIT nos escalares (sem bytes extras `\x18\x00` quando desatualizada=False)
-    e round-trip completo de PacoteTraducaoCroqui em japonês e árabe.
+    Valida separação em `traducao_croqui.proto`, `OrigemTraducaoPacote.Enum` (Princípio IX),
+    `PrecomputadosCroqui.idiomas_traducao_disponiveis`, mapa direto `uid -> campo -> texto`,
+    presença IMPLICIT em `PrecomputadosTraducaoCroqui` e round-trip completo em japonês e árabe.
     """
-    assert hasattr(croqui_pb2.OrigemTraducao, "Enum")
-    assert croqui_pb2.OrigemTraducao.INDEFINIDO == 0
-    assert croqui_pb2.OrigemTraducao.IA == 1
-    assert croqui_pb2.OrigemTraducao.HUMANO == 2
-
-    for cls_msg in (
-        croqui_pb2.OrigemTraducao,
-        croqui_pb2.CampoTraduzido,
-        croqui_pb2.TraducaoEntidade,
-        croqui_pb2.PacoteTraducaoCroqui,
-    ):
-        opts = cls_msg.DESCRIPTOR.GetOptions()
-        assert (
-            opts.Extensions[croqui_pb2.mensagem_formato_na_ui]
-            == croqui_pb2.MensagemFormatoUi.INVISIVEL
-        )
-
-    # Presença IMPLICIT: desatualizada=False NÃO deve emitir tag 3 (\x18\x00) no wire
-    campo_em_dia = croqui_pb2.CampoTraduzido(
-        texto="日本語の要約",
-        origem=croqui_pb2.OrigemTraducao.IA,
-        desatualizada=False,
+    assert "PacoteTraducaoCroqui" not in croqui_pb2.DESCRIPTOR.message_types_by_name
+    assert (
+        "idiomas_traducao_disponiveis" in croqui_pb2.PrecomputadosCroqui.DESCRIPTOR.fields_by_name
     )
-    bytes_em_dia = campo_em_dia.SerializeToString()
-    assert b"\x18\x00" not in bytes_em_dia
+    assert (
+        croqui_pb2.PrecomputadosCroqui.DESCRIPTOR.fields_by_name[
+            "idiomas_traducao_disponiveis"
+        ].number
+        == 9
+    )
 
-    pacote = croqui_pb2.PacoteTraducaoCroqui(
+    assert hasattr(traducao_croqui_pb2.OrigemTraducaoPacote, "Enum")
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.INDEFINIDO == 0
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_HUMANA == 1
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA == 2
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA == 3
+
+    # Presença IMPLICIT: contem_traducao_desatualizada=False NÃO deve emitir tag 2 (\x10\x00)
+    pre_em_dia = traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+        origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA,
+        contem_traducao_desatualizada=False,
+        total_campos_traduzidos=3,
+        total_campos_desatualizados=0,
+    )
+    bytes_pre = pre_em_dia.SerializeToString()
+    assert b"\x10\x00" not in bytes_pre
+
+    croqui_meta = croqui_pb2.Croqui(
+        uid="Cj7ql1orkaqEyg",
+        idioma_original="pt-BR",
+        precomputados=croqui_pb2.PrecomputadosCroqui(
+            idiomas_traducao_disponiveis=["ar", "en", "ja"],
+        ),
+    )
+    croqui_rec = croqui_pb2.Croqui()
+    croqui_rec.ParseFromString(croqui_meta.SerializeToString())
+    assert list(croqui_rec.precomputados.idiomas_traducao_disponiveis) == ["ar", "en", "ja"]
+
+    pacote = traducao_croqui_pb2.PacoteTraducaoCroqui(
         croqui_uid="Cj7ql1orkaqEyg",
         idioma="ar",
         idioma_original="pt-BR",
+        precomputados=traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+            origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA,
+            contem_traducao_desatualizada=True,
+            total_campos_traduzidos=3,
+            total_campos_desatualizados=1,
+        ),
     )
-    ent_croqui = pacote.entidades["Cj7ql1orkaqEyg"]
-    ent_croqui.campos["resumo"].CopyFrom(
-        croqui_pb2.CampoTraduzido(
-            texto="موقع تسلق كلاسيكي في الحجر الجيري.",
-            origem=croqui_pb2.OrigemTraducao.IA,
-            desatualizada=False,
-        )
+    pacote.entidades["Cj7ql1orkaqEyg"].campos["resumo"] = "موقع تسلق كلاسيكي في الحجر الجيري."
+    pacote.entidades["Cj7ql1orkaqEyg"].campos["paginas.regras.conteudo"] = (
+        "# القواعد المحلية\nحافظ على نظافة الصخور."  # noqa: RUF001
     )
-    ent_croqui.campos["paginas.regras.conteudo"].CopyFrom(
-        croqui_pb2.CampoTraduzido(
-            texto="# القواعد المحلية\nحافظ على نظافة الصخور.",  # noqa: RUF001
-            origem=croqui_pb2.OrigemTraducao.HUMANO,
-            desatualizada=True,
-        )
-    )
-    ent_via = pacote.entidades["ViaUid12345678"]
-    ent_via.campos["descricao"].CopyFrom(
-        croqui_pb2.CampoTraduzido(
-            texto="مقطع تقني في السقف.",
-            origem=croqui_pb2.OrigemTraducao.IA,
-            desatualizada=False,
-        )
-    )
+    pacote.entidades["ViaUid12345678"].campos["descricao"] = "مقطع تقني في السقف."
 
-    recuperado = croqui_pb2.PacoteTraducaoCroqui()
+    recuperado = traducao_croqui_pb2.PacoteTraducaoCroqui()
     recuperado.ParseFromString(pacote.SerializeToString())
     assert recuperado == pacote
     assert recuperado.croqui_uid == "Cj7ql1orkaqEyg"
     assert recuperado.idioma == "ar"
     assert recuperado.idioma_original == "pt-BR"
     assert (
-        recuperado.entidades["Cj7ql1orkaqEyg"].campos["resumo"].origem
-        == croqui_pb2.OrigemTraducao.IA
+        recuperado.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA
     )
-    assert recuperado.entidades["Cj7ql1orkaqEyg"].campos["resumo"].desatualizada is False
-    assert (
-        recuperado.entidades["Cj7ql1orkaqEyg"].campos["paginas.regras.conteudo"].origem
-        == croqui_pb2.OrigemTraducao.HUMANO
+    assert recuperado.precomputados.contem_traducao_desatualizada is True
+    assert recuperado.precomputados.total_campos_traduzidos == 3
+    assert recuperado.precomputados.total_campos_desatualizados == 1
+    assert recuperado.entidades["Cj7ql1orkaqEyg"].campos["resumo"] == (
+        "موقع تسلق كلاسيكي في الحجر الجيري."
     )
-    assert (
-        recuperado.entidades["Cj7ql1orkaqEyg"].campos["paginas.regras.conteudo"].desatualizada
-        is True
-    )
-    assert recuperado.entidades["ViaUid12345678"].campos["descricao"].texto == "مقطع تقني في السقف."
+    assert recuperado.entidades["ViaUid12345678"].campos["descricao"] == "مقطع تقني في السقف."
 
 
 def test_resumo_croqui_remove_e_reserva_descricao_e_resumo_com_compatibilidade_wire() -> None:

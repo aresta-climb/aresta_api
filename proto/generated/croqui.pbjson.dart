@@ -666,6 +666,13 @@ const PrecomputadosSetor$json = {
       '10': 'totalMultiplasEnfiadas'
     },
     {'1': 'total_highlines', '3': 8, '4': 1, '5': 5, '10': 'totalHighlines'},
+    {
+      '1': 'idiomas_traducao_disponiveis',
+      '3': 9,
+      '4': 3,
+      '5': 9,
+      '10': 'idiomasTraducaoDisponiveis'
+    },
   ],
   '7': {},
 };
@@ -676,8 +683,9 @@ final $typed_data.Uint8List precomputadosSetorDescriptor = $convert.base64Decode
     'FsYWRhcxIpChB0b3RhbF9lc3BvcnRpdmFzGAQgASgFUg90b3RhbEVzcG9ydGl2YXMSIQoMdG90'
     'YWxfbW92ZWlzGAUgASgFUgt0b3RhbE1vdmVpcxIlCg50b3RhbF9ib3VsZGVycxgGIAEoBVINdG'
     '90YWxCb3VsZGVycxI4Chh0b3RhbF9tdWx0aXBsYXNfZW5maWFkYXMYByABKAVSFnRvdGFsTXVs'
-    'dGlwbGFzRW5maWFkYXMSJwoPdG90YWxfaGlnaGxpbmVzGAggASgFUg50b3RhbEhpZ2hsaW5lcz'
-    'oEkLUYBA==');
+    'dGlwbGFzRW5maWFkYXMSJwoPdG90YWxfaGlnaGxpbmVzGAggASgFUg50b3RhbEhpZ2hsaW5lcx'
+    'JAChxpZGlvbWFzX3RyYWR1Y2FvX2Rpc3Bvbml2ZWlzGAkgAygJUhppZGlvbWFzVHJhZHVjYW9E'
+    'aXNwb25pdmVpczoEkLUYBA==');
 
 @$core.Deprecated('Use precomputadosGrupoDescriptor instead')
 const PrecomputadosGrupo$json = {
@@ -695,6 +703,13 @@ const PrecomputadosGrupo$json = {
       '10': 'totalMultiplasEnfiadas'
     },
     {'1': 'total_highlines', '3': 8, '4': 1, '5': 5, '10': 'totalHighlines'},
+    {
+      '1': 'idiomas_traducao_disponiveis',
+      '3': 9,
+      '4': 3,
+      '5': 9,
+      '10': 'idiomasTraducaoDisponiveis'
+    },
   ],
   '7': {},
 };
@@ -705,8 +720,9 @@ final $typed_data.Uint8List precomputadosGrupoDescriptor = $convert.base64Decode
     'FsYWRhcxIpChB0b3RhbF9lc3BvcnRpdmFzGAQgASgFUg90b3RhbEVzcG9ydGl2YXMSIQoMdG90'
     'YWxfbW92ZWlzGAUgASgFUgt0b3RhbE1vdmVpcxIlCg50b3RhbF9ib3VsZGVycxgGIAEoBVINdG'
     '90YWxCb3VsZGVycxI4Chh0b3RhbF9tdWx0aXBsYXNfZW5maWFkYXMYByABKAVSFnRvdGFsTXVs'
-    'dGlwbGFzRW5maWFkYXMSJwoPdG90YWxfaGlnaGxpbmVzGAggASgFUg50b3RhbEhpZ2hsaW5lcz'
-    'oEkLUYBA==');
+    'dGlwbGFzRW5maWFkYXMSJwoPdG90YWxfaGlnaGxpbmVzGAggASgFUg50b3RhbEhpZ2hsaW5lcx'
+    'JAChxpZGlvbWFzX3RyYWR1Y2FvX2Rpc3Bvbml2ZWlzGAkgAygJUhppZGlvbWFzVHJhZHVjYW9E'
+    'aXNwb25pdmVpczoEkLUYBA==');
 
 @$core.Deprecated('Use precomputadosCroquiDescriptor instead')
 const PrecomputadosCroqui$json = {
@@ -726,6 +742,13 @@ const PrecomputadosCroqui$json = {
       '10': 'totalMultiplasEnfiadas'
     },
     {'1': 'total_highlines', '3': 8, '4': 1, '5': 5, '10': 'totalHighlines'},
+    {
+      '1': 'idiomas_traducao_disponiveis',
+      '3': 9,
+      '4': 3,
+      '5': 9,
+      '10': 'idiomasTraducaoDisponiveis'
+    },
   ],
   '7': {},
 };
@@ -738,7 +761,8 @@ final $typed_data.Uint8List precomputadosCroquiDescriptor = $convert.base64Decod
     'xFc3BvcnRpdmFzEiEKDHRvdGFsX21vdmVpcxgFIAEoBVILdG90YWxNb3ZlaXMSJQoOdG90YWxf'
     'Ym91bGRlcnMYBiABKAVSDXRvdGFsQm91bGRlcnMSOAoYdG90YWxfbXVsdGlwbGFzX2VuZmlhZG'
     'FzGAcgASgFUhZ0b3RhbE11bHRpcGxhc0VuZmlhZGFzEicKD3RvdGFsX2hpZ2hsaW5lcxgIIAEo'
-    'BVIOdG90YWxIaWdobGluZXM6BJC1GAQ=');
+    'BVIOdG90YWxIaWdobGluZXMSQAocaWRpb21hc190cmFkdWNhb19kaXNwb25pdmVpcxgJIAMoCV'
+    'IaaWRpb21hc1RyYWR1Y2FvRGlzcG9uaXZlaXM6BJC1GAQ=');
 
 @$core.Deprecated('Use noMalhaEstradaDescriptor instead')
 const NoMalhaEstrada$json = {
@@ -3775,184 +3799,3 @@ const GrauExposicao_GrauExposicao$json = {
 final $typed_data.Uint8List grauExposicaoDescriptor = $convert.base64Decode(
     'Cg1HcmF1RXhwb3NpY2FvIkcKDUdyYXVFeHBvc2ljYW8SDgoKSU5ERUZJTklETxAAEgYKAkUxEA'
     'ESBgoCRTIQAhIGCgJFMxADEgYKAkU0EAQSBgoCRTUQBToEkLUYAg==');
-
-@$core.Deprecated('Use origemTraducaoDescriptor instead')
-const OrigemTraducao$json = {
-  '1': 'OrigemTraducao',
-  '4': [OrigemTraducao_Enum$json],
-  '7': {},
-};
-
-@$core.Deprecated('Use origemTraducaoDescriptor instead')
-const OrigemTraducao_Enum$json = {
-  '1': 'Enum',
-  '2': [
-    {'1': 'INDEFINIDO', '2': 0},
-    {'1': 'IA', '2': 1},
-    {'1': 'HUMANO', '2': 2},
-  ],
-};
-
-/// Descriptor for `OrigemTraducao`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List origemTraducaoDescriptor = $convert.base64Decode(
-    'Cg5PcmlnZW1UcmFkdWNhbyIqCgRFbnVtEg4KCklOREVGSU5JRE8QABIGCgJJQRABEgoKBkhVTU'
-    'FOTxACOgSQtRgE');
-
-@$core.Deprecated('Use campoTraduzidoDescriptor instead')
-const CampoTraduzido$json = {
-  '1': 'CampoTraduzido',
-  '2': [
-    {
-      '1': 'texto',
-      '3': 1,
-      '4': 1,
-      '5': 9,
-      '8': {
-        '21': {'1': 2},
-      },
-      '10': 'texto',
-    },
-    {
-      '1': 'origem',
-      '3': 2,
-      '4': 1,
-      '5': 14,
-      '6': '.aresta.OrigemTraducao.Enum',
-      '8': {
-        '21': {'1': 2},
-      },
-      '10': 'origem',
-    },
-    {
-      '1': 'desatualizada',
-      '3': 3,
-      '4': 1,
-      '5': 8,
-      '8': {
-        '21': {'1': 2},
-      },
-      '10': 'desatualizada',
-    },
-  ],
-  '7': {},
-};
-
-/// Descriptor for `CampoTraduzido`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List campoTraduzidoDescriptor = $convert.base64Decode(
-    'Cg5DYW1wb1RyYWR1emlkbxIbCgV0ZXh0bxgBIAEoCUIFqgECCAJSBXRleHRvEjoKBm9yaWdlbR'
-    'gCIAEoDjIbLmFyZXN0YS5PcmlnZW1UcmFkdWNhby5FbnVtQgWqAQIIAlIGb3JpZ2VtEisKDWRl'
-    'c2F0dWFsaXphZGEYAyABKAhCBaoBAggCUg1kZXNhdHVhbGl6YWRhOgSQtRgE');
-
-@$core.Deprecated('Use traducaoEntidadeDescriptor instead')
-const TraducaoEntidade$json = {
-  '1': 'TraducaoEntidade',
-  '2': [
-    {
-      '1': 'campos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.TraducaoEntidade.CamposEntry',
-      '10': 'campos'
-    },
-  ],
-  '3': [TraducaoEntidade_CamposEntry$json],
-  '7': {},
-};
-
-@$core.Deprecated('Use traducaoEntidadeDescriptor instead')
-const TraducaoEntidade_CamposEntry$json = {
-  '1': 'CamposEntry',
-  '2': [
-    {'1': 'key', '3': 1, '4': 1, '5': 9, '10': 'key'},
-    {
-      '1': 'value',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.CampoTraduzido',
-      '10': 'value'
-    },
-  ],
-  '7': {'7': true},
-};
-
-/// Descriptor for `TraducaoEntidade`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List traducaoEntidadeDescriptor = $convert.base64Decode(
-    'ChBUcmFkdWNhb0VudGlkYWRlEjwKBmNhbXBvcxgBIAMoCzIkLmFyZXN0YS5UcmFkdWNhb0VudG'
-    'lkYWRlLkNhbXBvc0VudHJ5UgZjYW1wb3MaUQoLQ2FtcG9zRW50cnkSEAoDa2V5GAEgASgJUgNr'
-    'ZXkSLAoFdmFsdWUYAiABKAsyFi5hcmVzdGEuQ2FtcG9UcmFkdXppZG9SBXZhbHVlOgI4AToEkL'
-    'UYBA==');
-
-@$core.Deprecated('Use pacoteTraducaoCroquiDescriptor instead')
-const PacoteTraducaoCroqui$json = {
-  '1': 'PacoteTraducaoCroqui',
-  '2': [
-    {
-      '1': 'croqui_uid',
-      '3': 1,
-      '4': 1,
-      '5': 9,
-      '8': {
-        '21': {'1': 2},
-      },
-      '10': 'croquiUid',
-    },
-    {
-      '1': 'idioma',
-      '3': 2,
-      '4': 1,
-      '5': 9,
-      '8': {
-        '21': {'1': 2},
-      },
-      '10': 'idioma',
-    },
-    {
-      '1': 'idioma_original',
-      '3': 3,
-      '4': 1,
-      '5': 9,
-      '8': {
-        '21': {'1': 2},
-      },
-      '10': 'idiomaOriginal',
-    },
-    {
-      '1': 'entidades',
-      '3': 4,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.PacoteTraducaoCroqui.EntidadesEntry',
-      '10': 'entidades'
-    },
-  ],
-  '3': [PacoteTraducaoCroqui_EntidadesEntry$json],
-  '7': {},
-};
-
-@$core.Deprecated('Use pacoteTraducaoCroquiDescriptor instead')
-const PacoteTraducaoCroqui_EntidadesEntry$json = {
-  '1': 'EntidadesEntry',
-  '2': [
-    {'1': 'key', '3': 1, '4': 1, '5': 9, '10': 'key'},
-    {
-      '1': 'value',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.aresta.TraducaoEntidade',
-      '10': 'value'
-    },
-  ],
-  '7': {'7': true},
-};
-
-/// Descriptor for `PacoteTraducaoCroqui`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List pacoteTraducaoCroquiDescriptor = $convert.base64Decode(
-    'ChRQYWNvdGVUcmFkdWNhb0Nyb3F1aRIkCgpjcm9xdWlfdWlkGAEgASgJQgWqAQIIAlIJY3JvcX'
-    'VpVWlkEh0KBmlkaW9tYRgCIAEoCUIFqgECCAJSBmlkaW9tYRIuCg9pZGlvbWFfb3JpZ2luYWwY'
-    'AyABKAlCBaoBAggCUg5pZGlvbWFPcmlnaW5hbBJJCgllbnRpZGFkZXMYBCADKAsyKy5hcmVzdG'
-    'EuUGFjb3RlVHJhZHVjYW9Dcm9xdWkuRW50aWRhZGVzRW50cnlSCWVudGlkYWRlcxpWCg5FbnRp'
-    'ZGFkZXNFbnRyeRIQCgNrZXkYASABKAlSA2tleRIuCgV2YWx1ZRgCIAEoCzIYLmFyZXN0YS5Ucm'
-    'FkdWNhb0VudGlkYWRlUgV2YWx1ZToCOAE6BJC1GAQ=');

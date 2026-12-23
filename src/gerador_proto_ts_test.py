@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from aresta_api.proto.generated import beta_pb2, croqui_pb2, indice_pb2
+from aresta_api.proto.generated import beta_pb2, croqui_pb2, indice_pb2, traducao_croqui_pb2
 from aresta_api.src.gerador_proto_ts import (
     ErroGeracaoProtoTs,
     compilar_protos_para_ts,
@@ -795,8 +795,9 @@ void main() {{
 def test_pacote_traducao_croqui_paridade_tripla_ts_python_e_dart(tmp_path: Path) -> None:
     """
     Valida paridade binária e semântica real entre TypeScript (Deno), Python e Dart
-    para `PacoteTraducaoCroqui` (com mapas aninhados `Record<string, ...>`, UTF-8 CJK/RTL,
-    `OrigemTraducao.Enum` e presença `IMPLICIT`).
+    para `PacoteTraducaoCroqui` em `traducao_croqui.proto` (mapas `Record<string, string>`
+    e `Record<string, TraducaoEntidade>`, UTF-8 CJK/RTL, `PrecomputadosTraducaoCroqui` e
+    presença `IMPLICIT`).
     """
     import os
 
@@ -804,12 +805,16 @@ def test_pacote_traducao_croqui_paridade_tripla_ts_python_e_dart(tmp_path: Path)
     dir_ts = tmp_path / "ts"
     compilar_protos_para_ts(raiz_api / "proto", dir_ts)
 
-    # Garante que nenhuma submensagem sintética *_Entry vazou para o TS público
+    # Garante separação em traducao_croqui.ts e que nenhuma submensagem sintética *_Entry vazou
     conteudo_croqui_ts = (dir_ts / "croqui.ts").read_text(encoding="utf-8")
-    assert "CamposEntry" not in conteudo_croqui_ts
-    assert "EntidadesEntry" not in conteudo_croqui_ts
-    assert "campos: Record<string, CampoTraduzido>;" in conteudo_croqui_ts
-    assert "entidades: Record<string, TraducaoEntidade>;" in conteudo_croqui_ts
+    assert "PacoteTraducaoCroqui" not in conteudo_croqui_ts
+    assert "idiomas_traducao_disponiveis: string[];" in conteudo_croqui_ts
+
+    conteudo_trad_ts = (dir_ts / "traducao_croqui.ts").read_text(encoding="utf-8")
+    assert "CamposEntry" not in conteudo_trad_ts
+    assert "EntidadesEntry" not in conteudo_trad_ts
+    assert "campos: Record<string, string>;" in conteudo_trad_ts
+    assert "entidades: Record<string, TraducaoEntidade>;" in conteudo_trad_ts
 
     arq_ts_bin = tmp_path / "traducao_ja_ts.binarypb"
     script_ts = tmp_path / "emitir_traducao.ts"
@@ -818,35 +823,29 @@ def test_pacote_traducao_croqui_paridade_tripla_ts_python_e_dart(tmp_path: Path)
 import {{
   codificarPacoteTraducaoCroqui,
   decodificarPacoteTraducaoCroqui,
-  OrigemTraducao_Enum,
-}} from "./ts/croqui.ts";
+  OrigemTraducaoPacote_Enum,
+}} from "./ts/traducao_croqui.ts";
 
 const bytesPacote = codificarPacoteTraducaoCroqui({{
   croqui_uid: "Cj7ql1orkaqEyg",
   idioma: "ja",
-  idioma_original: "pt",
+  idioma_original: "pt-BR",
+  precomputados: {{
+    origem_geral: OrigemTraducaoPacote_Enum.MISTA_IA_E_HUMANA,
+    contem_traducao_desatualizada: true,
+    total_campos_traduzidos: 3,
+    total_campos_desatualizados: 1,
+  }},
   entidades: {{
     "ViaUid12345678": {{
       campos: {{
-        descricao: {{
-          texto: "石灰岩のオーバーハングにある技術的な核心。",
-          origem: OrigemTraducao_Enum.IA,
-          desatualizada: false,
-        }},
-        tipo_ancoragem: {{
-          texto: "リング付きダブルボルト",
-          origem: OrigemTraducao_Enum.HUMANO,
-          desatualizada: true,
-        }},
+        descricao: "石灰岩のオーバーハングにある技術的な核心。",
+        tipo_ancoragem: "リング付きダブルボルト",
       }},
     }},
     "Cj7ql1orkaqEyg": {{
       campos: {{
-        resumo: {{
-          texto: "ミナスジェライス州の石灰岩エリア (العربية).",
-          origem: OrigemTraducao_Enum.HUMANO,
-          desatualizada: false,
-        }},
+        resumo: "ミナスジェライス州の石灰岩エリア (العربية).",
       }},
     }},
   }},
@@ -856,9 +855,9 @@ await Deno.writeFile({json.dumps(arq_ts_bin.as_posix())}, bytesPacote);
 const rec = decodificarPacoteTraducaoCroqui(bytesPacote);
 console.log(JSON.stringify({{
   idioma: rec.idioma,
-  resumo: rec.entidades["Cj7ql1orkaqEyg"].campos["resumo"].texto,
-  ancoragemDesatualizada: rec.entidades["ViaUid12345678"].campos["tipo_ancoragem"].desatualizada,
-  origemDesc: rec.entidades["ViaUid12345678"].campos["descricao"].origem,
+  resumo: rec.entidades["Cj7ql1orkaqEyg"].campos["resumo"],
+  desatualizada: rec.precomputados?.contem_traducao_desatualizada,
+  origemGeral: rec.precomputados?.origem_geral,
 }}));
 """,
         encoding="utf-8",
@@ -867,29 +866,32 @@ console.log(JSON.stringify({{
     assert saida_ts == {
         "idioma": "ja",
         "resumo": "ミナスジェライス州の石灰岩エリア (العربية).",
-        "ancoragemDesatualizada": True,
-        "origemDesc": 1,
+        "desatualizada": True,
+        "origemGeral": 2,
     }
 
     bytes_ts = arq_ts_bin.read_bytes()
-    assert b"\x18\x00" not in bytes_ts
 
     # 1. Validação em Python com paridade binária determinística
-    pacote_py = croqui_pb2.PacoteTraducaoCroqui()
+    pacote_py = traducao_croqui_pb2.PacoteTraducaoCroqui()
     pacote_py.ParseFromString(bytes_ts)
     assert pacote_py.croqui_uid == "Cj7ql1orkaqEyg"
     assert pacote_py.idioma == "ja"
-    assert pacote_py.idioma_original == "pt"
+    assert pacote_py.idioma_original == "pt-BR"
     assert (
-        pacote_py.entidades["Cj7ql1orkaqEyg"].campos["resumo"].texto
+        pacote_py.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA
+    )
+    assert pacote_py.precomputados.contem_traducao_desatualizada is True
+    assert pacote_py.precomputados.total_campos_traduzidos == 3
+    assert pacote_py.precomputados.total_campos_desatualizados == 1
+    assert (
+        pacote_py.entidades["Cj7ql1orkaqEyg"].campos["resumo"]
         == "ミナスジェライス州の石灰岩エリア (العربية)."
     )
     assert (
-        pacote_py.entidades["ViaUid12345678"].campos["tipo_ancoragem"].origem
-        == croqui_pb2.OrigemTraducao.HUMANO
+        pacote_py.entidades["ViaUid12345678"].campos["tipo_ancoragem"] == "リング付きダブルボルト"
     )
-    assert pacote_py.entidades["ViaUid12345678"].campos["tipo_ancoragem"].desatualizada is True
-    assert pacote_py.entidades["ViaUid12345678"].campos["descricao"].desatualizada is False
     assert pacote_py.SerializeToString(deterministic=True) == bytes_ts
 
     # 2. Validação real em Dart (TS -> Dart -> round-trip lido de volta pelo Python!)
@@ -915,17 +917,17 @@ console.log(JSON.stringify({{
     arq_dart.write_text(
         f"""
 import 'dart:io';
-import '{(raiz_api / "proto" / "generated" / "croqui.pb.dart").as_uri()}';
+import '{(raiz_api / "proto" / "generated" / "traducao_croqui.pb.dart").as_uri()}';
 
 void main() {{
   final pacote = PacoteTraducaoCroqui.fromBuffer(
     File({json.dumps(arq_ts_bin.as_posix())}).readAsBytesSync(),
   );
-  final campo = pacote.entidades['ViaUid12345678']?.campos['tipo_ancoragem'];
+  final texto = pacote.entidades['ViaUid12345678']?.campos['tipo_ancoragem'];
   if (pacote.idioma != 'ja' ||
-      campo == null ||
-      campo.origem != OrigemTraducao_Enum.HUMANO ||
-      !campo.desatualizada) {{
+      texto != 'リング付きダブルボルト' ||
+      pacote.precomputados.origemGeral != OrigemTraducaoPacote_Enum.MISTA_IA_E_HUMANA ||
+      !pacote.precomputados.contemTraducaoDesatualizada) {{
     throw StateError('PacoteTraducaoCroqui divergente no Dart');
   }}
   File({json.dumps(arq_dart_bin.as_posix())}).writeAsBytesSync(pacote.writeToBuffer());
@@ -940,7 +942,7 @@ void main() {{
         check=False,
     )
     assert proc_dart.returncode == 0, f"Erro Dart: {proc_dart.stderr}\n{proc_dart.stdout}"
-    pacote_de_dart = croqui_pb2.PacoteTraducaoCroqui()
+    pacote_de_dart = traducao_croqui_pb2.PacoteTraducaoCroqui()
     pacote_de_dart.ParseFromString(arq_dart_bin.read_bytes())
     assert pacote_de_dart == pacote_py
 

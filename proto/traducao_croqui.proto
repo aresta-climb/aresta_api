@@ -1,0 +1,65 @@
+// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+// SPDX-License-Identifier: MPL-2.0
+
+edition = "2023";
+
+package aresta;
+
+// Origem editorial agregada de um pacote compilado de tradução de croqui (PEA-0023).
+message OrigemTraducaoPacote {
+  enum Enum {
+    INDEFINIDO = 0;
+
+    // 100% dos campos traduzidos presentes no pacote foram revisados ou escritos por humanos.
+    TOTALMENTE_HUMANA = 1;
+
+    // Pacote contém tanto campos revisados por humanos quanto campos gerados por IA.
+    MISTA_IA_E_HUMANA = 2;
+
+    // 100% dos campos traduzidos presentes no pacote foram gerados por IA.
+    TOTALMENTE_IA = 3;
+  }
+}
+
+// Metadados pré-computados gerados na compilação do pacote de tradução de um croqui.
+// Permite ao aplicativo exibir transparência editorial sem carregar metadados repetidos por campo.
+message PrecomputadosTraducaoCroqui {
+  // Classificação editorial agregada do pacote (totalmente humana, mista ou totalmente IA).
+  OrigemTraducaoPacote.Enum origem_geral = 1 [features.field_presence = IMPLICIT];
+
+  // Verdadeiro quando ao menos um campo traduzido diverge do hash atual do texto original no build.
+  bool contem_traducao_desatualizada = 2 [features.field_presence = IMPLICIT];
+
+  // Quantidade total de campos traduzidos presentes neste pacote.
+  int32 total_campos_traduzidos = 3 [features.field_presence = IMPLICIT];
+
+  // Quantidade de campos traduzidos que estavam desatualizados em relação ao original no build.
+  int32 total_campos_desatualizados = 4 [features.field_presence = IMPLICIT];
+}
+
+// Conjunto enxuto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c.
+message TraducaoEntidade {
+  // Chave: nome canônico do campo traduzível (ex.: "resumo", "paginas.regras.conteudo", "descricao").
+  // Valor: texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original).
+  map<string, string> campos = 1;
+}
+
+// Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
+// Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb`, listado em `Croqui.arquivos_externos`
+// (com SHA-256) e anunciado em `Croqui.precomputados.idiomas_traducao_disponiveis`.
+message PacoteTraducaoCroqui {
+  // UID NanoID 14c do Croqui correspondente.
+  string croqui_uid = 1 [features.field_presence = IMPLICIT];
+
+  // Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar").
+  string idioma = 2 [features.field_presence = IMPLICIT];
+
+  // Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR").
+  string idioma_original = 3 [features.field_presence = IMPLICIT];
+
+  // Metadados pré-computados gerados na compilação (origem agregada e sinalizador de desatualização).
+  PrecomputadosTraducaoCroqui precomputados = 4;
+
+  // Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
+  map<string, TraducaoEntidade> entidades = 5;
+}

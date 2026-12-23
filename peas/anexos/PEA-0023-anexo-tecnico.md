@@ -12,7 +12,7 @@ Catálogo único de **9 idiomas** (tags IETF BCP 47 canônicas) compartilhado en
 
 | Tag BCP 47 | Nome Autônimo | Escrita / Direção | Observações Técnicas |
 |---|---|---|---|
-| `pt-BR` | Português | Latino (`LTR`) | Idioma fonte da UI (`slang`, `base_locale: pt-BR`) e dos croquis brasileiros iniciais (`pt-PT` faz fallback hierárquico para `pt-BR`; docs legais em `arestaclimb.com/public/docs/pt/`) |
+| `pt-BR` | Português | Latino (`LTR`) | Idioma fonte da UI (`slang`, `base_locale: pt-BR`) e dos croquis brasileiros iniciais (`pt-PT` faz fallback hierárquico para `pt-BR`; docs legais canônicos na raiz `arestaclimb.com/public/docs/`) |
 | `en` | English | Latino (`LTR`) | **Fallback global padrão** quando o locale do SO não pertence aos 9 suportados |
 | `es` | Español | Latino (`LTR`) | — |
 | `fr` | Français | Latino (`LTR`) | — |
@@ -26,61 +26,52 @@ Catálogo único de **9 idiomas** (tags IETF BCP 47 canônicas) compartilhado en
 
 ## 2. Contratos Compartilhados (`aresta_api`)
 
-Todas as alterações de contrato residem exclusivamente em `proto/croqui.proto` e `proto/indice.proto`, com regeneração dos artefatos em `proto/generated/` (Dart, Python e TypeScript). **Nenhuma alteração** em `sql/` ou `openapi/`.
+Todas as alterações de contrato residem exclusivamente em `proto/croqui.proto`, `proto/traducao_croqui.proto` e `proto/indice.proto`, com regeneração dos artefatos em `proto/generated/` (Dart, Python e TypeScript). **Nenhuma alteração** em `sql/` ou `openapi/`.
 
-### 2.1. Alterações em `proto/croqui.proto`
+### 2.1. Alterações em `proto/croqui.proto` e novo `proto/traducao_croqui.proto`
 
-1. **Idioma original do croqui (`message Croqui`, atualizar `NEXT_ID: 35`):**
+1. **Idioma original do croqui (`message Croqui`, atualizar `NEXT_ID: 35`) e idiomas disponíveis pré-computados (`message PrecomputadosCroqui`):**
    ```protobuf
-   // Tag IETF BCP 47 do idioma em que o croqui foi redigido (ex.: "pt-BR", "en", "fr", "ja", "zh-Hans").
+   // Em message Croqui:
    string idioma_original = 34 [(aresta.texto_na_ui) = "Idioma Original"];
+
+   // Em message PrecomputadosCroqui:
+   repeated string idiomas_traducao_disponiveis = 9;
    ```
 2. **Identificadores imutáveis (`uid` NanoID 14c) nas 4 entidades traduzíveis ainda sem `uid`:**
    - `TrechoNavegacao`: `string uid = 7 [(aresta.formato_na_ui) = INVISIVEL];`
    - `Estacionamento`: `string uid = 6 [(aresta.formato_na_ui) = INVISIVEL];`
    - `MarcoNavegacao`: `string uid = 7 [(aresta.formato_na_ui) = INVISIVEL];`
    - `Patrocinador`: `string uid = 5 [(aresta.formato_na_ui) = INVISIVEL];`
-3. **Novas mensagens do pacote leve de tradução (`traducoes/<locale>.binarypb`, listado em `Croqui.arquivos_externos`):**
+3. **Arquivo dedicado `proto/traducao_croqui.proto` para o pacote leve (`traducoes/<locale>.binarypb`, listado em `Croqui.arquivos_externos` e anunciado em `Croqui.precomputados.idiomas_traducao_disponiveis`):**
    ```protobuf
-   // Origem editorial de um campo traduzido.
-   enum OrigemTraducao {
-     ORIGEM_TRADUCAO_INDEFINIDA = 0;
-     ORIGEM_TRADUCAO_IA = 1;
-     ORIGEM_TRADUCAO_HUMANO = 2;
+   message OrigemTraducaoPacote {
+     enum Enum {
+       INDEFINIDO = 0;
+       TOTALMENTE_HUMANA = 1;
+       MISTA_IA_E_HUMANA = 2;
+       TOTALMENTE_IA = 3;
+     }
    }
 
-   // Valor traduzido de um único campo textual de uma entidade do croqui.
-   message CampoTraduzido {
-     // Texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original).
-     string texto = 1;
-
-     // Indica se a tradução atual foi produzida por IA ou revisada por humano.
-     OrigemTraducao origem = 2;
-
-     // Verdadeiro quando hash_origem no sidecar diverge do SHA-256 atual do texto original no build.
-     bool desatualizada = 3;
+   message PrecomputadosTraducaoCroqui {
+     OrigemTraducaoPacote.Enum origem_geral = 1 [features.field_presence = IMPLICIT];
+     bool contem_traducao_desatualizada = 2 [features.field_presence = IMPLICIT];
+     int32 total_campos_traduzidos = 3 [features.field_presence = IMPLICIT];
+     int32 total_campos_desatualizados = 4 [features.field_presence = IMPLICIT];
    }
 
-   // Conjunto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c.
    message TraducaoEntidade {
-     // Chave: nome canônico do campo traduzível (ver tabela na seção 2.2).
-     map<string, CampoTraduzido> campos = 1;
+     // Chave: nome canônico do campo traduzível (ver tabela na seção 2.2) -> texto traduzido.
+     map<string, string> campos = 1;
    }
 
-   // Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
-   // Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb` e indexado em `Croqui.arquivos_externos`.
    message PacoteTraducaoCroqui {
-     // UID NanoID 14c do Croqui correspondente.
-     string croqui_uid = 1;
-
-     // Tag IETF BCP 47 canônica do idioma deste pacote (ex.: "pt-BR", "en", "ja", "ar").
-     string idioma = 2;
-
-     // Tag IETF BCP 47 do idioma original do croqui no momento da compilação (ex.: "pt-BR").
-     string idioma_original = 3;
-
-     // Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
-     map<string, TraducaoEntidade> entidades = 4;
+     string croqui_uid = 1 [features.field_presence = IMPLICIT];
+     string idioma = 2 [features.field_presence = IMPLICIT];
+     string idioma_original = 3 [features.field_presence = IMPLICIT];
+     PrecomputadosTraducaoCroqui precomputados = 4;
+     map<string, TraducaoEntidade> entidades = 5;
    }
    ```
 

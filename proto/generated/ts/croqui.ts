@@ -351,13 +351,6 @@ export const GrauExposicao_GrauExposicao = {
 } as const;
 export type GrauExposicao_GrauExposicao = number;
 
-export const OrigemTraducao_Enum = {
-  INDEFINIDO: 0,
-  IA: 1,
-  HUMANO: 2,
-} as const;
-export type OrigemTraducao_Enum = number;
-
 export interface TipoConteudo {
 
 }
@@ -1234,6 +1227,7 @@ export interface PrecomputadosSetor {
   total_boulders: number;
   total_multiplas_enfiadas: number;
   total_highlines: number;
+  idiomas_traducao_disponiveis: string[];
 }
 
 export function decodificarPrecomputadosSetorLeitor(leitor: LeitorWire): PrecomputadosSetor {
@@ -1244,6 +1238,7 @@ export function decodificarPrecomputadosSetorLeitor(leitor: LeitorWire): Precomp
     total_boulders: 0,
     total_multiplas_enfiadas: 0,
     total_highlines: 0,
+    idiomas_traducao_disponiveis: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1265,6 +1260,9 @@ export function decodificarPrecomputadosSetorLeitor(leitor: LeitorWire): Precomp
         break;
       case 8:
         msg.total_highlines = leitor.lerInt32();
+        break;
+      case 9:
+        msg.idiomas_traducao_disponiveis.push(leitor.lerString());
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1306,6 +1304,10 @@ export function codificarPrecomputadosSetorEscritor(
     escritor.escreverTag(8, 0);
     escritor.escreverInt32(msg.total_highlines);
   }
+  for (const item of msg.idiomas_traducao_disponiveis) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(item);
+  }
 }
 
 export function codificarPrecomputadosSetor(msg: PrecomputadosSetor): Uint8Array {
@@ -1321,6 +1323,7 @@ export interface PrecomputadosGrupo {
   total_boulders: number;
   total_multiplas_enfiadas: number;
   total_highlines: number;
+  idiomas_traducao_disponiveis: string[];
 }
 
 export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): PrecomputadosGrupo {
@@ -1331,6 +1334,7 @@ export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): Precomp
     total_boulders: 0,
     total_multiplas_enfiadas: 0,
     total_highlines: 0,
+    idiomas_traducao_disponiveis: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1352,6 +1356,9 @@ export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): Precomp
         break;
       case 8:
         msg.total_highlines = leitor.lerInt32();
+        break;
+      case 9:
+        msg.idiomas_traducao_disponiveis.push(leitor.lerString());
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1393,6 +1400,10 @@ export function codificarPrecomputadosGrupoEscritor(
     escritor.escreverTag(8, 0);
     escritor.escreverInt32(msg.total_highlines);
   }
+  for (const item of msg.idiomas_traducao_disponiveis) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(item);
+  }
 }
 
 export function codificarPrecomputadosGrupo(msg: PrecomputadosGrupo): Uint8Array {
@@ -1410,6 +1421,7 @@ export interface PrecomputadosCroqui {
   total_boulders: number;
   total_multiplas_enfiadas: number;
   total_highlines: number;
+  idiomas_traducao_disponiveis: string[];
 }
 
 export function decodificarPrecomputadosCroquiLeitor(leitor: LeitorWire): PrecomputadosCroqui {
@@ -1422,6 +1434,7 @@ export function decodificarPrecomputadosCroquiLeitor(leitor: LeitorWire): Precom
     total_boulders: 0,
     total_multiplas_enfiadas: 0,
     total_highlines: 0,
+    idiomas_traducao_disponiveis: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1449,6 +1462,9 @@ export function decodificarPrecomputadosCroquiLeitor(leitor: LeitorWire): Precom
         break;
       case 8:
         msg.total_highlines = leitor.lerInt32();
+        break;
+      case 9:
+        msg.idiomas_traducao_disponiveis.push(leitor.lerString());
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1497,6 +1513,10 @@ export function codificarPrecomputadosCroquiEscritor(
   if (msg.total_highlines !== 0) {
     escritor.escreverTag(8, 0);
     escritor.escreverInt32(msg.total_highlines);
+  }
+  for (const item of msg.idiomas_traducao_disponiveis) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(item);
   }
 }
 
@@ -5954,256 +5974,5 @@ export function codificarGrauExposicaoEscritor(
 export function codificarGrauExposicao(msg: GrauExposicao): Uint8Array {
   const escritor = new EscritorWire();
   codificarGrauExposicaoEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
-export interface OrigemTraducao {
-
-}
-
-export function decodificarOrigemTraducaoLeitor(leitor: LeitorWire): OrigemTraducao {
-  const msg: OrigemTraducao = {};
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarOrigemTraducao(bytes: Uint8Array): OrigemTraducao {
-  return decodificarOrigemTraducaoLeitor(new LeitorWire(bytes));
-}
-
-export function codificarOrigemTraducaoEscritor(
-  msg: OrigemTraducao,
-  escritor: EscritorWire,
-): void {
-}
-
-export function codificarOrigemTraducao(msg: OrigemTraducao): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarOrigemTraducaoEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
-export interface CampoTraduzido {
-  texto: string;
-  origem: OrigemTraducao_Enum;
-  desatualizada: boolean;
-}
-
-export function decodificarCampoTraduzidoLeitor(leitor: LeitorWire): CampoTraduzido {
-  const msg: CampoTraduzido = {
-    texto: "",
-    origem: 0,
-    desatualizada: false,
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.texto = leitor.lerString();
-        break;
-      case 2:
-        msg.origem = leitor.lerInt32();
-        break;
-      case 3:
-        msg.desatualizada = leitor.lerBool();
-        break;
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarCampoTraduzido(bytes: Uint8Array): CampoTraduzido {
-  return decodificarCampoTraduzidoLeitor(new LeitorWire(bytes));
-}
-
-export function codificarCampoTraduzidoEscritor(
-  msg: CampoTraduzido,
-  escritor: EscritorWire,
-): void {
-  if (msg.texto.length > 0) {
-    escritor.escreverTag(1, 2);
-    escritor.escreverString(msg.texto);
-  }
-  if (msg.origem !== 0) {
-    escritor.escreverTag(2, 0);
-    escritor.escreverInt32(msg.origem);
-  }
-  if (msg.desatualizada) {
-    escritor.escreverTag(3, 0);
-    escritor.escreverBool(msg.desatualizada);
-  }
-}
-
-export function codificarCampoTraduzido(msg: CampoTraduzido): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarCampoTraduzidoEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
-export interface TraducaoEntidade {
-  campos: Record<string, CampoTraduzido>;
-}
-
-export function decodificarTraducaoEntidadeLeitor(leitor: LeitorWire): TraducaoEntidade {
-  const msg: TraducaoEntidade = {
-    campos: {},
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1: {
-        const sub = leitor.criarSubleitor();
-        let chave = "";
-        let valor: CampoTraduzido = decodificarCampoTraduzidoLeitor(new LeitorWire(new Uint8Array(0)));
-        while (sub.possuiMaisBytes()) {
-          const [subCampo, subWire] = sub.lerTag();
-          if (subCampo === 1) {
-            chave = sub.lerString();
-          } else if (subCampo === 2) {
-            valor = decodificarCampoTraduzidoLeitor(sub.criarSubleitor());
-          } else {
-            sub.pularCampo(subWire);
-          }
-        }
-        Object.defineProperty(msg.campos, chave, {
-          value: valor,
-          enumerable: true,
-          writable: true,
-          configurable: true,
-        });
-        break;
-      }
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarTraducaoEntidade(bytes: Uint8Array): TraducaoEntidade {
-  return decodificarTraducaoEntidadeLeitor(new LeitorWire(bytes));
-}
-
-export function codificarTraducaoEntidadeEscritor(
-  msg: TraducaoEntidade,
-  escritor: EscritorWire,
-): void {
-  for (const chave of Object.keys(msg.campos).sort()) {
-    const valor = msg.campos[chave];
-    escritor.escreverSubmensagem(1, (sub) => {
-      sub.escreverTag(1, 2);
-      sub.escreverString(chave);
-      sub.escreverSubmensagem(2, (subVal) => codificarCampoTraduzidoEscritor(valor, subVal));
-    });
-  }
-}
-
-export function codificarTraducaoEntidade(msg: TraducaoEntidade): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarTraducaoEntidadeEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
-export interface PacoteTraducaoCroqui {
-  croqui_uid: string;
-  idioma: string;
-  idioma_original: string;
-  entidades: Record<string, TraducaoEntidade>;
-}
-
-export function decodificarPacoteTraducaoCroquiLeitor(leitor: LeitorWire): PacoteTraducaoCroqui {
-  const msg: PacoteTraducaoCroqui = {
-    croqui_uid: "",
-    idioma: "",
-    idioma_original: "",
-    entidades: {},
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.croqui_uid = leitor.lerString();
-        break;
-      case 2:
-        msg.idioma = leitor.lerString();
-        break;
-      case 3:
-        msg.idioma_original = leitor.lerString();
-        break;
-      case 4: {
-        const sub = leitor.criarSubleitor();
-        let chave = "";
-        let valor: TraducaoEntidade = decodificarTraducaoEntidadeLeitor(new LeitorWire(new Uint8Array(0)));
-        while (sub.possuiMaisBytes()) {
-          const [subCampo, subWire] = sub.lerTag();
-          if (subCampo === 1) {
-            chave = sub.lerString();
-          } else if (subCampo === 2) {
-            valor = decodificarTraducaoEntidadeLeitor(sub.criarSubleitor());
-          } else {
-            sub.pularCampo(subWire);
-          }
-        }
-        Object.defineProperty(msg.entidades, chave, {
-          value: valor,
-          enumerable: true,
-          writable: true,
-          configurable: true,
-        });
-        break;
-      }
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarPacoteTraducaoCroqui(bytes: Uint8Array): PacoteTraducaoCroqui {
-  return decodificarPacoteTraducaoCroquiLeitor(new LeitorWire(bytes));
-}
-
-export function codificarPacoteTraducaoCroquiEscritor(
-  msg: PacoteTraducaoCroqui,
-  escritor: EscritorWire,
-): void {
-  if (msg.croqui_uid.length > 0) {
-    escritor.escreverTag(1, 2);
-    escritor.escreverString(msg.croqui_uid);
-  }
-  if (msg.idioma.length > 0) {
-    escritor.escreverTag(2, 2);
-    escritor.escreverString(msg.idioma);
-  }
-  if (msg.idioma_original.length > 0) {
-    escritor.escreverTag(3, 2);
-    escritor.escreverString(msg.idioma_original);
-  }
-  for (const chave of Object.keys(msg.entidades).sort()) {
-    const valor = msg.entidades[chave];
-    escritor.escreverSubmensagem(4, (sub) => {
-      sub.escreverTag(1, 2);
-      sub.escreverString(chave);
-      sub.escreverSubmensagem(2, (subVal) => codificarTraducaoEntidadeEscritor(valor, subVal));
-    });
-  }
-}
-
-export function codificarPacoteTraducaoCroqui(msg: PacoteTraducaoCroqui): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarPacoteTraducaoCroquiEscritor(msg, escritor);
   return escritor.finalizar();
 }
