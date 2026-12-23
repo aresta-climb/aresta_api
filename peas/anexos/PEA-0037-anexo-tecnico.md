@@ -73,6 +73,8 @@ Respeitando o Princípio IX do `aresta_api` (enums encapsulados iniciando em `IN
 
 ### 2.1 Corte Limpo de `public.fila_interacoes` → `public.interacoes_comunidade`
 
+> **Contexto de rollout:** como a funcionalidade comunitária ainda não foi lançada em produção (permanecendo restrita a ambiente de testes), o corte limpo abaixo (renomeação da tabela, `pico_id NOT NULL`, remoção de `status` e revogação de `SELECT` de `anon`) é aplicado diretamente sem janela de convivência com apps legados.
+
 1. **Backfill único pré-`NOT NULL`**:
    - Adicionar `pico_id VARCHAR(14)` inicialmente anulável.
    - Executar script/etapa de backfill mapeando `escalada_uid -> pico_id` a partir do catálogo oficial publicado (`indice.binarypb` / croquis) para eventuais linhas reais já existentes em produção (ou remover linhas órfãs exclusivamente de teste sem correspondência no catálogo).
@@ -150,6 +152,7 @@ CREATE TABLE IF NOT EXISTS public.picos_comunidade_pendentes (
   - Passar `picoId` obrigatório em `registrarAvaliacaoAscensao`, `reportarAlerta`, `confirmarAlerta`, `editarComentario`, `excluirComentario`, `editarAlerta`, `excluirAlerta` e `sincronizarEscalada` (e na `ViaPage` / `ItemFilaInteracao`).
   - Substituir toda leitura pública PostgREST por leitura de `SyncDinamicoService.obterComunidadePico(picoId)` + sobreposição determinística do *outbox* e mutações otimistas locais do próprio usuário (reconciliando/expirando otimismo quando `comunidade.geradoEm >= enviadoEm`).
   - Manter no cliente Supabase (`ClienteInteracoesComunidadeSupabase`) apenas escrita autenticada (`POST`/`PATCH`/`DELETE /rest/v1/interacoes_comunidade`) e leitura autenticada exclusiva do próprio autor (`GET /rest/v1/interacoes_comunidade`) para *"Meus Alertas"* na Caderneta.
+  - **Alinhamento de UX com `PEA-0036`:** a tela `PaginaExcluirConta` e a Política de Privacidade já adotam a formulação *"em poucos minutos"* (até 10 minutos) para a ocultação pública das contribuições, batendo exatamente com o ciclo de republicação em borda de `atualizar-dados-dinamicos`.
 
 ---
 

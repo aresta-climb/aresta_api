@@ -44,7 +44,7 @@ A tela *"Meus Alertas"* na Caderneta continua sincronizando diretamente com a co
 
 Se um escalador mudar seu nome de exibição, trocar de foto ou remover sua foto de perfil, todos os seus comentários passam a mostrar a identidade atual no próximo ciclo de 10 minutos — acabando com nomes desatualizados ou fotos quebradas.
 
-Da mesma forma, se alguém agendar ou concluir a exclusão da conta (`PEA-0036`), suas contribuições somem do pacote daquele pico em até 10 minutos. Se um pico ficar sem nenhuma contribuição após remoções, o servidor retira o arquivo do ar e o aplicativo remove o cache antigo do celular, sem deixar vestígios.
+Da mesma forma, se alguém agendar ou concluir a exclusão da conta (`PEA-0036`), suas contribuições somem do pacote daquele pico em até 10 minutos — exatamente alinhado à mensagem *"em poucos minutos"* já adotada na tela de exclusão de conta e na Política de Privacidade da `PEA-0036`. Se um pico ficar sem nenhuma contribuição após remoções, o servidor retira o arquivo do ar e o aplicativo remove o cache antigo do celular, sem deixar vestígios.
 
 ### Transparência e dados abertos para a comunidade
 
@@ -151,6 +151,7 @@ flowchart TD
 
 ### Riscos mapeados e como protegemos o projeto
 
+- **Versões antigas do aplicativo diante do corte limpo da tabela e do fechamento de leitura anônima**: como a camada comunitária ainda não foi lançada em produção (operou apenas em ambiente interno de testes), renomear `fila_interacoes` para `interacoes_comunidade` e revogar o acesso anônimo no banco não interrompe nenhum usuário na rua. Para evoluções futuras após o lançamento público, o aplicativo já dispõe de controle de versão mínima via Firebase Remote Config (como documentado na `PEA-0036`).
 - **Migração de interações já existentes sem `pico_id`**: linhas gravadas antes desta mudança ainda não têm o identificador do pico. Executamos um preenchimento único usando o catálogo oficial antes de aplicar a restrição obrigatória no banco, evitando qualquer inconsistência.
 - **Renomeação da função agendada em produção**: rodar a função antiga (`sincronizar-clima-picos`) e a nova (`atualizar-dados-dinamicos`) simultaneamente causaria disputa no índice. A transição no deploy substitui o agendamento no banco e remove a função antiga de forma coordenada.
 - **Cache antigo no celular quando o último conteúdo de um pico é apagado**: se o servidor apenas parasse de atualizar o arquivo, quem já tinha o pacote salvo continuaria vendo comentários removidos. Por isso o orquestrador exclui o arquivo do R2 e remove a entrada do índice, e o aplicativo apaga o arquivo local obsoleto ao sincronizar.
