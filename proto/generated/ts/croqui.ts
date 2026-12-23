@@ -498,6 +498,7 @@ export interface Croqui {
   caminho_thumbnail: string;
   creditos: string[];
   publicar_croqui: boolean;
+  idioma_original: string;
   paginas?: PaginasCroqui;
   mapas_gerais?: ArquivoMapas;
   mapa_navegacao?: ArquivoMapaNavegacao;
@@ -531,6 +532,7 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
     caminho_thumbnail: "",
     creditos: [],
     publicar_croqui: false,
+    idioma_original: "",
     setores_ou_grupos: [],
     id: "",
     nome_associacao: "",
@@ -578,6 +580,9 @@ export function decodificarCroquiLeitor(leitor: LeitorWire): Croqui {
         break;
       case 16:
         msg.publicar_croqui = leitor.lerBool();
+        break;
+      case 34:
+        msg.idioma_original = leitor.lerString();
         break;
       case 33:
         msg.paginas = decodificarPaginasCroquiLeitor(leitor.criarSubleitor());
@@ -769,6 +774,10 @@ export function codificarCroquiEscritor(
   if (msg.paginas !== undefined) {
     const valor = msg.paginas;
     escritor.escreverSubmensagem(33, (sub) => codificarPaginasCroquiEscritor(valor, sub));
+  }
+  if (msg.idioma_original.length > 0) {
+    escritor.escreverTag(34, 2);
+    escritor.escreverString(msg.idioma_original);
   }
 }
 
@@ -1218,6 +1227,7 @@ export interface PrecomputadosSetor {
   total_boulders: number;
   total_multiplas_enfiadas: number;
   total_highlines: number;
+  idiomas_traducao_disponiveis: string[];
 }
 
 export function decodificarPrecomputadosSetorLeitor(leitor: LeitorWire): PrecomputadosSetor {
@@ -1228,6 +1238,7 @@ export function decodificarPrecomputadosSetorLeitor(leitor: LeitorWire): Precomp
     total_boulders: 0,
     total_multiplas_enfiadas: 0,
     total_highlines: 0,
+    idiomas_traducao_disponiveis: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1249,6 +1260,9 @@ export function decodificarPrecomputadosSetorLeitor(leitor: LeitorWire): Precomp
         break;
       case 8:
         msg.total_highlines = leitor.lerInt32();
+        break;
+      case 9:
+        msg.idiomas_traducao_disponiveis.push(leitor.lerString());
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1290,6 +1304,10 @@ export function codificarPrecomputadosSetorEscritor(
     escritor.escreverTag(8, 0);
     escritor.escreverInt32(msg.total_highlines);
   }
+  for (const item of msg.idiomas_traducao_disponiveis) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(item);
+  }
 }
 
 export function codificarPrecomputadosSetor(msg: PrecomputadosSetor): Uint8Array {
@@ -1305,6 +1323,7 @@ export interface PrecomputadosGrupo {
   total_boulders: number;
   total_multiplas_enfiadas: number;
   total_highlines: number;
+  idiomas_traducao_disponiveis: string[];
 }
 
 export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): PrecomputadosGrupo {
@@ -1315,6 +1334,7 @@ export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): Precomp
     total_boulders: 0,
     total_multiplas_enfiadas: 0,
     total_highlines: 0,
+    idiomas_traducao_disponiveis: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1336,6 +1356,9 @@ export function decodificarPrecomputadosGrupoLeitor(leitor: LeitorWire): Precomp
         break;
       case 8:
         msg.total_highlines = leitor.lerInt32();
+        break;
+      case 9:
+        msg.idiomas_traducao_disponiveis.push(leitor.lerString());
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1377,6 +1400,10 @@ export function codificarPrecomputadosGrupoEscritor(
     escritor.escreverTag(8, 0);
     escritor.escreverInt32(msg.total_highlines);
   }
+  for (const item of msg.idiomas_traducao_disponiveis) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(item);
+  }
 }
 
 export function codificarPrecomputadosGrupo(msg: PrecomputadosGrupo): Uint8Array {
@@ -1394,6 +1421,7 @@ export interface PrecomputadosCroqui {
   total_boulders: number;
   total_multiplas_enfiadas: number;
   total_highlines: number;
+  idiomas_traducao_disponiveis: string[];
 }
 
 export function decodificarPrecomputadosCroquiLeitor(leitor: LeitorWire): PrecomputadosCroqui {
@@ -1406,6 +1434,7 @@ export function decodificarPrecomputadosCroquiLeitor(leitor: LeitorWire): Precom
     total_boulders: 0,
     total_multiplas_enfiadas: 0,
     total_highlines: 0,
+    idiomas_traducao_disponiveis: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1433,6 +1462,9 @@ export function decodificarPrecomputadosCroquiLeitor(leitor: LeitorWire): Precom
         break;
       case 8:
         msg.total_highlines = leitor.lerInt32();
+        break;
+      case 9:
+        msg.idiomas_traducao_disponiveis.push(leitor.lerString());
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1481,6 +1513,10 @@ export function codificarPrecomputadosCroquiEscritor(
   if (msg.total_highlines !== 0) {
     escritor.escreverTag(8, 0);
     escritor.escreverInt32(msg.total_highlines);
+  }
+  for (const item of msg.idiomas_traducao_disponiveis) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(item);
   }
 }
 
@@ -2092,6 +2128,7 @@ export function codificarPrecomputadosTrecho(msg: PrecomputadosTrecho): Uint8Arr
 }
 
 export interface TrechoNavegacao {
+  uid: string;
   nome: string;
   modalidade: ModalidadeTrecho_Enum;
   sentido: SentidoTrecho_Enum;
@@ -2102,6 +2139,7 @@ export interface TrechoNavegacao {
 
 export function decodificarTrechoNavegacaoLeitor(leitor: LeitorWire): TrechoNavegacao {
   const msg: TrechoNavegacao = {
+    uid: "",
     nome: "",
     modalidade: 0,
     sentido: 0,
@@ -2111,6 +2149,9 @@ export function decodificarTrechoNavegacaoLeitor(leitor: LeitorWire): TrechoNave
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
     switch (campo) {
+      case 7:
+        msg.uid = leitor.lerString();
+        break;
       case 1:
         msg.nome = leitor.lerString();
         break;
@@ -2168,6 +2209,10 @@ export function codificarTrechoNavegacaoEscritor(
     const valor = msg.precomputados;
     escritor.escreverSubmensagem(6, (sub) => codificarPrecomputadosTrechoEscritor(valor, sub));
   }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.uid);
+  }
 }
 
 export function codificarTrechoNavegacao(msg: TrechoNavegacao): Uint8Array {
@@ -2211,6 +2256,7 @@ export function codificarTipoAcessoVeiculo(msg: TipoAcessoVeiculo): Uint8Array {
 }
 
 export interface Estacionamento {
+  uid: string;
   nome: string;
   localizacao?: Coordenada;
   tipo_veiculo: TipoAcessoVeiculo_Enum;
@@ -2220,6 +2266,7 @@ export interface Estacionamento {
 
 export function decodificarEstacionamentoLeitor(leitor: LeitorWire): Estacionamento {
   const msg: Estacionamento = {
+    uid: "",
     nome: "",
     tipo_veiculo: 0,
     url_google_maps: "",
@@ -2228,6 +2275,9 @@ export function decodificarEstacionamentoLeitor(leitor: LeitorWire): Estacioname
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
     switch (campo) {
+      case 6:
+        msg.uid = leitor.lerString();
+        break;
       case 1:
         msg.nome = leitor.lerString();
         break;
@@ -2278,6 +2328,10 @@ export function codificarEstacionamentoEscritor(
   if (msg.descricao.length > 0) {
     escritor.escreverTag(5, 2);
     escritor.escreverString(msg.descricao);
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.uid);
   }
 }
 
@@ -2462,6 +2516,7 @@ export interface MarcoNavegacao {
   descricao: string;
   caminho_foto: string;
   variantes_conflito: VarianteConflitoWaypoint[];
+  uid: string;
 }
 
 export function decodificarMarcoNavegacaoLeitor(leitor: LeitorWire): MarcoNavegacao {
@@ -2471,6 +2526,7 @@ export function decodificarMarcoNavegacaoLeitor(leitor: LeitorWire): MarcoNavega
     descricao: "",
     caminho_foto: "",
     variantes_conflito: [],
+    uid: "",
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -2492,6 +2548,9 @@ export function decodificarMarcoNavegacaoLeitor(leitor: LeitorWire): MarcoNavega
         break;
       case 6:
         msg.variantes_conflito.push(decodificarVarianteConflitoWaypointLeitor(leitor.criarSubleitor()));
+        break;
+      case 7:
+        msg.uid = leitor.lerString();
         break;
       default:
         leitor.pularCampo(wireType);
@@ -2531,6 +2590,10 @@ export function codificarMarcoNavegacaoEscritor(
   }
   for (const item of msg.variantes_conflito) {
     escritor.escreverSubmensagem(6, (sub) => codificarVarianteConflitoWaypointEscritor(item, sub));
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.uid);
   }
 }
 
@@ -5582,6 +5645,7 @@ export function codificarHighline(msg: Highline): Uint8Array {
 }
 
 export interface Patrocinador {
+  uid: string;
   nome: string;
   mensagem: string;
   url_logo: string;
@@ -5590,6 +5654,7 @@ export interface Patrocinador {
 
 export function decodificarPatrocinadorLeitor(leitor: LeitorWire): Patrocinador {
   const msg: Patrocinador = {
+    uid: "",
     nome: "",
     mensagem: "",
     url_logo: "",
@@ -5598,6 +5663,9 @@ export function decodificarPatrocinadorLeitor(leitor: LeitorWire): Patrocinador 
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
     switch (campo) {
+      case 5:
+        msg.uid = leitor.lerString();
+        break;
       case 1:
         msg.nome = leitor.lerString();
         break;
@@ -5641,6 +5709,10 @@ export function codificarPatrocinadorEscritor(
   if (msg.url_link.length > 0) {
     escritor.escreverTag(4, 2);
     escritor.escreverString(msg.url_link);
+  }
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.uid);
   }
 }
 

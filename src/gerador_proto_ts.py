@@ -390,6 +390,13 @@ class EnumAchatado:
     descritor: descriptor_pb2.EnumDescriptorProto
 
 
+@dataclass(frozen=True)
+class MapaProto:
+    """Metadados de uma submensagem sintética `map_entry` (`map<string, V>`)."""
+
+    campo_valor: descriptor_pb2.FieldDescriptorProto
+
+
 def _resolver_empacotamento_features(
     features: descriptor_pb2.FeatureSet,
     padrao_pai: bool,
@@ -407,6 +414,7 @@ def _coletar_tipos_arquivo(
     mensagens_topo: list[descriptor_pb2.DescriptorProto],
     enums_topo: list[descriptor_pb2.EnumDescriptorProto],
     registro_global: dict[str, RegistroTipoProto],
+    mapas_globais: dict[str, MapaProto],
     empacotamento_padrao_arquivo: bool = True,
 ) -> tuple[list[EnumAchatado], list[MensagemAchatada]]:
     prefixo_fqn = f".{pacote}" if pacote else ""
@@ -429,10 +437,20 @@ def _coletar_tipos_arquivo(
         caminho_ts: list[str],
         padrao_pai: bool,
     ) -> None:
+        fqn = f"{caminho_fqn}.{msg_desc.name}"
+        if msg_desc.options.map_entry:
+            campos_por_num = {f.number: f for f in msg_desc.field}
+            campo_chave = campos_por_num[1]
+            if campo_chave.type != FDP.TYPE_STRING:
+                raise ErroGeracaoProtoTs(
+                    f"Apenas campos map<string, V> são suportados no gerador TS (encontrado em {fqn})."
+                )
+            mapas_globais[fqn] = MapaProto(campo_valor=campos_por_num[2])
+            return
+
         padrao_msg = _resolver_empacotamento_features(msg_desc.options.features, padrao_pai)
         novo_ts = [*caminho_ts, msg_desc.name]
         nome_ts = "_".join(novo_ts)
-        fqn = f"{caminho_fqn}.{msg_desc.name}"
         registro_global[fqn] = RegistroTipoProto(
             modulo_ts=modulo_ts, nome_ts=nome_ts, eh_enum=False
         )
@@ -553,11 +571,41 @@ def _gerar_linhas_codificacao_campo(
     )
 
 
+def _gerar_linhas_codificacao_mapa(
+    campo: descriptor_pb2.FieldDescriptorProto,
+    *,
+    campo_valor: descriptor_pb2.FieldDescriptorProto,
+    tipo_valor_ts: str,
+    valor_eh_mensagem: bool,
+) -> str:
+    num = campo.number
+    acesso = f"msg.{campo.name}"
+    if valor_eh_mensagem:
+        bloco_valor = f"      sub.escreverSubmensagem(2, (subVal) => codificar{tipo_valor_ts}Escritor(valor, subVal));"
+    elif campo_valor.type == FDP.TYPE_ENUM:
+        bloco_valor = "      sub.escreverTag(2, 0);\n      sub.escreverInt32(valor);"
+    else:
+        _, _, _, metodo_esc, wt_val, _ = MAPA_ESCALARES_TS[campo_valor.type]
+        bloco_valor = f"      sub.escreverTag(2, {wt_val});\n      sub.{metodo_esc}(valor);"
+
+    return (
+        f"  for (const chave of Object.keys({acesso}).sort()) {{\n"
+        f"    const valor = {acesso}[chave];\n"
+        f"    escritor.escreverSubmensagem({num}, (sub) => {{\n"
+        f"      sub.escreverTag(1, 2);\n"
+        f"      sub.escreverString(chave);\n"
+        f"{bloco_valor}\n"
+        f"    }});\n"
+        f"  }}"
+    )
+
+
 def _gerar_modulo_ts_arquivo(
     modulo_ts: str,
     enums: list[EnumAchatado],
     mensagens: list[MensagemAchatada],
     registro_global: dict[str, RegistroTipoProto],
+    mapas_globais: dict[str, MapaProto],
 ) -> str:
     imports_por_modulo: dict[str, set[str]] = {
         "leitor_wire": {"LeitorWire"},
@@ -599,6 +647,68 @@ def _gerar_modulo_ts_arquivo(
         campos_codificacao: list[tuple[int, str]] = []
 
         for campo in msg_desc.field:
+            if campo.type == FDP.TYPE_MESSAGE and campo.type_name in mapas_globais:
+                campo_valor = mapas_globais[campo.type_name].campo_valor
+                if campo_valor.type in (FDP.TYPE_MESSAGE, FDP.TYPE_ENUM):
+                    info_val = registro_global[campo_valor.type_name]
+                    registrar_import(info_val)
+                    tipo_val_ts = info_val.nome_ts
+                    valor_eh_msg = not info_val.eh_enum
+                else:
+                    tipo_val_ts, padrao_val, metodo_leitor_val, _, _, _ = MAPA_ESCALARES_TS[
+                        campo_valor.type
+                    ]
+                    valor_eh_msg = False
+
+                if valor_eh_msg:
+                    init_val = f"decodificar{tipo_val_ts}Leitor(new LeitorWire(new Uint8Array(0)))"
+                    leitura_val = f"decodificar{tipo_val_ts}Leitor(sub.criarSubleitor())"
+                elif campo_valor.type == FDP.TYPE_ENUM:
+                    init_val = "0"
+                    leitura_val = "sub.lerInt32()"
+                else:
+                    init_val = padrao_val
+                    leitura_val = f"sub.{metodo_leitor_val}()"
+
+                linhas_interface.append(f"  {campo.name}: Record<string, {tipo_val_ts}>;")
+                linhas_init.append(f"    {campo.name}: {{}},")
+                linhas_cases.append(
+                    f"      case {campo.number}: {{\n"
+                    f"        const sub = leitor.criarSubleitor();\n"
+                    f'        let chave = "";\n'
+                    f"        let valor: {tipo_val_ts} = {init_val};\n"
+                    f"        while (sub.possuiMaisBytes()) {{\n"
+                    f"          const [subCampo, subWire] = sub.lerTag();\n"
+                    f"          if (subCampo === 1) {{\n"
+                    f"            chave = sub.lerString();\n"
+                    f"          }} else if (subCampo === 2) {{\n"
+                    f"            valor = {leitura_val};\n"
+                    f"          }} else {{\n"
+                    f"            sub.pularCampo(subWire);\n"
+                    f"          }}\n"
+                    f"        }}\n"
+                    f"        Object.defineProperty(msg.{campo.name}, chave, {{\n"
+                    f"          value: valor,\n"
+                    f"          enumerable: true,\n"
+                    f"          writable: true,\n"
+                    f"          configurable: true,\n"
+                    f"        }});\n"
+                    f"        break;\n"
+                    f"      }}"
+                )
+                campos_codificacao.append(
+                    (
+                        campo.number,
+                        _gerar_linhas_codificacao_mapa(
+                            campo,
+                            campo_valor=campo_valor,
+                            tipo_valor_ts=tipo_val_ts,
+                            valor_eh_mensagem=valor_eh_msg,
+                        ),
+                    )
+                )
+                continue
+
             repetido = campo.label == FDP.LABEL_REPEATED
             em_oneof = _eh_campo_em_oneof_real(campo)
 
@@ -813,6 +923,7 @@ def compilar_protos_para_ts(
         )
     }
 
+    mapas_globais: dict[str, MapaProto] = {}
     ast_por_modulo: list[tuple[str, list[EnumAchatado], list[MensagemAchatada]]] = []
     for arq_desc in conjunto.file:
         if arq_desc.name not in nomes_locais:
@@ -828,13 +939,16 @@ def compilar_protos_para_ts(
             mensagens_topo=list(arq_desc.message_type),
             enums_topo=list(arq_desc.enum_type),
             registro_global=registro_global,
+            mapas_globais=mapas_globais,
             empacotamento_padrao_arquivo=padrao_arquivo,
         )
         ast_por_modulo.append((modulo_ts, enums, mensagens))
 
     arquivos_emitidos: list[Path] = [caminho_leitor, caminho_escritor]
     for modulo_ts, enums, mensagens in ast_por_modulo:
-        conteudo_ts = _gerar_modulo_ts_arquivo(modulo_ts, enums, mensagens, registro_global)
+        conteudo_ts = _gerar_modulo_ts_arquivo(
+            modulo_ts, enums, mensagens, registro_global, mapas_globais
+        )
         caminho_ts = diretorio_saida_ts / f"{modulo_ts}.ts"
         caminho_ts.write_text(conteudo_ts, encoding="utf-8")
         arquivos_emitidos.append(caminho_ts)
