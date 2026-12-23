@@ -138,7 +138,7 @@ ALTER TABLE public.perfis
      - `from`: `Aresta Climb <conta@arestaclimb.com>`
      - `reply_to`: `contato@arestaclimb.com`
      - `to`: `[email]` (compatível com `@privaterelay.appleid.com` graças ao domínio `arestaclimb.com` verificado no Apple Developer Portal)
-     - Templates localizados em `pt`, `en`, `es`, `de`, `nl` selecionados pelo prefixo de `idioma_preferido` (fallback: `pt` quando `idioma_preferido` for nulo; `en` quando for outro idioma não-português como `fr`/`ja`/`ar`/`it`).
+     - Templates localizados nos **9 idiomas oficiais da `PEA-0023`** (`pt`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar` — incluindo atributo `dir="rtl"` no HTML para Árabe `ar`), selecionados pelo prefixo de `idioma_preferido` (fallback: `pt` quando `idioma_preferido` for nulo; `en` apenas quando vier um código fora dos 9 idiomas suportados).
      - Até 2 retentativas rápidas com backoff (`500 ms`, `1500 ms`) em `429`/`5xx`; falha definitiva reportada ao Sentry sem persistir o e-mail em lugar nenhum e sem interromper as demais contas do lote.
 
 ---
@@ -152,7 +152,7 @@ ALTER TABLE public.perfis
   - Adicionar `cancelarExclusaoConta()` (chama `POST /rest/v1/rpc/cancelar_exclusao_minha_conta`, limpa `exclusaoAgendadaEm` local e dispara sincronização da caderneta).
   - `encerrarSessao()` limpa apenas sessão/estado de conta local, preservando croquis offline.
 - **UI**:
-  - Atualizar `PaginaExcluirConta` (e os 9 dicionários `i18n` do app) com a explicação clara do prazo de 7 dias, ocultação imediata e confirmação por e-mail após o prazo.
+  - Atualizar `PaginaExcluirConta` (e os 9 dicionários `i18n` do app) com a explicação clara do prazo de 7 dias, ocultação das contribuições **"em poucos minutos"** (em até 10 minutos, já alinhado à propagação em borda R2 da proposta seguinte) e confirmação por e-mail após o prazo.
   - Criar `PaginaContaExclusaoAgendada` montada como portão bloqueante na raiz da árvore de navegação sempre que `perfil.estaAutenticado && perfil.exclusaoAgendadaEm != null` (persiste ao reiniciar mesmo offline; botão **Cancelar exclusão** exige rede com mensagem clara offline; botão **Sair da conta** funciona também offline).
 
 ### 5.2 `fixalog` (Flutter)
@@ -167,7 +167,7 @@ ALTER TABLE public.perfis
 
 ### 5.4 `arestaclimb.com` (Política de Privacidade)
 - Atualizar `public/docs/politica-de-privacidade.md` (e respectivas traduções) com:
-  - Carência de 7 dias com ocultação imediata e reversível de contribuições;
+  - Carência de 7 dias com ocultação reversível das contribuições em poucos minutos (até 10 minutos na camada de cache dinâmico);
   - Purga definitiva após 7 dias de conta, caderneta, foto R2 e todas as interações comunitárias no app (diferenciando explicitamente contribuições públicas enviadas ao GitHub);
   - Envio de e-mail final de confirmação;
   - Inclusão do **Resend** (`https://resend.com/legal/privacy-policy`) na lista *Serviços de Terceiros*.
