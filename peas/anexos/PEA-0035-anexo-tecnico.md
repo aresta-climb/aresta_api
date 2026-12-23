@@ -39,7 +39,7 @@ Todos os vetores seguem o mesmo formato colunar em UTC (`array` de `number | nul
 
 - Variáveis não fornecidas diretamente pelo WeatherNext 3 (`umidade_pct`, `prob_chuva_pct`, `rajada_kmh`, `codigo_wmo`, `indice_uv`, `indice_uv_ceu_limpo`, `neblina_pct`) permanecem **omitidas** (nunca derivadas sinteticamente nem preenchidas com `0`).
 - `resolucao_nativa_horas`: `1`; `passo_horas`: `1`.
-- `horizonte_horas`: `120` nas rodadas principais (`00, 06, 12, 18 UTC`) e `48` nas rodadas intermediárias (`01..05, 07..11, 13..17, 19..23 UTC`).
+- `horizonte_horas`: `360` (15 dias completos, conforme Adendo §6) nas rodadas principais (`00, 06, 12, 18 UTC`) e `48` nas rodadas intermediárias (`01..05, 07..11, 13..17, 19..23 UTC`).
 - `inicio_utc`: `rodada_modelo_utc + 1 hora` (primeiro passo `f.hours = 1`).
 - `fonte_id`: `"weathernext_3"`; `nome_fonte`: `"Google DeepMind WeatherNext 3 (0.1°)"`.
 
@@ -129,7 +129,7 @@ WHERE t.init_time IN UNNEST(@inits_utc)
   AND ST_DWITHIN(t.geography, ST_GEOGFROMTEXT('MULTIPOINT(...)'), 1000)
 ```
 
-- `@horizonte_max_h` é `120` se o lote contiver alguma rodada principal (`00/06/12/18Z`) ou `48` se contiver apenas rodadas intermediárias (cortando cada série individualmente no seu horizonte real: `120` para principais e `48` para intermediárias).
+- `@horizonte_max_h` é `360` se o lote contiver alguma rodada principal (`00/06/12/18Z`) ou `48` se contiver apenas rodadas intermediárias (cortando cada série individualmente no seu horizonte real: `360` para principais e `48` para intermediárias; `0 MB` extras no BigQuery em relação a `120h`).
 - Lê `totalBytesBilled` (via resposta do `/queries` ou `GET /jobs/{jobId}`) em **ambos** os passos (Passo 1 + Passo 2) para alimentar o contador mensal de cota.
 
 ---
@@ -182,10 +182,10 @@ Antes de montar a consulta ao BigQuery, `coletor_previsao_weathernext.ts` aplica
 | Recurso | Consumo estimado | Cota gratuita | Ocupação |
 | --- | --- | --- | --- |
 | **BigQuery (24×/dia + pings 10 MB)** | ~`600–640 GB/mês` (excedente: `US$ 6,25/TiB`) | `1.024 GiB/mês` | ~`60%` (`US$ 0`) |
-| **Edge Function — CPU / Wall-Clock / RAM** | `< 50 ms` CPU · `~8–10 s` wall-clock · `~5 MB` RAM | `2.000 ms` / `150 s` / `256 MB` | Folga `> 85%` |
-| **Postgres Buffer (`buffer_historico_clima_diario`)** | `+4,6 MB/dia` (`~8,6 MB/dia` total; 7d emergência `~60 MB`) | `500 MB` | ~`12%` pior caso |
-| **R2 Privado (`aresta-clima-historico`)** | `0` writes extras; `+~0,45 GB/ano` gzip | `10 GB` / `1M` writes | `< 5%` |
-| **R2 Público (`dinamico.arestaclimb.com`)** | `0` writes extras · `0` bytes de dados WeatherNext | `1M` writes/mês | `0%` |
+| **Edge Function — CPU / Wall-Clock / RAM** | `< 50 ms` CPU · `~8–10 s` wall-clock · `~5–15 MB` RAM | `2.000 ms` / `150 s` / `256 MB` | Folga `> 85%` |
+| **Postgres Buffer (`buffer_historico_clima_diario`)** | ~`14–16 MB/dia` total (8 modelos no horizonte máximo; 7d emergência `~110 MB`) | `500 MB` | ~`22%` pior caso |
+| **R2 Privado (`aresta-clima-historico`)** | `0` writes extras; ~`0,7–0,8 GB/ano` gzip (todos os 8 modelos) | `10 GB` / `1M` writes | `< 8%` |
+| **R2 Público (`dinamico.arestaclimb.com`)** | `0` writes extras · `0` bytes de dados WeatherNext · `previsao.binarypb` mantido em `120 h` | `1M` writes/mês | `0%` |
 
 - **Revisão planejada em 30 dias:** com os dados reais coletados, reavaliar se mantemos 24×/dia ou reduzimos para 4×/dia (`~100 GB/mês`) ou janela diurna + 4 principais (`~270 GB/mês`) e podar colunas sem ganho preditivo.
 
@@ -193,3 +193,24 @@ Antes de montar a consulta ao BigQuery, `coletor_previsao_weathernext.ts` aplica
 Caso a equipe do Google autorize uso público (seja apenas no consenso agregado *Non-Retrievable VAS* ou também em linha comparativa) exigindo geo-exclusão de usuários acessando o app a partir de países restritos:
 - Configurar **1 Transform Rule gratuita** (URL Rewrite) em `dinamico.arestaclimb.com` na Cloudflare: `ip.geoip.country in {"JP" "KR" "ID" "CU" "IR" "KP"}` → reescreve o path para `/restrito/...` (executando antes do roteador de Workers).
 - Vincular **1 Worker Route** em `dinamico.arestaclimb.com/restrito/*` (plano gratuito: `100.000 req/dia`; `99,99%` do tráfego global nem passa pelo Worker): lê o bucket via **R2 Binding** (sem loop HTTP), serve `v1/indice_sem_wn.binarypb` (~8 KB) para o índice e filtra/recalcula `previsao.binarypb` na borda a partir das 7 séries abertas, mantendo o app disponível globalmente nas lojas a custo `$0`.
+
+---
+
+## 6. Adendo (aprovado em 2026-12-23) — Horizontes Máximos e Variáveis Extras dos 7 Modelos no Data Lake
+
+Estende a coleta no `aresta_backend` para arquivar o horizonte máximo disponível e alinhar as variáveis de escalada em todos os 8 modelos no Data Lake privado (`aresta-clima-historico`), preservando corte estrito de **`120 h` (5 dias)** ao serializar `PrevisaoPicoDetalhada` (`montador_dinamico_protobuf.ts`) e no `estado_picos` público:
+
+| Fonte (`fonte_id`) | Horizonte Data Lake (`horizonte_horas`) | Variáveis adicionais coletadas | Cota estimada (32 picos) |
+| --- | --- | --- | --- |
+| `weathernext_3` | `360 h` (`00/06/12/18Z`) / `48 h` (intermediárias) | Todas as 21 métricas (§1.1) | `0 MB` extras no BigQuery (~`600–640 GB/mês`) |
+| `open_meteo_ecmwf_ifs` | `360 h` (`forecast_days=15`) | `cloud_cover`, `cloud_cover_low`, `direct_radiation`, `pressure_msl` | ~`192` weight/dia |
+| `open_meteo_ecmwf_aifs` | `360 h` (`forecast_days=15`) | mesmas 4 extras | ~`192` weight/dia |
+| `open_meteo_gfs` | `384 h` (`forecast_days=16`) | mesmas 4 extras (`uv_index` já coletado pela PEA-0017) | ~`219` weight/dia |
+| `open_meteo_gem` | `240 h` (`forecast_days=10`) | mesmas 4 extras | ~`90` weight/dia |
+| `open_meteo_icon` | `180 h` (`forecast_hours=180`) | mesmas 4 extras | ~`179` weight/dia |
+| `open_meteo_ukmo` | `168 h` (`forecast_days=7`) | mesmas 4 extras | ~`179` weight/dia |
+| `met_norway` | Completo retornado (~`216–240 h`, sem corte em `120 h`) | `cloud_area_fraction`, `cloud_area_fraction_low`, `air_pressure_at_sea_level` | `0` reqs extras (já vêm na mesma resposta) |
+
+- **Total Open-Meteo (*Call Weight* oficial):** ~`1.051/dia` (`~10,5%` da cota gratuita de `10.000/dia`), respeitando `n_Locations × max(1, days/14) × max(1, vars/10)`.
+- **Recorte público em `montador_dinamico_protobuf.ts`:** ao converter cada `SeriePrevisaoHistoricoR2` para `SeriePrevisaoFonte` (`PrevisaoPicoDetalhada`), fatiar todos os vetores para `Math.min(120, serie.horizonte_horas)` (mantendo o payload binário do app móvel em `~8–12 KB` e `dias_previsao` de `IndiceDinamico` em `5` dias locais).
+- **Espaçamento estrutural:** em horizontes longos (ex.: MET Norway > ~60h em passos de 6h, ECMWF IFS/AIFS, GFS, ICON, GEM), slots horários intermediários sem valor nativo permanecem `null` no Data Lake (sem interpolação pelo pipeline Aresta; valores da fonte arquivados como recebidos).
