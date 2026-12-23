@@ -244,7 +244,7 @@ Global___MensagemFormatoUi: _TypeAlias = MensagemFormatoUi  # noqa: Y015
 @_typing.final
 class Croqui(_message.Message):
     """Representa um croqui de escalada unificado para um local específico.
-    NEXT_ID: 34
+    NEXT_ID: 35
     """
 
     DESCRIPTOR: _descriptor.Descriptor
@@ -302,6 +302,7 @@ class Croqui(_message.Message):
     CAMINHO_THUMBNAIL_FIELD_NUMBER: _builtins.int
     CREDITOS_FIELD_NUMBER: _builtins.int
     PUBLICAR_CROQUI_FIELD_NUMBER: _builtins.int
+    IDIOMA_ORIGINAL_FIELD_NUMBER: _builtins.int
     PAGINAS_FIELD_NUMBER: _builtins.int
     MAPAS_GERAIS_FIELD_NUMBER: _builtins.int
     MAPA_NAVEGACAO_FIELD_NUMBER: _builtins.int
@@ -342,6 +343,8 @@ class Croqui(_message.Message):
     """Define se o croqui está publicado no índice principal para os usuários do aplicativo.
     Se false (padrão do proto3), ele funcionará apenas como rascunho.
     """
+    idioma_original: _builtins.str
+    """Tag IETF BCP 47 do idioma em que o croqui foi redigido (ex.: "pt-BR", "en", "fr", "ja", "zh-Hans")."""
     id: _builtins.str
     """Identificador único textual (slug) do croqui. Ideal formato como "br_mg_igarape_pedra_grande"."""
     nome_associacao: _builtins.str
@@ -436,6 +439,7 @@ class Croqui(_message.Message):
         caminho_thumbnail: _builtins.str | None = ...,
         creditos: _abc.Iterable[_builtins.str] | None = ...,
         publicar_croqui: _builtins.bool | None = ...,
+        idioma_original: _builtins.str | None = ...,
         paginas: Global___PaginasCroqui | None = ...,
         mapas_gerais: Global___ArquivoMapas | None = ...,
         mapa_navegacao: Global___ArquivoMapaNavegacao | None = ...,
@@ -457,9 +461,9 @@ class Croqui(_message.Message):
         picos: _abc.Iterable[Global___Pico] | None = ...,
         botoes: _abc.Iterable[Global___Botao] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "paginas", b"paginas", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "idioma_original", b"idioma_original", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "paginas", b"paginas", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "paginas", b"paginas", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["arquivos_externos", b"arquivos_externos", "botoes", b"botoes", "caminho_thumbnail", b"caminho_thumbnail", "chave_pix_manutencao", b"chave_pix_manutencao", "cidade", b"cidade", "creditos", b"creditos", "curadoria_betas", b"curadoria_betas", "descricao", b"descricao", "estado", b"estado", "id", b"id", "idioma_original", b"idioma_original", "localizacao", b"localizacao", "malha_estrada", b"malha_estrada", "mapa_navegacao", b"mapa_navegacao", "mapas_gerais", b"mapas_gerais", "nome", b"nome", "nome_associacao", b"nome_associacao", "paginas", b"paginas", "patrocinadores", b"patrocinadores", "picos", b"picos", "precomputados", b"precomputados", "publicar_croqui", b"publicar_croqui", "resumo", b"resumo", "revisado_bounding_circle", b"revisado_bounding_circle", "revisado_manualmente", b"revisado_manualmente", "setores_ou_grupos", b"setores_ou_grupos", "status_desenho_extraivel", b"status_desenho_extraivel", "uid", b"uid", "ultima_migracao", b"ultima_migracao", "url_filiacao_associacao", b"url_filiacao_associacao", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -735,6 +739,7 @@ class PrecomputadosSetor(_message.Message):
     TOTAL_BOULDERS_FIELD_NUMBER: _builtins.int
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
+    IDIOMAS_TRADUCAO_DISPONIVEIS_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
     """Soma total de todas as escaladas neste setor."""
     total_esportivas: _builtins.int
@@ -742,6 +747,13 @@ class PrecomputadosSetor(_message.Message):
     total_boulders: _builtins.int
     total_multiplas_enfiadas: _builtins.int
     total_highlines: _builtins.int
+    @_builtins.property
+    def idiomas_traducao_disponiveis(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
+        """Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+        (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+        em `Croqui.arquivos_externos`.
+        """
+
     def __init__(
         self,
         *,
@@ -751,10 +763,11 @@ class PrecomputadosSetor(_message.Message):
         total_boulders: _builtins.int | None = ...,
         total_multiplas_enfiadas: _builtins.int | None = ...,
         total_highlines: _builtins.int | None = ...,
+        idiomas_traducao_disponiveis: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -772,6 +785,7 @@ class PrecomputadosGrupo(_message.Message):
     TOTAL_BOULDERS_FIELD_NUMBER: _builtins.int
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
+    IDIOMAS_TRADUCAO_DISPONIVEIS_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
     """Soma total de todas as escaladas em todos os setores deste grupo."""
     total_esportivas: _builtins.int
@@ -779,6 +793,13 @@ class PrecomputadosGrupo(_message.Message):
     total_boulders: _builtins.int
     total_multiplas_enfiadas: _builtins.int
     total_highlines: _builtins.int
+    @_builtins.property
+    def idiomas_traducao_disponiveis(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
+        """Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+        (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+        em `Croqui.arquivos_externos`.
+        """
+
     def __init__(
         self,
         *,
@@ -788,10 +809,11 @@ class PrecomputadosGrupo(_message.Message):
         total_boulders: _builtins.int | None = ...,
         total_multiplas_enfiadas: _builtins.int | None = ...,
         total_highlines: _builtins.int | None = ...,
+        idiomas_traducao_disponiveis: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -811,6 +833,7 @@ class PrecomputadosCroqui(_message.Message):
     TOTAL_BOULDERS_FIELD_NUMBER: _builtins.int
     TOTAL_MULTIPLAS_ENFIADAS_FIELD_NUMBER: _builtins.int
     TOTAL_HIGHLINES_FIELD_NUMBER: _builtins.int
+    IDIOMAS_TRADUCAO_DISPONIVEIS_FIELD_NUMBER: _builtins.int
     total_escaladas: _builtins.int
     """Soma total de todas as escaladas de todos os setores e grupos do croqui."""
     total_setores: _builtins.int
@@ -822,6 +845,13 @@ class PrecomputadosCroqui(_message.Message):
     total_boulders: _builtins.int
     total_multiplas_enfiadas: _builtins.int
     total_highlines: _builtins.int
+    @_builtins.property
+    def idiomas_traducao_disponiveis(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]:
+        """Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+        (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+        em `Croqui.arquivos_externos`.
+        """
+
     def __init__(
         self,
         *,
@@ -833,10 +863,11 @@ class PrecomputadosCroqui(_message.Message):
         total_boulders: _builtins.int | None = ...,
         total_multiplas_enfiadas: _builtins.int | None = ...,
         total_highlines: _builtins.int | None = ...,
+        idiomas_traducao_disponiveis: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["idiomas_traducao_disponiveis", b"idiomas_traducao_disponiveis", "total_boulders", b"total_boulders", "total_escaladas", b"total_escaladas", "total_esportivas", b"total_esportivas", "total_grupos", b"total_grupos", "total_highlines", b"total_highlines", "total_moveis", b"total_moveis", "total_multiplas_enfiadas", b"total_multiplas_enfiadas", "total_setores", b"total_setores"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -1210,16 +1241,19 @@ Global___PrecomputadosTrecho: _TypeAlias = PrecomputadosTrecho  # noqa: Y015
 
 @_typing.final
 class TrechoNavegacao(_message.Message):
-    """Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7)."""
+    """Aresta topológica de trilha, estrada interna ou rapel (conecta por extremidades E7; uid endereça traduções)."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
+    UID_FIELD_NUMBER: _builtins.int
     NOME_FIELD_NUMBER: _builtins.int
     MODALIDADE_FIELD_NUMBER: _builtins.int
     SENTIDO_FIELD_NUMBER: _builtins.int
     PONTOS_FIELD_NUMBER: _builtins.int
     OCULTAR_EXPORTACAO_OSM_FIELD_NUMBER: _builtins.int
     PRECOMPUTADOS_FIELD_NUMBER: _builtins.int
+    uid: _builtins.str
+    """Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções."""
     nome: _builtins.str
     """Nome opcional do trecho (ex: "Trilha Principal", "Descida do Cume")."""
     modalidade: Global___ModalidadeTrecho.Enum.ValueType
@@ -1239,6 +1273,7 @@ class TrechoNavegacao(_message.Message):
     def __init__(
         self,
         *,
+        uid: _builtins.str | None = ...,
         nome: _builtins.str | None = ...,
         modalidade: Global___ModalidadeTrecho.Enum.ValueType | None = ...,
         sentido: Global___SentidoTrecho.Enum.ValueType | None = ...,
@@ -1246,9 +1281,9 @@ class TrechoNavegacao(_message.Message):
         ocultar_exportacao_osm: _builtins.bool | None = ...,
         precomputados: Global___PrecomputadosTrecho | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["modalidade", b"modalidade", "nome", b"nome", "ocultar_exportacao_osm", b"ocultar_exportacao_osm", "pontos", b"pontos", "precomputados", b"precomputados", "sentido", b"sentido"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["modalidade", b"modalidade", "nome", b"nome", "ocultar_exportacao_osm", b"ocultar_exportacao_osm", "pontos", b"pontos", "precomputados", b"precomputados", "sentido", b"sentido", "uid", b"uid"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["modalidade", b"modalidade", "nome", b"nome", "ocultar_exportacao_osm", b"ocultar_exportacao_osm", "pontos", b"pontos", "precomputados", b"precomputados", "sentido", b"sentido"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["modalidade", b"modalidade", "nome", b"nome", "ocultar_exportacao_osm", b"ocultar_exportacao_osm", "pontos", b"pontos", "precomputados", b"precomputados", "sentido", b"sentido", "uid", b"uid"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -1294,11 +1329,14 @@ class Estacionamento(_message.Message):
 
     DESCRIPTOR: _descriptor.Descriptor
 
+    UID_FIELD_NUMBER: _builtins.int
     NOME_FIELD_NUMBER: _builtins.int
     LOCALIZACAO_FIELD_NUMBER: _builtins.int
     TIPO_VEICULO_FIELD_NUMBER: _builtins.int
     URL_GOOGLE_MAPS_FIELD_NUMBER: _builtins.int
     DESCRICAO_FIELD_NUMBER: _builtins.int
+    uid: _builtins.str
+    """Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções."""
     nome: _builtins.str
     """Nome identificador do estacionamento (ex: "Estacionamento Principal")."""
     tipo_veiculo: Global___TipoAcessoVeiculo.Enum.ValueType
@@ -1314,15 +1352,16 @@ class Estacionamento(_message.Message):
     def __init__(
         self,
         *,
+        uid: _builtins.str | None = ...,
         nome: _builtins.str | None = ...,
         localizacao: Global___Coordenada | None = ...,
         tipo_veiculo: Global___TipoAcessoVeiculo.Enum.ValueType | None = ...,
         url_google_maps: _builtins.str | None = ...,
         descricao: _builtins.str | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome", "tipo_veiculo", b"tipo_veiculo", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome", "tipo_veiculo", b"tipo_veiculo", "uid", b"uid", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome", "tipo_veiculo", b"tipo_veiculo", "url_google_maps", b"url_google_maps"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["descricao", b"descricao", "localizacao", b"localizacao", "nome", b"nome", "tipo_veiculo", b"tipo_veiculo", "uid", b"uid", "url_google_maps", b"url_google_maps"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -1458,6 +1497,7 @@ class MarcoNavegacao(_message.Message):
     DESCRICAO_FIELD_NUMBER: _builtins.int
     CAMINHO_FOTO_FIELD_NUMBER: _builtins.int
     VARIANTES_CONFLITO_FIELD_NUMBER: _builtins.int
+    UID_FIELD_NUMBER: _builtins.int
     tipo: Global___TipoMarco.Enum.ValueType
     """Categoria semântica do marco."""
     titulo: _builtins.str
@@ -1466,6 +1506,8 @@ class MarcoNavegacao(_message.Message):
     """Instruções detalhadas de orientação ou segurança no ponto."""
     caminho_foto: _builtins.str
     """Foto de referência em campo (ex.: bifurcação ou ancoragem de rapel) em WebP."""
+    uid: _builtins.str
+    """Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções."""
     @_builtins.property
     def localizacao(self) -> Global___Coordenada:
         """Coordenada E7 do marco (ancorada na trilha ou nó de bifurcação)."""
@@ -1483,10 +1525,11 @@ class MarcoNavegacao(_message.Message):
         descricao: _builtins.str | None = ...,
         caminho_foto: _builtins.str | None = ...,
         variantes_conflito: _abc.Iterable[Global___VarianteConflitoWaypoint] | None = ...,
+        uid: _builtins.str | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_foto", b"caminho_foto", "descricao", b"descricao", "localizacao", b"localizacao", "tipo", b"tipo", "titulo", b"titulo", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["caminho_foto", b"caminho_foto", "descricao", b"descricao", "localizacao", b"localizacao", "tipo", b"tipo", "titulo", b"titulo", "uid", b"uid", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_foto", b"caminho_foto", "descricao", b"descricao", "localizacao", b"localizacao", "tipo", b"tipo", "titulo", b"titulo", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_foto", b"caminho_foto", "descricao", b"descricao", "localizacao", b"localizacao", "tipo", b"tipo", "titulo", b"titulo", "uid", b"uid", "variantes_conflito", b"variantes_conflito"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -3226,10 +3269,13 @@ class Patrocinador(_message.Message):
 
     DESCRIPTOR: _descriptor.Descriptor
 
+    UID_FIELD_NUMBER: _builtins.int
     NOME_FIELD_NUMBER: _builtins.int
     MENSAGEM_FIELD_NUMBER: _builtins.int
     URL_LOGO_FIELD_NUMBER: _builtins.int
     URL_LINK_FIELD_NUMBER: _builtins.int
+    uid: _builtins.str
+    """Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções."""
     nome: _builtins.str
     """Nome da empresa ou entidade apoiadora."""
     mensagem: _builtins.str
@@ -3241,14 +3287,15 @@ class Patrocinador(_message.Message):
     def __init__(
         self,
         *,
+        uid: _builtins.str | None = ...,
         nome: _builtins.str | None = ...,
         mensagem: _builtins.str | None = ...,
         url_logo: _builtins.str | None = ...,
         url_link: _builtins.str | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["mensagem", b"mensagem", "nome", b"nome", "url_link", b"url_link", "url_logo", b"url_logo"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["mensagem", b"mensagem", "nome", b"nome", "uid", b"uid", "url_link", b"url_link", "url_logo", b"url_logo"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["mensagem", b"mensagem", "nome", b"nome", "url_link", b"url_link", "url_logo", b"url_logo"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["mensagem", b"mensagem", "nome", b"nome", "uid", b"uid", "url_link", b"url_link", "url_logo", b"url_logo"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
