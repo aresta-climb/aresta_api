@@ -8,11 +8,11 @@
 
 ## 1. Catálogo Oficial de Idiomas
 
-Catálogo único de **9 idiomas** (tags IETF BCP 47 canônicas) compartilhado entre a UI do `aresta_app`, os documentos legais de `arestaclimb.com` e os sidecars/pacotes de tradução do `aresta_db`:
+Catálogo único de **9 idiomas** (códigos ISO 639-1 em minúsculas) compartilhado entre a UI do `aresta_app`, os documentos legais de `arestaclimb.com` e os sidecars/pacotes de tradução do `aresta_db`:
 
-| Tag BCP 47 | Nome Autônimo | Escrita / Direção | Observações Técnicas |
+| Código ISO | Nome Autônimo | Escrita / Direção | Observações Técnicas |
 |---|---|---|---|
-| `pt-BR` | Português | Latino (`LTR`) | Idioma fonte da UI (`slang`, `base_locale: pt-BR`) e dos croquis brasileiros iniciais (`pt-PT` faz fallback hierárquico para `pt-BR`; docs legais canônicos na raiz `arestaclimb.com/public/docs/`) |
+| `pt` | Português | Latino (`LTR`) | Idioma fonte da UI (`slang`) e dos croquis brasileiros iniciais |
 | `en` | English | Latino (`LTR`) | **Fallback global padrão** quando o locale do SO não pertence aos 9 suportados |
 | `es` | Español | Latino (`LTR`) | — |
 | `fr` | Français | Latino (`LTR`) | — |
@@ -26,52 +26,61 @@ Catálogo único de **9 idiomas** (tags IETF BCP 47 canônicas) compartilhado en
 
 ## 2. Contratos Compartilhados (`aresta_api`)
 
-Todas as alterações de contrato residem exclusivamente em `proto/croqui.proto`, `proto/traducao_croqui.proto` e `proto/indice.proto`, com regeneração dos artefatos em `proto/generated/` (Dart, Python e TypeScript). **Nenhuma alteração** em `sql/` ou `openapi/`.
+Todas as alterações de contrato residem exclusivamente em `proto/croqui.proto` e `proto/indice.proto`, com regeneração dos artefatos em `proto/generated/` (Dart, Python e TypeScript). **Nenhuma alteração** em `sql/` ou `openapi/`.
 
-### 2.1. Alterações em `proto/croqui.proto` e novo `proto/traducao_croqui.proto`
+### 2.1. Alterações em `proto/croqui.proto`
 
-1. **Idioma original do croqui (`message Croqui`, atualizar `NEXT_ID: 35`) e idiomas disponíveis pré-computados (`message PrecomputadosCroqui`):**
+1. **Idioma original do croqui (`message Croqui`, atualizar `NEXT_ID: 35`):**
    ```protobuf
-   // Em message Croqui:
+   // Código ISO 639-1 em minúsculas do idioma em que o croqui foi redigido (ex.: "pt", "fr", "en", "ja").
    string idioma_original = 34 [(aresta.texto_na_ui) = "Idioma Original"];
-
-   // Em message PrecomputadosCroqui:
-   repeated string idiomas_traducao_disponiveis = 9;
    ```
 2. **Identificadores imutáveis (`uid` NanoID 14c) nas 4 entidades traduzíveis ainda sem `uid`:**
    - `TrechoNavegacao`: `string uid = 7 [(aresta.formato_na_ui) = INVISIVEL];`
    - `Estacionamento`: `string uid = 6 [(aresta.formato_na_ui) = INVISIVEL];`
    - `MarcoNavegacao`: `string uid = 7 [(aresta.formato_na_ui) = INVISIVEL];`
    - `Patrocinador`: `string uid = 5 [(aresta.formato_na_ui) = INVISIVEL];`
-3. **Arquivo dedicado `proto/traducao_croqui.proto` para o pacote leve (`traducoes/<locale>.binarypb`, listado em `Croqui.arquivos_externos` e anunciado em `Croqui.precomputados.idiomas_traducao_disponiveis`):**
+3. **Novas mensagens do pacote leve de tradução (`traducoes/<locale>.binarypb`, listado em `Croqui.arquivos_externos`):**
    ```protobuf
-   message OrigemTraducaoPacote {
-     enum Enum {
-       INDEFINIDO = 0;
-       TOTALMENTE_HUMANA = 1;
-       MISTA_IA_E_HUMANA = 2;
-       TOTALMENTE_IA = 3;
-     }
+   // Origem editorial de um campo traduzido.
+   enum OrigemTraducao {
+     ORIGEM_TRADUCAO_INDEFINIDA = 0;
+     ORIGEM_TRADUCAO_IA = 1;
+     ORIGEM_TRADUCAO_HUMANO = 2;
    }
 
-   message PrecomputadosTraducaoCroqui {
-     OrigemTraducaoPacote.Enum origem_geral = 1 [features.field_presence = IMPLICIT];
-     bool contem_traducao_desatualizada = 2 [features.field_presence = IMPLICIT];
-     int32 total_campos_traduzidos = 3 [features.field_presence = IMPLICIT];
-     int32 total_campos_desatualizados = 4 [features.field_presence = IMPLICIT];
+   // Valor traduzido de um único campo textual de uma entidade do croqui.
+   message CampoTraduzido {
+     // Texto traduzido no idioma alvo (Markdown ou texto simples, conforme o campo original).
+     string texto = 1;
+
+     // Indica se a tradução atual foi produzida por IA ou revisada por humano.
+     OrigemTraducao origem = 2;
+
+     // Verdadeiro quando hash_origem no sidecar diverge do SHA-256 atual do texto original no build.
+     bool desatualizada = 3;
    }
 
+   // Conjunto de campos traduzidos de uma entidade identificada por seu uid NanoID 14c.
    message TraducaoEntidade {
-     // Chave: nome canônico do campo traduzível (ver tabela na seção 2.2) -> texto traduzido.
-     map<string, string> campos = 1;
+     // Chave: nome canônico do campo traduzível (ver tabela na seção 2.2).
+     map<string, CampoTraduzido> campos = 1;
    }
 
+   // Pacote binário leve contendo todas as traduções de um croqui para um único idioma.
+   // Servido no R2 em `<croqui_id>/traducoes/<idioma>.binarypb` e indexado em `Croqui.arquivos_externos`.
    message PacoteTraducaoCroqui {
-     string croqui_uid = 1 [features.field_presence = IMPLICIT];
-     string idioma = 2 [features.field_presence = IMPLICIT];
-     string idioma_original = 3 [features.field_presence = IMPLICIT];
-     PrecomputadosTraducaoCroqui precomputados = 4;
-     map<string, TraducaoEntidade> entidades = 5;
+     // UID NanoID 14c do Croqui correspondente.
+     string croqui_uid = 1;
+
+     // Código ISO 639-1 do idioma deste pacote (ex.: "en", "ja", "ar").
+     string idioma = 2;
+
+     // Código ISO 639-1 do idioma original do croqui no momento da compilação.
+     string idioma_original = 3;
+
+     // Mapa indexado pelo uid NanoID 14c de cada entidade traduzível.
+     map<string, TraducaoEntidade> entidades = 4;
    }
    ```
 
@@ -116,7 +125,7 @@ reserved descricao, data_update, nome_arquivo, resumo;
 ### 3.1. Motor de UI (`slang` + `slang_flutter` + `flutter_localizations` + `intl`)
 
 - **Dependências em `frontend/pubspec.yaml`**: adicionar `flutter_localizations` (SDK Flutter), `intl`, `slang` e `slang_flutter` (e `slang_build_runner` ou CLI `dart run slang` em `dev_dependencies`).
-- **Organização modular das traduções**: `frontend/lib/i18n/<locale>/<modulo>.i18n.yaml` (incluindo os resumos dos contribuidores do time em `comunidade.i18n.yaml`), com `base_locale: pt-BR` e validação de CI exigindo 100% de paridade nos 9 idiomas.
+- **Organização modular das traduções**: `frontend/lib/i18n/<locale>/<modulo>.i18n.yaml` (ex.: `comum`, `navegacao`, `home`, `explorar`, `clima`, `croqui`, `via`, `alerta`, `caderneta`, `perfil`, `auth`, `configuracoes`, `legal`, `feedback`, `compartilhamento`, `sistema`), com `base_locale: pt` e `fallback_strategy: base_locale` apenas em compilação (validação de CI exige 100% de paridade nos 9 idiomas).
 - **Código gerado (`lib/i18n/generated/`)**:
   - Saída em Dart puro síncrono (`O(1)` em memória, `< 1 ms` no UI Isolate).
   - Acesso reativo na UI via `TranslationProvider` / `context.t.<modulo>.<chave>(...)` e acesso síncrono fora de `BuildContext` (os ~452 usos em ViewModels, serviços de auth, notificações e clima) via `t.<modulo>.<chave>(...)` sincronizado com `LocaleSettings.setLocale(...)`.
@@ -128,8 +137,8 @@ reserved descricao, data_update, nome_arquivo, resumo;
 ### 3.2. Detecção de Locale, `MaterialApp` e Seletor de Idioma
 
 - **Ordem de resolução no Cold Start (`ControladorIdiomaApp`)**:
-  1. Preferência salva em `SharedPreferences` (`idioma_app_selecionado`) resolvida via negociação hierárquica BCP 47 (aceitando tanto `"pt-BR"` quanto código legado `"pt"` ou variante `"pt-PT"` → `pt-BR`);
-  2. Lista ordenada completa `PlatformDispatcher.instance.locales` (Android `LocaleList` / iOS `preferredLanguages`), escolhendo a primeira tag compatível via resolução hierárquica BCP 47 (exato → idioma+script → idioma-base);
+  1. Preferência salva em `SharedPreferences` (`idioma_app_selecionado`) se pertencer aos 9 códigos suportados;
+  2. `PlatformDispatcher.instance.locale.languageCode` se pertencer aos 9 códigos suportados;
   3. Fallback global `Locale('en')`.
 - **Isolamento da suíte de testes existente**: configurar `PlatformDispatcher.instance` / `LocaleSettings` padrão em `frontend/test/flutter_test_config.dart` para `pt_BR`, evitando quebra em massa dos testes existentes que assertem textos em português e sem inserir código de detecção de ambiente de teste na produção.
 - **`MaterialApp` em `frontend/lib/main.dart`**: configurar `locale`, `supportedLocales` (os 9 `Locale`s) e `localizationsDelegates` (`GlobalMaterialLocalizations.delegate`, `GlobalCupertinoLocalizations.delegate`, `GlobalWidgetsLocalizations.delegate`), integrando também `BetterFeedback`.
@@ -172,9 +181,9 @@ reserved descricao, data_update, nome_arquivo, resumo;
 
 ### 4.1. Migração e Sidecars no `aresta_db`
 
-- **Migração `migracoes/0010_idioma_original_e_uids_traducao.py`**:
-  - Preenche `idioma_original: pt-BR` em todos os `croqui.yaml` existentes que ainda não possuem o campo.
-  - Gera `uid` (NanoID 14c único no escopo do croqui) para todo `Estacionamento`, `TrechoNavegacao`, `MarcoNavegacao`, `Patrocinador` e enfiadas de `ViaMultiplasEnfiadas` sem `uid`.
+- **Migração `migracoes/0009_idioma_original_e_uids_traducao.py`** (`AFETA_VERSAO_SERVING = False` ou conforme ciclo de deploy):
+  - Preenche `idioma_original: pt` em todos os `croqui.yaml` existentes que ainda não possuem o campo.
+  - Gera `uid` (NanoID 14c único no escopo do croqui) para todo `Estacionamento`, `TrechoNavegacao`, `MarcoNavegacao` e `Patrocinador` sem `uid`.
 - **Formato dos sidecars em `database/<croqui_id>/i18n/<locale>.yaml`** (um arquivo por idioma-alvo diferente de `idioma_original`):
   ```yaml
   # SPDX-License-Identifier: ODbL-1.0

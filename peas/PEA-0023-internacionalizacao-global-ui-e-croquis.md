@@ -27,7 +27,7 @@ Pensamos a experiência em duas etapas que entregam valor imediato separadamente
 
 ### Fase 1 — Aplicativo pronto para os 9 idiomas
 
-- **Idioma certo já no primeiro segundo**: ao abrir o aplicativo pela primeira vez, ele percorre toda a lista de idiomas preferidos do aparelho (BCP 47, resolvendo variantes regionais como `pt-PT → pt-BR`) e escolhe o primeiro entre os 9 suportados (`pt-BR`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`). Se nenhum idioma do celular estiver na lista, o aplicativo escolhe Inglês como padrão global.
+- **Idioma certo já no primeiro segundo**: ao abrir o aplicativo pela primeira vez, ele reconhece automaticamente o idioma do aparelho caso esteja entre os 9 suportados (`pt`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`). Se o celular estiver em qualquer outra língua, o aplicativo escolhe Inglês como padrão global.
 - **Tela inicial mais limpa e seletor sem bandeiras**: o botão flutuante de bandeiras sai da tela inicial e do topo da página do pico, devolvendo espaço para o conteúdo. Quem quiser trocar de idioma manualmente usa o seletor em **Configurações** — ou um atalho discreto no topo dos **Termos de Uso** logo no primeiro acesso — exibindo a sigla do idioma e o nome na própria escrita (como `JA · 日本語` e `AR · العربية`), sem bandeiras.
 - **Leitura natural em Árabe e Japonês**: no Árabe, toda a navegação, textos e botões espelham naturalmente da direita para a esquerda, com tipografia árabe embutida no próprio aplicativo para ficar nítida em qualquer Android ou iPhone. Elementos técnicos que não devem inverter — como o mapa, o Globo 3D, a foto desenhada da parede e os graus de escalada (`7a`, `V5`, `6sup`) — continuam orientados da esquerda para a direita. No Japonês, o aplicativo aproveita as fontes nativas de altíssima qualidade já presentes no Android e no iOS, evitando engordar o tamanho do download em mais de 5 MB para todos os usuários.
 - **Termos, datas e permissões coerentes**: os Termos de Uso, a Política de Privacidade, os calendários ao registrar uma cadena, as datas por extenso e até os pedidos nativos de câmera, galeria e localização no iPhone passam a aparecer no idioma escolhido, tudo 100% offline.
@@ -105,10 +105,8 @@ Reutilizar a lista de arquivos externos do croqui compilado traz uma grande vant
 
 | Fase | Repositórios | Entrega Principal |
 |---|---|---|
-| **Fase 1** | `arestaclimb.com`, `aresta_app` | Motor `slang` (`base_locale: pt-BR`) + `flutter_localizations` nos 9 idiomas, resolução BCP 47 com toda a lista de locales do SO, RTL real, remoção de `letterSpacing` e bandeiras, tipografia híbrida, resumos do time no `slang`, legais nos 9 idiomas e permissões iOS. |
-| **Fase 2** | `aresta_api`, `aresta_db`, `aresta_app` | Contratos BCP 47 de tradução e limpeza do índice, migração `idioma_original: pt-BR` e UIDs, sidecars + compilação em `arquivos_externos`, tarefa de 100 pts no Painel de Qualidade, aba "Traduções" + MCP no Editor e consumo offline/online com transparência no app. |
-| **Fase 3** | `aresta_db` | Geração das traduções automáticas (8 idiomas-alvo) do croqui piloto completo (`br_mg_igarape_pedra_grande` / Igarameca) para validação humana do formato real. |
-| **Fase 4** | `aresta_db` | Tradução automática do restante dos croquis da base após aprovação da Fase 3. |
+| **Fase 1** | `aresta_app`, `arestaclimb.com` | Motor `slang` + `flutter_localizations` nos 9 idiomas, RTL real, remoção de `letterSpacing` e bandeiras, detecção do SO, tipografia híbrida, legais nos 9 idiomas e permissões iOS. |
+| **Fase 2** | `aresta_api`, `aresta_db`, `aresta_app` | Contratos de tradução e limpeza do índice, sidecars + compilação em `arquivos_externos`, tarefa de 100 pts no Painel de Qualidade, aba "Traduções" + MCP no Editor e consumo offline/online com transparência no app. |
 
 ```mermaid
 flowchart TD
