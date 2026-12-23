@@ -199,7 +199,7 @@ class Croqui_StatusDesenhoExtraivel extends $pb.GeneratedMessage {
 }
 
 /// Representa um croqui de escalada unificado para um local específico.
-/// NEXT_ID: 34
+/// NEXT_ID: 35
 class Croqui extends $pb.GeneratedMessage {
   factory Croqui({
     $core.String? id,
@@ -233,6 +233,7 @@ class Croqui extends $pb.GeneratedMessage {
     PrecomputadosCroqui? precomputados,
     ArquivoMalhaEstrada? malhaEstrada,
     PaginasCroqui? paginas,
+    $core.String? idiomaOriginal,
   }) {
     final result = Croqui._();
     if (id != null) result.id = id;
@@ -271,6 +272,7 @@ class Croqui extends $pb.GeneratedMessage {
     if (precomputados != null) result.precomputados = precomputados;
     if (malhaEstrada != null) result.malhaEstrada = malhaEstrada;
     if (paginas != null) result.paginas = paginas;
+    if (idiomaOriginal != null) result.idiomaOriginal = idiomaOriginal;
     return result;
   }
 
@@ -331,6 +333,7 @@ class Croqui extends $pb.GeneratedMessage {
         subBuilder: ArquivoMalhaEstrada.$_createMessage)
     ..aOM<PaginasCroqui>(33, _omitFieldNames ? '' : 'paginas',
         subBuilder: PaginasCroqui.$_createMessage)
+    ..aOS(34, _omitFieldNames ? '' : 'idiomaOriginal')
     ..hasExtensions = true;
   static final extMetadadosArquivo = $pb.Extension<MetadadosArquivoNoEditor>(
       _omitMessageNames ? '' : 'aresta.Croqui',
@@ -645,6 +648,16 @@ class Croqui extends $pb.GeneratedMessage {
   void clearPaginas() => $_clearField(33);
   @$pb.TagNumber(33)
   PaginasCroqui ensurePaginas() => $_ensure(29);
+
+  /// Tag IETF BCP 47 do idioma em que o croqui foi redigido (ex.: "pt-BR", "en", "fr", "ja", "zh-Hans").
+  @$pb.TagNumber(34)
+  $core.String get idiomaOriginal => $_getSZ(30);
+  @$pb.TagNumber(34)
+  set idiomaOriginal($core.String value) => $_setString(30, value);
+  @$pb.TagNumber(34)
+  $core.bool hasIdiomaOriginal() => $_has(30);
+  @$pb.TagNumber(34)
+  void clearIdiomaOriginal() => $_clearField(34);
 }
 
 /// Página informativa em Markdown exibida em uma seção específica do croqui no aplicativo.
@@ -1342,6 +1355,7 @@ class PrecomputadosSetor extends $pb.GeneratedMessage {
     $core.int? totalBoulders,
     $core.int? totalMultiplasEnfiadas,
     $core.int? totalHighlines,
+    $core.Iterable<$core.String>? idiomasTraducaoDisponiveis,
   }) {
     final result = PrecomputadosSetor._();
     if (totalEscaladas != null) result.totalEscaladas = totalEscaladas;
@@ -1351,6 +1365,8 @@ class PrecomputadosSetor extends $pb.GeneratedMessage {
     if (totalMultiplasEnfiadas != null)
       result.totalMultiplasEnfiadas = totalMultiplasEnfiadas;
     if (totalHighlines != null) result.totalHighlines = totalHighlines;
+    if (idiomasTraducaoDisponiveis != null)
+      result.idiomasTraducaoDisponiveis.addAll(idiomasTraducaoDisponiveis);
     return result;
   }
 
@@ -1373,6 +1389,7 @@ class PrecomputadosSetor extends $pb.GeneratedMessage {
     ..aI(6, _omitFieldNames ? '' : 'totalBoulders')
     ..aI(7, _omitFieldNames ? '' : 'totalMultiplasEnfiadas')
     ..aI(8, _omitFieldNames ? '' : 'totalHighlines')
+    ..pPS(9, _omitFieldNames ? '' : 'idiomasTraducaoDisponiveis')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1451,6 +1468,12 @@ class PrecomputadosSetor extends $pb.GeneratedMessage {
   $core.bool hasTotalHighlines() => $_has(5);
   @$pb.TagNumber(8)
   void clearTotalHighlines() => $_clearField(8);
+
+  /// Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+  /// (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+  /// em `Croqui.arquivos_externos`.
+  @$pb.TagNumber(9)
+  $pb.PbList<$core.String> get idiomasTraducaoDisponiveis => $_getList(6);
 }
 
 /// Pré-computados para um Grupo.
@@ -1462,6 +1485,7 @@ class PrecomputadosGrupo extends $pb.GeneratedMessage {
     $core.int? totalBoulders,
     $core.int? totalMultiplasEnfiadas,
     $core.int? totalHighlines,
+    $core.Iterable<$core.String>? idiomasTraducaoDisponiveis,
   }) {
     final result = PrecomputadosGrupo._();
     if (totalEscaladas != null) result.totalEscaladas = totalEscaladas;
@@ -1471,6 +1495,8 @@ class PrecomputadosGrupo extends $pb.GeneratedMessage {
     if (totalMultiplasEnfiadas != null)
       result.totalMultiplasEnfiadas = totalMultiplasEnfiadas;
     if (totalHighlines != null) result.totalHighlines = totalHighlines;
+    if (idiomasTraducaoDisponiveis != null)
+      result.idiomasTraducaoDisponiveis.addAll(idiomasTraducaoDisponiveis);
     return result;
   }
 
@@ -1493,6 +1519,7 @@ class PrecomputadosGrupo extends $pb.GeneratedMessage {
     ..aI(6, _omitFieldNames ? '' : 'totalBoulders')
     ..aI(7, _omitFieldNames ? '' : 'totalMultiplasEnfiadas')
     ..aI(8, _omitFieldNames ? '' : 'totalHighlines')
+    ..pPS(9, _omitFieldNames ? '' : 'idiomasTraducaoDisponiveis')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1571,6 +1598,12 @@ class PrecomputadosGrupo extends $pb.GeneratedMessage {
   $core.bool hasTotalHighlines() => $_has(5);
   @$pb.TagNumber(8)
   void clearTotalHighlines() => $_clearField(8);
+
+  /// Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+  /// (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+  /// em `Croqui.arquivos_externos`.
+  @$pb.TagNumber(9)
+  $pb.PbList<$core.String> get idiomasTraducaoDisponiveis => $_getList(6);
 }
 
 /// Pré-computados para o Croqui.
@@ -1584,6 +1617,7 @@ class PrecomputadosCroqui extends $pb.GeneratedMessage {
     $core.int? totalBoulders,
     $core.int? totalMultiplasEnfiadas,
     $core.int? totalHighlines,
+    $core.Iterable<$core.String>? idiomasTraducaoDisponiveis,
   }) {
     final result = PrecomputadosCroqui._();
     if (totalEscaladas != null) result.totalEscaladas = totalEscaladas;
@@ -1595,6 +1629,8 @@ class PrecomputadosCroqui extends $pb.GeneratedMessage {
     if (totalMultiplasEnfiadas != null)
       result.totalMultiplasEnfiadas = totalMultiplasEnfiadas;
     if (totalHighlines != null) result.totalHighlines = totalHighlines;
+    if (idiomasTraducaoDisponiveis != null)
+      result.idiomasTraducaoDisponiveis.addAll(idiomasTraducaoDisponiveis);
     return result;
   }
 
@@ -1619,6 +1655,7 @@ class PrecomputadosCroqui extends $pb.GeneratedMessage {
     ..aI(6, _omitFieldNames ? '' : 'totalBoulders')
     ..aI(7, _omitFieldNames ? '' : 'totalMultiplasEnfiadas')
     ..aI(8, _omitFieldNames ? '' : 'totalHighlines')
+    ..pPS(9, _omitFieldNames ? '' : 'idiomasTraducaoDisponiveis')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1718,6 +1755,12 @@ class PrecomputadosCroqui extends $pb.GeneratedMessage {
   $core.bool hasTotalHighlines() => $_has(7);
   @$pb.TagNumber(8)
   void clearTotalHighlines() => $_clearField(8);
+
+  /// Lista ordenada de tags IETF BCP 47 dos pacotes de tradução compilados e disponíveis para este croqui
+  /// (ex.: ["ar", "de", "en", "es", "fr", "it", "ja", "nl"]), correspondentes a `traducoes/<tag>.binarypb`
+  /// em `Croqui.arquivos_externos`.
+  @$pb.TagNumber(9)
+  $pb.PbList<$core.String> get idiomasTraducaoDisponiveis => $_getList(8);
 }
 
 /// Nó rodoviário do OpenStreetMap pré-computado para estimativa offline de distância por estrada.
@@ -2585,7 +2628,7 @@ class PrecomputadosTrecho extends $pb.GeneratedMessage {
   $pb.PbList<$core.int> get cotasMetros => $_getList(5);
 }
 
-/// Aresta topológica de trilha, estrada interna ou rapel (sem uid interno; conecta por extremidades E7).
+/// Aresta topológica de trilha, estrada interna ou rapel (conecta por extremidades E7; uid endereça traduções).
 class TrechoNavegacao extends $pb.GeneratedMessage {
   factory TrechoNavegacao({
     $core.String? nome,
@@ -2594,6 +2637,7 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
     $core.Iterable<Coordenada>? pontos,
     $core.bool? ocultarExportacaoOsm,
     PrecomputadosTrecho? precomputados,
+    $core.String? uid,
   }) {
     final result = TrechoNavegacao._();
     if (nome != null) result.nome = nome;
@@ -2603,6 +2647,7 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
     if (ocultarExportacaoOsm != null)
       result.ocultarExportacaoOsm = ocultarExportacaoOsm;
     if (precomputados != null) result.precomputados = precomputados;
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -2629,6 +2674,7 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
     ..aOB(5, _omitFieldNames ? '' : 'ocultarExportacaoOsm')
     ..aOM<PrecomputadosTrecho>(6, _omitFieldNames ? '' : 'precomputados',
         subBuilder: PrecomputadosTrecho.$_createMessage)
+    ..aOS(7, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2708,6 +2754,16 @@ class TrechoNavegacao extends $pb.GeneratedMessage {
   void clearPrecomputados() => $_clearField(6);
   @$pb.TagNumber(6)
   PrecomputadosTrecho ensurePrecomputados() => $_ensure(5);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(7)
+  $core.String get uid => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set uid($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUid() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUid() => $_clearField(7);
 }
 
 /// Exigência de veículo para chegar a um estacionamento do pico.
@@ -2760,6 +2816,7 @@ class Estacionamento extends $pb.GeneratedMessage {
     TipoAcessoVeiculo_Enum? tipoVeiculo,
     $core.String? urlGoogleMaps,
     $core.String? descricao,
+    $core.String? uid,
   }) {
     final result = Estacionamento._();
     if (nome != null) result.nome = nome;
@@ -2767,6 +2824,7 @@ class Estacionamento extends $pb.GeneratedMessage {
     if (tipoVeiculo != null) result.tipoVeiculo = tipoVeiculo;
     if (urlGoogleMaps != null) result.urlGoogleMaps = urlGoogleMaps;
     if (descricao != null) result.descricao = descricao;
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -2790,6 +2848,7 @@ class Estacionamento extends $pb.GeneratedMessage {
         enumValues: TipoAcessoVeiculo_Enum.values)
     ..aOS(4, _omitFieldNames ? '' : 'urlGoogleMaps')
     ..aOS(5, _omitFieldNames ? '' : 'descricao')
+    ..aOS(6, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2865,6 +2924,16 @@ class Estacionamento extends $pb.GeneratedMessage {
   $core.bool hasDescricao() => $_has(4);
   @$pb.TagNumber(5)
   void clearDescricao() => $_clearField(5);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(6)
+  $core.String get uid => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set uid($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasUid() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearUid() => $_clearField(6);
 }
 
 /// Ponto ou área de chegada vinculada a um Grupo, Setor ou Escalada do catálogo via alvo_uid.
@@ -3115,6 +3184,7 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
     $core.String? descricao,
     $core.String? caminhoFoto,
     $core.Iterable<VarianteConflitoWaypoint>? variantesConflito,
+    $core.String? uid,
   }) {
     final result = MarcoNavegacao._();
     if (localizacao != null) result.localizacao = localizacao;
@@ -3124,6 +3194,7 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
     if (caminhoFoto != null) result.caminhoFoto = caminhoFoto;
     if (variantesConflito != null)
       result.variantesConflito.addAll(variantesConflito);
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -3150,6 +3221,7 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
     ..pPM<VarianteConflitoWaypoint>(
         6, _omitFieldNames ? '' : 'variantesConflito',
         subBuilder: VarianteConflitoWaypoint.$_createMessage)
+    ..aOS(7, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3229,6 +3301,16 @@ class MarcoNavegacao extends $pb.GeneratedMessage {
   /// Lista temporária de variantes conflitantes quando múltiplos GPXs divergem neste ponto.
   @$pb.TagNumber(6)
   $pb.PbList<VarianteConflitoWaypoint> get variantesConflito => $_getList(5);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(7)
+  $core.String get uid => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set uid($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUid() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUid() => $_clearField(7);
 }
 
 enum ArquivoBaseVetorial_Arquivo { caminho, conteudo, notSet }
@@ -7768,12 +7850,14 @@ class Patrocinador extends $pb.GeneratedMessage {
     $core.String? mensagem,
     $core.String? urlLogo,
     $core.String? urlLink,
+    $core.String? uid,
   }) {
     final result = Patrocinador._();
     if (nome != null) result.nome = nome;
     if (mensagem != null) result.mensagem = mensagem;
     if (urlLogo != null) result.urlLogo = urlLogo;
     if (urlLink != null) result.urlLink = urlLink;
+    if (uid != null) result.uid = uid;
     return result;
   }
 
@@ -7794,6 +7878,7 @@ class Patrocinador extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'mensagem')
     ..aOS(3, _omitFieldNames ? '' : 'urlLogo')
     ..aOS(4, _omitFieldNames ? '' : 'urlLink')
+    ..aOS(5, _omitFieldNames ? '' : 'uid')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -7857,6 +7942,16 @@ class Patrocinador extends $pb.GeneratedMessage {
   $core.bool hasUrlLink() => $_has(3);
   @$pb.TagNumber(4)
   void clearUrlLink() => $_clearField(4);
+
+  /// Identificador único descentralizado permanente (NanoID 14c) para endereçamento de traduções.
+  @$pb.TagNumber(5)
+  $core.String get uid => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set uid($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasUid() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearUid() => $_clearField(5);
 }
 
 /// Estrutura de geolocalização.

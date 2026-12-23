@@ -1,7 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 
-from aresta_api.proto.generated import beta_pb2, croqui_pb2, dinamico_pb2, indice_pb2
+from aresta_api.proto.generated import (
+    beta_pb2,
+    croqui_pb2,
+    dinamico_pb2,
+    indice_pb2,
+    traducao_croqui_pb2,
+)
 
 
 def test_no_maximo_um_campo_conteudo_markdown_por_mensagem() -> None:
@@ -401,12 +407,12 @@ def test_malha_estrada_possui_versao_serializavel() -> None:
     assert recuperada.versao == 2
 
 
-def test_croqui_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais() -> None:
+def test_croqui_mapa_navegacao_uids_traducao_e_precomputados_bidirecionais() -> None:
     """
     Valida o contrato completo de Croqui.mapa_navegacao (ArquivoMapaNavegacao ONEOF_CONTEUDO),
-    garantindo ausência de uid em TrechoNavegacao/Estacionamento/MarcoNavegacao,
-    vínculo exclusivo por alvo_uid em PontoDestinoEscalada, suporte a RAPEL unidirecional,
-    PrecomputadosTrecho bidirecionais invisíveis e variantes_conflito em MarcoNavegacao.
+    garantindo uid invisível para tradução em TrechoNavegacao/Estacionamento/MarcoNavegacao,
+    ausência de uid próprio em PontoDestinoEscalada (vínculo exclusivo por alvo_uid),
+    suporte a RAPEL unidirecional, PrecomputadosTrecho bidirecionais invisíveis e variantes_conflito.
     """
     desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
     assert "mapa_navegacao" in desc_croqui.fields_by_name
@@ -421,18 +427,23 @@ def test_croqui_mapa_navegacao_sem_uids_internos_e_precomputados_bidirecionais()
     campo_caminho_nav = croqui_pb2.ArquivoMapaNavegacao.DESCRIPTOR.fields_by_name["caminho"]
     assert campo_caminho_nav.GetOptions().Extensions[croqui_pb2.mensagem] == "aresta.MapaNavegacao"
 
-    # Zero uid interno nas entidades geométricas de navegação
-    for cls_sem_uid in (
-        croqui_pb2.TrechoNavegacao,
-        croqui_pb2.Estacionamento,
-        croqui_pb2.MarcoNavegacao,
-        croqui_pb2.PontoDestinoEscalada,
-    ):
-        assert "uid" not in cls_sem_uid.DESCRIPTOR.fields_by_name, (
-            f"{cls_sem_uid.DESCRIPTOR.name} não deve possuir campo uid próprio"
-        )
-
+    # PontoDestinoEscalada continua sem uid próprio (vincula apenas via alvo_uid)
+    assert "uid" not in croqui_pb2.PontoDestinoEscalada.DESCRIPTOR.fields_by_name
     assert "alvo_uid" in croqui_pb2.PontoDestinoEscalada.DESCRIPTOR.fields_by_name
+
+    # Entidades traduzíveis de navegação possuem uid invisível na UI (PEA-0023)
+    for cls_com_uid, tag_uid in (
+        (croqui_pb2.TrechoNavegacao, 7),
+        (croqui_pb2.Estacionamento, 6),
+        (croqui_pb2.MarcoNavegacao, 7),
+    ):
+        assert "uid" in cls_com_uid.DESCRIPTOR.fields_by_name
+        campo_uid = cls_com_uid.DESCRIPTOR.fields_by_name["uid"]
+        assert campo_uid.number == tag_uid
+        assert (
+            campo_uid.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+            == croqui_pb2.CampoFormatoUi.INVISIVEL
+        )
 
     # PrecomputadosTrecho deve ser INVISIVEL
     opts_pre = croqui_pb2.PrecomputadosTrecho.DESCRIPTOR.GetOptions()
@@ -674,10 +685,12 @@ def test_croqui_unificado_e_deprecacao_v4_pico_e_resumo_croqui() -> None:
     assert not hasattr(croqui_pb2, "MalhaEstradaPico")
 
     desc_resumo = indice_pb2.ResumoCroqui.DESCRIPTOR
-    assert desc_resumo.fields_by_name["resumo"].number == 13
     assert desc_resumo.fields_by_name["cidade"].number == 14
     assert desc_resumo.fields_by_name["estado"].number == 15
-    assert desc_resumo.fields_by_name["descricao"].GetOptions().deprecated is True
+    assert "resumo" not in desc_resumo.fields_by_name
+    assert "descricao" not in desc_resumo.fields_by_name
+    assert 3 not in desc_resumo.fields_by_number
+    assert 13 not in desc_resumo.fields_by_number
 
 
 def test_remocao_trilha_e_reserva_campos_legados_em_setor_e_grupo() -> None:
@@ -875,9 +888,17 @@ def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
         dinamico_pb2.StatusMedicaoChuvaDinamico,
         dinamico_pb2.StatusSaudeFonteDinamica,
         dinamico_pb2.NivelAlertaInmet,
+        dinamico_pb2.TipoArtefatoDinamico,
     ):
         assert hasattr(cls_enum, "Enum")
         assert cls_enum.INDEFINIDO == 0
+    assert dinamico_pb2.TipoArtefatoDinamico.PREVISAO == 1
+
+    desc_resumo_din = dinamico_pb2.ResumoDinamicoPico.DESCRIPTOR
+    assert "checksum_sha256_previsao" not in desc_resumo_din.fields_by_name
+    assert 2 not in desc_resumo_din.fields_by_number
+    assert "arquivos" in desc_resumo_din.fields_by_name
+    assert desc_resumo_din.fields_by_name["arquivos"].number == 6
 
     previsao = dinamico_pb2.PrevisaoPicoDetalhada(
         pico_id="br_mg_lapinha",
@@ -917,9 +938,13 @@ def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
     indice = dinamico_pb2.IndiceDinamico(gerado_em="2026-12-19T12:03:00Z")
     resumo = indice.resumos_picos.add(
         pico_id="br_mg_lapinha",
-        checksum_sha256_previsao="abc123",
         atualizado_em="2026-12-19T12:03:00Z",
         alerta_inmet_maximo=dinamico_pb2.NivelAlertaInmet.PERIGO,
+    )
+    resumo.arquivos.add(
+        tipo=dinamico_pb2.TipoArtefatoDinamico.PREVISAO,
+        caminho_relativo="v1/picos/br_mg_lapinha/previsao.binarypb",
+        checksum_sha256="abc123",
     )
     resumo.dias_previsao.add(
         data_local="2026-12-19",
@@ -934,3 +959,170 @@ def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
     ind_rec = dinamico_pb2.IndiceDinamico()
     ind_rec.ParseFromString(indice.SerializeToString())
     assert ind_rec == indice
+
+
+def test_croqui_idioma_original_e_uids_traducao_entidades() -> None:
+    """
+    Valida `Croqui.idioma_original = 34` (preservando os 6 campos principais visíveis) e
+    o campo `uid` invisível em TrechoNavegacao (7), Estacionamento (6), MarcoNavegacao (7)
+    e Patrocinador (5) conforme a PEA-0023.
+    """
+    desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
+    assert "idioma_original" in desc_croqui.fields_by_name
+    campo_idioma = desc_croqui.fields_by_name["idioma_original"]
+    assert campo_idioma.number == 34
+    assert campo_idioma.GetOptions().Extensions[croqui_pb2.texto_na_ui] == "Idioma Original"
+
+    campo_uid_pat = croqui_pb2.Patrocinador.DESCRIPTOR.fields_by_name["uid"]
+    assert campo_uid_pat.number == 5
+    assert (
+        campo_uid_pat.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+
+    croqui = croqui_pb2.Croqui(
+        uid="CrqUid12345678",
+        nome="Serra do Cipó",
+        idioma_original="pt-BR",
+    )
+    pat = croqui.patrocinadores.add(
+        uid="PatUid12345678",
+        nome="Apoio Local",
+        mensagem="Mantenha a rocha limpa.",
+    )
+    est = croqui.mapa_navegacao.conteudo.estacionamentos.add(
+        uid="EstUid12345678",
+        nome="Estacionamento Principal",
+    )
+    trecho = croqui.mapa_navegacao.conteudo.trechos.add(
+        uid="TrcUid12345678",
+        nome="Trilha de Acesso",
+    )
+    marco = croqui.mapa_navegacao.conteudo.marcos.add(
+        uid="MrcUid12345678",
+        titulo="Bifurcação",
+    )
+    assert pat.uid == "PatUid12345678"
+    assert est.uid == "EstUid12345678"
+    assert trecho.uid == "TrcUid12345678"
+    assert marco.uid == "MrcUid12345678"
+
+    recuperado = croqui_pb2.Croqui()
+    recuperado.ParseFromString(croqui.SerializeToString())
+    assert recuperado.idioma_original == "pt-BR"
+    assert recuperado.patrocinadores[0].uid == "PatUid12345678"
+    assert recuperado.mapa_navegacao.conteudo.estacionamentos[0].uid == "EstUid12345678"
+    assert recuperado.mapa_navegacao.conteudo.trechos[0].uid == "TrcUid12345678"
+    assert recuperado.mapa_navegacao.conteudo.marcos[0].uid == "MrcUid12345678"
+
+
+def test_pacote_traducao_croqui_serializacao_round_trip_e_precomputados() -> None:
+    """
+    Valida separação em `traducao_croqui.proto`, `OrigemTraducaoPacote.Enum` (Princípio IX),
+    `PrecomputadosCroqui.idiomas_traducao_disponiveis`, mapa direto `uid -> campo -> texto`,
+    presença IMPLICIT em `PrecomputadosTraducaoCroqui` e round-trip completo em japonês e árabe.
+    """
+    assert "PacoteTraducaoCroqui" not in croqui_pb2.DESCRIPTOR.message_types_by_name
+    assert (
+        "idiomas_traducao_disponiveis" in croqui_pb2.PrecomputadosCroqui.DESCRIPTOR.fields_by_name
+    )
+    assert (
+        croqui_pb2.PrecomputadosCroqui.DESCRIPTOR.fields_by_name[
+            "idiomas_traducao_disponiveis"
+        ].number
+        == 9
+    )
+
+    assert hasattr(traducao_croqui_pb2.OrigemTraducaoPacote, "Enum")
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.INDEFINIDO == 0
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_HUMANA == 1
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA == 2
+    assert traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA == 3
+
+    # Presença IMPLICIT: contem_traducao_desatualizada=False NÃO deve emitir tag 2 (\x10\x00)
+    pre_em_dia = traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+        origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA,
+        contem_traducao_desatualizada=False,
+        total_campos_traduzidos=3,
+        total_campos_desatualizados=0,
+    )
+    bytes_pre = pre_em_dia.SerializeToString()
+    assert b"\x10\x00" not in bytes_pre
+
+    croqui_meta = croqui_pb2.Croqui(
+        uid="Cj7ql1orkaqEyg",
+        idioma_original="pt-BR",
+        precomputados=croqui_pb2.PrecomputadosCroqui(
+            idiomas_traducao_disponiveis=["ar", "en", "ja"],
+        ),
+    )
+    croqui_rec = croqui_pb2.Croqui()
+    croqui_rec.ParseFromString(croqui_meta.SerializeToString())
+    assert list(croqui_rec.precomputados.idiomas_traducao_disponiveis) == ["ar", "en", "ja"]
+
+    pacote = traducao_croqui_pb2.PacoteTraducaoCroqui(
+        croqui_uid="Cj7ql1orkaqEyg",
+        idioma="ar",
+        idioma_original="pt-BR",
+        precomputados=traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+            origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA,
+            contem_traducao_desatualizada=True,
+            total_campos_traduzidos=3,
+            total_campos_desatualizados=1,
+        ),
+    )
+    pacote.entidades["Cj7ql1orkaqEyg"].campos["resumo"] = "موقع تسلق كلاسيكي في الحجر الجيري."
+    pacote.entidades["Cj7ql1orkaqEyg"].campos["paginas.regras.conteudo"] = (
+        "# القواعد المحلية\nحافظ على نظافة الصخور."  # noqa: RUF001
+    )
+    pacote.entidades["ViaUid12345678"].campos["descricao"] = "مقطع تقني في السقف."
+
+    recuperado = traducao_croqui_pb2.PacoteTraducaoCroqui()
+    recuperado.ParseFromString(pacote.SerializeToString())
+    assert recuperado == pacote
+    assert recuperado.croqui_uid == "Cj7ql1orkaqEyg"
+    assert recuperado.idioma == "ar"
+    assert recuperado.idioma_original == "pt-BR"
+    assert (
+        recuperado.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA
+    )
+    assert recuperado.precomputados.contem_traducao_desatualizada is True
+    assert recuperado.precomputados.total_campos_traduzidos == 3
+    assert recuperado.precomputados.total_campos_desatualizados == 1
+    assert recuperado.entidades["Cj7ql1orkaqEyg"].campos["resumo"] == (
+        "موقع تسلق كلاسيكي في الحجر الجيري."
+    )
+    assert recuperado.entidades["ViaUid12345678"].campos["descricao"] == "مقطع تقني في السقف."
+
+
+def test_resumo_croqui_remove_e_reserva_descricao_e_resumo_com_compatibilidade_wire() -> None:
+    """
+    Garante corte limpo de `ResumoCroqui.descricao` (tag 3) e `ResumoCroqui.resumo` (tag 13)
+    em `proto/indice.proto`, preservando compatibilidade binária ao ler payloads antigos
+    que ainda carreguem bytes nessas tags.
+    """
+    desc = indice_pb2.ResumoCroqui.DESCRIPTOR
+    assert "descricao" not in desc.fields_by_name
+    assert "resumo" not in desc.fields_by_name
+    assert 3 not in desc.fields_by_number
+    assert 13 not in desc.fields_by_number
+
+    # Payload wire legado com tag 1 (id="pico_x"), tag 2 (nome="Pico X"),
+    # tag 3 (descricao="Legado"), tag 13 (resumo="Resumo antigo") e tag 14 (cidade="Pains")
+    def _campo_str(tag: int, texto: str) -> bytes:
+        dados = texto.encode("utf-8")
+        return bytes([(tag << 3) | 2, len(dados)]) + dados
+
+    payload_legado = (
+        _campo_str(1, "pico_x")
+        + _campo_str(2, "Pico X")
+        + _campo_str(3, "Legado")
+        + _campo_str(13, "Resumo antigo")
+        + _campo_str(14, "Pains")
+    )
+    resumo = indice_pb2.ResumoCroqui()
+    resumo.ParseFromString(payload_legado)
+    assert resumo.id == "pico_x"
+    assert resumo.nome == "Pico X"
+    assert resumo.cidade == "Pains"

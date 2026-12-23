@@ -738,32 +738,31 @@ def test_contrato_clima_expoe_historico_diario_de_chuva_observada_por_pluviometr
     assert chuva_24h["mm"].obrigatoria is False
 
 
-def test_contrato_clima_etapa_1_adiciona_campos_observados_e_preserva_legados_depreciados() -> None:
+def test_contrato_clima_fase_2_remove_estado_clima_picos_e_campos_legados() -> None:
     spec, schemas_brutos = _carregar_contrato_clima()
+    rotas = {(r.metodo, r.caminho) for r in spec.rotas}
+    assert ("GET", "/rest/v1/estado_clima_picos") not in rotas
+    assert ("POST", "/rest/v1/rpc/rotacionar_estado_clima_picos") not in rotas
+
     schemas = {s.nome: {p.nome: p for p in s.propriedades} for s in spec.schemas}
+    for legado_removido in (
+        "LinhaEstadoClimaPicos",
+        "ParametrosRotacionarEstadoClima",
+        "EventoChuvaJson",
+    ):
+        assert legado_removido not in schemas
+        assert legado_removido not in schemas_brutos
 
     bolha_chuva = schemas["BolhaChuvaJson"]
     for campo in ("deslocamento_rumo_graus", "deslocamento_kmh", "fonte_deslocamento"):
         assert bolha_chuva[campo].obrigatoria is True
     assert bolha_chuva["fonte_deslocamento"].valores_enum == ("radar", "indisponivel")
+    assert "vento_rumo_graus" not in bolha_chuva
+    assert "vento_kmh" not in bolha_chuva
 
-    for schema in ("LinhaEstadoClimaPicos", "ParametrosRotacionarEstadoClima"):
-        prefixo = "p_" if schema.startswith("Parametros") else ""
-        assert f"{prefixo}chuva_24h_por_pico" in schemas[schema]
-        assert f"{prefixo}picos_sob_radar" in schemas[schema]
-
-    legados = {
-        "BolhaChuvaJson": ("vento_rumo_graus", "vento_kmh"),
-        "BolhaIncendioJson": ("vento_rumo_graus", "vento_kmh"),
-        "LinhaEstadoClimaPicos": ("chuva_por_pico",),
-        "ParametrosRotacionarEstadoClima": ("p_chuva_por_pico",),
-    }
-    for schema, campos in legados.items():
-        for campo in campos:
-            definicao = schemas_brutos[schema]["properties"][campo]
-            assert definicao.get("deprecated") is True, f"{schema}.{campo} deve ser depreciado"
-            assert campo in schemas[schema]
-    assert schemas_brutos["EventoChuvaJson"].get("deprecated") is True
+    bolha_incendio = schemas["BolhaIncendioJson"]
+    assert "vento_rumo_graus" not in bolha_incendio
+    assert "vento_kmh" not in bolha_incendio
 
     resposta = schemas["RespostaSincronizarClimaPicos"]
     assert "picos_sem_pluviometro" in resposta
@@ -1219,3 +1218,136 @@ def test_contrato_clima_dinamico_define_rotas_binarias_e_schemas_datalake_r2() -
 
     props_prev = {p.nome: p for p in schemas["ArquivoDiarioPrevisoesR2"].propriedades}
     assert {"versao_schema", "data_utc", "picos_coordenadas", "rodadas"}.issubset(props_prev.keys())
+
+
+def test_contrato_clima_dinamico_pea_0035_expoe_campos_ensemble_e_completude_opcionais(
+    tmp_path: Path,
+) -> None:
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima_dinamico")
+
+    schemas = {s.nome: s for s in spec.schemas}
+    serie_schema = schemas["SeriePrevisaoHistoricoR2"]
+    props_serie = {p.nome: p for p in serie_schema.propriedades}
+
+    novos_campos_serie = {
+        "temp_p10_c",
+        "temp_p50_c",
+        "temp_p90_c",
+        "chuva_p10_mm",
+        "chuva_p25_mm",
+        "chuva_p50_mm",
+        "chuva_p75_mm",
+        "chuva_p90_mm",
+        "chuva_imerg_mm",
+        "chuva_imerg_p50_mm",
+        "chuva_imerg_p90_mm",
+        "vento_p90_kmh",
+        "cobertura_nuvens_pct",
+        "nuvens_baixas_pct",
+        "radiacao_solar_direta_wm2",
+        "pressao_nivel_mar_hpa",
+    }
+    assert novos_campos_serie.issubset(props_serie.keys())
+    for nome_campo in novos_campos_serie:
+        prop = props_serie[nome_campo]
+        assert prop.obrigatoria is False, f"{nome_campo} deve ser opcional em versao_schema=1"
+        assert prop.eh_lista is True
+        assert prop.tipo.categoria == "lista"
+        assert prop.tipo.subtipo is not None
+        assert prop.tipo.subtipo.tipo_primitivo == "number"
+        assert prop.tipo.subtipo.anulavel is True
+
+    prev_schema = schemas["ArquivoDiarioPrevisoesR2"]
+    props_prev = {p.nome: p for p in prev_schema.propriedades}
+    assert "weathernext_completo" in props_prev
+    assert props_prev["weathernext_completo"].tipo_base == "boolean"
+    assert props_prev["weathernext_completo"].obrigatoria is False
+
+    # Gera bindings frescos em tmp_path (sem depender de artefato pré-commitado)
+    codigo_py = gerar_codigo_python_openapi(spec)
+    assert "temp_p10_c: NotRequired[list[float | None]]" in codigo_py
+    assert "chuva_imerg_p90_mm: NotRequired[list[float | None]]" in codigo_py
+    assert "pressao_nivel_mar_hpa: NotRequired[list[float | None]]" in codigo_py
+    assert "weathernext_completo: NotRequired[bool]" in codigo_py
+
+    codigo_ts = gerar_codigo_ts_openapi(spec)
+    assert "temp_p10_c?: (number | null)[];" in codigo_ts
+    assert "chuva_imerg_p90_mm?: (number | null)[];" in codigo_ts
+    assert "pressao_nivel_mar_hpa?: (number | null)[];" in codigo_ts
+    assert "weathernext_completo?: boolean;" in codigo_ts
+
+    codigo_dart = gerar_codigo_dart_openapi(spec)
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None
+    (tmp_path / "clima_dinamico.dart").write_text(codigo_dart, encoding="utf-8")
+    arq_main = tmp_path / "main_clima_dinamico.dart"
+    arq_main.write_text(
+        """
+import 'clima_dinamico.dart';
+
+void main() {
+  final serieWn = SeriePrevisaoHistoricoR2.fromJson(<String, dynamic>{
+    'fonte_id': 'weathernext_3',
+    'nome_fonte': 'Google DeepMind WeatherNext 3 (0.1°)',
+    'coletado_em': '2026-12-22T08:15:00Z',
+    'rodada_modelo_utc': '2026-12-22T00:00:00Z',
+    'inicio_utc': '2026-12-22T01:00:00Z',
+    'passo_horas': 1,
+    'horizonte_horas': 360,
+    'resolucao_nativa_horas': 1,
+    'temp_p10_c': <Object?>[18, null, 20.5],
+    'chuva_p90_mm': <Object?>[0, 1.4, null],
+    'chuva_imerg_mm': <Object?>[0.0, 0.8, null],
+    'pressao_nivel_mar_hpa': <Object?>[1013, 1012.5, null],
+  });
+  final jsonWn = serieWn.toJson();
+  if (serieWn.tempP10C?[0] != 18.0 || serieWn.tempP10C?[1] != null) {
+    throw StateError('tempP10C invalido');
+  }
+  if (serieWn.pressaoNivelMarHpa?[0] != 1013.0 || serieWn.pressaoNivelMarHpa?[2] != null) {
+    throw StateError('pressaoNivelMarHpa invalido');
+  }
+  if (jsonWn.containsKey('umidade_pct') || jsonWn.containsKey('vento_p90_kmh')) {
+    throw StateError('campos omitidos nao podem vazar no toJson');
+  }
+
+  final arqSemFlag = ArquivoDiarioPrevisoesR2.fromJson(<String, dynamic>{
+    'versao_schema': 1,
+    'data_utc': '2026-12-21',
+    'gerado_em': '2026-12-22T08:03:00Z',
+    'picos_coordenadas': <Object?>[],
+    'rodadas': <Object?>[],
+  });
+  if (arqSemFlag.weathernextCompleto != null ||
+      arqSemFlag.toJson().containsKey('weathernext_completo')) {
+    throw StateError('weathernext_completo deve permanecer ausente quando omitido');
+  }
+
+  final arqComFlag = ArquivoDiarioPrevisoesR2.fromJson(<String, dynamic>{
+    'versao_schema': 1,
+    'data_utc': '2026-12-22',
+    'gerado_em': '2026-12-23T08:03:00Z',
+    'weathernext_completo': true,
+    'picos_coordenadas': <Object?>[],
+    'rodadas': <Object?>[],
+  });
+  if (arqComFlag.weathernextCompleto != true ||
+      arqComFlag.toJson()['weathernext_completo'] != true) {
+    throw StateError('weathernext_completo=true invalido');
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    resultado = subprocess.run(
+        [binario_dart, "run", str(arq_main)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert resultado.returncode == 0, f"Erro no Dart: {resultado.stderr}\n{resultado.stdout}"

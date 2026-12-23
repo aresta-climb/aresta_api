@@ -988,22 +988,152 @@ class ResumoDiaPrevisao extends $pb.GeneratedMessage {
   void clearTempMaxC() => $_clearField(8);
 }
 
+/// Tipo semântico de um sub-arquivo dinâmico versionado publicado por pico em `dinamico.arestaclimb.com`.
+/// Toda nova camada dinâmica por pico (ex.: comunidade/votos) DEVE ser registrada neste enum para garantir
+/// governança de contrato e permitir que versões antigas do app ignorem tipos que ainda não sabem consumir.
+class TipoArtefatoDinamico extends $pb.GeneratedMessage {
+  factory TipoArtefatoDinamico() => TipoArtefatoDinamico._();
+
+  TipoArtefatoDinamico._();
+
+  factory TipoArtefatoDinamico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoArtefatoDinamico()..mergeFromBuffer(data, registry);
+  factory TipoArtefatoDinamico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoArtefatoDinamico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TipoArtefatoDinamico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: TipoArtefatoDinamico.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoArtefatoDinamico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoArtefatoDinamico copyWith(void Function(TipoArtefatoDinamico) updates) =>
+      super.copyWith((message) => updates(message as TipoArtefatoDinamico))
+          as TipoArtefatoDinamico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use TipoArtefatoDinamico() / TipoArtefatoDinamico.new instead')
+  static TipoArtefatoDinamico create() => TipoArtefatoDinamico._();
+  static $pb.GeneratedMessage $_createMessage() => TipoArtefatoDinamico._();
+  @$core.override
+  TipoArtefatoDinamico createEmptyInstance() => TipoArtefatoDinamico._();
+  @$core.pragma('dart2js:noInline')
+  static TipoArtefatoDinamico getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TipoArtefatoDinamico>(
+          TipoArtefatoDinamico.$_createMessage);
+  static TipoArtefatoDinamico? _defaultInstance;
+}
+
+/// Referência versionada por SHA-256 a um sub-arquivo dinâmico de um pico servido na borda R2.
+class ArtefatoDinamicoPico extends $pb.GeneratedMessage {
+  factory ArtefatoDinamicoPico({
+    TipoArtefatoDinamico_Enum? tipo,
+    $core.String? caminhoRelativo,
+    $core.String? checksumSha256,
+  }) {
+    final result = ArtefatoDinamicoPico._();
+    if (tipo != null) result.tipo = tipo;
+    if (caminhoRelativo != null) result.caminhoRelativo = caminhoRelativo;
+    if (checksumSha256 != null) result.checksumSha256 = checksumSha256;
+    return result;
+  }
+
+  ArtefatoDinamicoPico._();
+
+  factory ArtefatoDinamicoPico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ArtefatoDinamicoPico()..mergeFromBuffer(data, registry);
+  factory ArtefatoDinamicoPico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ArtefatoDinamicoPico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ArtefatoDinamicoPico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ArtefatoDinamicoPico.$_createMessage)
+    ..aE<TipoArtefatoDinamico_Enum>(1, _omitFieldNames ? '' : 'tipo',
+        enumValues: TipoArtefatoDinamico_Enum.values)
+    ..aOS(2, _omitFieldNames ? '' : 'caminhoRelativo')
+    ..aOS(3, _omitFieldNames ? '' : 'checksumSha256')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ArtefatoDinamicoPico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ArtefatoDinamicoPico copyWith(void Function(ArtefatoDinamicoPico) updates) =>
+      super.copyWith((message) => updates(message as ArtefatoDinamicoPico))
+          as ArtefatoDinamicoPico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ArtefatoDinamicoPico() / ArtefatoDinamicoPico.new instead')
+  static ArtefatoDinamicoPico create() => ArtefatoDinamicoPico._();
+  static $pb.GeneratedMessage $_createMessage() => ArtefatoDinamicoPico._();
+  @$core.override
+  ArtefatoDinamicoPico createEmptyInstance() => ArtefatoDinamicoPico._();
+  @$core.pragma('dart2js:noInline')
+  static ArtefatoDinamicoPico getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ArtefatoDinamicoPico>(
+          ArtefatoDinamicoPico.$_createMessage);
+  static ArtefatoDinamicoPico? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  TipoArtefatoDinamico_Enum get tipo => $_getN(0);
+  @$pb.TagNumber(1)
+  set tipo(TipoArtefatoDinamico_Enum value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTipo() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTipo() => $_clearField(1);
+
+  /// Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/previsao.binarypb").
+  @$pb.TagNumber(2)
+  $core.String get caminhoRelativo => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set caminhoRelativo($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCaminhoRelativo() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCaminhoRelativo() => $_clearField(2);
+
+  /// Checksum SHA-256 hexadecimal do binário publicado.
+  @$pb.TagNumber(3)
+  $core.String get checksumSha256 => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set checksumSha256($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasChecksumSha256() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearChecksumSha256() => $_clearField(3);
+}
+
 /// Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`).
 class ResumoDinamicoPico extends $pb.GeneratedMessage {
   factory ResumoDinamicoPico({
     $core.String? picoId,
-    $core.String? checksumSha256Previsao,
     $core.String? atualizadoEm,
     NivelAlertaInmet_Enum? alertaInmetMaximo,
     $core.Iterable<ResumoDiaPrevisao>? diasPrevisao,
+    $core.Iterable<ArtefatoDinamicoPico>? arquivos,
   }) {
     final result = ResumoDinamicoPico._();
     if (picoId != null) result.picoId = picoId;
-    if (checksumSha256Previsao != null)
-      result.checksumSha256Previsao = checksumSha256Previsao;
     if (atualizadoEm != null) result.atualizadoEm = atualizadoEm;
     if (alertaInmetMaximo != null) result.alertaInmetMaximo = alertaInmetMaximo;
     if (diasPrevisao != null) result.diasPrevisao.addAll(diasPrevisao);
+    if (arquivos != null) result.arquivos.addAll(arquivos);
     return result;
   }
 
@@ -1021,12 +1151,13 @@ class ResumoDinamicoPico extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
       createEmptyInstance: ResumoDinamicoPico.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'picoId')
-    ..aOS(2, _omitFieldNames ? '' : 'checksumSha256Previsao')
     ..aOS(3, _omitFieldNames ? '' : 'atualizadoEm')
     ..aE<NivelAlertaInmet_Enum>(4, _omitFieldNames ? '' : 'alertaInmetMaximo',
         enumValues: NivelAlertaInmet_Enum.values)
     ..pPM<ResumoDiaPrevisao>(5, _omitFieldNames ? '' : 'diasPrevisao',
         subBuilder: ResumoDiaPrevisao.$_createMessage)
+    ..pPM<ArtefatoDinamicoPico>(6, _omitFieldNames ? '' : 'arquivos',
+        subBuilder: ArtefatoDinamicoPico.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1060,35 +1191,30 @@ class ResumoDinamicoPico extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearPicoId() => $_clearField(1);
 
-  @$pb.TagNumber(2)
-  $core.String get checksumSha256Previsao => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set checksumSha256Previsao($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasChecksumSha256Previsao() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearChecksumSha256Previsao() => $_clearField(2);
-
   @$pb.TagNumber(3)
-  $core.String get atualizadoEm => $_getSZ(2);
+  $core.String get atualizadoEm => $_getSZ(1);
   @$pb.TagNumber(3)
-  set atualizadoEm($core.String value) => $_setString(2, value);
+  set atualizadoEm($core.String value) => $_setString(1, value);
   @$pb.TagNumber(3)
-  $core.bool hasAtualizadoEm() => $_has(2);
+  $core.bool hasAtualizadoEm() => $_has(1);
   @$pb.TagNumber(3)
   void clearAtualizadoEm() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  NivelAlertaInmet_Enum get alertaInmetMaximo => $_getN(3);
+  NivelAlertaInmet_Enum get alertaInmetMaximo => $_getN(2);
   @$pb.TagNumber(4)
   set alertaInmetMaximo(NivelAlertaInmet_Enum value) => $_setField(4, value);
   @$pb.TagNumber(4)
-  $core.bool hasAlertaInmetMaximo() => $_has(3);
+  $core.bool hasAlertaInmetMaximo() => $_has(2);
   @$pb.TagNumber(4)
   void clearAlertaInmetMaximo() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  $pb.PbList<ResumoDiaPrevisao> get diasPrevisao => $_getList(4);
+  $pb.PbList<ResumoDiaPrevisao> get diasPrevisao => $_getList(3);
+
+  /// Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (espelhando `arquivos_externos`).
+  @$pb.TagNumber(6)
+  $pb.PbList<ArtefatoDinamicoPico> get arquivos => $_getList(4);
 }
 
 /// Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`).

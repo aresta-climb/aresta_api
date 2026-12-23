@@ -122,5 +122,25 @@ class NivelAlertaInmet_Enum extends $pb.ProtobufEnum {
   const NivelAlertaInmet_Enum._(super.value, super.name);
 }
 
+class TipoArtefatoDinamico_Enum extends $pb.ProtobufEnum {
+  static const TipoArtefatoDinamico_Enum INDEFINIDO =
+      TipoArtefatoDinamico_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const TipoArtefatoDinamico_Enum PREVISAO =
+      TipoArtefatoDinamico_Enum._(1, _omitEnumNames ? '' : 'PREVISAO');
+
+  static const $core.List<TipoArtefatoDinamico_Enum> values =
+      <TipoArtefatoDinamico_Enum>[
+    INDEFINIDO,
+    PREVISAO,
+  ];
+
+  static final $core.List<TipoArtefatoDinamico_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 1);
+  static TipoArtefatoDinamico_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const TipoArtefatoDinamico_Enum._(super.value, super.name);
+}
+
 const $core.bool _omitEnumNames =
     $core.bool.fromEnvironment('protobuf.omit_enum_names');

@@ -35,6 +35,22 @@ export interface SeriePrevisaoHistoricoR2 {
   indice_uv?: (number | null)[];
   indice_uv_ceu_limpo?: (number | null)[];
   neblina_pct?: (number | null)[];
+  temp_p10_c?: (number | null)[];
+  temp_p50_c?: (number | null)[];
+  temp_p90_c?: (number | null)[];
+  chuva_p10_mm?: (number | null)[];
+  chuva_p25_mm?: (number | null)[];
+  chuva_p50_mm?: (number | null)[];
+  chuva_p75_mm?: (number | null)[];
+  chuva_p90_mm?: (number | null)[];
+  chuva_imerg_mm?: (number | null)[];
+  chuva_imerg_p50_mm?: (number | null)[];
+  chuva_imerg_p90_mm?: (number | null)[];
+  vento_p90_kmh?: (number | null)[];
+  cobertura_nuvens_pct?: (number | null)[];
+  nuvens_baixas_pct?: (number | null)[];
+  radiacao_solar_direta_wm2?: (number | null)[];
+  pressao_nivel_mar_hpa?: (number | null)[];
 }
 
 export interface RodadaPrevisaoPicoR2 {
@@ -47,6 +63,7 @@ export interface ArquivoDiarioPrevisoesR2 {
   versao_schema: number;
   data_utc: string;
   gerado_em: string;
+  weathernext_completo?: boolean;
   picos_coordenadas: CoordenadaPicoSnapshotR2[];
   rodadas: RodadaPrevisaoPicoR2[];
 }
