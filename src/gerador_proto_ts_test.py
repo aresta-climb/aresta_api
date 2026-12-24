@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from aresta_api.proto.generated import beta_pb2, croqui_pb2, indice_pb2
+from aresta_api.proto.generated import beta_pb2, croqui_pb2, indice_pb2, traducao_croqui_pb2
 from aresta_api.src.gerador_proto_ts import (
     ErroGeracaoProtoTs,
     compilar_protos_para_ts,
@@ -790,3 +790,343 @@ void main() {{
     assert proc_dart.returncode == 0, f"Erro Dart: {proc_dart.stderr}\n{proc_dart.stdout}"
     assert arq_ind_dart.read_bytes() == bytes_ind_ts
     assert arq_prev_dart.read_bytes() == bytes_prev_ts
+
+
+def test_pacote_traducao_croqui_paridade_tripla_ts_python_e_dart(tmp_path: Path) -> None:
+    """
+    Valida paridade binária e semântica real entre TypeScript (Deno), Python e Dart
+    para `PacoteTraducaoCroqui` em `traducao_croqui.proto` (mapas `Record<string, string>`
+    e `Record<string, TraducaoEntidade>`, UTF-8 CJK/RTL, `PrecomputadosTraducaoCroqui` e
+    presença `IMPLICIT`).
+    """
+    import os
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_ts = tmp_path / "ts"
+    compilar_protos_para_ts(raiz_api / "proto", dir_ts)
+
+    # Garante separação em traducao_croqui.ts e que nenhuma submensagem sintética *_Entry vazou
+    conteudo_croqui_ts = (dir_ts / "croqui.ts").read_text(encoding="utf-8")
+    assert "PacoteTraducaoCroqui" not in conteudo_croqui_ts
+    assert "idiomas_traducao_disponiveis: string[];" in conteudo_croqui_ts
+
+    conteudo_trad_ts = (dir_ts / "traducao_croqui.ts").read_text(encoding="utf-8")
+    assert "CamposEntry" not in conteudo_trad_ts
+    assert "EntidadesEntry" not in conteudo_trad_ts
+    assert "campos: Record<string, string>;" in conteudo_trad_ts
+    assert "entidades: Record<string, TraducaoEntidade>;" in conteudo_trad_ts
+
+    arq_ts_bin = tmp_path / "traducao_ja_ts.binarypb"
+    script_ts = tmp_path / "emitir_traducao.ts"
+    script_ts.write_text(
+        f"""
+import {{
+  codificarPacoteTraducaoCroqui,
+  decodificarPacoteTraducaoCroqui,
+  OrigemTraducaoPacote_Enum,
+}} from "./ts/traducao_croqui.ts";
+
+const bytesPacote = codificarPacoteTraducaoCroqui({{
+  croqui_uid: "Cj7ql1orkaqEyg",
+  idioma: "ja",
+  idioma_original: "pt-BR",
+  precomputados: {{
+    origem_geral: OrigemTraducaoPacote_Enum.MISTA_IA_E_HUMANA,
+    contem_traducao_desatualizada: true,
+    total_campos_traduzidos: 3,
+    total_campos_desatualizados: 1,
+  }},
+  entidades: {{
+    "ViaUid12345678": {{
+      campos: {{
+        descricao: "石灰岩のオーバーハングにある技術的な核心。",
+        tipo_ancoragem: "リング付きダブルボルト",
+      }},
+    }},
+    "Cj7ql1orkaqEyg": {{
+      campos: {{
+        resumo: "ミナスジェライス州の石灰岩エリア (العربية).",
+      }},
+    }},
+  }},
+}});
+
+await Deno.writeFile({json.dumps(arq_ts_bin.as_posix())}, bytesPacote);
+const rec = decodificarPacoteTraducaoCroqui(bytesPacote);
+console.log(JSON.stringify({{
+  idioma: rec.idioma,
+  resumo: rec.entidades["Cj7ql1orkaqEyg"].campos["resumo"],
+  desatualizada: rec.precomputados?.contem_traducao_desatualizada,
+  origemGeral: rec.precomputados?.origem_geral,
+}}));
+""",
+        encoding="utf-8",
+    )
+    saida_ts = json.loads(_executar_deno(["run", "--allow-write", str(script_ts)]))
+    assert saida_ts == {
+        "idioma": "ja",
+        "resumo": "ミナスジェライス州の石灰岩エリア (العربية).",
+        "desatualizada": True,
+        "origemGeral": 2,
+    }
+
+    bytes_ts = arq_ts_bin.read_bytes()
+
+    # 1. Validação em Python com paridade binária determinística
+    pacote_py = traducao_croqui_pb2.PacoteTraducaoCroqui()
+    pacote_py.ParseFromString(bytes_ts)
+    assert pacote_py.croqui_uid == "Cj7ql1orkaqEyg"
+    assert pacote_py.idioma == "ja"
+    assert pacote_py.idioma_original == "pt-BR"
+    assert (
+        pacote_py.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA
+    )
+    assert pacote_py.precomputados.contem_traducao_desatualizada is True
+    assert pacote_py.precomputados.total_campos_traduzidos == 3
+    assert pacote_py.precomputados.total_campos_desatualizados == 1
+    assert (
+        pacote_py.entidades["Cj7ql1orkaqEyg"].campos["resumo"]
+        == "ミナスジェライス州の石灰岩エリア (العربية)."
+    )
+    assert (
+        pacote_py.entidades["ViaUid12345678"].campos["tipo_ancoragem"] == "リング付きダブルボルト"
+    )
+    assert pacote_py.SerializeToString(deterministic=True) == bytes_ts
+
+    # 2. Validação real em Dart (TS -> Dart -> round-trip lido de volta pelo Python!)
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None, "Executável 'dart' não encontrado no PATH"
+    candidatos_pkg = [
+        Path(p) / "global_packages" / "protoc_plugin" / ".dart_tool" / "package_config.json"
+        for p in (
+            os.environ.get("PUB_CACHE"),
+            str(Path(os.environ["LOCALAPPDATA"]) / "Pub" / "Cache")
+            if "LOCALAPPDATA" in os.environ
+            else None,
+            str(Path.home() / ".pub-cache"),
+        )
+        if p
+    ]
+    candidatos_pkg.append(raiz_api.parent.parent / ".dart_tool" / "package_config.json")
+    pkg_config = next((c for c in candidatos_pkg if c.exists()), None)
+    assert pkg_config is not None
+
+    arq_dart_bin = tmp_path / "traducao_ja_dart.binarypb"
+    arq_dart = tmp_path / "validar_traducao.dart"
+    arq_dart.write_text(
+        f"""
+import 'dart:io';
+import '{(raiz_api / "proto" / "generated" / "traducao_croqui.pb.dart").as_uri()}';
+
+void main() {{
+  final pacote = PacoteTraducaoCroqui.fromBuffer(
+    File({json.dumps(arq_ts_bin.as_posix())}).readAsBytesSync(),
+  );
+  final texto = pacote.entidades['ViaUid12345678']?.campos['tipo_ancoragem'];
+  if (pacote.idioma != 'ja' ||
+      texto != 'リング付きダブルボルト' ||
+      pacote.precomputados.origemGeral != OrigemTraducaoPacote_Enum.MISTA_IA_E_HUMANA ||
+      !pacote.precomputados.contemTraducaoDesatualizada) {{
+    throw StateError('PacoteTraducaoCroqui divergente no Dart');
+  }}
+  File({json.dumps(arq_dart_bin.as_posix())}).writeAsBytesSync(pacote.writeToBuffer());
+}}
+""",
+        encoding="utf-8",
+    )
+    proc_dart = subprocess.run(
+        [binario_dart, "run", f"--packages={pkg_config}", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_dart.returncode == 0, f"Erro Dart: {proc_dart.stderr}\n{proc_dart.stdout}"
+    pacote_de_dart = traducao_croqui_pb2.PacoteTraducaoCroqui()
+    pacote_de_dart.ParseFromString(arq_dart_bin.read_bytes())
+    assert pacote_de_dart == pacote_py
+
+
+def test_compilar_protos_para_ts_suporta_map_string_casos_de_borda_e_rejeita_chave_nao_string(
+    tmp_path: Path,
+) -> None:
+    """
+    Valida casos de borda wire de `map<string, V>` (valor mensagem, escalar e enum;
+    chave vazia `""`; ausência de tag 2; chaves duplicadas last-wins; chave `__proto__`;
+    campos desconhecidos dentro da entrada; ordenação determinística) e rejeição fail-fast
+    de chave de mapa não-string.
+    """
+    dir_proto = tmp_path / "proto_mapas"
+    dir_proto.mkdir()
+    (dir_proto / "mapas.proto").write_text(
+        """
+syntax = "proto3";
+package teste;
+
+enum NivelMapa {
+  NIVEL_INDEFINIDO = 0;
+  NIVEL_ALTO = 2;
+}
+
+message ItemMapa {
+  string titulo = 1;
+}
+
+message ContainerMapas {
+  map<string, ItemMapa> por_msg = 1;
+  map<string, string> por_texto = 2;
+  map<string, NivelMapa> por_enum = 3;
+  map<string, int32> por_int = 4;
+}
+""",
+        encoding="utf-8",
+    )
+    dir_ts = tmp_path / "ts_mapas"
+    compilar_protos_para_ts(dir_proto, dir_ts)
+
+    script_ts = tmp_path / "testar_mapas.ts"
+    script_ts.write_text(
+        """
+import {
+  codificarContainerMapas,
+  decodificarContainerMapas,
+  NivelMapa,
+} from "./ts_mapas/mapas.ts";
+import { EscritorWire } from "./ts_mapas/escritor_wire.ts";
+
+// 1. Round-trip com chave vazia "", chave numérica "10"/"2", e valores default/preenchidos
+const orig = {
+  por_msg: {
+    "": { titulo: "" },
+    "10": { titulo: "Dez" },
+    "2": { titulo: "Dois" },
+  },
+  por_texto: { "": "", b: "beta", a: "alfa" },
+  por_enum: { alto: NivelMapa.NIVEL_ALTO, padrao: NivelMapa.NIVEL_INDEFINIDO },
+  por_int: { zero: 0, cinco: 5 },
+};
+const bytesOrig = codificarContainerMapas(orig);
+const bytesReordenado = codificarContainerMapas({
+  por_msg: {
+    "2": { titulo: "Dois" },
+    "": { titulo: "" },
+    "10": { titulo: "Dez" },
+  },
+  por_texto: { a: "alfa", "": "", b: "beta" },
+  por_enum: { padrao: NivelMapa.NIVEL_INDEFINIDO, alto: NivelMapa.NIVEL_ALTO },
+  por_int: { cinco: 5, zero: 0 },
+});
+const bytesDeterministicos =
+  bytesOrig.length === bytesReordenado.length &&
+  bytesOrig.every((b, idx) => b === bytesReordenado[idx]);
+const recOrig = decodificarContainerMapas(bytesOrig);
+
+// 2. Wire manual testando:
+//    - ausência de tag 2 (valor default materializado em msg, string, enum e int32)
+//    - chaves duplicadas (last-wins)
+//    - chave "__proto__" (sem poluir Object.prototype)
+//    - tag desconhecida (campo 99) dentro da submensagem de entrada
+const esc = new EscritorWire();
+// por_msg: chave "vazio" sem tag 2 e com tag desconhecida 99
+esc.escreverSubmensagem(1, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("vazio");
+  sub.escreverTag(99, 0);
+  sub.escreverInt32(42);
+});
+// por_msg: duplicata "dup" -> primeira "um", segunda "dois" (last-wins)
+esc.escreverSubmensagem(1, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("dup");
+  sub.escreverSubmensagem(2, (v) => {
+    v.escreverTag(1, 2);
+    v.escreverString("um");
+  });
+});
+esc.escreverSubmensagem(1, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("dup");
+  sub.escreverSubmensagem(2, (v) => {
+    v.escreverTag(1, 2);
+    v.escreverString("dois");
+  });
+});
+// por_msg: chave "__proto__"
+esc.escreverSubmensagem(1, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("__proto__");
+  sub.escreverSubmensagem(2, (v) => {
+    v.escreverTag(1, 2);
+    v.escreverString("seguro");
+  });
+});
+// por_texto sem tag 2
+esc.escreverSubmensagem(2, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("sem_val");
+});
+// por_enum sem tag 2
+esc.escreverSubmensagem(3, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("sem_enum");
+});
+// por_int sem tag 2
+esc.escreverSubmensagem(4, (sub) => {
+  sub.escreverTag(1, 2);
+  sub.escreverString("sem_int");
+});
+
+const recWire = decodificarContainerMapas(esc.finalizar());
+const descProto = Object.getOwnPropertyDescriptor(recWire.por_msg, "__proto__");
+const protoPoluido = ({} as Record<string, unknown>)["titulo"] !== undefined;
+
+console.log(JSON.stringify({
+  bytesDeterministicos,
+  chaveVaziaMsg: recOrig.por_msg[""].titulo,
+  chaveVaziaTexto: recOrig.por_texto[""],
+  enumAlto: recOrig.por_enum["alto"],
+  intCinco: recOrig.por_int["cinco"],
+  chavesOrdenadas: Object.keys(recOrig.por_msg),
+  semTag2MsgTitulo: recWire.por_msg["vazio"].titulo,
+  dupLastWins: recWire.por_msg["dup"].titulo,
+  protoOwnTitulo: descProto?.value?.titulo ?? null,
+  protoPoluido,
+  semTag2Texto: recWire.por_texto["sem_val"],
+  semTag2Enum: recWire.por_enum["sem_enum"],
+  semTag2Int: recWire.por_int["sem_int"],
+}));
+""",
+        encoding="utf-8",
+    )
+    saida = json.loads(_executar_deno(["run", str(script_ts)]))
+    assert saida == {
+        "bytesDeterministicos": True,
+        "chaveVaziaMsg": "",
+        "chaveVaziaTexto": "",
+        "enumAlto": 2,
+        "intCinco": 5,
+        "chavesOrdenadas": ["2", "10", ""],
+        "semTag2MsgTitulo": "",
+        "dupLastWins": "dois",
+        "protoOwnTitulo": "seguro",
+        "protoPoluido": False,
+        "semTag2Texto": "",
+        "semTag2Enum": 0,
+        "semTag2Int": 0,
+    }
+
+    # Fail-fast para chave de mapa não-string (ex.: map<int32, string>)
+    dir_invalido = tmp_path / "proto_mapa_int"
+    dir_invalido.mkdir()
+    (dir_invalido / "invalido.proto").write_text(
+        """
+syntax = "proto3";
+package teste;
+message MapaInt {
+  map<int32, string> itens = 1;
+}
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroGeracaoProtoTs, match="map<string"):
+        compilar_protos_para_ts(dir_invalido, tmp_path / "ts_invalido")

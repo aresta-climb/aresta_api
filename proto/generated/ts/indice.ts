@@ -185,10 +185,8 @@ export interface ResumoCroqui {
   id: string;
   croqui_uid: string;
   nome: string;
-  resumo: string;
   cidade: string;
   estado: string;
-  descricao: string;
   caminho_relativo: string;
   checksum_sha256_croqui: string;
   checksum_sha256_thumbnail: string;
@@ -202,10 +200,8 @@ export function decodificarResumoCroquiLeitor(leitor: LeitorWire): ResumoCroqui 
     id: "",
     croqui_uid: "",
     nome: "",
-    resumo: "",
     cidade: "",
     estado: "",
-    descricao: "",
     caminho_relativo: "",
     checksum_sha256_croqui: "",
     checksum_sha256_thumbnail: "",
@@ -222,17 +218,11 @@ export function decodificarResumoCroquiLeitor(leitor: LeitorWire): ResumoCroqui 
       case 2:
         msg.nome = leitor.lerString();
         break;
-      case 13:
-        msg.resumo = leitor.lerString();
-        break;
       case 14:
         msg.cidade = leitor.lerString();
         break;
       case 15:
         msg.estado = leitor.lerString();
-        break;
-      case 3:
-        msg.descricao = leitor.lerString();
         break;
       case 5:
         msg.caminho_relativo = leitor.lerString();
@@ -276,10 +266,6 @@ export function codificarResumoCroquiEscritor(
     escritor.escreverTag(2, 2);
     escritor.escreverString(msg.nome);
   }
-  if (msg.descricao.length > 0) {
-    escritor.escreverTag(3, 2);
-    escritor.escreverString(msg.descricao);
-  }
   if (msg.caminho_relativo.length > 0) {
     escritor.escreverTag(5, 2);
     escritor.escreverString(msg.caminho_relativo);
@@ -307,10 +293,6 @@ export function codificarResumoCroquiEscritor(
   if (msg.croqui_uid.length > 0) {
     escritor.escreverTag(12, 2);
     escritor.escreverString(msg.croqui_uid);
-  }
-  if (msg.resumo.length > 0) {
-    escritor.escreverTag(13, 2);
-    escritor.escreverString(msg.resumo);
   }
   if (msg.cidade.length > 0) {
     escritor.escreverTag(14, 2);

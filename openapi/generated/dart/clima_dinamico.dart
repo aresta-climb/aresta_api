@@ -60,6 +60,22 @@ class SeriePrevisaoHistoricoR2 {
   final List<double?>? indiceUv;
   final List<double?>? indiceUvCeuLimpo;
   final List<double?>? neblinaPct;
+  final List<double?>? tempP10C;
+  final List<double?>? tempP50C;
+  final List<double?>? tempP90C;
+  final List<double?>? chuvaP10Mm;
+  final List<double?>? chuvaP25Mm;
+  final List<double?>? chuvaP50Mm;
+  final List<double?>? chuvaP75Mm;
+  final List<double?>? chuvaP90Mm;
+  final List<double?>? chuvaImergMm;
+  final List<double?>? chuvaImergP50Mm;
+  final List<double?>? chuvaImergP90Mm;
+  final List<double?>? ventoP90Kmh;
+  final List<double?>? coberturaNuvensPct;
+  final List<double?>? nuvensBaixasPct;
+  final List<double?>? radiacaoSolarDiretaWm2;
+  final List<double?>? pressaoNivelMarHpa;
 
   const SeriePrevisaoHistoricoR2({
     required this.fonteId,
@@ -83,6 +99,22 @@ class SeriePrevisaoHistoricoR2 {
     this.indiceUv,
     this.indiceUvCeuLimpo,
     this.neblinaPct,
+    this.tempP10C,
+    this.tempP50C,
+    this.tempP90C,
+    this.chuvaP10Mm,
+    this.chuvaP25Mm,
+    this.chuvaP50Mm,
+    this.chuvaP75Mm,
+    this.chuvaP90Mm,
+    this.chuvaImergMm,
+    this.chuvaImergP50Mm,
+    this.chuvaImergP90Mm,
+    this.ventoP90Kmh,
+    this.coberturaNuvensPct,
+    this.nuvensBaixasPct,
+    this.radiacaoSolarDiretaWm2,
+    this.pressaoNivelMarHpa,
   });
 
   factory SeriePrevisaoHistoricoR2.fromJson(Map<String, dynamic> json) {
@@ -108,6 +140,22 @@ class SeriePrevisaoHistoricoR2 {
       indiceUv: json['indice_uv'] != null ? (json['indice_uv'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
       indiceUvCeuLimpo: json['indice_uv_ceu_limpo'] != null ? (json['indice_uv_ceu_limpo'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
       neblinaPct: json['neblina_pct'] != null ? (json['neblina_pct'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      tempP10C: json['temp_p10_c'] != null ? (json['temp_p10_c'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      tempP50C: json['temp_p50_c'] != null ? (json['temp_p50_c'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      tempP90C: json['temp_p90_c'] != null ? (json['temp_p90_c'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaP10Mm: json['chuva_p10_mm'] != null ? (json['chuva_p10_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaP25Mm: json['chuva_p25_mm'] != null ? (json['chuva_p25_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaP50Mm: json['chuva_p50_mm'] != null ? (json['chuva_p50_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaP75Mm: json['chuva_p75_mm'] != null ? (json['chuva_p75_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaP90Mm: json['chuva_p90_mm'] != null ? (json['chuva_p90_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaImergMm: json['chuva_imerg_mm'] != null ? (json['chuva_imerg_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaImergP50Mm: json['chuva_imerg_p50_mm'] != null ? (json['chuva_imerg_p50_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      chuvaImergP90Mm: json['chuva_imerg_p90_mm'] != null ? (json['chuva_imerg_p90_mm'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      ventoP90Kmh: json['vento_p90_kmh'] != null ? (json['vento_p90_kmh'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      coberturaNuvensPct: json['cobertura_nuvens_pct'] != null ? (json['cobertura_nuvens_pct'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      nuvensBaixasPct: json['nuvens_baixas_pct'] != null ? (json['nuvens_baixas_pct'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      radiacaoSolarDiretaWm2: json['radiacao_solar_direta_wm2'] != null ? (json['radiacao_solar_direta_wm2'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
+      pressaoNivelMarHpa: json['pressao_nivel_mar_hpa'] != null ? (json['pressao_nivel_mar_hpa'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList() : null,
     );
   }
 
@@ -134,6 +182,22 @@ class SeriePrevisaoHistoricoR2 {
       if (indiceUv != null) 'indice_uv': indiceUv,
       if (indiceUvCeuLimpo != null) 'indice_uv_ceu_limpo': indiceUvCeuLimpo,
       if (neblinaPct != null) 'neblina_pct': neblinaPct,
+      if (tempP10C != null) 'temp_p10_c': tempP10C,
+      if (tempP50C != null) 'temp_p50_c': tempP50C,
+      if (tempP90C != null) 'temp_p90_c': tempP90C,
+      if (chuvaP10Mm != null) 'chuva_p10_mm': chuvaP10Mm,
+      if (chuvaP25Mm != null) 'chuva_p25_mm': chuvaP25Mm,
+      if (chuvaP50Mm != null) 'chuva_p50_mm': chuvaP50Mm,
+      if (chuvaP75Mm != null) 'chuva_p75_mm': chuvaP75Mm,
+      if (chuvaP90Mm != null) 'chuva_p90_mm': chuvaP90Mm,
+      if (chuvaImergMm != null) 'chuva_imerg_mm': chuvaImergMm,
+      if (chuvaImergP50Mm != null) 'chuva_imerg_p50_mm': chuvaImergP50Mm,
+      if (chuvaImergP90Mm != null) 'chuva_imerg_p90_mm': chuvaImergP90Mm,
+      if (ventoP90Kmh != null) 'vento_p90_kmh': ventoP90Kmh,
+      if (coberturaNuvensPct != null) 'cobertura_nuvens_pct': coberturaNuvensPct,
+      if (nuvensBaixasPct != null) 'nuvens_baixas_pct': nuvensBaixasPct,
+      if (radiacaoSolarDiretaWm2 != null) 'radiacao_solar_direta_wm2': radiacaoSolarDiretaWm2,
+      if (pressaoNivelMarHpa != null) 'pressao_nivel_mar_hpa': pressaoNivelMarHpa,
     };
   }
 }
@@ -170,6 +234,7 @@ class ArquivoDiarioPrevisoesR2 {
   final int versaoSchema;
   final String dataUtc;
   final String geradoEm;
+  final bool? weathernextCompleto;
   final List<CoordenadaPicoSnapshotR2> picosCoordenadas;
   final List<RodadaPrevisaoPicoR2> rodadas;
 
@@ -177,6 +242,7 @@ class ArquivoDiarioPrevisoesR2 {
     required this.versaoSchema,
     required this.dataUtc,
     required this.geradoEm,
+    this.weathernextCompleto,
     required this.picosCoordenadas,
     required this.rodadas,
   });
@@ -186,6 +252,7 @@ class ArquivoDiarioPrevisoesR2 {
       versaoSchema: json['versao_schema'] as int,
       dataUtc: json['data_utc'] as String,
       geradoEm: json['gerado_em'] as String,
+      weathernextCompleto: json['weathernext_completo'] as bool?,
       picosCoordenadas: (json['picos_coordenadas'] as List<dynamic>).map((e) => CoordenadaPicoSnapshotR2.fromJson(e as Map<String, dynamic>)).toList(),
       rodadas: (json['rodadas'] as List<dynamic>).map((e) => RodadaPrevisaoPicoR2.fromJson(e as Map<String, dynamic>)).toList(),
     );
@@ -196,6 +263,7 @@ class ArquivoDiarioPrevisoesR2 {
       'versao_schema': versaoSchema,
       'data_utc': dataUtc,
       'gerado_em': geradoEm,
+      if (weathernextCompleto != null) 'weathernext_completo': weathernextCompleto,
       'picos_coordenadas': picosCoordenadas.map((e) => e.toJson()).toList(),
       'rodadas': rodadas.map((e) => e.toJson()).toList(),
     };

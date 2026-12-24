@@ -269,7 +269,6 @@ class ResumoCroqui extends $pb.GeneratedMessage {
   factory ResumoCroqui({
     $core.String? id,
     $core.String? nome,
-    @$core.Deprecated('This field is deprecated.') $core.String? descricao,
     $core.String? caminhoRelativo,
     $core.String? checksumSha256Croqui,
     $core.String? checksumSha256Thumbnail,
@@ -277,14 +276,12 @@ class ResumoCroqui extends $pb.GeneratedMessage {
     $1.Coordenada? localizacao,
     PrecomputadosResumoCroqui? precomputados,
     $core.String? croquiUid,
-    $core.String? resumo,
     $core.String? cidade,
     $core.String? estado,
   }) {
     final result = ResumoCroqui._();
     if (id != null) result.id = id;
     if (nome != null) result.nome = nome;
-    if (descricao != null) result.descricao = descricao;
     if (caminhoRelativo != null) result.caminhoRelativo = caminhoRelativo;
     if (checksumSha256Croqui != null)
       result.checksumSha256Croqui = checksumSha256Croqui;
@@ -294,7 +291,6 @@ class ResumoCroqui extends $pb.GeneratedMessage {
     if (localizacao != null) result.localizacao = localizacao;
     if (precomputados != null) result.precomputados = precomputados;
     if (croquiUid != null) result.croquiUid = croquiUid;
-    if (resumo != null) result.resumo = resumo;
     if (cidade != null) result.cidade = cidade;
     if (estado != null) result.estado = estado;
     return result;
@@ -315,7 +311,6 @@ class ResumoCroqui extends $pb.GeneratedMessage {
       createEmptyInstance: ResumoCroqui.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'nome')
-    ..aOS(3, _omitFieldNames ? '' : 'descricao')
     ..aOS(5, _omitFieldNames ? '' : 'caminhoRelativo')
     ..aOS(6, _omitFieldNames ? '' : 'checksumSha256Croqui')
     ..aOS(8, _omitFieldNames ? '' : 'checksumSha256Thumbnail')
@@ -326,7 +321,6 @@ class ResumoCroqui extends $pb.GeneratedMessage {
     ..aOM<PrecomputadosResumoCroqui>(11, _omitFieldNames ? '' : 'precomputados',
         subBuilder: PrecomputadosResumoCroqui.$_createMessage)
     ..aOS(12, _omitFieldNames ? '' : 'croquiUid')
-    ..aOS(13, _omitFieldNames ? '' : 'resumo')
     ..aOS(14, _omitFieldNames ? '' : 'cidade')
     ..aOS(15, _omitFieldNames ? '' : 'estado')
     ..hasRequiredFields = false;
@@ -373,39 +367,25 @@ class ResumoCroqui extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearNome() => $_clearField(2);
 
-  /// Campo legado deprecado em favor de resumo (mantido para dual-write v4).
-  @$core.Deprecated('This field is deprecated.')
-  @$pb.TagNumber(3)
-  $core.String get descricao => $_getSZ(2);
-  @$core.Deprecated('This field is deprecated.')
-  @$pb.TagNumber(3)
-  set descricao($core.String value) => $_setString(2, value);
-  @$core.Deprecated('This field is deprecated.')
-  @$pb.TagNumber(3)
-  $core.bool hasDescricao() => $_has(2);
-  @$core.Deprecated('This field is deprecated.')
-  @$pb.TagNumber(3)
-  void clearDescricao() => $_clearField(3);
-
   /// localização do arquivo relativo ao indice (i.e.
   /// "br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb").
   @$pb.TagNumber(5)
-  $core.String get caminhoRelativo => $_getSZ(3);
+  $core.String get caminhoRelativo => $_getSZ(2);
   @$pb.TagNumber(5)
-  set caminhoRelativo($core.String value) => $_setString(3, value);
+  set caminhoRelativo($core.String value) => $_setString(2, value);
   @$pb.TagNumber(5)
-  $core.bool hasCaminhoRelativo() => $_has(3);
+  $core.bool hasCaminhoRelativo() => $_has(2);
   @$pb.TagNumber(5)
   void clearCaminhoRelativo() => $_clearField(5);
 
   /// Checksum SHA256 da última versão do croqui.
   /// Se diferente do checksum da versão baixada, há atualizações.
   @$pb.TagNumber(6)
-  $core.String get checksumSha256Croqui => $_getSZ(4);
+  $core.String get checksumSha256Croqui => $_getSZ(3);
   @$pb.TagNumber(6)
-  set checksumSha256Croqui($core.String value) => $_setString(4, value);
+  set checksumSha256Croqui($core.String value) => $_setString(3, value);
   @$pb.TagNumber(6)
-  $core.bool hasChecksumSha256Croqui() => $_has(4);
+  $core.bool hasChecksumSha256Croqui() => $_has(3);
   @$pb.TagNumber(6)
   void clearChecksumSha256Croqui() => $_clearField(6);
 
@@ -414,87 +394,77 @@ class ResumoCroqui extends $pb.GeneratedMessage {
   /// A thumbnail do catálogo está localizada em "thumbnails/<id>.webp", relativa
   /// à raiz onde está o indice.binarypb.
   @$pb.TagNumber(8)
-  $core.String get checksumSha256Thumbnail => $_getSZ(5);
+  $core.String get checksumSha256Thumbnail => $_getSZ(4);
   @$pb.TagNumber(8)
-  set checksumSha256Thumbnail($core.String value) => $_setString(5, value);
+  set checksumSha256Thumbnail($core.String value) => $_setString(4, value);
   @$pb.TagNumber(8)
-  $core.bool hasChecksumSha256Thumbnail() => $_has(5);
+  $core.bool hasChecksumSha256Thumbnail() => $_has(4);
   @$pb.TagNumber(8)
   void clearChecksumSha256Thumbnail() => $_clearField(8);
 
   /// Timestamp do último update.
   @$pb.TagNumber(9)
-  $0.Timestamp get timestampUpdate => $_getN(6);
+  $0.Timestamp get timestampUpdate => $_getN(5);
   @$pb.TagNumber(9)
   set timestampUpdate($0.Timestamp value) => $_setField(9, value);
   @$pb.TagNumber(9)
-  $core.bool hasTimestampUpdate() => $_has(6);
+  $core.bool hasTimestampUpdate() => $_has(5);
   @$pb.TagNumber(9)
   void clearTimestampUpdate() => $_clearField(9);
   @$pb.TagNumber(9)
-  $0.Timestamp ensureTimestampUpdate() => $_ensure(6);
+  $0.Timestamp ensureTimestampUpdate() => $_ensure(5);
 
   /// Coordenada principal do croqui (baseada no estacionamento do primeiro pico).
   @$pb.TagNumber(10)
-  $1.Coordenada get localizacao => $_getN(7);
+  $1.Coordenada get localizacao => $_getN(6);
   @$pb.TagNumber(10)
   set localizacao($1.Coordenada value) => $_setField(10, value);
   @$pb.TagNumber(10)
-  $core.bool hasLocalizacao() => $_has(7);
+  $core.bool hasLocalizacao() => $_has(6);
   @$pb.TagNumber(10)
   void clearLocalizacao() => $_clearField(10);
   @$pb.TagNumber(10)
-  $1.Coordenada ensureLocalizacao() => $_ensure(7);
+  $1.Coordenada ensureLocalizacao() => $_ensure(6);
 
   /// Estatísticas pré-computadas agregando todos os picos do croqui.
   @$pb.TagNumber(11)
-  PrecomputadosResumoCroqui get precomputados => $_getN(8);
+  PrecomputadosResumoCroqui get precomputados => $_getN(7);
   @$pb.TagNumber(11)
   set precomputados(PrecomputadosResumoCroqui value) => $_setField(11, value);
   @$pb.TagNumber(11)
-  $core.bool hasPrecomputados() => $_has(8);
+  $core.bool hasPrecomputados() => $_has(7);
   @$pb.TagNumber(11)
   void clearPrecomputados() => $_clearField(11);
   @$pb.TagNumber(11)
-  PrecomputadosResumoCroqui ensurePrecomputados() => $_ensure(8);
+  PrecomputadosResumoCroqui ensurePrecomputados() => $_ensure(7);
 
   /// Identificador único descentralizado permanente (NanoID 14c) do croqui.
   @$pb.TagNumber(12)
-  $core.String get croquiUid => $_getSZ(9);
+  $core.String get croquiUid => $_getSZ(8);
   @$pb.TagNumber(12)
-  set croquiUid($core.String value) => $_setString(9, value);
+  set croquiUid($core.String value) => $_setString(8, value);
   @$pb.TagNumber(12)
-  $core.bool hasCroquiUid() => $_has(9);
+  $core.bool hasCroquiUid() => $_has(8);
   @$pb.TagNumber(12)
   void clearCroquiUid() => $_clearField(12);
 
-  /// Resumo curto e em alto nível do local.
-  @$pb.TagNumber(13)
-  $core.String get resumo => $_getSZ(10);
-  @$pb.TagNumber(13)
-  set resumo($core.String value) => $_setString(10, value);
-  @$pb.TagNumber(13)
-  $core.bool hasResumo() => $_has(10);
-  @$pb.TagNumber(13)
-  void clearResumo() => $_clearField(13);
-
   /// Cidade (município) do local de escalada.
   @$pb.TagNumber(14)
-  $core.String get cidade => $_getSZ(11);
+  $core.String get cidade => $_getSZ(9);
   @$pb.TagNumber(14)
-  set cidade($core.String value) => $_setString(11, value);
+  set cidade($core.String value) => $_setString(9, value);
   @$pb.TagNumber(14)
-  $core.bool hasCidade() => $_has(11);
+  $core.bool hasCidade() => $_has(9);
   @$pb.TagNumber(14)
   void clearCidade() => $_clearField(14);
 
   /// Estado (UF) do local de escalada.
   @$pb.TagNumber(15)
-  $core.String get estado => $_getSZ(12);
+  $core.String get estado => $_getSZ(10);
   @$pb.TagNumber(15)
-  set estado($core.String value) => $_setString(12, value);
+  set estado($core.String value) => $_setString(10, value);
   @$pb.TagNumber(15)
-  $core.bool hasEstado() => $_has(12);
+  $core.bool hasEstado() => $_has(10);
   @$pb.TagNumber(15)
   void clearEstado() => $_clearField(15);
 }

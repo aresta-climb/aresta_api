@@ -44,6 +44,22 @@ class SeriePrevisaoHistoricoR2(TypedDict):
     indice_uv: NotRequired[list[float | None]]
     indice_uv_ceu_limpo: NotRequired[list[float | None]]
     neblina_pct: NotRequired[list[float | None]]
+    temp_p10_c: NotRequired[list[float | None]]
+    temp_p50_c: NotRequired[list[float | None]]
+    temp_p90_c: NotRequired[list[float | None]]
+    chuva_p10_mm: NotRequired[list[float | None]]
+    chuva_p25_mm: NotRequired[list[float | None]]
+    chuva_p50_mm: NotRequired[list[float | None]]
+    chuva_p75_mm: NotRequired[list[float | None]]
+    chuva_p90_mm: NotRequired[list[float | None]]
+    chuva_imerg_mm: NotRequired[list[float | None]]
+    chuva_imerg_p50_mm: NotRequired[list[float | None]]
+    chuva_imerg_p90_mm: NotRequired[list[float | None]]
+    vento_p90_kmh: NotRequired[list[float | None]]
+    cobertura_nuvens_pct: NotRequired[list[float | None]]
+    nuvens_baixas_pct: NotRequired[list[float | None]]
+    radiacao_solar_direta_wm2: NotRequired[list[float | None]]
+    pressao_nivel_mar_hpa: NotRequired[list[float | None]]
 
 
 class RodadaPrevisaoPicoR2(TypedDict):
@@ -60,6 +76,7 @@ class ArquivoDiarioPrevisoesR2(TypedDict):
     versao_schema: int
     data_utc: str
     gerado_em: str
+    weathernext_completo: NotRequired[bool]
     picos_coordenadas: list[CoordenadaPicoSnapshotR2]
     rodadas: list[RodadaPrevisaoPicoR2]
 
