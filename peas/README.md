@@ -49,3 +49,4 @@ flowchart TD
 | [PEA-0023](PEA-0023-internacionalizacao-global-ui-e-croquis.md) | Internacionalização Global do Aresta (9 Idiomas na UI e Tradução Offline-First de Croquis) |
 | [PEA-0027](PEA-0027-agente-ia-embutido-editor-acp.md) | Assistente de IA Embutido no Editor Aresta via ACP e MCP |
 | [PEA-0035](PEA-0035-integracao-weathernext-3-bigquery-datalake.md) | Integração do Google DeepMind WeatherNext 3 no Data Lake Climático Privado |
+| [PEA-0040](PEA-0040-datalake-climatico-escalavel-calibracao.md) | Data Lake Climático Escalável (500 Picos), Pontos Privados de Calibração e Arquivo Frio no Google Drive |
