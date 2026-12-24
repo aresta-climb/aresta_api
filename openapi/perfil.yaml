@@ -192,7 +192,7 @@ paths:
         "401":
           description: Sessão ausente ou inválida (`42501`).
         "404":
-          description: Perfil do usuário autenticado não encontrado em `public.perfis` (`P0002`).
+          description: Perfil do usuário autenticado não encontrado em `public.perfis` (`PT404`).
   /rest/v1/rpc/cancelar_exclusao_minha_conta:
     post:
       operationId: cancelar_exclusao_minha_conta
@@ -203,7 +203,7 @@ paths:
         "401":
           description: Sessão ausente ou inválida (`42501`).
         "404":
-          description: Perfil do usuário autenticado não encontrado ou já purgado (`P0002`).
+          description: Perfil do usuário autenticado não encontrado ou já purgado (`PT404`).
   /rest/v1/rpc/purgar_conta_agendada:
     post:
       operationId: purgar_conta_agendada
