@@ -1,6 +1,6 @@
-# PEA-0000: Proteção de Versão de Schema, Auto-Merge Seguro de Croquis e Alertas de Release do Editor
+# PEA-0043: Proteção de Versão de Schema, Auto-Merge Seguro de Croquis e Alertas de Release do Editor
 
-- **PEA**: PEA-0000
+- **PEA**: PEA-0043
 - **Autor**: Renato Utsch (@RenatoUtsch)
 - **Data**: 2026-12-24
 - **Repositórios Impactados**: aresta_api, aresta_db, aresta_backend, .github
@@ -55,7 +55,7 @@ Para quem edita croquis no dia a dia, a principal virtude desta mudança é ser 
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
-> **Anexo Técnico (referência para implementação e OpenSpec):** para manter esta proposta fluida para leitura humana, os detalhes exatos de módulos Python/TypeScript, operações Git em clone raso, convenções de códigos de saída, workflows do GitHub Actions e estratégia de testes com Fakes determinísticos estão concentrados em [anexos/PEA-0000-anexo-tecnico.md](anexos/PEA-0000-anexo-tecnico.md).
+> **Anexo Técnico (referência para implementação e OpenSpec):** para manter esta proposta fluida para leitura humana, os detalhes exatos de módulos Python/TypeScript, operações Git em clone raso, convenções de códigos de saída, workflows do GitHub Actions e estratégia de testes com Fakes determinísticos estão concentrados em [anexos/PEA-0043-anexo-tecnico.md](anexos/PEA-0043-anexo-tecnico.md).
 
 ## 5. Impacto em Contratos e Repositórios
 

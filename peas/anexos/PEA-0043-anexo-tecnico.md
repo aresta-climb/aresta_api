@@ -1,6 +1,6 @@
-# PEA-0000 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
+# PEA-0043 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
 
-> Este documento complementa a [PEA-0000](../PEA-0000-protecao-schema-auto-merge-e-alertas-editor.md) reunindo os contratos operacionais exatos, alterações por módulo em `aresta_db`, `aresta_backend` e `aresta-climb/.github`, convenções de códigos de saída, regras de Git em clone raso e estratégia de testes determinísticos voltados à geração dos OpenSpecs e à implementação em TDD.
+> Este documento complementa a [PEA-0043](../PEA-0043-protecao-schema-auto-merge-e-alertas-editor.md) reunindo os contratos operacionais exatos, alterações por módulo em `aresta_db`, `aresta_backend` e `aresta-climb/.github`, convenções de códigos de saída, regras de Git em clone raso e estratégia de testes determinísticos voltados à geração dos OpenSpecs e à implementação em TDD.
 
 ---
 

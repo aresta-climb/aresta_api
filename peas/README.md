@@ -51,3 +51,4 @@ flowchart TD
 | [PEA-0035](PEA-0035-integracao-weathernext-3-bigquery-datalake.md) | Integração do Google DeepMind WeatherNext 3 no Data Lake Climático Privado |
 | [PEA-0036](PEA-0036-carencia-exclusao-conta-e-purga-total.md) | Exclusão de Conta com Carência de 7 Dias, Ocultação Imediata e Purga Total de Contribuições |
 | [PEA-0037](PEA-0037-comunidade-aberta-odbl-dados-dinamicos.md) | Comunidade Aberta (ODbL 1.0) em dinamico.arestaclimb.com e Unificação do Orquestrador Dinâmico |
+| [PEA-0043](PEA-0043-protecao-schema-auto-merge-e-alertas-editor.md) | Proteção de Versão de Schema, Auto-Merge Seguro de Croquis e Alertas de Release do Editor |
