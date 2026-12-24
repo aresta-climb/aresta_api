@@ -26,18 +26,6 @@ LIMITE_CARACTERES_NOME_PUBLICO: int = 50
 LIMITE_CARACTERES_CLUBE_ASSOCIACAO: int = 160
 OPCAO_NAO_ASSOCIADO: str = "Não sou associado"
 OPCAO_OUTRO_CLUBE: str = "Outro"
-# 9 idiomas oficiais da PEA-0023 usados para sincronização de perfil e templates de e-mail (PEA-0036).
-IDIOMAS_OFICIAIS_ARESTA: tuple[str, ...] = (
-    "pt",
-    "en",
-    "es",
-    "fr",
-    "de",
-    "it",
-    "nl",
-    "ja",
-    "ar",
-)
 # Código de erro HTTP 403 devolvido pelo Worker R2 quando a conta está em carência de exclusão (PEA-0036).
 CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = "CONTA_EXCLUSAO_AGENDADA"
 # Marcador neutro usado exclusivamente ao desvincular eventos técnicos alerta_ativo=false após purga (PEA-0036).
@@ -139,13 +127,6 @@ def construir_prefixo_r2_midia_perfil(autor_id_publico: str) -> str:
     if not validar_autor_id_publico(autor_id_publico):
         raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {autor_id_publico!r}")
     return f"{PREFIXO_PASTA_MIDIA_PERFIL}/{autor_id_publico}/"
-
-
-def construir_rota_admin_midia_perfil(autor_id_publico: str) -> str:
-    """Constrói `/api/v1/admin/perfil/{autor_id_publico}/midia` validando `autor_id_publico` (*Fail-Fast*)."""
-    if not validar_autor_id_publico(autor_id_publico):
-        raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {autor_id_publico!r}")
-    return f"/api/v1/admin/perfil/{autor_id_publico}/midia"
 
 
 def construir_url_publica_midia_perfil(
@@ -251,7 +232,6 @@ def _gerar_python_identidade_perfil() -> str:
     itens_py = ",\n".join(
         f"    {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
     )
-    idiomas_py = ", ".join(json.dumps(i) for i in IDIOMAS_OFICIAIS_ARESTA)
     return f'''# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 # ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.
@@ -272,7 +252,6 @@ LIMITE_CARACTERES_NOME_PUBLICO: int = {LIMITE_CARACTERES_NOME_PUBLICO}
 LIMITE_CARACTERES_CLUBE_ASSOCIACAO: int = {LIMITE_CARACTERES_CLUBE_ASSOCIACAO}
 OPCAO_NAO_ASSOCIADO: str = {json.dumps(OPCAO_NAO_ASSOCIADO, ensure_ascii=False)}
 OPCAO_OUTRO_CLUBE: str = {json.dumps(OPCAO_OUTRO_CLUBE, ensure_ascii=False)}
-IDIOMAS_OFICIAIS_ARESTA: tuple[str, ...] = ({idiomas_py})
 CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = {json.dumps(CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA)}
 AUTOR_ID_SISTEMA_DESVINCULADO: str = {json.dumps(AUTOR_ID_SISTEMA_DESVINCULADO)}
 AUTOR_NOME_SISTEMA_DESVINCULADO: str = {json.dumps(AUTOR_NOME_SISTEMA_DESVINCULADO)}
@@ -333,12 +312,6 @@ def construir_prefixo_r2_midia_perfil(autor_id_publico: str) -> str:
     if not validar_autor_id_publico(autor_id_publico):
         raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {{autor_id_publico!r}}")
     return f"{{PREFIXO_PASTA_MIDIA_PERFIL}}/{{autor_id_publico}}/"
-
-
-def construir_rota_admin_midia_perfil(autor_id_publico: str) -> str:
-    if not validar_autor_id_publico(autor_id_publico):
-        raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {{autor_id_publico!r}}")
-    return f"/api/v1/admin/perfil/{{autor_id_publico}}/midia"
 
 
 def construir_url_publica_midia_perfil(
@@ -433,7 +406,6 @@ def normalizar_idioma_preferido(valor: str | None) -> str | None:
 
 def _gerar_dart_identidade_perfil() -> str:
     itens_dart = ",\n".join(f"  '{item}'" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL)
-    idiomas_dart = ", ".join(f"'{i}'" for i in IDIOMAS_OFICIAIS_ARESTA)
     return f"""// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 // SPDX-License-Identifier: MPL-2.0
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.
@@ -450,7 +422,6 @@ const int limiteCaracteresNomePublico = {LIMITE_CARACTERES_NOME_PUBLICO};
 const int limiteCaracteresClubeAssociacao = {LIMITE_CARACTERES_CLUBE_ASSOCIACAO};
 const String opcaoNaoAssociado = '{OPCAO_NAO_ASSOCIADO}';
 const String opcaoOutroClube = '{OPCAO_OUTRO_CLUBE}';
-const List<String> idiomasOficiaisAresta = <String>[{idiomas_dart}];
 const String codigoErroContaExclusaoAgendada = '{CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA}';
 const String autorIdSistemaDesvinculado = '{AUTOR_ID_SISTEMA_DESVINCULADO}';
 const String autorNomeSistemaDesvinculado = '{AUTOR_NOME_SISTEMA_DESVINCULADO}';
@@ -517,13 +488,6 @@ String construirPrefixoR2MidiaPerfil(String autorIdPublico) {{
     throw ArgumentError.value(autorIdPublico, 'autorIdPublico', 'Esperado NanoID Base62 de 14 caracteres.');
   }}
   return '$prefixoPastaMidiaPerfil/$autorIdPublico/';
-}}
-
-String construirRotaAdminMidiaPerfil(String autorIdPublico) {{
-  if (!validarAutorIdPublico(autorIdPublico)) {{
-    throw ArgumentError.value(autorIdPublico, 'autorIdPublico', 'Esperado NanoID Base62 de 14 caracteres.');
-  }}
-  return '/api/v1/admin/perfil/$autorIdPublico/midia';
 }}
 
 String construirUrlPublicaMidiaPerfil(
@@ -630,7 +594,6 @@ def _gerar_ts_identidade_perfil() -> str:
     itens_ts = ",\n".join(
         f"  {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
     )
-    idiomas_ts = ", ".join(json.dumps(i) for i in IDIOMAS_OFICIAIS_ARESTA)
     return f"""// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 // SPDX-License-Identifier: MPL-2.0
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.
@@ -645,7 +608,6 @@ export const LIMITE_CARACTERES_NOME_PUBLICO = {LIMITE_CARACTERES_NOME_PUBLICO};
 export const LIMITE_CARACTERES_CLUBE_ASSOCIACAO = {LIMITE_CARACTERES_CLUBE_ASSOCIACAO};
 export const OPCAO_NAO_ASSOCIADO = {json.dumps(OPCAO_NAO_ASSOCIADO, ensure_ascii=False)};
 export const OPCAO_OUTRO_CLUBE = {json.dumps(OPCAO_OUTRO_CLUBE, ensure_ascii=False)};
-export const IDIOMAS_OFICIAIS_ARESTA: readonly string[] = [{idiomas_ts}] as const;
 export const CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA = {json.dumps(CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA)};
 export const AUTOR_ID_SISTEMA_DESVINCULADO = {json.dumps(AUTOR_ID_SISTEMA_DESVINCULADO)};
 export const AUTOR_NOME_SISTEMA_DESVINCULADO = {json.dumps(AUTOR_NOME_SISTEMA_DESVINCULADO)};
@@ -716,13 +678,6 @@ export function construirPrefixoR2MidiaPerfil(autorIdPublico: string): string {{
     throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${{autorIdPublico}}`);
   }}
   return `${{PREFIXO_PASTA_MIDIA_PERFIL}}/${{autorIdPublico}}/`;
-}}
-
-export function construirRotaAdminMidiaPerfil(autorIdPublico: string): string {{
-  if (!validarAutorIdPublico(autorIdPublico)) {{
-    throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${{autorIdPublico}}`);
-  }}
-  return `/api/v1/admin/perfil/${{autorIdPublico}}/midia`;
 }}
 
 export function construirUrlPublicaMidiaPerfil(

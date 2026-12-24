@@ -638,7 +638,10 @@ def test_compilar_arquivos_openapi_em_diretorio_temporario(tmp_path: Path) -> No
     assert (dir_saida / "python" / "identidade_perfil.py").exists()
     assert (dir_saida / "dart" / "identidade_perfil.dart").exists()
     assert (dir_saida / "ts" / "identidade_perfil.ts").exists()
-    assert len(arquivos_gerados) == 7
+    assert (dir_saida / "python" / "idiomas_oficiais.py").exists()
+    assert (dir_saida / "dart" / "idiomas_oficiais.dart").exists()
+    assert (dir_saida / "ts" / "idiomas_oficiais.ts").exists()
+    assert len(arquivos_gerados) == 10
 
 
 def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonicos() -> None:
@@ -653,6 +656,7 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "clima": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "clima_dinamico": "https://dinamico.arestaclimb.com",
         "perfil": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "perfil_admin": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "midia_perfil": "https://serving.arestaclimb.com",
         "caderneta": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "interacoes_comunidade": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
@@ -1379,7 +1383,18 @@ def test_contrato_perfil_pea_0036_define_rpcs_carencia_e_bloqueio_403_em_upsert(
         "/rest/v1/rpc/cancelar_exclusao_minha_conta",
         "cancelar_exclusao_minha_conta",
     ) in rotas
-    assert ("POST", "/rest/v1/rpc/purgar_conta_agendada", "purgar_conta_agendada") in rotas
+    # Rotas administrativas `service_role` e de setup de teste não devem poluir `perfil.yaml`
+    assert all(
+        op_id
+        not in {
+            "criar_usuario_admin_auth",
+            "obter_usuario_admin_auth",
+            "obter_schema_openapi_postgrest",
+            "purgar_conta_agendada",
+            "processar_exclusoes_agendadas",
+        }
+        for _, _, op_id in rotas
+    )
     assert "403" in dados_brutos["paths"]["/rest/v1/perfis"]["post"]["responses"]
     assert (
         "404"
@@ -1395,12 +1410,6 @@ def test_contrato_perfil_pea_0036_define_rpcs_carencia_e_bloqueio_403_em_upsert(
         ].get("format")
         == "date-time"
     )
-    assert (
-        dados_brutos["components"]["schemas"]["ParametrosPurgarContaAgendada"]["properties"][
-            "p_user_id"
-        ].get("format")
-        == "uuid"
-    )
 
     schemas = {s.nome: s for s in spec.schemas}
     props_perfil = {p.nome: p for p in schemas["LinhaPerfilPublico"].propriedades}
@@ -1410,19 +1419,30 @@ def test_contrato_perfil_pea_0036_define_rpcs_carencia_e_bloqueio_403_em_upsert(
     assert props_perfil["idioma_preferido"].anulavel is True
 
 
-def test_contrato_perfil_pea_0036_define_erros_fail_fast_e_saude_sem_saude_r2_ok() -> None:
+def test_contrato_perfil_admin_pea_0036_isola_rotas_service_role_e_saude() -> None:
     raiz_api = Path(__file__).resolve().parent.parent
-    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    conteudo = (raiz_api / "openapi" / "perfil_admin.yaml").read_text(encoding="utf-8")
     dados_brutos = yaml.safe_load(conteudo)
     assert isinstance(dados_brutos, dict)
 
-    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil_admin")
     rotas = {(r.metodo, r.caminho, r.operation_id) for r in spec.rotas}
+    assert ("GET", "/auth/v1/admin/users/{user_id}", "obter_usuario_admin_auth") in rotas
+    assert ("GET", "/rest/v1/", "obter_schema_openapi_postgrest") in rotas
+    assert ("POST", "/rest/v1/rpc/purgar_conta_agendada", "purgar_conta_agendada") in rotas
     assert (
         "POST",
         "/functions/v1/processar-exclusoes-agendadas",
         "processar_exclusoes_agendadas",
     ) in rotas
+    assert all(op_id != "criar_usuario_admin_auth" for _, _, op_id in rotas)
+
+    assert (
+        dados_brutos["components"]["schemas"]["ParametrosPurgarContaAgendada"]["properties"][
+            "p_user_id"
+        ].get("format")
+        == "uuid"
+    )
 
     respostas_proc = dados_brutos["paths"]["/functions/v1/processar-exclusoes-agendadas"]["post"][
         "responses"
@@ -1431,6 +1451,8 @@ def test_contrato_perfil_pea_0036_define_erros_fail_fast_e_saude_sem_saude_r2_ok
 
     schemas = {s.nome: s for s in spec.schemas}
     assert {
+        "UsuarioAdminAuth",
+        "ParametrosPurgarContaAgendada",
         "RequisicaoProcessarExclusoesAgendadas",
         "RespostaProcessarExclusoesAgendadas",
         "ErroProcessarExclusoesAgendadas",
@@ -1530,34 +1552,46 @@ void main() {
     assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
 
 
-def test_contrato_perfil_pea_0036_typescript_verifica_tipos_no_deno_check(
+def test_contrato_perfil_e_perfil_admin_pea_0036_typescript_verifica_tipos_no_deno_check(
     tmp_path: Path,
 ) -> None:
     import shutil
     import subprocess
 
     raiz_api = Path(__file__).resolve().parent.parent
-    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
-    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+    spec_perfil = inspecionar_especificacao_openapi(
+        (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8"),
+        nome_modulo="perfil",
+    )
+    spec_admin = inspecionar_especificacao_openapi(
+        (raiz_api / "openapi" / "perfil_admin.yaml").read_text(encoding="utf-8"),
+        nome_modulo="perfil_admin",
+    )
 
     binario_deno = shutil.which("deno")
     assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
-    (tmp_path / "perfil.ts").write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
+    (tmp_path / "perfil.ts").write_text(gerar_codigo_ts_openapi(spec_perfil), encoding="utf-8")
+    (tmp_path / "perfil_admin.ts").write_text(gerar_codigo_ts_openapi(spec_admin), encoding="utf-8")
     arq_ts = tmp_path / "main_perfil_pea_0036.ts"
     arq_ts.write_text(
         """
 import {
-  ErroProcessarExclusoesAgendadas,
   LinhaPerfilPublico,
-  ParametrosPurgarContaAgendada,
-  RequisicaoProcessarExclusoesAgendadas,
   RespostaAgendamentoExclusaoConta,
-  RespostaProcessarExclusoesAgendadas,
   ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA,
   ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA,
+} from "./perfil.ts";
+import {
+  ErroProcessarExclusoesAgendadas,
+  ParametrosPurgarContaAgendada,
+  RequisicaoProcessarExclusoesAgendadas,
+  RespostaProcessarExclusoesAgendadas,
+  ROTA_OBTER_SCHEMA_OPENAPI_POSTGREST,
+  ROTA_OBTER_USUARIO_ADMIN_AUTH,
   ROTA_PROCESSAR_EXCLUSOES_AGENDADAS,
   ROTA_PURGAR_CONTA_AGENDADA,
-} from "./perfil.ts";
+  UsuarioAdminAuth,
+} from "./perfil_admin.ts";
 
 const perfil: LinhaPerfilPublico = {
   autor_id_publico: "hv7YWgTBQGyWOX",
@@ -1568,7 +1602,8 @@ const perfil: LinhaPerfilPublico = {
   idioma_preferido: "pt",
 };
 const ag: RespostaAgendamentoExclusaoConta = { exclusao_agendada_em: "2026-12-31T00:00:00Z" };
-const params: ParametrosPurgarContaAgendada = { p_user_id: "00000000-0000-0000-0000-000000000001" };
+const usuarioAdmin: UsuarioAdminAuth = { id: "00000000-0000-0000-0000-000000000001", email: "a@b.c" };
+const params: ParametrosPurgarContaAgendada = { p_user_id: usuarioAdmin.id };
 const req: RequisicaoProcessarExclusoesAgendadas = { dry_run: true };
 const resp: RespostaProcessarExclusoesAgendadas = {
   modo: "saude",
@@ -1584,12 +1619,14 @@ const err: ErroProcessarExclusoesAgendadas = { erro: "DEPENDENCIA_INDISPONIVEL",
 if (
   ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA !== "/rest/v1/rpc/agendar_exclusao_minha_conta" ||
   ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA !== "/rest/v1/rpc/cancelar_exclusao_minha_conta" ||
+  ROTA_OBTER_USUARIO_ADMIN_AUTH !== "/auth/v1/admin/users/{user_id}" ||
+  ROTA_OBTER_SCHEMA_OPENAPI_POSTGREST !== "/rest/v1/" ||
   ROTA_PURGAR_CONTA_AGENDADA !== "/rest/v1/rpc/purgar_conta_agendada" ||
   ROTA_PROCESSAR_EXCLUSOES_AGENDADAS !== "/functions/v1/processar-exclusoes-agendadas" ||
   !perfil.autor_id_publico || !ag.exclusao_agendada_em || !params.p_user_id ||
   !req.dry_run || resp.modo !== "saude" || !err.erro
 ) {
-  throw new Error("Contrato TS perfil invalido");
+  throw new Error("Contrato TS perfil/perfil_admin invalido");
 }
 """,
         encoding="utf-8",
@@ -1603,7 +1640,7 @@ if (
     assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
 
 
-def test_contrato_midia_perfil_pea_0036_bloqueia_403_e_expoe_rotas_admin_e_saude() -> None:
+def test_contrato_midia_perfil_pea_0036_bloqueia_403_sem_expor_rotas_admin() -> None:
     raiz_api = Path(__file__).resolve().parent.parent
     conteudo = (raiz_api / "openapi" / "midia_perfil.yaml").read_text(encoding="utf-8")
     dados_brutos = yaml.safe_load(conteudo)
@@ -1613,79 +1650,16 @@ def test_contrato_midia_perfil_pea_0036_bloqueia_403_e_expoe_rotas_admin_e_saude
     assert spec.versao == "1.1.0"
 
     rotas = {(r.metodo, r.caminho, r.operation_id) for r in spec.rotas}
-    assert (
-        "DELETE",
-        "/api/v1/admin/perfil/{autor_id_publico}/midia",
-        "remover_midia_perfil_admin",
-    ) in rotas
-    assert (
-        "GET",
-        "/api/v1/admin/perfil/saude",
-        "verificar_saude_admin_midia_perfil",
-    ) in rotas
-
+    assert all("/admin/" not in caminho for _, caminho, _ in rotas)
+    assert all(
+        op_id not in {"remover_midia_perfil_admin", "verificar_saude_admin_midia_perfil"}
+        for _, _, op_id in rotas
+    )
     assert "403" in dados_brutos["paths"]["/api/v1/perfil/midia/avatar.webp"]["put"]["responses"]
     assert "403" in dados_brutos["paths"]["/api/v1/perfil/midia"]["delete"]["responses"]
-    op_admin = dados_brutos["paths"]["/api/v1/admin/perfil/{autor_id_publico}/midia"]["delete"]
-    assert {"200", "400", "401", "403", "500"}.issubset(op_admin["responses"].keys())
-    param_id = op_admin["parameters"][0]
-    assert param_id["name"] == "autor_id_publico"
-    assert param_id["schema"]["pattern"] == "^[0-9A-Za-z]{14}$"
-
-    op_saude = dados_brutos["paths"]["/api/v1/admin/perfil/saude"]["get"]
-    assert {"200", "401", "403", "500"}.issubset(op_saude["responses"].keys())
 
     schemas = {s.nome: s for s in spec.schemas}
-    assert "RespostaSaudeAdminMidiaPerfil" in schemas
-    props_saude = {p.nome: p for p in schemas["RespostaSaudeAdminMidiaPerfil"].propriedades}
-    assert set(props_saude.keys()) == {"status", "servico", "verificado_em"}
-    assert props_saude["status"].valores_enum == ("ok",)
-
-
-def test_contrato_midia_perfil_pea_0036_typescript_verifica_tipos_no_deno_check(
-    tmp_path: Path,
-) -> None:
-    import shutil
-    import subprocess
-
-    raiz_api = Path(__file__).resolve().parent.parent
-    conteudo = (raiz_api / "openapi" / "midia_perfil.yaml").read_text(encoding="utf-8")
-    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="midia_perfil")
-
-    binario_deno = shutil.which("deno")
-    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
-    (tmp_path / "midia_perfil.ts").write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
-    arq_ts = tmp_path / "main_midia_pea_0036.ts"
-    arq_ts.write_text(
-        """
-import {
-  RespostaSaudeAdminMidiaPerfil,
-  ROTA_REMOVER_MIDIA_PERFIL_ADMIN,
-  ROTA_VERIFICAR_SAUDE_ADMIN_MIDIA_PERFIL,
-} from "./midia_perfil.ts";
-
-const saude: RespostaSaudeAdminMidiaPerfil = {
-  status: "ok",
-  servico: "app-links-midia-perfil",
-  verificado_em: "2026-12-24T04:15:00Z",
-};
-if (
-  ROTA_REMOVER_MIDIA_PERFIL_ADMIN !== "/api/v1/admin/perfil/{autor_id_publico}/midia" ||
-  ROTA_VERIFICAR_SAUDE_ADMIN_MIDIA_PERFIL !== "/api/v1/admin/perfil/saude" ||
-  saude.status !== "ok"
-) {
-  throw new Error("Contrato TS midia_perfil invalido");
-}
-""",
-        encoding="utf-8",
-    )
-    res_deno = subprocess.run(
-        [binario_deno, "run", "--check", str(arq_ts)],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+    assert "RespostaSaudeAdminMidiaPerfil" not in schemas
 
 
 def test_contrato_interacoes_comunidade_documenta_marcador_sistema_desvinculado() -> None:

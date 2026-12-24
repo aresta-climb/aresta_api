@@ -18,7 +18,6 @@ LIMITE_CARACTERES_NOME_PUBLICO: int = 50
 LIMITE_CARACTERES_CLUBE_ASSOCIACAO: int = 160
 OPCAO_NAO_ASSOCIADO: str = "Não sou associado"
 OPCAO_OUTRO_CLUBE: str = "Outro"
-IDIOMAS_OFICIAIS_ARESTA: tuple[str, ...] = ("pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
 CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = "CONTA_EXCLUSAO_AGENDADA"
 AUTOR_ID_SISTEMA_DESVINCULADO: str = "00000000000000"
 AUTOR_NOME_SISTEMA_DESVINCULADO: str = "Sistema"
@@ -112,12 +111,6 @@ def construir_prefixo_r2_midia_perfil(autor_id_publico: str) -> str:
     if not validar_autor_id_publico(autor_id_publico):
         raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {autor_id_publico!r}")
     return f"{PREFIXO_PASTA_MIDIA_PERFIL}/{autor_id_publico}/"
-
-
-def construir_rota_admin_midia_perfil(autor_id_publico: str) -> str:
-    if not validar_autor_id_publico(autor_id_publico):
-        raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {autor_id_publico!r}")
-    return f"/api/v1/admin/perfil/{autor_id_publico}/midia"
 
 
 def construir_url_publica_midia_perfil(

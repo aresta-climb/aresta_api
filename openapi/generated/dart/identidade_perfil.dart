@@ -14,7 +14,6 @@ const int limiteCaracteresNomePublico = 50;
 const int limiteCaracteresClubeAssociacao = 160;
 const String opcaoNaoAssociado = 'Não sou associado';
 const String opcaoOutroClube = 'Outro';
-const List<String> idiomasOficiaisAresta = <String>['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'ja', 'ar'];
 const String codigoErroContaExclusaoAgendada = 'CONTA_EXCLUSAO_AGENDADA';
 const String autorIdSistemaDesvinculado = '00000000000000';
 const String autorNomeSistemaDesvinculado = 'Sistema';
@@ -114,13 +113,6 @@ String construirPrefixoR2MidiaPerfil(String autorIdPublico) {
     throw ArgumentError.value(autorIdPublico, 'autorIdPublico', 'Esperado NanoID Base62 de 14 caracteres.');
   }
   return '$prefixoPastaMidiaPerfil/$autorIdPublico/';
-}
-
-String construirRotaAdminMidiaPerfil(String autorIdPublico) {
-  if (!validarAutorIdPublico(autorIdPublico)) {
-    throw ArgumentError.value(autorIdPublico, 'autorIdPublico', 'Esperado NanoID Base62 de 14 caracteres.');
-  }
-  return '/api/v1/admin/perfil/$autorIdPublico/midia';
 }
 
 String construirUrlPublicaMidiaPerfil(

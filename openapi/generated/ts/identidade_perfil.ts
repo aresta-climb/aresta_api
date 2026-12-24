@@ -12,7 +12,6 @@ export const LIMITE_CARACTERES_NOME_PUBLICO = 50;
 export const LIMITE_CARACTERES_CLUBE_ASSOCIACAO = 160;
 export const OPCAO_NAO_ASSOCIADO = "Não sou associado";
 export const OPCAO_OUTRO_CLUBE = "Outro";
-export const IDIOMAS_OFICIAIS_ARESTA: readonly string[] = ["pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar"] as const;
 export const CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA = "CONTA_EXCLUSAO_AGENDADA";
 export const AUTOR_ID_SISTEMA_DESVINCULADO = "00000000000000";
 export const AUTOR_NOME_SISTEMA_DESVINCULADO = "Sistema";
@@ -116,13 +115,6 @@ export function construirPrefixoR2MidiaPerfil(autorIdPublico: string): string {
     throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
   }
   return `${PREFIXO_PASTA_MIDIA_PERFIL}/${autorIdPublico}/`;
-}
-
-export function construirRotaAdminMidiaPerfil(autorIdPublico: string): string {
-  if (!validarAutorIdPublico(autorIdPublico)) {
-    throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
-  }
-  return `/api/v1/admin/perfil/${autorIdPublico}/midia`;
 }
 
 export function construirUrlPublicaMidiaPerfil(
