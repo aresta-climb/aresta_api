@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 URL_SERVIDOR_PADRAO: str = "https://serving.arestaclimb.com"
 ROTA_ENVIAR_AVATAR_MIDIA_PERFIL: str = "/api/v1/perfil/midia/avatar.webp"
 ROTA_REMOVER_MIDIA_PERFIL: str = "/api/v1/perfil/midia"
+ROTA_REMOVER_MIDIA_PERFIL_ADMIN: str = "/api/v1/admin/perfil/{autor_id_publico}/midia"
+ROTA_VERIFICAR_SAUDE_ADMIN_MIDIA_PERFIL: str = "/api/v1/admin/perfil/saude"
 ROTA_OBTER_ARQUIVO_MIDIA_PERFIL: str = "/perfil/{autor_id_publico}/{arquivo}"
 
 
@@ -26,6 +28,14 @@ class RespostaRemocaoMidiaPerfil(TypedDict):
 
     autor_id_publico: str
     arquivos_removidos: int
+
+
+class RespostaSaudeAdminMidiaPerfil(TypedDict):
+    """Schema OpenAPI `RespostaSaudeAdminMidiaPerfil`."""
+
+    status: Literal["ok"]
+    servico: str
+    verificado_em: str
 
 
 class ErroMidiaPerfil(TypedDict):

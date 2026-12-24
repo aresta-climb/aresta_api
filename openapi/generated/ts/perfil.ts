@@ -12,7 +12,10 @@ export const ROTA_OBTER_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_ATUALIZAR_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_CONSULTAR_PERFIS = "/rest/v1/perfis";
 export const ROTA_UPSERT_PERFIL = "/rest/v1/perfis";
-export const ROTA_EXCLUIR_MINHA_CONTA = "/rest/v1/rpc/excluir_minha_conta";
+export const ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA = "/rest/v1/rpc/agendar_exclusao_minha_conta";
+export const ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA = "/rest/v1/rpc/cancelar_exclusao_minha_conta";
+export const ROTA_PURGAR_CONTA_AGENDADA = "/rest/v1/rpc/purgar_conta_agendada";
+export const ROTA_PROCESSAR_EXCLUSOES_AGENDADAS = "/functions/v1/processar-exclusoes-agendadas";
 
 export interface RequisicaoOtpEmailAuth {
   email: string;
@@ -68,4 +71,34 @@ export interface LinhaPerfilPublico {
   autor_nome_publico: string;
   avatar_url: string | null;
   clube_associacao: string | null;
+  exclusao_agendada_em?: string | null;
+  idioma_preferido?: string | null;
+}
+
+export interface RespostaAgendamentoExclusaoConta {
+  exclusao_agendada_em: string;
+}
+
+export interface ParametrosPurgarContaAgendada {
+  p_user_id: string;
+}
+
+export interface RequisicaoProcessarExclusoesAgendadas {
+  dry_run?: boolean;
+}
+
+export interface RespostaProcessarExclusoesAgendadas {
+  modo: "execucao" | "saude";
+  verificado_em: string;
+  total_vencidas: number;
+  purgadas: number;
+  canceladas_antes_purga: number;
+  adiadas_erro_r2: number;
+  emails_enviados: number;
+  emails_com_falha: number;
+}
+
+export interface ErroProcessarExclusoesAgendadas {
+  erro: string;
+  mensagem: string;
 }

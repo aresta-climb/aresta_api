@@ -4,16 +4,19 @@
 openapi: 3.1.0
 info:
   title: API de Mídia de Perfil e Avatares no Cloudflare R2 (aresta-serving)
-  version: 1.0.0
+  version: 1.1.0
   description: |
-    Contrato canônico para upload autenticado (`PUT`), remoção (`DELETE`) e leitura pública direta
-    na CDN (`GET`) de avatares `512x512` WebP (`q=80`, `<= 512 KB`) e arquivos de perfil do usuário
-    no bucket Cloudflare R2 `aresta-serving` (`https://serving.arestaclimb.com`).
+    Contrato canônico para upload autenticado (`PUT`), remoção (`DELETE`), leitura pública direta
+    na CDN (`GET`) e remoção administrativa servidor-a-servidor de avatares `512x512` WebP
+    (`q=80`, `<= 512 KB`) e arquivos de perfil no bucket Cloudflare R2 `aresta-serving`
+    (`https://serving.arestaclimb.com`).
 
     Leituras `GET /perfil/{autor_id_publico}/{arquivo}?v={sha256}` são atendidas diretamente pelo
     Custom Domain do R2 sem consumir invocações de Cloudflare Workers, enquanto escritas `PUT` e
     exclusões `DELETE` sob `/api/v1/perfil/midia*` validam o JWT do titular contra `public.perfis`
-    sob Row Level Security (`auth.uid() = user_id`).
+    sob Row Level Security (`auth.uid() = user_id` e `exclusao_agendada_em IS NULL`).
+    Rotas administrativas sob `/api/v1/admin/perfil/*` autenticam via token dedicado
+    (`ARESTA_ADMIN_MIDIA_TOKEN`) para a purga diária e verificação de saúde (PEA-0036).
 servers:
   - url: https://serving.arestaclimb.com
     description: Domínio canônico do bucket R2 `aresta-serving` e gateway autenticado de escrita de mídia de perfil.
@@ -41,6 +44,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErroMidiaPerfil"
+        "403":
+          description: Conta em carência de exclusão (`CONTA_EXCLUSAO_AGENDADA`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
         "413":
           description: Imagem acima do limite máximo de 512 KB.
           content:
@@ -60,6 +69,84 @@ paths:
                 $ref: "#/components/schemas/RespostaRemocaoMidiaPerfil"
         "401":
           description: JWT ausente ou inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "403":
+          description: Conta em carência de exclusão (`CONTA_EXCLUSAO_AGENDADA`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+  /api/v1/admin/perfil/{autor_id_publico}/midia:
+    delete:
+      operationId: remover_midia_perfil_admin
+      summary: Remove todos os objetos sob `perfil/{autor_id_publico}/` no bucket R2 `aresta-serving` via token administrativo dedicado (PEA-0036).
+      parameters:
+        - name: autor_id_publico
+          in: path
+          required: true
+          description: NanoID Base62 de 14 caracteres do perfil alvo da purga definitiva.
+          schema:
+            type: string
+            pattern: "^[0-9A-Za-z]{14}$"
+      responses:
+        "200":
+          description: Pasta de mídia do perfil limpa com sucesso no R2 (idempotente quando já vazia).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaRemocaoMidiaPerfil"
+        "400":
+          description: Identificador `autor_id_publico` inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "401":
+          description: Cabeçalho `Authorization` ausente ou malformado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "403":
+          description: Token administrativo inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "500":
+          description: Segredo administrativo não configurado ou falha interna no bucket R2.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+  /api/v1/admin/perfil/saude:
+    get:
+      operationId: verificar_saude_admin_midia_perfil
+      summary: Verificação somente-leitura de disponibilidade do endpoint administrativo de mídia e validade do token (PEA-0036).
+      responses:
+        "200":
+          description: Endpoint administrativo pronto e autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSaudeAdminMidiaPerfil"
+        "401":
+          description: Cabeçalho `Authorization` ausente ou malformado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "403":
+          description: Token administrativo inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroMidiaPerfil"
+        "500":
+          description: Segredo administrativo ou binding R2 ausente.
           content:
             application/json:
               schema:
@@ -110,6 +197,22 @@ components:
           type: string
         arquivos_removidos:
           type: integer
+    RespostaSaudeAdminMidiaPerfil:
+      type: object
+      required:
+        - status
+        - servico
+        - verificado_em
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+        servico:
+          type: string
+        verificado_em:
+          type: string
+          format: date-time
     ErroMidiaPerfil:
       type: object
       required:

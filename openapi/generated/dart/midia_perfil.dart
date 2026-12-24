@@ -5,6 +5,8 @@
 const String urlServidorPadraoMidiaPerfil = 'https://serving.arestaclimb.com';
 const String rotaEnviarAvatarMidiaPerfil = '/api/v1/perfil/midia/avatar.webp';
 const String rotaRemoverMidiaPerfil = '/api/v1/perfil/midia';
+const String rotaRemoverMidiaPerfilAdmin = '/api/v1/admin/perfil/{autor_id_publico}/midia';
+const String rotaVerificarSaudeAdminMidiaPerfil = '/api/v1/admin/perfil/saude';
 const String rotaObterArquivoMidiaPerfil = '/perfil/{autor_id_publico}/{arquivo}';
 
 class RespostaUploadMidiaPerfil {
@@ -59,6 +61,34 @@ class RespostaRemocaoMidiaPerfil {
     return <String, dynamic>{
       'autor_id_publico': autorIdPublico,
       'arquivos_removidos': arquivosRemovidos,
+    };
+  }
+}
+
+class RespostaSaudeAdminMidiaPerfil {
+  final String status;
+  final String servico;
+  final String verificadoEm;
+
+  const RespostaSaudeAdminMidiaPerfil({
+    required this.status,
+    required this.servico,
+    required this.verificadoEm,
+  });
+
+  factory RespostaSaudeAdminMidiaPerfil.fromJson(Map<String, dynamic> json) {
+    return RespostaSaudeAdminMidiaPerfil(
+      status: json['status'] as String,
+      servico: json['servico'] as String,
+      verificadoEm: json['verificado_em'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'status': status,
+      'servico': servico,
+      'verificado_em': verificadoEm,
     };
   }
 }

@@ -12,6 +12,10 @@ export const LIMITE_CARACTERES_NOME_PUBLICO = 50;
 export const LIMITE_CARACTERES_CLUBE_ASSOCIACAO = 160;
 export const OPCAO_NAO_ASSOCIADO = "Não sou associado";
 export const OPCAO_OUTRO_CLUBE = "Outro";
+export const IDIOMAS_OFICIAIS_ARESTA: readonly string[] = ["pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar"] as const;
+export const CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA = "CONTA_EXCLUSAO_AGENDADA";
+export const AUTOR_ID_SISTEMA_DESVINCULADO = "00000000000000";
+export const AUTOR_NOME_SISTEMA_DESVINCULADO = "Sistema";
 
 export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
   "CBME — Confederação Brasileira de Montanhismo e Escalada",
@@ -53,6 +57,9 @@ export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
 const REGEX_AUTOR_ID_PUBLICO = /^[0-9A-Za-z]{14}$/;
 const REGEX_NOME_ARQUIVO_WEBP = /^[a-z0-9][a-z0-9._-]*\.webp$/;
 const REGEX_SHA256_HEX = /^[0-9a-fA-F]{64}$/;
+const REGEX_IDIOMA_PREFERIDO = /^[a-z]{2}(-[A-Za-z0-9]{2,8})?$/;
+const REGEX_REGIAO_DUAS_LETRAS = /^[A-Za-z]{2}$/;
+const REGEX_ESPACOS_ASCII_BORDAS = /^[ \t\r\n]+|[ \t\r\n]+$/g;
 
 export interface EnderecoMidiaPerfil {
   autor_id_publico: string;
@@ -109,6 +116,13 @@ export function construirPrefixoR2MidiaPerfil(autorIdPublico: string): string {
     throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
   }
   return `${PREFIXO_PASTA_MIDIA_PERFIL}/${autorIdPublico}/`;
+}
+
+export function construirRotaAdminMidiaPerfil(autorIdPublico: string): string {
+  if (!validarAutorIdPublico(autorIdPublico)) {
+    throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
+  }
+  return `/api/v1/admin/perfil/${autorIdPublico}/midia`;
 }
 
 export function construirUrlPublicaMidiaPerfil(
@@ -178,4 +192,32 @@ export function normalizarClubeAssociacao(valor: string | null | undefined): str
     );
   }
   return limpo;
+}
+
+export function validarIdiomaPreferido(valor: string): boolean {
+  return REGEX_IDIOMA_PREFERIDO.test(valor);
+}
+
+export function normalizarIdiomaPreferido(valor: string | null | undefined): string | null {
+  if (valor === null || valor === undefined) return null;
+  const limpo = valor.replace(REGEX_ESPACOS_ASCII_BORDAS, "");
+  const partes = limpo.split("-");
+  let candidato: string;
+  if (partes.length === 1) {
+    candidato = partes[0].toLowerCase();
+  } else if (partes.length === 2) {
+    const lingua = partes[0].toLowerCase();
+    const subtag = REGEX_REGIAO_DUAS_LETRAS.test(partes[1])
+      ? partes[1].toUpperCase()
+      : partes[1];
+    candidato = `${lingua}-${subtag}`;
+  } else {
+    candidato = "";
+  }
+  if (!validarIdiomaPreferido(candidato)) {
+    throw new Error(
+      `idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): ${valor}`,
+    );
+  }
+  return candidato;
 }

@@ -16,7 +16,10 @@ ROTA_OBTER_USUARIO_AUTH: str = "/auth/v1/user"
 ROTA_ATUALIZAR_USUARIO_AUTH: str = "/auth/v1/user"
 ROTA_CONSULTAR_PERFIS: str = "/rest/v1/perfis"
 ROTA_UPSERT_PERFIL: str = "/rest/v1/perfis"
-ROTA_EXCLUIR_MINHA_CONTA: str = "/rest/v1/rpc/excluir_minha_conta"
+ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA: str = "/rest/v1/rpc/agendar_exclusao_minha_conta"
+ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA: str = "/rest/v1/rpc/cancelar_exclusao_minha_conta"
+ROTA_PURGAR_CONTA_AGENDADA: str = "/rest/v1/rpc/purgar_conta_agendada"
+ROTA_PROCESSAR_EXCLUSOES_AGENDADAS: str = "/functions/v1/processar-exclusoes-agendadas"
 
 
 class RequisicaoOtpEmailAuth(TypedDict):
@@ -91,3 +94,43 @@ class LinhaPerfilPublico(TypedDict):
     autor_nome_publico: str
     avatar_url: str | None
     clube_associacao: str | None
+    exclusao_agendada_em: NotRequired[str | None]
+    idioma_preferido: NotRequired[str | None]
+
+
+class RespostaAgendamentoExclusaoConta(TypedDict):
+    """Schema OpenAPI `RespostaAgendamentoExclusaoConta`."""
+
+    exclusao_agendada_em: str
+
+
+class ParametrosPurgarContaAgendada(TypedDict):
+    """Schema OpenAPI `ParametrosPurgarContaAgendada`."""
+
+    p_user_id: str
+
+
+class RequisicaoProcessarExclusoesAgendadas(TypedDict):
+    """Schema OpenAPI `RequisicaoProcessarExclusoesAgendadas`."""
+
+    dry_run: NotRequired[bool]
+
+
+class RespostaProcessarExclusoesAgendadas(TypedDict):
+    """Schema OpenAPI `RespostaProcessarExclusoesAgendadas`."""
+
+    modo: Literal["execucao", "saude"]
+    verificado_em: str
+    total_vencidas: int
+    purgadas: int
+    canceladas_antes_purga: int
+    adiadas_erro_r2: int
+    emails_enviados: int
+    emails_com_falha: int
+
+
+class ErroProcessarExclusoesAgendadas(TypedDict):
+    """Schema OpenAPI `ErroProcessarExclusoesAgendadas`."""
+
+    erro: str
+    mensagem: str

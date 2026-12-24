@@ -15,7 +15,11 @@ from pathlib import Path
 import pytest
 
 from .identidade_perfil import (
+    AUTOR_ID_SISTEMA_DESVINCULADO,
+    AUTOR_NOME_SISTEMA_DESVINCULADO,
     CATALOGO_CLUBES_ASSOCIACOES_BRASIL,
+    CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA,
+    IDIOMAS_OFICIAIS_ARESTA,
     LIMITE_BYTES_AVATAR_WEBP,
     LIMITE_CARACTERES_CLUBE_ASSOCIACAO,
     LIMITE_CARACTERES_NOME_PUBLICO,
@@ -28,12 +32,15 @@ from .identidade_perfil import (
     EnderecoMidiaPerfil,
     construir_chave_r2_midia_perfil,
     construir_prefixo_r2_midia_perfil,
+    construir_rota_admin_midia_perfil,
     construir_url_publica_midia_perfil,
     emitir_modulos_identidade_perfil,
     extrair_endereco_midia_perfil_de_url,
     normalizar_clube_associacao,
+    normalizar_idioma_preferido,
     validar_assinatura_webp,
     validar_autor_id_publico,
+    validar_idioma_preferido,
     validar_nome_arquivo_midia_perfil,
     validar_nome_publico_exibicao,
     validar_sha256_hex,
@@ -60,14 +67,21 @@ def test_constantes_canonicas_midia_e_catalogo_clubes_brasil() -> None:
     assert all(
         len(c) <= LIMITE_CARACTERES_CLUBE_ASSOCIACAO for c in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
     )
+    assert IDIOMAS_OFICIAIS_ARESTA == ("pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
+    assert CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA == "CONTA_EXCLUSAO_AGENDADA"
+    assert AUTOR_ID_SISTEMA_DESVINCULADO == "00000000000000"
+    assert AUTOR_NOME_SISTEMA_DESVINCULADO == "Sistema"
+    assert validar_autor_id_publico(AUTOR_ID_SISTEMA_DESVINCULADO) is True
 
 
 def test_validacao_autor_id_publico_arquivo_sha256_e_magic_bytes_webp() -> None:
     assert validar_autor_id_publico(UID_VALIDO) is True
+    assert validar_autor_id_publico(f"{UID_VALIDO}\n") is False
     assert validar_autor_id_publico("curto") is False
     assert validar_autor_id_publico("hv7YWgTBQGyWO_") is False
 
     assert validar_nome_arquivo_midia_perfil("avatar.webp") is True
+    assert validar_nome_arquivo_midia_perfil("avatar.webp\n") is False
     assert validar_nome_arquivo_midia_perfil("capa_perfil-1.webp") is True
     assert validar_nome_arquivo_midia_perfil("../avatar.webp") is False
     assert validar_nome_arquivo_midia_perfil("a..b.webp") is False
@@ -76,6 +90,7 @@ def test_validacao_autor_id_publico_arquivo_sha256_e_magic_bytes_webp() -> None:
 
     assert validar_sha256_hex(SHA256_VALIDO) is True
     assert validar_sha256_hex(SHA256_VALIDO.lower()) is True
+    assert validar_sha256_hex(f"{SHA256_VALIDO}\n") is False
     assert validar_sha256_hex("abc123") is False
     assert validar_sha256_hex("z" * 64) is False
 
@@ -87,6 +102,9 @@ def test_validacao_autor_id_publico_arquivo_sha256_e_magic_bytes_webp() -> None:
 def test_construir_chaves_prefixo_e_url_publica_midia_perfil_com_fail_fast() -> None:
     assert construir_chave_r2_midia_perfil(UID_VALIDO) == f"perfil/{UID_VALIDO}/avatar.webp"
     assert construir_prefixo_r2_midia_perfil(UID_VALIDO) == f"perfil/{UID_VALIDO}/"
+    assert (
+        construir_rota_admin_midia_perfil(UID_VALIDO) == f"/api/v1/admin/perfil/{UID_VALIDO}/midia"
+    )
 
     url = construir_url_publica_midia_perfil(
         UID_VALIDO,
@@ -103,6 +121,12 @@ def test_construir_chaves_prefixo_e_url_publica_midia_perfil_com_fail_fast() -> 
 
     with pytest.raises(ValueError, match="autor_id_publico"):
         construir_prefixo_r2_midia_perfil("invalido")
+
+    with pytest.raises(ValueError, match="autor_id_publico"):
+        construir_rota_admin_midia_perfil("invalido")
+
+    with pytest.raises(ValueError, match="autor_id_publico"):
+        construir_rota_admin_midia_perfil(f"{UID_VALIDO}\n")
 
     with pytest.raises(ValueError, match="arquivo"):
         construir_chave_r2_midia_perfil(UID_VALIDO, "../escape.webp")
@@ -178,6 +202,48 @@ def test_validacao_nome_publico_e_normalizacao_clube_associacao() -> None:
         normalizar_clube_associacao("C" * 161)
 
 
+def test_validar_idioma_preferido_aceita_bcp47_e_rejeita_formatos_invalidos_ou_quebra_linha() -> (
+    None
+):
+    assert validar_idioma_preferido("pt") is True
+    assert validar_idioma_preferido("pt-BR") is True
+    assert validar_idioma_preferido("pt-Latn") is True
+    assert validar_idioma_preferido("ar") is True
+    assert validar_idioma_preferido("pt\n") is False
+    assert validar_idioma_preferido("PT") is False
+    assert validar_idioma_preferido("pt_BR") is False
+    assert validar_idioma_preferido("") is False
+    assert validar_idioma_preferido("p") is False
+    assert validar_idioma_preferido("por") is False
+    assert validar_idioma_preferido("pt-1") is False
+    assert validar_idioma_preferido("pt-123456789") is False
+
+
+def test_normalizar_idioma_preferido_padroniza_caixa_e_rejeita_invalidos_ou_caracteres_controle() -> (
+    None
+):
+    assert normalizar_idioma_preferido(None) is None
+    assert normalizar_idioma_preferido("PT") == "pt"
+    assert normalizar_idioma_preferido("  pt-br  ") == "pt-BR"
+    assert normalizar_idioma_preferido("pt-BR") == "pt-BR"
+    assert normalizar_idioma_preferido("PT-Latn") == "pt-Latn"
+    assert normalizar_idioma_preferido("AR") == "ar"
+
+    for invalido in (
+        "",
+        "   ",
+        "pt_BR",
+        "\x1cpt",
+        "\u00a0pt",
+        "p",
+        "pt-1",
+        "pt-BR-extra",
+        "portugues",
+    ):
+        with pytest.raises(ValueError, match="idioma_preferido"):
+            normalizar_idioma_preferido(invalido)
+
+
 def test_emissao_e_execucao_real_python_dart_e_typescript(tmp_path: Path) -> None:
     arquivos = emitir_modulos_identidade_perfil(tmp_path)
     assert len(arquivos) == 3
@@ -196,18 +262,68 @@ def test_emissao_e_execucao_real_python_dart_e_typescript(tmp_path: Path) -> Non
     assert fn_url_py(UID_VALIDO, SHA256_VALIDO) == (
         f"https://serving.arestaclimb.com/perfil/{UID_VALIDO}/avatar.webp?v={SHA256_VALIDO.lower()}"
     )
+    fn_rota_admin_py = ns_py["construir_rota_admin_midia_perfil"]
+    assert callable(fn_rota_admin_py)
+    assert fn_rota_admin_py(UID_VALIDO) == f"/api/v1/admin/perfil/{UID_VALIDO}/midia"
+    fn_norm_idioma_py = ns_py["normalizar_idioma_preferido"]
+    assert callable(fn_norm_idioma_py)
+    assert fn_norm_idioma_py(None) is None
+    assert fn_norm_idioma_py("PT") == "pt"
+    assert fn_norm_idioma_py("pt-br") == "pt-BR"
+    assert fn_norm_idioma_py("pt-BR") == "pt-BR"
+    assert fn_norm_idioma_py("PT-Latn") == "pt-Latn"
+    fn_val_idioma_py = ns_py["validar_idioma_preferido"]
+    fn_val_autor_py = ns_py["validar_autor_id_publico"]
+    assert callable(fn_val_idioma_py)
+    assert callable(fn_val_autor_py)
+    assert fn_val_idioma_py("pt\n") is False
+    assert fn_val_autor_py(f"{UID_VALIDO}\n") is False
+    with pytest.raises(ValueError, match="autor_id_publico"):
+        fn_rota_admin_py(f"{UID_VALIDO}\n")
+    with pytest.raises(ValueError, match="idioma_preferido"):
+        fn_norm_idioma_py("\x1cpt")
+    with pytest.raises(ValueError, match="idioma_preferido"):
+        fn_norm_idioma_py("pt_BR")
+    with pytest.raises(ValueError, match="idioma_preferido"):
+        fn_norm_idioma_py("")
+    with pytest.raises(ValueError, match="idioma_preferido"):
+        fn_norm_idioma_py("   ")
+    assert ns_py["IDIOMAS_OFICIAIS_ARESTA"] == (
+        "pt",
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "nl",
+        "ja",
+        "ar",
+    )
+    assert ns_py["CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA"] == "CONTA_EXCLUSAO_AGENDADA"
+    assert ns_py["AUTOR_ID_SISTEMA_DESVINCULADO"] == "00000000000000"
+    assert ns_py["AUTOR_NOME_SISTEMA_DESVINCULADO"] == "Sistema"
 
-    # 2. Executa o módulo Dart gerado na VM do Dart
+    # 2. Executa o módulo Dart gerado na VM do Dart (Fail-Fast se Dart ausente)
     binario_dart = shutil.which("dart")
-    if binario_dart:
-        arq_main_dart = tmp_path / "dart" / "verificar_identidade.dart"
-        arq_main_dart.write_text(
-            f"""
+    assert binario_dart is not None, "Binário 'dart' obrigatório no PATH para validar stubs Dart."
+    arq_main_dart = tmp_path / "dart" / "verificar_identidade.dart"
+    arq_main_dart.write_text(
+        f"""
 import 'dart:typed_data';
 import 'identidade_perfil.dart';
 
+void exigirErro(void Function() acao, String rotulo) {{
+  var falhou = false;
+  try {{
+    acao();
+  }} on ArgumentError {{
+    falhou = true;
+  }}
+  if (!falhou) throw StateError('Esperado ArgumentError em: $rotulo');
+}}
+
 void main() {{
-  if (!validarAutorIdPublico('{UID_VALIDO}') || validarAutorIdPublico('curto')) {{
+  if (!validarAutorIdPublico('{UID_VALIDO}') || validarAutorIdPublico('{UID_VALIDO}\\n') || validarAutorIdPublico('curto')) {{
     throw StateError('Falha validarAutorIdPublico');
   }}
   if (!validarNomeArquivoMidiaPerfil('avatar.webp') || validarNomeArquivoMidiaPerfil('../a.webp')) {{
@@ -221,6 +337,9 @@ void main() {{
   if (chave != 'perfil/{UID_VALIDO}/avatar.webp') throw StateError('Chave incorreta');
   final prefixo = construirPrefixoR2MidiaPerfil('{UID_VALIDO}');
   if (prefixo != 'perfil/{UID_VALIDO}/') throw StateError('Prefixo incorreto');
+  final rotaAdmin = construirRotaAdminMidiaPerfil('{UID_VALIDO}');
+  if (rotaAdmin != '/api/v1/admin/perfil/{UID_VALIDO}/midia') throw StateError('Rota admin incorreta');
+  exigirErro(() => construirRotaAdminMidiaPerfil('invalido'), 'rotaAdmin invalido');
   final url = construirUrlPublicaMidiaPerfil('{UID_VALIDO}', '{SHA256_VALIDO}');
   final extraido = extrairEnderecoMidiaPerfilDeUrl(url);
   if (extraido == null || extraido.autorIdPublico != '{UID_VALIDO}' || extraido.sha256 != '{SHA256_VALIDO.lower()}') {{
@@ -229,39 +348,76 @@ void main() {{
   if (validarNomePublicoExibicao('  Tonico ') != 'Tonico') throw StateError('Nome incorreto');
   if (normalizarClubeAssociacao(opcaoNaoAssociado) != null) throw StateError('Clube nulo esperado');
   if (catalogoClubesAssociacoesBrasil.isEmpty) throw StateError('Catálogo vazio');
+  if (idiomasOficiaisAresta.length != 9 || !idiomasOficiaisAresta.contains('ar')) {{
+    throw StateError('idiomasOficiaisAresta incorreto');
+  }}
+  if (codigoErroContaExclusaoAgendada != 'CONTA_EXCLUSAO_AGENDADA') throw StateError('Codigo erro');
+  if (autorIdSistemaDesvinculado != '00000000000000' || autorNomeSistemaDesvinculado != 'Sistema') {{
+    throw StateError('Constantes sistema');
+  }}
+  if (!validarIdiomaPreferido('pt-BR') || validarIdiomaPreferido('pt\\n') || validarIdiomaPreferido('pt_BR') || validarIdiomaPreferido('')) {{
+    throw StateError('validarIdiomaPreferido incorreto');
+  }}
+  if (normalizarIdiomaPreferido(null) != null) throw StateError('null');
+  if (normalizarIdiomaPreferido('PT') != 'pt') throw StateError('PT');
+  if (normalizarIdiomaPreferido('  pt-br ') != 'pt-BR') throw StateError('pt-br');
+  if (normalizarIdiomaPreferido('pt-BR') != 'pt-BR') throw StateError('pt-BR');
+  if (normalizarIdiomaPreferido('PT-Latn') != 'pt-Latn') throw StateError('PT-Latn');
+  exigirErro(() => normalizarIdiomaPreferido('pt_BR'), 'pt_BR');
+  exigirErro(() => normalizarIdiomaPreferido('\\u00a0pt'), 'nbsp');
+  exigirErro(() => normalizarIdiomaPreferido('\\x1cpt'), 'ctrl');
+  exigirErro(() => normalizarIdiomaPreferido(''), 'vazio');
+  exigirErro(() => normalizarIdiomaPreferido('   '), 'espacos');
 }}
 """,
-            encoding="utf-8",
-        )
-        res_dart = subprocess.run(
-            [binario_dart, "run", str(arq_main_dart)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
+        encoding="utf-8",
+    )
+    res_dart = subprocess.run(
+        [binario_dart, "run", str(arq_main_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
 
-    # 3. Executa o módulo TypeScript gerado no Deno
+    # 3. Executa o módulo TypeScript gerado no Deno (Fail-Fast se Deno ausente)
     binario_deno = shutil.which("deno")
-    if binario_deno:
-        arq_main_ts = tmp_path / "ts" / "verificar_identidade.ts"
-        arq_main_ts.write_text(
-            f"""
+    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH para validar stubs TS."
+    arq_main_ts = tmp_path / "ts" / "verificar_identidade.ts"
+    arq_main_ts.write_text(
+        f"""
 import {{
+  AUTOR_ID_SISTEMA_DESVINCULADO,
+  AUTOR_NOME_SISTEMA_DESVINCULADO,
   CATALOGO_CLUBES_ASSOCIACOES_BRASIL,
+  CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA,
+  IDIOMAS_OFICIAIS_ARESTA,
   OPCAO_NAO_ASSOCIADO,
   construirChaveR2MidiaPerfil,
   construirPrefixoR2MidiaPerfil,
+  construirRotaAdminMidiaPerfil,
   construirUrlPublicaMidiaPerfil,
   extrairEnderecoMidiaPerfilDeUrl,
   normalizarClubeAssociacao,
+  normalizarIdiomaPreferido,
   validarAssinaturaWebp,
   validarAutorIdPublico,
+  validarIdiomaPreferido,
   validarNomeArquivoMidiaPerfil,
   validarNomePublicoExibicao,
 }} from "./identidade_perfil.ts";
 
-if (!validarAutorIdPublico("{UID_VALIDO}") || validarAutorIdPublico("curto")) {{
+function exigirErro(acao: () => void, rotulo: string): void {{
+  let falhou = false;
+  try {{
+    acao();
+  }} catch {{
+    falhou = true;
+  }}
+  if (!falhou) throw new Error(`Esperado erro em: ${{rotulo}}`);
+}}
+
+if (!validarAutorIdPublico("{UID_VALIDO}") || validarAutorIdPublico("{UID_VALIDO}\\n") || validarAutorIdPublico("curto")) {{
   throw new Error("Falha validarAutorIdPublico");
 }}
 if (!validarNomeArquivoMidiaPerfil("avatar.webp") || validarNomeArquivoMidiaPerfil("../a.webp")) {{
@@ -277,6 +433,10 @@ if (construirChaveR2MidiaPerfil("{UID_VALIDO}") !== "perfil/{UID_VALIDO}/avatar.
 if (construirPrefixoR2MidiaPerfil("{UID_VALIDO}") !== "perfil/{UID_VALIDO}/") {{
   throw new Error("Prefixo incorreto");
 }}
+if (construirRotaAdminMidiaPerfil("{UID_VALIDO}") !== "/api/v1/admin/perfil/{UID_VALIDO}/midia") {{
+  throw new Error("Rota admin incorreta");
+}}
+exigirErro(() => construirRotaAdminMidiaPerfil("invalido"), "rotaAdmin invalido");
 const url = construirUrlPublicaMidiaPerfil("{UID_VALIDO}", "{SHA256_VALIDO}");
 const extraido = extrairEnderecoMidiaPerfilDeUrl(url);
 if (!extraido || extraido.autor_id_publico !== "{UID_VALIDO}" || extraido.sha256 !== "{SHA256_VALIDO.lower()}") {{
@@ -285,13 +445,49 @@ if (!extraido || extraido.autor_id_publico !== "{UID_VALIDO}" || extraido.sha256
 if (validarNomePublicoExibicao("  Tonico ") !== "Tonico") throw new Error("Nome incorreto");
 if (normalizarClubeAssociacao(OPCAO_NAO_ASSOCIADO) !== null) throw new Error("Clube nulo esperado");
 if (CATALOGO_CLUBES_ASSOCIACOES_BRASIL.length === 0) throw new Error("Catálogo vazio");
+if (IDIOMAS_OFICIAIS_ARESTA.length !== 9 || !IDIOMAS_OFICIAIS_ARESTA.includes("ar")) {{
+  throw new Error("IDIOMAS_OFICIAIS_ARESTA incorreto");
+}}
+if (CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA !== "CONTA_EXCLUSAO_AGENDADA") throw new Error("Codigo erro");
+if (AUTOR_ID_SISTEMA_DESVINCULADO !== "00000000000000" || AUTOR_NOME_SISTEMA_DESVINCULADO !== "Sistema") {{
+  throw new Error("Constantes sistema");
+}}
+if (!validarIdiomaPreferido("pt-BR") || validarIdiomaPreferido("pt\\n") || validarIdiomaPreferido("pt_BR") || validarIdiomaPreferido("")) {{
+  throw new Error("validarIdiomaPreferido incorreto");
+}}
+if (normalizarIdiomaPreferido(null) !== null) throw new Error("null");
+if (normalizarIdiomaPreferido(undefined) !== null) throw new Error("undefined");
+if (normalizarIdiomaPreferido("PT") !== "pt") throw new Error("PT");
+if (normalizarIdiomaPreferido("  pt-br ") !== "pt-BR") throw new Error("pt-br");
+if (normalizarIdiomaPreferido("pt-BR") !== "pt-BR") throw new Error("pt-BR");
+if (normalizarIdiomaPreferido("PT-Latn") !== "pt-Latn") throw new Error("PT-Latn");
+exigirErro(() => normalizarIdiomaPreferido("pt_BR"), "pt_BR");
+exigirErro(() => normalizarIdiomaPreferido("\\u00a0pt"), "nbsp");
+exigirErro(() => normalizarIdiomaPreferido("\\x1cpt"), "ctrl");
+exigirErro(() => normalizarIdiomaPreferido(""), "vazio");
+exigirErro(() => normalizarIdiomaPreferido("   "), "espacos");
 """,
-            encoding="utf-8",
-        )
-        res_deno = subprocess.run(
-            [binario_deno, "run", str(arq_main_ts)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+        encoding="utf-8",
+    )
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_main_ts)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+
+
+def test_artefatos_versionados_identidade_perfil_sincronizados_com_gerador(tmp_path: Path) -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_versionado = raiz_api / "openapi" / "generated"
+    emitir_modulos_identidade_perfil(tmp_path)
+
+    for caminho_rel in (
+        Path("python") / "identidade_perfil.py",
+        Path("dart") / "identidade_perfil.dart",
+        Path("ts") / "identidade_perfil.ts",
+    ):
+        esperado = (tmp_path / caminho_rel).read_text(encoding="utf-8")
+        atual = (dir_versionado / caminho_rel).read_text(encoding="utf-8")
+        assert atual == esperado, f"Artefato desatualizado em openapi/generated/{caminho_rel}"

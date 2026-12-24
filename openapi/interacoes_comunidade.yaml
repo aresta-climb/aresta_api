@@ -63,8 +63,10 @@ components:
           type: string
         autor_id_publico:
           type: string
+          description: NanoID Base62 de 14 caracteres do autor (ou marcador neutro `00000000000000` exclusivamente em `CONFIRMACAO_ALERTA` com `alerta_ativo = false` após purga definitiva da conta, conforme PEA-0036).
         autor_nome_publico:
           type: string
+          description: Nome público de exibição do autor (ou `Sistema` no marcador neutro de encerramento desvinculado após purga de conta, conforme PEA-0036).
         autor_avatar_url:
           type:
             - string

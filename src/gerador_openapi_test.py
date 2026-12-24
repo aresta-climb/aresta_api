@@ -829,8 +829,7 @@ def test_execucao_real_typescript_openapi_no_deno(tmp_path: Path) -> None:
     import subprocess
 
     binario_deno = shutil.which("deno")
-    if not binario_deno:  # pragma: no cover
-        pytest.skip("Deno não disponível no PATH")
+    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
 
     spec = inspecionar_especificacao_openapi(YAML_MATRIZ_COMPLETA, nome_modulo="matriz")
     arq_modulo = tmp_path / "matriz_openapi.ts"
@@ -882,7 +881,7 @@ if (matriz.ref_obrig.codigoId !== "f1") throw new Error("Referência incorreta")
     )
 
     resultado = subprocess.run(
-        [binario_deno, "run", str(arq_teste)],
+        [binario_deno, "run", "--check", str(arq_teste)],
         capture_output=True,
         text=True,
         check=False,
@@ -895,8 +894,7 @@ def test_execucao_real_roundtrip_dart_openapi_na_vm_dart(tmp_path: Path) -> None
     import subprocess
 
     binario_dart = shutil.which("dart")
-    if not binario_dart:  # pragma: no cover
-        pytest.skip("Dart não disponível no PATH")
+    assert binario_dart is not None, "Binário 'dart' obrigatório no PATH."
 
     spec = inspecionar_especificacao_openapi(YAML_MATRIZ_COMPLETA, nome_modulo="matriz")
     arq_modulo = tmp_path / "matriz_openapi.dart"
@@ -1351,3 +1349,347 @@ void main() {
         check=False,
     )
     assert resultado.returncode == 0, f"Erro no Dart: {resultado.stderr}\n{resultado.stdout}"
+
+
+def test_contrato_perfil_pea_0036_remove_excluir_minha_conta_em_corte_limpo() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+
+    assert spec.versao == "3.0.0"
+    assert "excluir_minha_conta" not in conteudo
+    assert "excluir_minha_conta" not in gerar_codigo_python_openapi(spec)
+
+
+def test_contrato_perfil_pea_0036_define_rpcs_carencia_e_bloqueio_403_em_upsert() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    dados_brutos = yaml.safe_load(conteudo)
+    assert isinstance(dados_brutos, dict)
+
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+    rotas = {(r.metodo, r.caminho, r.operation_id) for r in spec.rotas}
+    assert (
+        "POST",
+        "/rest/v1/rpc/agendar_exclusao_minha_conta",
+        "agendar_exclusao_minha_conta",
+    ) in rotas
+    assert (
+        "POST",
+        "/rest/v1/rpc/cancelar_exclusao_minha_conta",
+        "cancelar_exclusao_minha_conta",
+    ) in rotas
+    assert ("POST", "/rest/v1/rpc/purgar_conta_agendada", "purgar_conta_agendada") in rotas
+    assert "403" in dados_brutos["paths"]["/rest/v1/perfis"]["post"]["responses"]
+
+    props_perfil_yaml = dados_brutos["components"]["schemas"]["LinhaPerfilPublico"]["properties"]
+    assert props_perfil_yaml["exclusao_agendada_em"].get("readOnly") is True
+    assert props_perfil_yaml["exclusao_agendada_em"].get("format") == "date-time"
+    assert (
+        dados_brutos["components"]["schemas"]["RespostaAgendamentoExclusaoConta"]["properties"][
+            "exclusao_agendada_em"
+        ].get("format")
+        == "date-time"
+    )
+    assert (
+        dados_brutos["components"]["schemas"]["ParametrosPurgarContaAgendada"]["properties"][
+            "p_user_id"
+        ].get("format")
+        == "uuid"
+    )
+
+    schemas = {s.nome: s for s in spec.schemas}
+    props_perfil = {p.nome: p for p in schemas["LinhaPerfilPublico"].propriedades}
+    assert props_perfil["exclusao_agendada_em"].obrigatoria is False
+    assert props_perfil["exclusao_agendada_em"].anulavel is True
+    assert props_perfil["idioma_preferido"].obrigatoria is False
+    assert props_perfil["idioma_preferido"].anulavel is True
+
+
+def test_contrato_perfil_pea_0036_define_erros_fail_fast_e_saude_sem_saude_r2_ok() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    dados_brutos = yaml.safe_load(conteudo)
+    assert isinstance(dados_brutos, dict)
+
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+    rotas = {(r.metodo, r.caminho, r.operation_id) for r in spec.rotas}
+    assert (
+        "POST",
+        "/functions/v1/processar-exclusoes-agendadas",
+        "processar_exclusoes_agendadas",
+    ) in rotas
+
+    respostas_proc = dados_brutos["paths"]["/functions/v1/processar-exclusoes-agendadas"]["post"][
+        "responses"
+    ]
+    assert {"200", "401", "500", "503"}.issubset(respostas_proc.keys())
+
+    schemas = {s.nome: s for s in spec.schemas}
+    assert {
+        "RequisicaoProcessarExclusoesAgendadas",
+        "RespostaProcessarExclusoesAgendadas",
+        "ErroProcessarExclusoesAgendadas",
+    }.issubset(schemas.keys())
+
+    props_resp_proc = {
+        p.nome: p for p in schemas["RespostaProcessarExclusoesAgendadas"].propriedades
+    }
+    assert "saude_r2_ok" not in props_resp_proc
+    assert {
+        "modo",
+        "verificado_em",
+        "total_vencidas",
+        "purgadas",
+        "canceladas_antes_purga",
+        "adiadas_erro_r2",
+        "emails_enviados",
+        "emails_com_falha",
+    } == set(props_resp_proc.keys())
+    assert props_resp_proc["modo"].valores_enum == ("execucao", "saude")
+
+
+def test_contrato_perfil_pea_0036_dart_omite_exclusao_nula_e_preserva_preenchida(
+    tmp_path: Path,
+) -> None:
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None, "Binário 'dart' obrigatório no PATH."
+    (tmp_path / "perfil.dart").write_text(gerar_codigo_dart_openapi(spec), encoding="utf-8")
+    arq_dart = tmp_path / "main_perfil_pea_0036.dart"
+    arq_dart.write_text(
+        """
+import 'perfil.dart';
+
+void main() {
+  if (rotaAgendarExclusaoMinhaConta != '/rest/v1/rpc/agendar_exclusao_minha_conta') {
+    throw StateError('rotaAgendarExclusaoMinhaConta invalida');
+  }
+  if (rotaCancelarExclusaoMinhaConta != '/rest/v1/rpc/cancelar_exclusao_minha_conta') {
+    throw StateError('rotaCancelarExclusaoMinhaConta invalida');
+  }
+  final perfilAtivo = LinhaPerfilPublico.fromJson(<String, dynamic>{
+    'autor_id_publico': 'hv7YWgTBQGyWOX',
+    'autor_nome_publico': 'Tonico',
+    'avatar_url': null,
+    'clube_associacao': null,
+  });
+  if (perfilAtivo.exclusaoAgendadaEm != null || perfilAtivo.idiomaPreferido != null) {
+    throw StateError('Campos ausentes no fromJson devem ser null');
+  }
+  final jsonAtivo = perfilAtivo.toJson();
+  if (jsonAtivo.containsKey('exclusao_agendada_em')) {
+    throw StateError('exclusao_agendada_em nulo deve ser omitido no toJson');
+  }
+  if (jsonAtivo.containsKey('idioma_preferido')) {
+    throw StateError('idioma_preferido nulo deve ser omitido no toJson');
+  }
+
+  final perfilAgendado = LinhaPerfilPublico.fromJson(<String, dynamic>{
+    'autor_id_publico': 'hv7YWgTBQGyWOX',
+    'autor_nome_publico': 'Tonico',
+    'avatar_url': null,
+    'clube_associacao': null,
+    'exclusao_agendada_em': '2026-12-31T00:00:00Z',
+    'idioma_preferido': 'pt-BR',
+  });
+  final jsonAgendado = perfilAgendado.toJson();
+  if (jsonAgendado['exclusao_agendada_em'] != '2026-12-31T00:00:00Z') {
+    throw StateError('exclusao_agendada_em preenchido deve ser preservado');
+  }
+  if (jsonAgendado['idioma_preferido'] != 'pt-BR') {
+    throw StateError('idioma_preferido preenchido deve ser preservado');
+  }
+
+  final respAgendamento = RespostaAgendamentoExclusaoConta.fromJson(<String, dynamic>{
+    'exclusao_agendada_em': '2026-12-31T00:00:00Z',
+  });
+  if (respAgendamento.exclusaoAgendadaEm != '2026-12-31T00:00:00Z') {
+    throw StateError('RespostaAgendamentoExclusaoConta invalida');
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    res_dart = subprocess.run(
+        [binario_dart, "run", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
+
+
+def test_contrato_perfil_pea_0036_typescript_verifica_tipos_no_deno_check(
+    tmp_path: Path,
+) -> None:
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "perfil.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="perfil")
+
+    binario_deno = shutil.which("deno")
+    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
+    (tmp_path / "perfil.ts").write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
+    arq_ts = tmp_path / "main_perfil_pea_0036.ts"
+    arq_ts.write_text(
+        """
+import {
+  ErroProcessarExclusoesAgendadas,
+  LinhaPerfilPublico,
+  ParametrosPurgarContaAgendada,
+  RequisicaoProcessarExclusoesAgendadas,
+  RespostaAgendamentoExclusaoConta,
+  RespostaProcessarExclusoesAgendadas,
+  ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA,
+  ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA,
+  ROTA_PROCESSAR_EXCLUSOES_AGENDADAS,
+  ROTA_PURGAR_CONTA_AGENDADA,
+} from "./perfil.ts";
+
+const perfil: LinhaPerfilPublico = {
+  autor_id_publico: "hv7YWgTBQGyWOX",
+  autor_nome_publico: "Tonico",
+  avatar_url: null,
+  clube_associacao: null,
+  exclusao_agendada_em: null,
+  idioma_preferido: "pt",
+};
+const ag: RespostaAgendamentoExclusaoConta = { exclusao_agendada_em: "2026-12-31T00:00:00Z" };
+const params: ParametrosPurgarContaAgendada = { p_user_id: "00000000-0000-0000-0000-000000000001" };
+const req: RequisicaoProcessarExclusoesAgendadas = { dry_run: true };
+const resp: RespostaProcessarExclusoesAgendadas = {
+  modo: "saude",
+  verificado_em: "2026-12-24T04:15:00Z",
+  total_vencidas: 0,
+  purgadas: 0,
+  canceladas_antes_purga: 0,
+  adiadas_erro_r2: 0,
+  emails_enviados: 0,
+  emails_com_falha: 0,
+};
+const err: ErroProcessarExclusoesAgendadas = { erro: "DEPENDENCIA_INDISPONIVEL", mensagem: "R2 fora" };
+if (
+  ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA !== "/rest/v1/rpc/agendar_exclusao_minha_conta" ||
+  ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA !== "/rest/v1/rpc/cancelar_exclusao_minha_conta" ||
+  ROTA_PURGAR_CONTA_AGENDADA !== "/rest/v1/rpc/purgar_conta_agendada" ||
+  ROTA_PROCESSAR_EXCLUSOES_AGENDADAS !== "/functions/v1/processar-exclusoes-agendadas" ||
+  !perfil.autor_id_publico || !ag.exclusao_agendada_em || !params.p_user_id ||
+  !req.dry_run || resp.modo !== "saude" || !err.erro
+) {
+  throw new Error("Contrato TS perfil invalido");
+}
+""",
+        encoding="utf-8",
+    )
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_ts)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+
+
+def test_contrato_midia_perfil_pea_0036_bloqueia_403_e_expoe_rotas_admin_e_saude() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "midia_perfil.yaml").read_text(encoding="utf-8")
+    dados_brutos = yaml.safe_load(conteudo)
+    assert isinstance(dados_brutos, dict)
+
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="midia_perfil")
+    assert spec.versao == "1.1.0"
+
+    rotas = {(r.metodo, r.caminho, r.operation_id) for r in spec.rotas}
+    assert (
+        "DELETE",
+        "/api/v1/admin/perfil/{autor_id_publico}/midia",
+        "remover_midia_perfil_admin",
+    ) in rotas
+    assert (
+        "GET",
+        "/api/v1/admin/perfil/saude",
+        "verificar_saude_admin_midia_perfil",
+    ) in rotas
+
+    assert "403" in dados_brutos["paths"]["/api/v1/perfil/midia/avatar.webp"]["put"]["responses"]
+    assert "403" in dados_brutos["paths"]["/api/v1/perfil/midia"]["delete"]["responses"]
+    op_admin = dados_brutos["paths"]["/api/v1/admin/perfil/{autor_id_publico}/midia"]["delete"]
+    assert {"200", "400", "401", "403", "500"}.issubset(op_admin["responses"].keys())
+    param_id = op_admin["parameters"][0]
+    assert param_id["name"] == "autor_id_publico"
+    assert param_id["schema"]["pattern"] == "^[0-9A-Za-z]{14}$"
+
+    op_saude = dados_brutos["paths"]["/api/v1/admin/perfil/saude"]["get"]
+    assert {"200", "401", "403", "500"}.issubset(op_saude["responses"].keys())
+
+    schemas = {s.nome: s for s in spec.schemas}
+    assert "RespostaSaudeAdminMidiaPerfil" in schemas
+    props_saude = {p.nome: p for p in schemas["RespostaSaudeAdminMidiaPerfil"].propriedades}
+    assert set(props_saude.keys()) == {"status", "servico", "verificado_em"}
+    assert props_saude["status"].valores_enum == ("ok",)
+
+
+def test_contrato_midia_perfil_pea_0036_typescript_verifica_tipos_no_deno_check(
+    tmp_path: Path,
+) -> None:
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "midia_perfil.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="midia_perfil")
+
+    binario_deno = shutil.which("deno")
+    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
+    (tmp_path / "midia_perfil.ts").write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
+    arq_ts = tmp_path / "main_midia_pea_0036.ts"
+    arq_ts.write_text(
+        """
+import {
+  RespostaSaudeAdminMidiaPerfil,
+  ROTA_REMOVER_MIDIA_PERFIL_ADMIN,
+  ROTA_VERIFICAR_SAUDE_ADMIN_MIDIA_PERFIL,
+} from "./midia_perfil.ts";
+
+const saude: RespostaSaudeAdminMidiaPerfil = {
+  status: "ok",
+  servico: "app-links-midia-perfil",
+  verificado_em: "2026-12-24T04:15:00Z",
+};
+if (
+  ROTA_REMOVER_MIDIA_PERFIL_ADMIN !== "/api/v1/admin/perfil/{autor_id_publico}/midia" ||
+  ROTA_VERIFICAR_SAUDE_ADMIN_MIDIA_PERFIL !== "/api/v1/admin/perfil/saude" ||
+  saude.status !== "ok"
+) {
+  throw new Error("Contrato TS midia_perfil invalido");
+}
+""",
+        encoding="utf-8",
+    )
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_ts)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+
+
+def test_contrato_interacoes_comunidade_documenta_marcador_sistema_desvinculado() -> None:
+    from .identidade_perfil import AUTOR_ID_SISTEMA_DESVINCULADO, AUTOR_NOME_SISTEMA_DESVINCULADO
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "interacoes_comunidade.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="interacoes_comunidade")
+    assert spec.nome_modulo == "interacoes_comunidade"
+    assert AUTOR_ID_SISTEMA_DESVINCULADO in conteudo
+    assert AUTOR_NOME_SISTEMA_DESVINCULADO in conteudo
