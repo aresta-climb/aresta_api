@@ -1,6 +1,6 @@
-# PEA-0000 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
+# PEA-0044 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
 
-> Este documento complementa a [PEA-0000](../PEA-0000-painel-observabilidade-e-dados.md) concentrando os contratos OpenAPI exatos, modelagem SQL e políticas RLS no Supabase, layout de logs operacionais no Cloudflare R2, especificação do mini-índice `.tar` para leitura `Range` no Google Drive, consultas exatas à GA4 Data API v1 e Sentry REST API, arquitetura do repositório `aresta_painel`, orçamento de cotas gratuitas e checklist de corte limpo das 4 fases.
+> Este documento complementa a [PEA-0044](../PEA-0044-painel-observabilidade-e-dados.md) concentrando os contratos OpenAPI exatos, modelagem SQL e políticas RLS no Supabase, layout de logs operacionais no Cloudflare R2, especificação do mini-índice `.tar` para leitura `Range` no Google Drive, consultas exatas à GA4 Data API v1 e Sentry REST API, arquitetura do repositório `aresta_painel`, orçamento de cotas gratuitas e checklist de corte limpo das 4 fases.
 
 ---
 
