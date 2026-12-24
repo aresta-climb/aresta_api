@@ -1381,6 +1381,10 @@ def test_contrato_perfil_pea_0036_define_rpcs_carencia_e_bloqueio_403_em_upsert(
     ) in rotas
     assert ("POST", "/rest/v1/rpc/purgar_conta_agendada", "purgar_conta_agendada") in rotas
     assert "403" in dados_brutos["paths"]["/rest/v1/perfis"]["post"]["responses"]
+    assert (
+        "404"
+        in dados_brutos["paths"]["/rest/v1/rpc/cancelar_exclusao_minha_conta"]["post"]["responses"]
+    )
 
     props_perfil_yaml = dados_brutos["components"]["schemas"]["LinhaPerfilPublico"]["properties"]
     assert props_perfil_yaml["exclusao_agendada_em"].get("readOnly") is True

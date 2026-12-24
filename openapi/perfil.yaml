@@ -158,6 +158,8 @@ paths:
           description: Agendamento de exclusão cancelado e conta reativada.
         "401":
           description: Sessão ausente ou inválida (`42501`).
+        "404":
+          description: Perfil do usuário autenticado não encontrado ou já purgado (`P0002`).
   /rest/v1/rpc/purgar_conta_agendada:
     post:
       operationId: purgar_conta_agendada
