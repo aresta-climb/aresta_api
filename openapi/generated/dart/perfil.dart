@@ -12,7 +12,8 @@ const String rotaObterUsuarioAuth = '/auth/v1/user';
 const String rotaAtualizarUsuarioAuth = '/auth/v1/user';
 const String rotaConsultarPerfis = '/rest/v1/perfis';
 const String rotaUpsertPerfil = '/rest/v1/perfis';
-const String rotaExcluirMinhaConta = '/rest/v1/rpc/excluir_minha_conta';
+const String rotaAgendarExclusaoMinhaConta = '/rest/v1/rpc/agendar_exclusao_minha_conta';
+const String rotaCancelarExclusaoMinhaConta = '/rest/v1/rpc/cancelar_exclusao_minha_conta';
 
 class RequisicaoOtpEmailAuth {
   final String email;
@@ -244,6 +245,8 @@ class LinhaPerfilPublico {
   final String autorNomePublico;
   final String? avatarUrl;
   final String? clubeAssociacao;
+  final String? exclusaoAgendadaEm;
+  final String? idiomaPreferido;
 
   const LinhaPerfilPublico({
     this.userId,
@@ -251,6 +254,8 @@ class LinhaPerfilPublico {
     required this.autorNomePublico,
     this.avatarUrl,
     this.clubeAssociacao,
+    this.exclusaoAgendadaEm,
+    this.idiomaPreferido,
   });
 
   factory LinhaPerfilPublico.fromJson(Map<String, dynamic> json) {
@@ -260,6 +265,8 @@ class LinhaPerfilPublico {
       autorNomePublico: json['autor_nome_publico'] as String,
       avatarUrl: json['avatar_url'] as String?,
       clubeAssociacao: json['clube_associacao'] as String?,
+      exclusaoAgendadaEm: json['exclusao_agendada_em'] as String?,
+      idiomaPreferido: json['idioma_preferido'] as String?,
     );
   }
 
@@ -270,6 +277,28 @@ class LinhaPerfilPublico {
       'autor_nome_publico': autorNomePublico,
       'avatar_url': avatarUrl,
       'clube_associacao': clubeAssociacao,
+      if (exclusaoAgendadaEm != null) 'exclusao_agendada_em': exclusaoAgendadaEm,
+      if (idiomaPreferido != null) 'idioma_preferido': idiomaPreferido,
+    };
+  }
+}
+
+class RespostaAgendamentoExclusaoConta {
+  final String exclusaoAgendadaEm;
+
+  const RespostaAgendamentoExclusaoConta({
+    required this.exclusaoAgendadaEm,
+  });
+
+  factory RespostaAgendamentoExclusaoConta.fromJson(Map<String, dynamic> json) {
+    return RespostaAgendamentoExclusaoConta(
+      exclusaoAgendadaEm: json['exclusao_agendada_em'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'exclusao_agendada_em': exclusaoAgendadaEm,
     };
   }
 }

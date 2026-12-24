@@ -14,6 +14,9 @@ const int limiteCaracteresNomePublico = 50;
 const int limiteCaracteresClubeAssociacao = 160;
 const String opcaoNaoAssociado = 'Não sou associado';
 const String opcaoOutroClube = 'Outro';
+const String codigoErroContaExclusaoAgendada = 'CONTA_EXCLUSAO_AGENDADA';
+const String autorIdSistemaDesvinculado = '00000000000000';
+const String autorNomeSistemaDesvinculado = 'Sistema';
 
 const List<String> catalogoClubesAssociacoesBrasil = <String>[
   'CBME — Confederação Brasileira de Montanhismo e Escalada',
@@ -55,6 +58,9 @@ const List<String> catalogoClubesAssociacoesBrasil = <String>[
 final RegExp _regexAutorIdPublico = RegExp(r'^[0-9A-Za-z]{14}$');
 final RegExp _regexNomeArquivoWebp = RegExp(r'^[a-z0-9][a-z0-9._-]*\.webp$');
 final RegExp _regexSha256Hex = RegExp(r'^[0-9a-fA-F]{64}$');
+final RegExp _regexIdiomaPreferido = RegExp(r'^[a-z]{2}(-[A-Za-z0-9]{2,8})?$');
+final RegExp _regexRegiaoDuasLetras = RegExp(r'^[A-Za-z]{2}$');
+final RegExp _regexEspacosAsciiBordas = RegExp(r'^[ \t\r\n]+|[ \t\r\n]+$');
 
 class EnderecoMidiaPerfil {
   final String autorIdPublico;
@@ -177,4 +183,32 @@ String? normalizarClubeAssociacao(String? valor) {
     );
   }
   return limpo;
+}
+
+bool validarIdiomaPreferido(String valor) => _regexIdiomaPreferido.hasMatch(valor);
+
+String? normalizarIdiomaPreferido(String? valor) {
+  if (valor == null) return null;
+  final limpo = valor.replaceAll(_regexEspacosAsciiBordas, '');
+  final partes = limpo.split('-');
+  late final String candidato;
+  if (partes.length == 1) {
+    candidato = partes[0].toLowerCase();
+  } else if (partes.length == 2) {
+    final lingua = partes[0].toLowerCase();
+    final subtag = _regexRegiaoDuasLetras.hasMatch(partes[1])
+        ? partes[1].toUpperCase()
+        : partes[1];
+    candidato = '$lingua-$subtag';
+  } else {
+    candidato = '';
+  }
+  if (!validarIdiomaPreferido(candidato)) {
+    throw ArgumentError.value(
+      valor,
+      'valor',
+      'idioma_preferido inválido (esperado BCP-47 curto ex. pt ou pt-BR).',
+    );
+  }
+  return candidato;
 }

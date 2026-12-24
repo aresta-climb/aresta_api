@@ -44,7 +44,7 @@ A tela *"Meus Alertas"* na Caderneta continua sincronizando diretamente com a co
 
 Se um escalador mudar seu nome de exibição, trocar de foto ou remover sua foto de perfil, todos os seus comentários passam a mostrar a identidade atual no próximo ciclo de 10 minutos — acabando com nomes desatualizados ou fotos quebradas.
 
-Da mesma forma, se alguém agendar ou concluir a exclusão da conta (`PEA-0036`), suas contribuições somem do pacote daquele pico em até 10 minutos — exatamente alinhado à mensagem *"em poucos minutos"* já adotada na tela de exclusão de conta e na Política de Privacidade da `PEA-0036`. Se um pico ficar sem nenhuma contribuição após remoções, o servidor retira o arquivo do ar e o aplicativo remove o cache antigo do celular, sem deixar vestígios.
+Da mesma forma, se alguém agendar ou concluir a exclusão da conta (`PEA-0036`), suas contribuições somem do pacote daquele pico no próximo ciclo de 10 minutos — confortavelmente dentro da janela *"em até 30 minutos"* adotada com margem de segurança na tela de exclusão de conta e na Política de Privacidade da `PEA-0036`. Se um pico ficar sem nenhuma contribuição após remoções, o servidor retira o arquivo do ar e o aplicativo remove o cache antigo do celular, sem deixar vestígios.
 
 ### Transparência e dados abertos para a comunidade
 
