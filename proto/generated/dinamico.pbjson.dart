@@ -336,13 +336,62 @@ const TipoArtefatoDinamico_Enum$json = {
   '2': [
     {'1': 'INDEFINIDO', '2': 0},
     {'1': 'PREVISAO', '2': 1},
+    {'1': 'COMUNIDADE', '2': 2},
   ],
 };
 
 /// Descriptor for `TipoArtefatoDinamico`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List tipoArtefatoDinamicoDescriptor = $convert.base64Decode(
-    'ChRUaXBvQXJ0ZWZhdG9EaW5hbWljbyIkCgRFbnVtEg4KCklOREVGSU5JRE8QABIMCghQUkVWSV'
-    'NBTxAB');
+    'ChRUaXBvQXJ0ZWZhdG9EaW5hbWljbyI0CgRFbnVtEg4KCklOREVGSU5JRE8QABIMCghQUkVWSV'
+    'NBTxABEg4KCkNPTVVOSURBREUQAg==');
+
+@$core.Deprecated('Use tipoAscensaoComunidadeDescriptor instead')
+const TipoAscensaoComunidade$json = {
+  '1': 'TipoAscensaoComunidade',
+  '4': [TipoAscensaoComunidade_Enum$json],
+};
+
+@$core.Deprecated('Use tipoAscensaoComunidadeDescriptor instead')
+const TipoAscensaoComunidade_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'A_VISTA', '2': 1},
+    {'1': 'FLASH', '2': 2},
+    {'1': 'TRABALHADO', '2': 3},
+    {'1': 'TENTATIVA', '2': 4},
+  ],
+};
+
+/// Descriptor for `TipoAscensaoComunidade`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tipoAscensaoComunidadeDescriptor =
+    $convert.base64Decode(
+        'ChZUaXBvQXNjZW5zYW9Db211bmlkYWRlIk0KBEVudW0SDgoKSU5ERUZJTklETxAAEgsKB0FfVk'
+        'lTVEEQARIJCgVGTEFTSBACEg4KClRSQUJBTEhBRE8QAxINCglURU5UQVRJVkEQBA==');
+
+@$core.Deprecated('Use categoriaAlertaComunidadeDescriptor instead')
+const CategoriaAlertaComunidade$json = {
+  '1': 'CategoriaAlertaComunidade',
+  '4': [CategoriaAlertaComunidade_Enum$json],
+};
+
+@$core.Deprecated('Use categoriaAlertaComunidadeDescriptor instead')
+const CategoriaAlertaComunidade_Enum$json = {
+  '1': 'Enum',
+  '2': [
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'FAUNA', '2': 1},
+    {'1': 'ROCHA_AGARRA_INSTAVEL', '2': 2},
+    {'1': 'PROTECAO_PRECARIA', '2': 3},
+    {'1': 'EXPOSICAO_E4_MAIS', '2': 4},
+  ],
+};
+
+/// Descriptor for `CategoriaAlertaComunidade`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List categoriaAlertaComunidadeDescriptor = $convert.base64Decode(
+    'ChlDYXRlZ29yaWFBbGVydGFDb211bmlkYWRlImoKBEVudW0SDgoKSU5ERUZJTklETxAAEgkKBU'
+    'ZBVU5BEAESGQoVUk9DSEFfQUdBUlJBX0lOU1RBVkVMEAISFQoRUFJPVEVDQU9fUFJFQ0FSSUEQ'
+    'AxIVChFFWFBPU0lDQU9fRTRfTUFJUxAE');
 
 @$core.Deprecated('Use artefatoDinamicoPicoDescriptor instead')
 const ArtefatoDinamicoPico$json = {
@@ -596,3 +645,189 @@ final $typed_data.Uint8List previsaoPicoDetalhadaDescriptor = $convert.base64Dec
     'Fkb19lbRgCIAEoCVIIZ2VyYWRvRW0SPwoNYWxlcnRhc19pbm1ldBgDIAMoCzIaLmFyZXN0YS5B'
     'bGVydGFPZmljaWFsSW5tZXRSDGFsZXJ0YXNJbm1ldBIyCgZzZXJpZXMYBCADKAsyGi5hcmVzdG'
     'EuU2VyaWVQcmV2aXNhb0ZvbnRlUgZzZXJpZXM=');
+
+@$core.Deprecated('Use votoGrauComunidadeDescriptor instead')
+const VotoGrauComunidade$json = {
+  '1': 'VotoGrauComunidade',
+  '2': [
+    {'1': 'autor_id_publico', '3': 1, '4': 1, '5': 9, '10': 'autorIdPublico'},
+    {
+      '1': 'delta_grau',
+      '3': 2,
+      '4': 1,
+      '5': 5,
+      '8': {
+        '21': {'1': 1},
+      },
+      '10': 'deltaGrau',
+    },
+    {
+      '1': 'grau_sugerido',
+      '3': 3,
+      '4': 1,
+      '5': 5,
+      '8': {
+        '21': {'1': 1},
+      },
+      '10': 'grauSugerido',
+    },
+    {
+      '1': 'tipo_ascensao',
+      '3': 4,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.TipoAscensaoComunidade.Enum',
+      '10': 'tipoAscensao'
+    },
+    {'1': 'criado_em', '3': 5, '4': 1, '5': 9, '10': 'criadoEm'},
+  ],
+};
+
+/// Descriptor for `VotoGrauComunidade`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List votoGrauComunidadeDescriptor = $convert.base64Decode(
+    'ChJWb3RvR3JhdUNvbXVuaWRhZGUSKAoQYXV0b3JfaWRfcHVibGljbxgBIAEoCVIOYXV0b3JJZF'
+    'B1YmxpY28SJAoKZGVsdGFfZ3JhdRgCIAEoBUIFqgECCAFSCWRlbHRhR3JhdRIqCg1ncmF1X3N1'
+    'Z2VyaWRvGAMgASgFQgWqAQIIAVIMZ3JhdVN1Z2VyaWRvEkgKDXRpcG9fYXNjZW5zYW8YBCABKA'
+    '4yIy5hcmVzdGEuVGlwb0FzY2Vuc2FvQ29tdW5pZGFkZS5FbnVtUgx0aXBvQXNjZW5zYW8SGwoJ'
+    'Y3JpYWRvX2VtGAUgASgJUghjcmlhZG9FbQ==');
+
+@$core.Deprecated('Use comentarioComunidadeDescriptor instead')
+const ComentarioComunidade$json = {
+  '1': 'ComentarioComunidade',
+  '2': [
+    {'1': 'uid', '3': 1, '4': 1, '5': 9, '10': 'uid'},
+    {'1': 'autor_id_publico', '3': 2, '4': 1, '5': 9, '10': 'autorIdPublico'},
+    {
+      '1': 'autor_nome_publico',
+      '3': 3,
+      '4': 1,
+      '5': 9,
+      '10': 'autorNomePublico'
+    },
+    {'1': 'autor_avatar_url', '3': 4, '4': 1, '5': 9, '10': 'autorAvatarUrl'},
+    {
+      '1': 'tipo_ascensao',
+      '3': 5,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.TipoAscensaoComunidade.Enum',
+      '10': 'tipoAscensao'
+    },
+    {'1': 'texto', '3': 6, '4': 1, '5': 9, '10': 'texto'},
+    {'1': 'criado_em', '3': 7, '4': 1, '5': 9, '10': 'criadoEm'},
+  ],
+};
+
+/// Descriptor for `ComentarioComunidade`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List comentarioComunidadeDescriptor = $convert.base64Decode(
+    'ChRDb21lbnRhcmlvQ29tdW5pZGFkZRIQCgN1aWQYASABKAlSA3VpZBIoChBhdXRvcl9pZF9wdW'
+    'JsaWNvGAIgASgJUg5hdXRvcklkUHVibGljbxIsChJhdXRvcl9ub21lX3B1YmxpY28YAyABKAlS'
+    'EGF1dG9yTm9tZVB1YmxpY28SKAoQYXV0b3JfYXZhdGFyX3VybBgEIAEoCVIOYXV0b3JBdmF0YX'
+    'JVcmwSSAoNdGlwb19hc2NlbnNhbxgFIAEoDjIjLmFyZXN0YS5UaXBvQXNjZW5zYW9Db211bmlk'
+    'YWRlLkVudW1SDHRpcG9Bc2NlbnNhbxIUCgV0ZXh0bxgGIAEoCVIFdGV4dG8SGwoJY3JpYWRvX2'
+    'VtGAcgASgJUghjcmlhZG9FbQ==');
+
+@$core.Deprecated('Use alertaAtivoComunidadeDescriptor instead')
+const AlertaAtivoComunidade$json = {
+  '1': 'AlertaAtivoComunidade',
+  '2': [
+    {'1': 'uid', '3': 1, '4': 1, '5': 9, '10': 'uid'},
+    {
+      '1': 'categoria',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.CategoriaAlertaComunidade.Enum',
+      '10': 'categoria'
+    },
+    {'1': 'detalhe', '3': 3, '4': 1, '5': 9, '10': 'detalhe'},
+    {'1': 'autor_id_publico', '3': 4, '4': 1, '5': 9, '10': 'autorIdPublico'},
+    {
+      '1': 'autor_nome_publico',
+      '3': 5,
+      '4': 1,
+      '5': 9,
+      '10': 'autorNomePublico'
+    },
+    {'1': 'criado_em', '3': 6, '4': 1, '5': 9, '10': 'criadoEm'},
+    {
+      '1': 'confirmadores_uids',
+      '3': 7,
+      '4': 3,
+      '5': 9,
+      '10': 'confirmadoresUids'
+    },
+  ],
+};
+
+/// Descriptor for `AlertaAtivoComunidade`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List alertaAtivoComunidadeDescriptor = $convert.base64Decode(
+    'ChVBbGVydGFBdGl2b0NvbXVuaWRhZGUSEAoDdWlkGAEgASgJUgN1aWQSRAoJY2F0ZWdvcmlhGA'
+    'IgASgOMiYuYXJlc3RhLkNhdGVnb3JpYUFsZXJ0YUNvbXVuaWRhZGUuRW51bVIJY2F0ZWdvcmlh'
+    'EhgKB2RldGFsaGUYAyABKAlSB2RldGFsaGUSKAoQYXV0b3JfaWRfcHVibGljbxgEIAEoCVIOYX'
+    'V0b3JJZFB1YmxpY28SLAoSYXV0b3Jfbm9tZV9wdWJsaWNvGAUgASgJUhBhdXRvck5vbWVQdWJs'
+    'aWNvEhsKCWNyaWFkb19lbRgGIAEoCVIIY3JpYWRvRW0SLQoSY29uZmlybWFkb3Jlc191aWRzGA'
+    'cgAygJUhFjb25maXJtYWRvcmVzVWlkcw==');
+
+@$core.Deprecated('Use comunidadeEscaladaDescriptor instead')
+const ComunidadeEscalada$json = {
+  '1': 'ComunidadeEscalada',
+  '2': [
+    {'1': 'escalada_uid', '3': 1, '4': 1, '5': 9, '10': 'escaladaUid'},
+    {
+      '1': 'votos_grau',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.VotoGrauComunidade',
+      '10': 'votosGrau'
+    },
+    {
+      '1': 'comentarios',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ComentarioComunidade',
+      '10': 'comentarios'
+    },
+    {
+      '1': 'alertas_ativos',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.AlertaAtivoComunidade',
+      '10': 'alertasAtivos'
+    },
+  ],
+};
+
+/// Descriptor for `ComunidadeEscalada`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List comunidadeEscaladaDescriptor = $convert.base64Decode(
+    'ChJDb211bmlkYWRlRXNjYWxhZGESIQoMZXNjYWxhZGFfdWlkGAEgASgJUgtlc2NhbGFkYVVpZB'
+    'I5Cgp2b3Rvc19ncmF1GAIgAygLMhouYXJlc3RhLlZvdG9HcmF1Q29tdW5pZGFkZVIJdm90b3NH'
+    'cmF1Ej4KC2NvbWVudGFyaW9zGAMgAygLMhwuYXJlc3RhLkNvbWVudGFyaW9Db211bmlkYWRlUg'
+    'tjb21lbnRhcmlvcxJECg5hbGVydGFzX2F0aXZvcxgEIAMoCzIdLmFyZXN0YS5BbGVydGFBdGl2'
+    'b0NvbXVuaWRhZGVSDWFsZXJ0YXNBdGl2b3M=');
+
+@$core.Deprecated('Use comunidadePicoDescriptor instead')
+const ComunidadePico$json = {
+  '1': 'ComunidadePico',
+  '2': [
+    {'1': 'pico_id', '3': 1, '4': 1, '5': 9, '10': 'picoId'},
+    {'1': 'gerado_em', '3': 2, '4': 1, '5': 9, '10': 'geradoEm'},
+    {
+      '1': 'escaladas',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ComunidadeEscalada',
+      '10': 'escaladas'
+    },
+  ],
+};
+
+/// Descriptor for `ComunidadePico`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List comunidadePicoDescriptor = $convert.base64Decode(
+    'Cg5Db211bmlkYWRlUGljbxIXCgdwaWNvX2lkGAEgASgJUgZwaWNvSWQSGwoJZ2VyYWRvX2VtGA'
+    'IgASgJUghnZXJhZG9FbRI4Cgllc2NhbGFkYXMYAyADKAsyGi5hcmVzdGEuQ29tdW5pZGFkZUVz'
+    'Y2FsYWRhUgllc2NhbGFkYXM=');

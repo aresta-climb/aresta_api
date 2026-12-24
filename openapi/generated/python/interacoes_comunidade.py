@@ -7,19 +7,20 @@ from __future__ import annotations
 from typing import Literal, NotRequired, TypedDict
 
 URL_SERVIDOR_PADRAO: str = "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
-ROTA_LISTAR_FILA_INTERACOES: str = "/rest/v1/fila_interacoes"
-ROTA_INSERIR_FILA_INTERACAO: str = "/rest/v1/fila_interacoes"
-ROTA_ATUALIZAR_FILA_INTERACAO: str = "/rest/v1/fila_interacoes"
-ROTA_EXCLUIR_FILA_INTERACAO: str = "/rest/v1/fila_interacoes"
+ROTA_LISTAR_INTERACOES_COMUNIDADE: str = "/rest/v1/interacoes_comunidade"
+ROTA_INSERIR_INTERACAO_COMUNIDADE: str = "/rest/v1/interacoes_comunidade"
+ROTA_ATUALIZAR_INTERACAO_COMUNIDADE: str = "/rest/v1/interacoes_comunidade"
+ROTA_EXCLUIR_INTERACAO_COMUNIDADE: str = "/rest/v1/interacoes_comunidade"
 
 
-class LinhaFilaInteracaoPostgrest(TypedDict):
-    """Schema OpenAPI `LinhaFilaInteracaoPostgrest`."""
+class LinhaInteracaoComunidadePostgrest(TypedDict):
+    """Schema OpenAPI `LinhaInteracaoComunidadePostgrest`."""
 
     id: NotRequired[str]
     autor_id_publico: str
     autor_nome_publico: NotRequired[str]
     autor_avatar_url: NotRequired[str | None]
+    pico_id: str
     escalada_uid: str
     tipo: Literal["VOTO_GRAU", "COMENTARIO", "ALERTA_SEGURANCA", "CONFIRMACAO_ALERTA"]
     categoria_alerta: NotRequired[Literal["FAUNA", "ROCHA_AGARRA_INSTAVEL", "PROTECAO_PRECARIA", "EXPOSICAO_E4_MAIS"] | None]
@@ -29,18 +30,17 @@ class LinhaFilaInteracaoPostgrest(TypedDict):
     delta_grau: NotRequired[int | None]
     tipo_ascensao: NotRequired[int | None]
     texto_comentario: NotRequired[str | None]
-    status: NotRequired[Literal["PENDENTE", "PROCESSADO"]]
     criado_em: NotRequired[str]
 
 
-class AtualizacaoComentarioFilaPostgrest(TypedDict):
-    """Schema OpenAPI `AtualizacaoComentarioFilaPostgrest`."""
+class AtualizacaoComentarioComunidadePostgrest(TypedDict):
+    """Schema OpenAPI `AtualizacaoComentarioComunidadePostgrest`."""
 
     texto_comentario: str
 
 
-class AtualizacaoAlertaFilaPostgrest(TypedDict):
-    """Schema OpenAPI `AtualizacaoAlertaFilaPostgrest`."""
+class AtualizacaoAlertaComunidadePostgrest(TypedDict):
+    """Schema OpenAPI `AtualizacaoAlertaComunidadePostgrest`."""
 
     categoria_alerta: Literal["FAUNA", "ROCHA_AGARRA_INSTAVEL", "PROTECAO_PRECARIA", "EXPOSICAO_E4_MAIS"]
     texto_comentario: str | None

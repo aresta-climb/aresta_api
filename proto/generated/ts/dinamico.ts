@@ -43,8 +43,27 @@ export type NivelAlertaInmet_Enum = number;
 export const TipoArtefatoDinamico_Enum = {
   INDEFINIDO: 0,
   PREVISAO: 1,
+  COMUNIDADE: 2,
 } as const;
 export type TipoArtefatoDinamico_Enum = number;
+
+export const TipoAscensaoComunidade_Enum = {
+  INDEFINIDO: 0,
+  A_VISTA: 1,
+  FLASH: 2,
+  TRABALHADO: 3,
+  TENTATIVA: 4,
+} as const;
+export type TipoAscensaoComunidade_Enum = number;
+
+export const CategoriaAlertaComunidade_Enum = {
+  INDEFINIDO: 0,
+  FAUNA: 1,
+  ROCHA_AGARRA_INSTAVEL: 2,
+  PROTECAO_PRECARIA: 3,
+  EXPOSICAO_E4_MAIS: 4,
+} as const;
+export type CategoriaAlertaComunidade_Enum = number;
 
 export interface FonteDeslocamentoChuva {
 
@@ -832,6 +851,74 @@ export function codificarTipoArtefatoDinamico(msg: TipoArtefatoDinamico): Uint8A
   return escritor.finalizar();
 }
 
+export interface TipoAscensaoComunidade {
+
+}
+
+export function decodificarTipoAscensaoComunidadeLeitor(leitor: LeitorWire): TipoAscensaoComunidade {
+  const msg: TipoAscensaoComunidade = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarTipoAscensaoComunidade(bytes: Uint8Array): TipoAscensaoComunidade {
+  return decodificarTipoAscensaoComunidadeLeitor(new LeitorWire(bytes));
+}
+
+export function codificarTipoAscensaoComunidadeEscritor(
+  msg: TipoAscensaoComunidade,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarTipoAscensaoComunidade(msg: TipoAscensaoComunidade): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarTipoAscensaoComunidadeEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface CategoriaAlertaComunidade {
+
+}
+
+export function decodificarCategoriaAlertaComunidadeLeitor(leitor: LeitorWire): CategoriaAlertaComunidade {
+  const msg: CategoriaAlertaComunidade = {};
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarCategoriaAlertaComunidade(bytes: Uint8Array): CategoriaAlertaComunidade {
+  return decodificarCategoriaAlertaComunidadeLeitor(new LeitorWire(bytes));
+}
+
+export function codificarCategoriaAlertaComunidadeEscritor(
+  msg: CategoriaAlertaComunidade,
+  escritor: EscritorWire,
+): void {
+}
+
+export function codificarCategoriaAlertaComunidade(msg: CategoriaAlertaComunidade): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarCategoriaAlertaComunidadeEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
 export interface ArtefatoDinamicoPico {
   tipo: TipoArtefatoDinamico_Enum;
   caminho_relativo: string;
@@ -1532,5 +1619,398 @@ export function codificarPrevisaoPicoDetalhadaEscritor(
 export function codificarPrevisaoPicoDetalhada(msg: PrevisaoPicoDetalhada): Uint8Array {
   const escritor = new EscritorWire();
   codificarPrevisaoPicoDetalhadaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface VotoGrauComunidade {
+  autor_id_publico: string;
+  delta_grau?: number;
+  grau_sugerido?: number;
+  tipo_ascensao: TipoAscensaoComunidade_Enum;
+  criado_em: string;
+}
+
+export function decodificarVotoGrauComunidadeLeitor(leitor: LeitorWire): VotoGrauComunidade {
+  const msg: VotoGrauComunidade = {
+    autor_id_publico: "",
+    tipo_ascensao: 0,
+    criado_em: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.autor_id_publico = leitor.lerString();
+        break;
+      case 2:
+        msg.delta_grau = leitor.lerInt32();
+        break;
+      case 3:
+        msg.grau_sugerido = leitor.lerInt32();
+        break;
+      case 4:
+        msg.tipo_ascensao = leitor.lerInt32();
+        break;
+      case 5:
+        msg.criado_em = leitor.lerString();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarVotoGrauComunidade(bytes: Uint8Array): VotoGrauComunidade {
+  return decodificarVotoGrauComunidadeLeitor(new LeitorWire(bytes));
+}
+
+export function codificarVotoGrauComunidadeEscritor(
+  msg: VotoGrauComunidade,
+  escritor: EscritorWire,
+): void {
+  if (msg.autor_id_publico.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.autor_id_publico);
+  }
+  if (msg.delta_grau !== undefined) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.delta_grau);
+  }
+  if (msg.grau_sugerido !== undefined) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverInt32(msg.grau_sugerido);
+  }
+  if (msg.tipo_ascensao !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.tipo_ascensao);
+  }
+  if (msg.criado_em.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.criado_em);
+  }
+}
+
+export function codificarVotoGrauComunidade(msg: VotoGrauComunidade): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarVotoGrauComunidadeEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ComentarioComunidade {
+  uid: string;
+  autor_id_publico: string;
+  autor_nome_publico: string;
+  autor_avatar_url: string;
+  tipo_ascensao: TipoAscensaoComunidade_Enum;
+  texto: string;
+  criado_em: string;
+}
+
+export function decodificarComentarioComunidadeLeitor(leitor: LeitorWire): ComentarioComunidade {
+  const msg: ComentarioComunidade = {
+    uid: "",
+    autor_id_publico: "",
+    autor_nome_publico: "",
+    autor_avatar_url: "",
+    tipo_ascensao: 0,
+    texto: "",
+    criado_em: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.uid = leitor.lerString();
+        break;
+      case 2:
+        msg.autor_id_publico = leitor.lerString();
+        break;
+      case 3:
+        msg.autor_nome_publico = leitor.lerString();
+        break;
+      case 4:
+        msg.autor_avatar_url = leitor.lerString();
+        break;
+      case 5:
+        msg.tipo_ascensao = leitor.lerInt32();
+        break;
+      case 6:
+        msg.texto = leitor.lerString();
+        break;
+      case 7:
+        msg.criado_em = leitor.lerString();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarComentarioComunidade(bytes: Uint8Array): ComentarioComunidade {
+  return decodificarComentarioComunidadeLeitor(new LeitorWire(bytes));
+}
+
+export function codificarComentarioComunidadeEscritor(
+  msg: ComentarioComunidade,
+  escritor: EscritorWire,
+): void {
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.uid);
+  }
+  if (msg.autor_id_publico.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.autor_id_publico);
+  }
+  if (msg.autor_nome_publico.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.autor_nome_publico);
+  }
+  if (msg.autor_avatar_url.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.autor_avatar_url);
+  }
+  if (msg.tipo_ascensao !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.tipo_ascensao);
+  }
+  if (msg.texto.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.texto);
+  }
+  if (msg.criado_em.length > 0) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(msg.criado_em);
+  }
+}
+
+export function codificarComentarioComunidade(msg: ComentarioComunidade): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarComentarioComunidadeEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface AlertaAtivoComunidade {
+  uid: string;
+  categoria: CategoriaAlertaComunidade_Enum;
+  detalhe: string;
+  autor_id_publico: string;
+  autor_nome_publico: string;
+  criado_em: string;
+  confirmadores_uids: string[];
+}
+
+export function decodificarAlertaAtivoComunidadeLeitor(leitor: LeitorWire): AlertaAtivoComunidade {
+  const msg: AlertaAtivoComunidade = {
+    uid: "",
+    categoria: 0,
+    detalhe: "",
+    autor_id_publico: "",
+    autor_nome_publico: "",
+    criado_em: "",
+    confirmadores_uids: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.uid = leitor.lerString();
+        break;
+      case 2:
+        msg.categoria = leitor.lerInt32();
+        break;
+      case 3:
+        msg.detalhe = leitor.lerString();
+        break;
+      case 4:
+        msg.autor_id_publico = leitor.lerString();
+        break;
+      case 5:
+        msg.autor_nome_publico = leitor.lerString();
+        break;
+      case 6:
+        msg.criado_em = leitor.lerString();
+        break;
+      case 7:
+        msg.confirmadores_uids.push(leitor.lerString());
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarAlertaAtivoComunidade(bytes: Uint8Array): AlertaAtivoComunidade {
+  return decodificarAlertaAtivoComunidadeLeitor(new LeitorWire(bytes));
+}
+
+export function codificarAlertaAtivoComunidadeEscritor(
+  msg: AlertaAtivoComunidade,
+  escritor: EscritorWire,
+): void {
+  if (msg.uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.uid);
+  }
+  if (msg.categoria !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverInt32(msg.categoria);
+  }
+  if (msg.detalhe.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.detalhe);
+  }
+  if (msg.autor_id_publico.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.autor_id_publico);
+  }
+  if (msg.autor_nome_publico.length > 0) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(msg.autor_nome_publico);
+  }
+  if (msg.criado_em.length > 0) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(msg.criado_em);
+  }
+  for (const item of msg.confirmadores_uids) {
+    escritor.escreverTag(7, 2);
+    escritor.escreverString(item);
+  }
+}
+
+export function codificarAlertaAtivoComunidade(msg: AlertaAtivoComunidade): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarAlertaAtivoComunidadeEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ComunidadeEscalada {
+  escalada_uid: string;
+  votos_grau: VotoGrauComunidade[];
+  comentarios: ComentarioComunidade[];
+  alertas_ativos: AlertaAtivoComunidade[];
+}
+
+export function decodificarComunidadeEscaladaLeitor(leitor: LeitorWire): ComunidadeEscalada {
+  const msg: ComunidadeEscalada = {
+    escalada_uid: "",
+    votos_grau: [],
+    comentarios: [],
+    alertas_ativos: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.escalada_uid = leitor.lerString();
+        break;
+      case 2:
+        msg.votos_grau.push(decodificarVotoGrauComunidadeLeitor(leitor.criarSubleitor()));
+        break;
+      case 3:
+        msg.comentarios.push(decodificarComentarioComunidadeLeitor(leitor.criarSubleitor()));
+        break;
+      case 4:
+        msg.alertas_ativos.push(decodificarAlertaAtivoComunidadeLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarComunidadeEscalada(bytes: Uint8Array): ComunidadeEscalada {
+  return decodificarComunidadeEscaladaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarComunidadeEscaladaEscritor(
+  msg: ComunidadeEscalada,
+  escritor: EscritorWire,
+): void {
+  if (msg.escalada_uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.escalada_uid);
+  }
+  for (const item of msg.votos_grau) {
+    escritor.escreverSubmensagem(2, (sub) => codificarVotoGrauComunidadeEscritor(item, sub));
+  }
+  for (const item of msg.comentarios) {
+    escritor.escreverSubmensagem(3, (sub) => codificarComentarioComunidadeEscritor(item, sub));
+  }
+  for (const item of msg.alertas_ativos) {
+    escritor.escreverSubmensagem(4, (sub) => codificarAlertaAtivoComunidadeEscritor(item, sub));
+  }
+}
+
+export function codificarComunidadeEscalada(msg: ComunidadeEscalada): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarComunidadeEscaladaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ComunidadePico {
+  pico_id: string;
+  gerado_em: string;
+  escaladas: ComunidadeEscalada[];
+}
+
+export function decodificarComunidadePicoLeitor(leitor: LeitorWire): ComunidadePico {
+  const msg: ComunidadePico = {
+    pico_id: "",
+    gerado_em: "",
+    escaladas: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.pico_id = leitor.lerString();
+        break;
+      case 2:
+        msg.gerado_em = leitor.lerString();
+        break;
+      case 3:
+        msg.escaladas.push(decodificarComunidadeEscaladaLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarComunidadePico(bytes: Uint8Array): ComunidadePico {
+  return decodificarComunidadePicoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarComunidadePicoEscritor(
+  msg: ComunidadePico,
+  escritor: EscritorWire,
+): void {
+  if (msg.pico_id.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.pico_id);
+  }
+  if (msg.gerado_em.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.gerado_em);
+  }
+  for (const item of msg.escaladas) {
+    escritor.escreverSubmensagem(3, (sub) => codificarComunidadeEscaladaEscritor(item, sub));
+  }
+}
+
+export function codificarComunidadePico(msg: ComunidadePico): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarComunidadePicoEscritor(msg, escritor);
   return escritor.finalizar();
 }

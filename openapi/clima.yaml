@@ -3,10 +3,11 @@
 
 openapi: 3.1.0
 info:
-  title: API de Clima Regional, Incêndios, Altimetria SRTM e Malha Viária Aresta
-  version: 2.0.0
+  title: API do Orquestrador Dinâmico (Comunidade, Clima, Incêndios, Altimetria SRTM e Malha Viária)
+  version: 3.0.0
   description: |
-    Contratos HTTP/PostgREST e Edge Function de sincronização hidrometeorológica observada
+    Contratos HTTP/PostgREST e Edge Function unificada `atualizar-dados-dinamicos` (PEA-0037) para
+    publicação comunitária em borda (ODbL 1.0), sincronização hidrometeorológica observada
     (pluviômetros CEMADEN e radar Doppler), focos orbitais de incêndio florestal, altimetria
     DEM 30m (NASA SRTM), malha viária pavimentada (OpenStreetMap) com rotação atômica em dois
     slots (`atual` e `copia_seguranca`) e histórico diário de chuva medida por pico (PEA-0015).
@@ -96,17 +97,17 @@ paths:
       responses:
         "204":
           description: Rotação concluída com sucesso.
-  /functions/v1/sincronizar-clima-picos:
+  /functions/v1/atualizar-dados-dinamicos:
     post:
-      operationId: sincronizar_clima_picos
-      summary: Aciona o pipeline servidor-a-servidor de coleta meteorológica, incêndios, altimetria e malha viária.
+      operationId: atualizar_dados_dinamicos
+      summary: Aciona o orquestrador único servidor-a-servidor de comunidade aberta (ODbL 1.0), clima, incêndios, altimetria e malha viária.
       responses:
         "200":
-          description: Sincronização concluída com relatório de saúde das fontes.
+          description: Execução concluída com relatório operacional de comunidade e saúde das fontes climáticas.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RespostaSincronizarClimaPicos"
+                $ref: "#/components/schemas/RespostaAtualizarDadosDinamicos"
 components:
   schemas:
     EstadoFonteJson:
@@ -399,7 +400,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RodoviaMalhaViariaJson"
-    RespostaSincronizarClimaPicos:
+    RespostaAtualizarDadosDinamicos:
       type: object
       required:
         - sucesso
@@ -428,6 +429,24 @@ components:
         dias_historico_registrados:
           type: integer
           description: Quantidade de registros diários gravados em `historico_chuva_picos` nesta execução (`0` fora da janela de fechamento).
+        comunidade_picos_processados:
+          type: integer
+          description: Quantidade de picos pendentes processados pelo publicador comunitário neste ciclo.
+        comunidade_picos_publicados:
+          type: integer
+          description: Quantidade de pacotes comunitários (`comunidade.{binarypb,yaml}`) publicados no R2 após mudança de checksum.
+        comunidade_picos_removidos:
+          type: integer
+          description: Quantidade de picos zerados cujos arquivos comunitários foram removidos do R2 e do índice dinâmico.
+        comunidade_picos_sem_mudanca:
+          type: integer
+          description: Quantidade de picos pendentes reavaliados cujo checksum SHA-256 permaneceu inalterado.
+        comunidade_falhas:
+          type: integer
+          description: Quantidade de picos comunitários que falharam durante o ciclo e permaneceram na fila para retentativa.
+        licenca_dinamico_publicada:
+          type: boolean
+          description: Indica se `LICENCA.txt` foi atualizado/publicado na raiz de `dinamico.arestaclimb.com` neste ciclo.
         fontes_degradadas:
           type: array
           items:

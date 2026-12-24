@@ -13,7 +13,7 @@ ROTA_CONSULTAR_HISTORICO_CHUVA_PICOS: str = "/rest/v1/historico_chuva_picos"
 ROTA_REGISTRAR_HISTORICO_CHUVA_PICOS: str = "/rest/v1/rpc/registrar_historico_chuva_picos"
 ROTA_ROTACIONAR_SNAPSHOT_ALTIMETRIA_PICOS: str = "/rest/v1/rpc/rotacionar_snapshot_altimetria_picos"
 ROTA_ROTACIONAR_SNAPSHOT_MALHA_VIARIA_PICOS: str = "/rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos"
-ROTA_SINCRONIZAR_CLIMA_PICOS: str = "/functions/v1/sincronizar-clima-picos"
+ROTA_ATUALIZAR_DADOS_DINAMICOS: str = "/functions/v1/atualizar-dados-dinamicos"
 
 
 class EstadoFonteJson(TypedDict):
@@ -143,8 +143,8 @@ class ParametrosRotacionarMalhaViaria(TypedDict):
     p_rodovias: list[RodoviaMalhaViariaJson]
 
 
-class RespostaSincronizarClimaPicos(TypedDict):
-    """Schema OpenAPI `RespostaSincronizarClimaPicos`."""
+class RespostaAtualizarDadosDinamicos(TypedDict):
+    """Schema OpenAPI `RespostaAtualizarDadosDinamicos`."""
 
     sucesso: bool
     gerado_em: NotRequired[str]
@@ -157,6 +157,12 @@ class RespostaSincronizarClimaPicos(TypedDict):
     picos_com_chuva_recente: NotRequired[int]
     picos_sem_pluviometro: NotRequired[int]
     dias_historico_registrados: NotRequired[int]
+    comunidade_picos_processados: NotRequired[int]
+    comunidade_picos_publicados: NotRequired[int]
+    comunidade_picos_removidos: NotRequired[int]
+    comunidade_picos_sem_mudanca: NotRequired[int]
+    comunidade_falhas: NotRequired[int]
+    licenca_dinamico_publicada: NotRequired[bool]
     fontes_degradadas: NotRequired[list[str]]
     saude_fontes: NotRequired[dict[str, EstadoFonteJson]]
     erro: NotRequired[str]

@@ -1130,3 +1130,370 @@ message MapaInt {
     )
     with pytest.raises(ErroGeracaoProtoTs, match="map<string"):
         compilar_protos_para_ts(dir_invalido, tmp_path / "ts_invalido")
+
+
+def test_presenca_explicita_edition_2023_com_heranca_e_sobrescrita_implicit(
+    tmp_path: Path,
+) -> None:
+    """
+    Valida que o gerador TS respeita `features.field_presence = EXPLICIT` em arquivos/mensagens
+    Edition 2023 (distinguindo `0`/`""`/`false` de `undefined`) e honra sobrescrita
+    `features.field_presence = IMPLICIT` em submensagens e campos.
+    """
+    dir_proto = tmp_path / "proto_presenca"
+    dir_proto.mkdir()
+    (dir_proto / "presenca.proto").write_text(
+        """
+edition = "2023";
+option features.field_presence = EXPLICIT;
+package teste;
+
+message Nivel {
+  enum Enum {
+    INDEFINIDO = 0;
+    BAIXO = 1;
+  }
+}
+
+message MensagemExplicita {
+  int32 delta = 1;
+  string nota = 2;
+  bool ativo = 3;
+  Nivel.Enum nivel = 4;
+  int32 contador_implicito = 5 [features.field_presence = IMPLICIT];
+
+  message SubMensagem {
+    int32 codigo = 1 [features.field_presence = IMPLICIT];
+    int32 opcional_interno = 2;
+  }
+
+  SubMensagem sub = 6;
+}
+""",
+        encoding="utf-8",
+    )
+
+    dir_ts = tmp_path / "ts_presenca"
+    compilar_protos_para_ts(dir_proto, dir_ts)
+
+    conteudo_ts = (dir_ts / "presenca.ts").read_text(encoding="utf-8")
+    assert "  delta?: number;" in conteudo_ts
+    assert "  nota?: string;" in conteudo_ts
+    assert "  ativo?: boolean;" in conteudo_ts
+    assert "  nivel?: Nivel_Enum;" in conteudo_ts
+    assert "  contador_implicito: number;" in conteudo_ts
+    assert "  codigo: number;" in conteudo_ts
+    assert "  opcional_interno?: number;" in conteudo_ts
+
+    script_ts = tmp_path / "rodar_presenca.ts"
+    script_ts.write_text(
+        """
+import {
+  codificarMensagemExplicita,
+  decodificarMensagemExplicita,
+  Nivel_Enum,
+} from "./ts_presenca/presenca.ts";
+
+const bytesPresentes = codificarMensagemExplicita({
+  delta: 0,
+  nota: "",
+  ativo: false,
+  nivel: Nivel_Enum.INDEFINIDO,
+  contador_implicito: 0,
+  sub: { codigo: 0, opcional_interno: 0 },
+});
+const recPresentes = decodificarMensagemExplicita(bytesPresentes);
+
+const bytesAusentes = codificarMensagemExplicita({
+  contador_implicito: 7,
+  sub: { codigo: 3 },
+});
+const recAusentes = decodificarMensagemExplicita(bytesAusentes);
+
+console.log(JSON.stringify({
+  deltaPresente: recPresentes.delta,
+  notaPresente: recPresentes.nota,
+  ativoPresente: recPresentes.ativo,
+  nivelPresente: recPresentes.nivel,
+  subOpcionalPresente: recPresentes.sub?.opcional_interno,
+  deltaAusente: recAusentes.delta === undefined,
+  notaAusente: recAusentes.nota === undefined,
+  ativoAusente: recAusentes.ativo === undefined,
+  nivelAusente: recAusentes.nivel === undefined,
+  contadorAusente: recAusentes.contador_implicito,
+  subCodigo: recAusentes.sub?.codigo,
+  subOpcionalAusente: recAusentes.sub?.opcional_interno === undefined,
+}));
+""",
+        encoding="utf-8",
+    )
+    saida = json.loads(_executar_deno(["run", "--check", str(script_ts)]))
+    assert saida == {
+        "deltaPresente": 0,
+        "notaPresente": "",
+        "ativoPresente": False,
+        "nivelPresente": 0,
+        "subOpcionalPresente": 0,
+        "deltaAusente": True,
+        "notaAusente": True,
+        "ativoAusente": True,
+        "nivelAusente": True,
+        "contadorAusente": 7,
+        "subCodigo": 3,
+        "subOpcionalAusente": True,
+    }
+
+
+def test_presenca_explicita_proto3_optional_distingue_zero_e_vazio_de_ausente(
+    tmp_path: Path,
+) -> None:
+    """
+    Valida que campos `optional` em `syntax = "proto3"` (`proto3_optional`) preservam
+    presença explícita no TypeScript gerado para `0`, `""`, `false` e enum `0` vs `undefined`.
+    """
+    dir_proto = tmp_path / "proto3_opt"
+    dir_proto.mkdir()
+    (dir_proto / "opt.proto").write_text(
+        """
+syntax = "proto3";
+package teste;
+
+enum Cor {
+  COR_INDEFINIDA = 0;
+  VERDE = 1;
+}
+
+message Config {
+  optional int32 delta = 1;
+  optional string rotulo = 2;
+  optional bool ligado = 3;
+  optional Cor cor = 4;
+  int32 normal = 5;
+}
+""",
+        encoding="utf-8",
+    )
+
+    dir_ts = tmp_path / "ts_opt"
+    compilar_protos_para_ts(dir_proto, dir_ts)
+
+    script_ts = tmp_path / "rodar_opt.ts"
+    script_ts.write_text(
+        """
+import { codificarConfig, decodificarConfig, Cor } from "./ts_opt/opt.ts";
+
+const comZeros = decodificarConfig(codificarConfig({
+  delta: 0,
+  rotulo: "",
+  ligado: false,
+  cor: Cor.COR_INDEFINIDA,
+  normal: 0,
+}));
+const semOpcionais = decodificarConfig(codificarConfig({ normal: 9 }));
+
+console.log(JSON.stringify({
+  comZerosDelta: comZeros.delta,
+  comZerosRotulo: comZeros.rotulo,
+  comZerosLigado: comZeros.ligado,
+  comZerosCor: comZeros.cor,
+  semDelta: semOpcionais.delta === undefined,
+  semRotulo: semOpcionais.rotulo === undefined,
+  semLigado: semOpcionais.ligado === undefined,
+  semCor: semOpcionais.cor === undefined,
+  normal: semOpcionais.normal,
+}));
+""",
+        encoding="utf-8",
+    )
+    saida = json.loads(_executar_deno(["run", "--check", str(script_ts)]))
+    assert saida == {
+        "comZerosDelta": 0,
+        "comZerosRotulo": "",
+        "comZerosLigado": False,
+        "comZerosCor": 0,
+        "semDelta": True,
+        "semRotulo": True,
+        "semLigado": True,
+        "semCor": True,
+        "normal": 9,
+    }
+
+
+def test_presenca_explicita_nao_regressao_tipagem_modulos_existentes(tmp_path: Path) -> None:
+    """
+    Garante que o padrão raiz `padrao_pai = False` preserva os escalares obrigatórios nos
+    módulos Edition 2023 existentes (`croqui.ts`, `indice.ts`, `beta.ts`, `serving.ts`,
+    `croqui_experimental.ts`), sem convertê-los em opcionais (`?:`).
+    """
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_ts = tmp_path / "ts_existentes"
+    compilar_protos_para_ts(raiz_api / "proto", dir_ts)
+
+    assert "  id: string;" in (dir_ts / "indice.ts").read_text(encoding="utf-8")
+    assert "  nome: string;" in (dir_ts / "indice.ts").read_text(encoding="utf-8")
+    assert "  uid: string;" in (dir_ts / "croqui.ts").read_text(encoding="utf-8")
+    assert "  url: string;" in (dir_ts / "beta.ts").read_text(encoding="utf-8")
+    assert "  versao_catalogo: string;" in (dir_ts / "indice.ts").read_text(encoding="utf-8")
+
+
+def test_comunidade_pico_paridade_tripla_ts_python_e_dart(tmp_path: Path) -> None:
+    """
+    Valida paridade binária e semântica real entre TypeScript (Deno), Python e Dart
+    para `ComunidadePico`, incluindo `VotoGrauComunidade.delta_grau = 0` vs ausente
+    (`features.field_presence = EXPLICIT`) e `TipoArtefatoDinamico.COMUNIDADE = 2`.
+    """
+    import os
+
+    from proto.generated import dinamico_pb2
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_ts = tmp_path / "ts_comunidade"
+    compilar_protos_para_ts(raiz_api / "proto", dir_ts)
+
+    arq_com_ts = tmp_path / "comunidade_pico_ts.binarypb"
+    script_ts = tmp_path / "emitir_comunidade.ts"
+    script_ts.write_text(
+        f"""
+import {{
+  CategoriaAlertaComunidade_Enum,
+  codificarComunidadePico,
+  decodificarComunidadePico,
+  TipoArtefatoDinamico_Enum,
+  TipoAscensaoComunidade_Enum,
+}} from "./ts_comunidade/dinamico.ts";
+
+const bytesComunidade = codificarComunidadePico({{
+  pico_id: "br_mg_serra_do_cipo",
+  gerado_em: "2026-12-24T04:00:00Z",
+  escaladas: [
+    {{
+      escalada_uid: "escUid12345678",
+      votos_grau: [
+        {{
+          autor_id_publico: "autorAlpha1234",
+          delta_grau: 0,
+          grau_sugerido: 25,
+          tipo_ascensao: TipoAscensaoComunidade_Enum.A_VISTA,
+          criado_em: "2026-12-24T03:00:00Z",
+        }},
+        {{
+          autor_id_publico: "autorBeta12345",
+          tipo_ascensao: TipoAscensaoComunidade_Enum.FLASH,
+          criado_em: "2026-12-24T03:10:00Z",
+        }},
+      ],
+      comentarios: [
+        {{
+          uid: "11111111-1111-4111-8111-111111111111",
+          autor_id_publico: "autorAlpha1234",
+          autor_nome_publico: "Renato",
+          autor_avatar_url: "https://serving.arestaclimb.com/perfil/autorAlpha1234/avatar.webp?v=1",
+          tipo_ascensao: TipoAscensaoComunidade_Enum.A_VISTA,
+          texto: "Crux protegido com grampo novo.",
+          criado_em: "2026-12-24T03:00:00Z",
+        }},
+      ],
+      alertas_ativos: [
+        {{
+          uid: "alertaUid12345",
+          categoria: CategoriaAlertaComunidade_Enum.FAUNA,
+          detalhe: "Marimbondos na P2",
+          autor_id_publico: "autorAlpha1234",
+          autor_nome_publico: "Renato",
+          criado_em: "2026-12-24T03:05:00Z",
+          confirmadores_uids: ["autorAlpha1234", "autorBeta12345"],
+        }},
+      ],
+    }},
+  ],
+}});
+
+await Deno.writeFile({json.dumps(arq_com_ts.as_posix())}, bytesComunidade);
+const rec = decodificarComunidadePico(bytesComunidade);
+console.log(JSON.stringify({{
+  enumComunidade: TipoArtefatoDinamico_Enum.COMUNIDADE,
+  voto0Delta: rec.escaladas[0].votos_grau[0].delta_grau,
+  voto0Grau: rec.escaladas[0].votos_grau[0].grau_sugerido,
+  voto1DeltaAusente: rec.escaladas[0].votos_grau[1].delta_grau === undefined,
+  voto1GrauAusente: rec.escaladas[0].votos_grau[1].grau_sugerido === undefined,
+  confirmadores: rec.escaladas[0].alertas_ativos[0].confirmadores_uids,
+}}));
+""",
+        encoding="utf-8",
+    )
+    saida_ts = json.loads(_executar_deno(["run", "--check", "--allow-write", str(script_ts)]))
+    assert saida_ts == {
+        "enumComunidade": 2,
+        "voto0Delta": 0,
+        "voto0Grau": 25,
+        "voto1DeltaAusente": True,
+        "voto1GrauAusente": True,
+        "confirmadores": ["autorAlpha1234", "autorBeta12345"],
+    }
+
+    bytes_ts = arq_com_ts.read_bytes()
+
+    # Python: paridade byte-a-byte e distinção HasField("delta_grau")
+    com_py = dinamico_pb2.ComunidadePico()
+    com_py.ParseFromString(bytes_ts)
+    assert com_py.pico_id == "br_mg_serra_do_cipo"
+    voto0, voto1 = com_py.escaladas[0].votos_grau
+    assert voto0.HasField("delta_grau")
+    assert voto0.delta_grau == 0
+    assert voto0.HasField("grau_sugerido")
+    assert voto0.grau_sugerido == 25
+    assert not voto1.HasField("delta_grau")
+    assert not voto1.HasField("grau_sugerido")
+    assert com_py.SerializeToString() == bytes_ts
+
+    # Dart: paridade byte-a-byte e distinção hasDeltaGrau()
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None, "Executável 'dart' não encontrado no PATH"
+    candidatos_pkg = [
+        Path(p) / "global_packages" / "protoc_plugin" / ".dart_tool" / "package_config.json"
+        for p in (
+            os.environ.get("PUB_CACHE"),
+            str(Path(os.environ["LOCALAPPDATA"]) / "Pub" / "Cache")
+            if "LOCALAPPDATA" in os.environ
+            else None,
+            str(Path.home() / ".pub-cache"),
+        )
+        if p
+    ]
+    candidatos_pkg.append(raiz_api.parent.parent / ".dart_tool" / "package_config.json")
+    pkg_config = next((c for c in candidatos_pkg if c.exists()), None)
+    assert pkg_config is not None
+
+    arq_com_dart = tmp_path / "comunidade_pico_dart.binarypb"
+    arq_dart = tmp_path / "validar_comunidade.dart"
+    arq_dart.write_text(
+        f"""
+import 'dart:io';
+import '{(raiz_api / "proto" / "generated" / "dinamico.pb.dart").as_uri()}';
+
+void main() {{
+  final com = ComunidadePico.fromBuffer(File({json.dumps(arq_com_ts.as_posix())}).readAsBytesSync());
+  final voto0 = com.escaladas.first.votosGrau[0];
+  final voto1 = com.escaladas.first.votosGrau[1];
+  if (!voto0.hasDeltaGrau() || voto0.deltaGrau != 0) {{
+    throw StateError('delta_grau == 0 nao preservado no Dart');
+  }}
+  if (voto1.hasDeltaGrau() || voto1.hasGrauSugerido()) {{
+    throw StateError('ausencia de delta_grau/grau_sugerido nao preservada no Dart');
+  }}
+  if (TipoArtefatoDinamico_Enum.COMUNIDADE.value != 2) {{
+    throw StateError('TipoArtefatoDinamico.COMUNIDADE divergente no Dart');
+  }}
+  File({json.dumps(arq_com_dart.as_posix())}).writeAsBytesSync(com.writeToBuffer());
+}}
+""",
+        encoding="utf-8",
+    )
+    proc_dart = subprocess.run(
+        [binario_dart, "run", f"--packages={pkg_config}", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_dart.returncode == 0, f"Erro Dart: {proc_dart.stderr}\n{proc_dart.stdout}"
+    assert arq_com_dart.read_bytes() == bytes_ts

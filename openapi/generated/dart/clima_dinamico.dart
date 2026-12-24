@@ -3,8 +3,11 @@
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/gerador_openapi.py — NÃO EDITE MANUALMENTE.
 
 const String urlServidorPadraoClimaDinamico = 'https://dinamico.arestaclimb.com';
+const String rotaObterLicencaDinamico = '/LICENCA.txt';
 const String rotaObterIndiceDinamico = '/v1/indice.binarypb';
 const String rotaObterPrevisaoPico = '/v1/picos/{pico_id}/previsao.binarypb';
+const String rotaObterComunidadePico = '/v1/picos/{pico_id}/comunidade.binarypb';
+const String rotaObterComunidadePicoYaml = '/v1/picos/{pico_id}/comunidade.yaml';
 
 class CoordenadaPicoSnapshotR2 {
   final String picoId;
