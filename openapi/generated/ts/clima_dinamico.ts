@@ -3,8 +3,11 @@
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/gerador_openapi.py — NÃO EDITE MANUALMENTE.
 
 export const URL_SERVIDOR_PADRAO = "https://dinamico.arestaclimb.com";
+export const ROTA_OBTER_LICENCA_DINAMICO = "/LICENCA.txt";
 export const ROTA_OBTER_INDICE_DINAMICO = "/v1/indice.binarypb";
 export const ROTA_OBTER_PREVISAO_PICO = "/v1/picos/{pico_id}/previsao.binarypb";
+export const ROTA_OBTER_COMUNIDADE_PICO = "/v1/picos/{pico_id}/comunidade.binarypb";
+export const ROTA_OBTER_COMUNIDADE_PICO_YAML = "/v1/picos/{pico_id}/comunidade.yaml";
 
 export interface CoordenadaPicoSnapshotR2 {
   pico_id: string;

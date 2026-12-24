@@ -768,7 +768,7 @@ def test_contrato_clima_fase_2_remove_estado_clima_picos_e_campos_legados() -> N
     assert "vento_rumo_graus" not in bolha_incendio
     assert "vento_kmh" not in bolha_incendio
 
-    resposta = schemas["RespostaSincronizarClimaPicos"]
+    resposta = schemas["RespostaAtualizarDadosDinamicos"]
     assert "picos_sem_pluviometro" in resposta
     assert "dias_historico_registrados" in resposta
 
@@ -1671,3 +1671,97 @@ def test_contrato_interacoes_comunidade_documenta_marcador_sistema_desvinculado(
     assert spec.nome_modulo == "interacoes_comunidade"
     assert AUTOR_ID_SISTEMA_DESVINCULADO in conteudo
     assert AUTOR_NOME_SISTEMA_DESVINCULADO in conteudo
+
+
+def test_contrato_interacoes_comunidade_corte_limpo_pico_id_e_sem_status() -> None:
+    import re
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "interacoes_comunidade.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="interacoes_comunidade")
+    conteudo_min = conteudo.lower()
+
+    for termo_legado in (
+        "fila_interacoes",
+        "buffer transitório",
+        "leitura pública",
+        "pendente",
+        "processado",
+        "linhafilainteracaopostgrest",
+    ):
+        assert termo_legado not in conteudo_min
+
+    rotas = {(r.metodo, r.operation_id, r.caminho) for r in spec.rotas}
+    assert ("GET", "listar_interacoes_comunidade", "/rest/v1/interacoes_comunidade") in rotas
+    assert ("POST", "inserir_interacao_comunidade", "/rest/v1/interacoes_comunidade") in rotas
+    assert ("PATCH", "atualizar_interacao_comunidade", "/rest/v1/interacoes_comunidade") in rotas
+    assert ("DELETE", "excluir_interacao_comunidade", "/rest/v1/interacoes_comunidade") in rotas
+
+    doc_bruto = yaml.safe_load(conteudo)
+    linha_schema = doc_bruto["components"]["schemas"]["LinhaInteracaoComunidadePostgrest"]
+    assert "pico_id" in linha_schema["required"]
+    assert "status" not in linha_schema["properties"]
+    padrao_pico = re.compile(linha_schema["properties"]["pico_id"]["pattern"])
+    assert padrao_pico.match("br_mg_serra_do_cipo")
+    assert padrao_pico.match("serra_smoke_ci")
+    assert not padrao_pico.match("../etc/passwd")
+    assert not padrao_pico.match("")
+    assert "AtualizacaoComentarioComunidadePostgrest" in doc_bruto["components"]["schemas"]
+    assert "AtualizacaoAlertaComunidadePostgrest" in doc_bruto["components"]["schemas"]
+
+
+def test_contrato_clima_renomeia_orquestrador_para_atualizar_dados_dinamicos() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima")
+
+    assert "sincronizar-clima-picos" not in conteudo
+    assert "sincronizar_clima_picos" not in conteudo
+    assert "RespostaSincronizarClimaPicos" not in conteudo
+
+    rotas = {(r.metodo, r.operation_id, r.caminho) for r in spec.rotas}
+    assert ("POST", "atualizar_dados_dinamicos", "/functions/v1/atualizar-dados-dinamicos") in rotas
+
+    doc_bruto = yaml.safe_load(conteudo)
+    resp_schema = doc_bruto["components"]["schemas"]["RespostaAtualizarDadosDinamicos"]
+    assert resp_schema["required"] == ["sucesso"]
+    for metrica in (
+        "comunidade_picos_processados",
+        "comunidade_picos_publicados",
+        "comunidade_picos_removidos",
+        "comunidade_picos_sem_mudanca",
+        "comunidade_falhas",
+        "licenca_dinamico_publicada",
+    ):
+        assert metrica in resp_schema["properties"]
+
+
+def test_contrato_clima_dinamico_expoe_comunidade_yaml_e_licenca_bipartida() -> None:
+    import re
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima_dinamico")
+
+    rotas = {(r.metodo, r.operation_id, r.caminho) for r in spec.rotas}
+    assert ("GET", "obter_comunidade_pico", "/v1/picos/{pico_id}/comunidade.binarypb") in rotas
+    assert ("GET", "obter_comunidade_pico_yaml", "/v1/picos/{pico_id}/comunidade.yaml") in rotas
+    assert ("GET", "obter_licenca_dinamico", "/LICENCA.txt") in rotas
+
+    doc_bruto = yaml.safe_load(conteudo)
+    for rota in (
+        "/v1/picos/{pico_id}/previsao.binarypb",
+        "/v1/picos/{pico_id}/comunidade.binarypb",
+        "/v1/picos/{pico_id}/comunidade.yaml",
+    ):
+        param_pico = next(
+            p for p in doc_bruto["paths"][rota]["get"]["parameters"] if p["name"] == "pico_id"
+        )
+        padrao = re.compile(param_pico["schema"]["pattern"])
+        assert padrao.match("br_mg_serra_do_cipo")
+        assert not padrao.match("../fora")
+
+    descricao = doc_bruto["info"]["description"]
+    assert "ODbL 1.0" in descricao
+    assert "LICENCA.txt" in descricao
+    assert "fontes meteorológicas" in descricao.lower()

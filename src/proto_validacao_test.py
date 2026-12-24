@@ -1126,3 +1126,98 @@ def test_resumo_croqui_remove_e_reserva_descricao_e_resumo_com_compatibilidade_w
     assert resumo.id == "pico_x"
     assert resumo.nome == "Pico X"
     assert resumo.cidade == "Pains"
+
+
+def test_dinamico_proto_define_enums_comunidade_encapsulados_com_indefinido_zero() -> None:
+    """
+    Valida que `TipoArtefatoDinamico.COMUNIDADE == 2` e os novos enums comunitários
+    seguem o Princípio IX (encapsulados em `Enum` iniciando em `INDEFINIDO = 0`).
+    """
+    assert dinamico_pb2.TipoArtefatoDinamico.COMUNIDADE == 2
+    for cls_enum in (
+        dinamico_pb2.TipoAscensaoComunidade,
+        dinamico_pb2.CategoriaAlertaComunidade,
+    ):
+        assert hasattr(cls_enum, "Enum")
+        assert cls_enum.INDEFINIDO == 0
+    assert dinamico_pb2.TipoAscensaoComunidade.A_VISTA == 1
+    assert dinamico_pb2.TipoAscensaoComunidade.FLASH == 2
+    assert dinamico_pb2.TipoAscensaoComunidade.TRABALHADO == 3
+    assert dinamico_pb2.TipoAscensaoComunidade.TENTATIVA == 4
+    assert dinamico_pb2.CategoriaAlertaComunidade.FAUNA == 1
+    assert dinamico_pb2.CategoriaAlertaComunidade.ROCHA_AGARRA_INSTAVEL == 2
+    assert dinamico_pb2.CategoriaAlertaComunidade.PROTECAO_PRECARIA == 3
+    assert dinamico_pb2.CategoriaAlertaComunidade.EXPOSICAO_E4_MAIS == 4
+
+
+def test_voto_grau_comunidade_omite_identidade_pessoal_e_distingue_delta_zero_de_ausente() -> None:
+    """
+    Valida que `VotoGrauComunidade` não expõe nome nem avatar do escalador e utiliza
+    presença explícita em `delta_grau` e `grau_sugerido` para distinguir `0` de ausente.
+    """
+    campos = dinamico_pb2.VotoGrauComunidade.DESCRIPTOR.fields_by_name
+    assert "autor_nome_publico" not in campos
+    assert "autor_avatar_url" not in campos
+
+    voto_justo = dinamico_pb2.VotoGrauComunidade(
+        autor_id_publico="autorAlpha1234",
+        delta_grau=0,
+        grau_sugerido=20,
+        tipo_ascensao=dinamico_pb2.TipoAscensaoComunidade.A_VISTA,
+        criado_em="2026-12-24T04:00:00Z",
+    )
+    rec_justo = dinamico_pb2.VotoGrauComunidade()
+    rec_justo.ParseFromString(voto_justo.SerializeToString())
+    assert rec_justo.HasField("delta_grau")
+    assert rec_justo.delta_grau == 0
+    assert rec_justo.HasField("grau_sugerido")
+    assert rec_justo.grau_sugerido == 20
+
+    voto_sem_delta = dinamico_pb2.VotoGrauComunidade(
+        autor_id_publico="autorBeta12345",
+        tipo_ascensao=dinamico_pb2.TipoAscensaoComunidade.TENTATIVA,
+        criado_em="2026-12-24T04:01:00Z",
+    )
+    rec_sem_delta = dinamico_pb2.VotoGrauComunidade()
+    rec_sem_delta.ParseFromString(voto_sem_delta.SerializeToString())
+    assert not rec_sem_delta.HasField("delta_grau")
+    assert not rec_sem_delta.HasField("grau_sugerido")
+
+
+def test_comunidade_pico_serializa_comentarios_e_alertas_ativos_com_pico_id_slug() -> None:
+    """
+    Valida round-trip completo de `ComunidadePico` indexado por `pico_id` (`id_slug`),
+    preservando comentários hidratados e alertas ativos com lista de confirmadores.
+    """
+    pacote = dinamico_pb2.ComunidadePico(
+        pico_id="br_mg_serra_do_cipo",
+        gerado_em="2026-12-24T04:00:00Z",
+    )
+    esc = pacote.escaladas.add(escalada_uid="escUid12345678")
+    esc.comentarios.add(
+        uid="22222222-2222-4222-8222-222222222222",
+        autor_id_publico="autorAlpha1234",
+        autor_nome_publico="Renato",
+        autor_avatar_url="",
+        tipo_ascensao=dinamico_pb2.TipoAscensaoComunidade.TRABALHADO,
+        texto="Seca rápido após chuva.",
+        criado_em="2026-12-24T03:00:00Z",
+    )
+    alerta = esc.alertas_ativos.add(
+        uid="alertaUid12345",
+        categoria=dinamico_pb2.CategoriaAlertaComunidade.PROTECAO_PRECARIA,
+        detalhe="Chapeleta oxidada na 3ª costura",
+        autor_id_publico="autorAlpha1234",
+        autor_nome_publico="Renato",
+        criado_em="2026-12-24T03:10:00Z",
+    )
+    alerta.confirmadores_uids.extend(["autorAlpha1234", "autorBeta12345"])
+
+    rec = dinamico_pb2.ComunidadePico()
+    rec.ParseFromString(pacote.SerializeToString())
+    assert rec == pacote
+    assert rec.pico_id == "br_mg_serra_do_cipo"
+    assert list(rec.escaladas[0].alertas_ativos[0].confirmadores_uids) == [
+        "autorAlpha1234",
+        "autorBeta12345",
+    ]
