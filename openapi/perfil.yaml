@@ -107,6 +107,50 @@ paths:
       responses:
         "200":
           description: Usuário atualizado.
+  /auth/v1/admin/users:
+    post:
+      operationId: criar_usuario_admin_auth
+      summary: Cria usuário diretamente via GoTrue Admin (`service_role`, usado em ambientes de teste e smoke Docker).
+      responses:
+        "200":
+          description: Usuário criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioSessaoAuth"
+        "401":
+          description: Credencial `service_role` ausente ou inválida.
+  /auth/v1/admin/users/{user_id}:
+    get:
+      operationId: obter_usuario_admin_auth
+      summary: Consulta dados administrativos de um usuário (incluindo e-mail para envio pós-purga) via GoTrue Admin (`service_role`).
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Dados do usuário encontrados no GoTrue Admin.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioSessaoAuth"
+        "401":
+          description: Credencial `service_role` ausente ou inválida.
+        "404":
+          description: Usuário não encontrado no GoTrue.
+  /rest/v1/:
+    get:
+      operationId: obter_schema_openapi_postgrest
+      summary: Obtém o documento OpenAPI exposto pelo PostgREST para auditoria somente-leitura de RPCs ativas (`service_role`).
+      responses:
+        "200":
+          description: Documento OpenAPI do PostgREST retornado com sucesso.
+        "401":
+          description: Credencial ausente ou inválida.
   /rest/v1/perfis:
     get:
       operationId: consultar_perfis
