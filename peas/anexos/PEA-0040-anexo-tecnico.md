@@ -190,16 +190,16 @@ Validado ao vivo em `23/12/2026` (`311_24.json` + `getJson2.php` em 20 UFs + `ap
    - `aresta-clima-historico/v2/ano=AAAA/mes=MM/previsoes_AAAA-MM-DD.tar`
    - `aresta-clima-historico/v2/ano=AAAA/mes=MM/observacoes_AAAA-MM-DD.tar`
    - `aresta-clima-historico/v2/ano=AAAA/mes=MM/calibracao_AAAA-MM-DD.tar`
-3. Calcula o `MD5` local de cada `.tar`, realiza *resumable upload* na Google Drive API v3 (idempotente: se o arquivo já existir com o mesmo `MD5`, não duplica) e solicita o campo `md5Checksum` na resposta do Drive.
-4. **Validação Fail-Fast:** verifica `resposta.md5Checksum === md5Local` para **todos** os pacotes do dia. Se qualquer validação falhar ou ocorrer erro HTTP/OAuth, **aborta a deleção no R2**, envia evento de erro ao Sentry e encerra com código de falha.
-5. Somente após confirmação de `MD5` de todos os pacotes do dia, remove os objetos daquele dia do R2 Privado e atualiza `v2/meta/estado_arquivamento_frio.json`.
+3. Calcula o `SHA-256` local de cada `.tar`, realiza *resumable upload* na Google Drive API v3 (idempotente: se o arquivo já existir com o mesmo `SHA-256`, não duplica) e solicita explicitamente `fields=id,name,sha256Checksum` na resposta do Drive.
+4. **Validação Fail-Fast:** verifica `resposta.sha256Checksum === sha256Local` para **todos** os pacotes do dia. Se qualquer validação falhar, se `sha256Checksum` vier ausente ou ocorrer erro HTTP/OAuth, **aborta a deleção no R2**, envia evento de erro ao Sentry e encerra com código de falha.
+5. Somente após confirmação de `SHA-256` de todos os pacotes do dia, remove os objetos daquele dia do R2 Privado e atualiza `v2/meta/estado_arquivamento_frio.json`.
 
 ### 5.3 Workflow 2: `sincronizar-inmet-historico.yml` (diário às `07:00 UTC` — ping 24h)
 
 1. Consulta via `HEAD` a URL oficial `https://portal.inmet.gov.br/uploads/dadoshistoricos/{ano}.zip` (ano corrente; e também `{ano - 1}.zip` durante janeiro/fevereiro para capturar o fechamento de dezembro).
 2. Compara `Last-Modified` + `Content-Length` + `ETag` com `v2/meta/estado_arquivamento_frio.json`.
 3. Se inalterado: encerra com sucesso em ~2 segundos sem baixar nada.
-4. Se alterado: baixa o ZIP (~`90 MB`), calcula `MD5`, sobe para `aresta-clima-historico/inmet/ano=AAAA/inmet_AAAA_AAAAMMDD.zip` no Google Drive, confirma `md5Checksum`, e persiste o novo estado no R2 Privado. Qualquer falha HTTP (`!= 200`) reporta ao Sentry.
+4. Se alterado: baixa o ZIP (~`90 MB`), calcula `SHA-256`, sobe para `aresta-clima-historico/inmet/ano=AAAA/inmet_AAAA_AAAAMMDD.zip` no Google Drive, confirma `sha256Checksum` (`fields=id,name,sha256Checksum`), e persiste o novo estado no R2 Privado. Qualquer falha HTTP (`!= 200`) reporta ao Sentry.
 
 ---
 
@@ -223,7 +223,7 @@ Validado ao vivo em `23/12/2026` (`311_24.json` + `getJson2.php` em 20 UFs + `ap
 Executado uma única vez (`migrar_datalake_v1_para_v2.ts`, com suporte a `--dry-run`, idempotente e validado por testes unitários):
 
 1. **Listagem:** lista todos os objetos `v1/previsoes/ano=.../*.json.gz` e `v1/observacoes/ano=.../*.json.gz` no bucket `aresta-clima-historico`.
-2. **Backup intacto no Google Drive:** antes de qualquer modificação, envia cópia íntegra dos arquivos `v1` originais para `aresta-clima-historico/backup_v1/` e valida o `md5Checksum` devolvido pelo Drive.
+2. **Backup intacto no Google Drive:** antes de qualquer modificação, envia cópia íntegra dos arquivos `v1` originais para `aresta-clima-historico/backup_v1/` e valida o `sha256Checksum` devolvido pelo Drive.
 3. **Conversão para `v2`:** para cada data UTC encontrada:
    - Gera `v2/catalogo/.../catalogo_picos_{data}.json.gz` a partir de `picos_coordenadas`, computando `celulas_por_fonte` pela grade nativa de cada modelo;
    - Para cada rodada em `previsoes_{data}.json.gz`, agrupa `previsoes_por_pico` em `previsoes_por_celula` (mantendo 100% das séries e marcando `migrado_de_v1: true`) e grava `v2/previsoes/.../{fonte_id}_{ts}.json.gz`;

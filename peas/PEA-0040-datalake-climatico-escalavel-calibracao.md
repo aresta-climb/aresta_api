@@ -90,7 +90,7 @@ Para que o bucket privado do R2 permaneça eternamente abaixo dos `10 GB` gratui
 1. Identifica dias UTC fechados com mais de 14 dias no R2 Privado;
 2. Agrupa os micro-arquivos `.json.gz` de cada dia em pacotes `.tar` limpos (sem recomprimir, evitando dezenas de milhares de arquivos soltos no Drive);
 3. Envia os pacotes para a pasta dedicada no Google Drive usando a **API oficial Google Drive v3** com OAuth 2.0 pessoal (escopo mínimo `drive.file`, em modo `In Production` para o token não expirar em 7 dias, sem qualquer risco de bloqueio anti-bot e com cota oficial de `750 GB`/dia);
-4. **Regra *Fail-Fast* contra perda de dados:** o workflow compara o checksum `MD5` devolvido pela própria API do Google Drive com o hash calculado localmente antes do upload. **Apenas** após confirmação 100% idêntica o dia correspondente é removido do R2 Privado. Qualquer erro de rede, token revogado ou divergência de hash aborta a remoção, mantém os dados intactos no R2 e reporta imediatamente ao **Sentry** com contexto completo.
+4. **Regra *Fail-Fast* contra perda de dados:** o workflow compara o checksum `SHA-256` devolvido pela própria API do Google Drive (`sha256Checksum`) com o hash calculado localmente antes do upload. **Apenas** após confirmação 100% idêntica o dia correspondente é removido do R2 Privado. Qualquer erro de rede, token revogado ou divergência de hash aborta a remoção, mantém os dados intactos no R2 e reporta imediatamente ao **Sentry** com contexto completo.
 
 ### Passo 5 — Migração *one-off* dos dados `v1` já coletados
 
@@ -108,7 +108,7 @@ flowchart TD
   ORQ -->|"Micro-arquivos .json.gz imutáveis (células públicas + CEMADEN 27 UFs)"| R2PRIV["R2 Privado: janela quente de 14 dias (< 2 GB)"]
   ORQ -->|"Micro-arquivos isolados de calibração (sem exposição pública)"| R2PRIV
 
-  R2PRIV -->|"GitHub Actions diário: pacote .tar + valida MD5 antes de apagar"| GDRIVE["Google Drive (28 TB): arquivo frio v2 + backup v1"]
+  R2PRIV -->|"GitHub Actions diário: pacote .tar + valida SHA-256 antes de apagar"| GDRIVE["Google Drive (28 TB): arquivo frio v2 + backup v1"]
   INMET["GitHub Actions 24h: ping HEAD no portal INMET (AAAA.zip)"] -->|"Baixa só quando atualizado (~1x/mês)"| GDRIVE
 
   GDRIVE -->|"Leitura direta no Google Colab / DuckDB (custo zero)"| ANALISE["Análise offline: limpeza, confiabilidade e calibração dos 8 modelos"]
