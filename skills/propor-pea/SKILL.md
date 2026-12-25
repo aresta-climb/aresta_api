@@ -97,7 +97,7 @@ Para evitar conflitos entre propostas simultâneas, o número definitivo `NNNN` 
 Ao concluir o PR, entregue sempre ao usuário:
 
 1. O **link do Pull Request** e o **link direto de leitura formatada** da PEA;
-2. O lembrete explícito de governança: **nenhum OpenSpec ou código de funcionalidade nova deve ser iniciado antes de a PEA receber aprovação (`Approve`) e merge na `main`**;
+2. O lembrete explícito de governança: **nenhum OpenSpec ou código de funcionalidade nova deve ser iniciado antes de a PEA receber aprovação (`Approve`) e merge na `main`** — lembrando que PRs em `aresta_api/peas/` bloqueiam intencionalmente `/approve` / `/aprovar` (`CODEOWNERS`) e exigem revisão cruzada humana;
 3. Um **bloco pronto para copiar e colar no WhatsApp** (em bloco de texto simples, sem Markdown que quebre no WhatsApp — usando apenas `*negrito*` e parágrafos curtos), seguindo este formato:
    - **Gancho curto (2–4 linhas)** em linguagem cotidiana explicando qual dor estamos resolvendo e qual é a ideia principal;
    - **Link direto de leitura bonita** (`https://github.com/aresta-climb/aresta_api/blob/pea/<slug-kebab>/peas/PEA-NNNN-<slug-kebab>.md`) — **nunca** envie apenas o link `/pull/NNNN`, pois no celular o link de PR abre a aba de conversa/diff e esconde o texto da proposta;

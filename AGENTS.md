@@ -62,6 +62,7 @@ Os arquivos `.proto` definem o contrato canônico de dados entre todos os sistem
 ## X. Governança de Propostas de Evolução do Aresta (PEAs)
 Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Evolução do Aresta (`PEA-NNNN`)** previamente aprovada e integrada na branch `main` em `peas/` (sem campo `Status` de exceção como `Rascunho` ou `Rejeitada`):
 - Utilize `/explorar-pea` (seguido de `/grill-me`) para amadurecer a proposta considerando todos os repositórios do ecossistema, e `/propor-pea` para abrir o Pull Request numerado em `peas/`.
+- **Revisão Humana Obrigatória em `peas/`**: PRs que alteram `aresta_api/peas/` possuem bloqueio intencional de auto-aprovação via `/approve` / `/aprovar` (`caminhos_bloqueados: "peas/"` + `CODEOWNERS`) e exigem revisão cruzada humana — agentes jamais devem tentar acionar `/approve` em PRs de PEA.
 - Alterações na branch `main` ocorrem exclusivamente via Pull Request (sem `git push` direto na `main`). Correções de bugs internos nos geradores/validadores dispensam PEA, devendo declarar isso no template do Pull Request.
 
 ## XI. Fronteiras de Repositório e Contratos Canônicos Obrigatórios em `aresta_api`
