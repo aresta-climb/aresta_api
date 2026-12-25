@@ -164,11 +164,11 @@ Execute **somente após** `CODIGO_APROVADO` no Portão 2:
 
 1. Faça commit(s) limpo(s) assinado(s) com DCO (`git commit -s`), sem arquivos temporários ou não relacionados.
 2. Envie a branch (`git push -u origin feat/pea-NNNN-<slug>`).
-3. Abra **1 Pull Request** (por fatia/repositório) seguindo `.github/pull_request_template.md` do repositório:
-   - Preencha corretamente a seção **Governança PEA** (`[x] **Funcionalidade nova / mudança de contrato** — PEA-NNNN`, ou `[x] **Alteração de Contrato Compartilhado** — PEA-NNNN` no `aresta_api`);
+3. Abra **1 Pull Request** (por fatia/repositório) seguindo `.github/pull_request_template.md` do repositório (no Windows PowerShell, sempre passe a descrição via `--body-file` para evitar truncamento por escape de crases):
+   - Preencha corretamente a seção **`## Governança PEA`** (`[x] **Funcionalidade nova / mudança de contrato** — PEA-NNNN`, `[x] **Alteração de Contrato Compartilhado** — PEA-NNNN` no `aresta_api`, ou `[x] **Dispensa PEA**` em bugfixes);
    - Inclua uma seção **`## Revisão Adversarial (Swarm)`** contendo modelo(s) utilizado(s) em cada portão (incluindo eventuais trocas por cota), número de rodadas e principais defeitos encontrados e corrigidos;
    - Use `--draft` se o PR depender do merge prévio do PR de `aresta_api` ou de uma fatia predecessora no mesmo repositório.
-4. Monitore os checks remotos (`gh pr checks <numero> --repo aresta-climb/<repo> --watch`). Se qualquer check falhar no GitHub Actions, investigue, corrija em TDD na mesma branch, faça push e aguarde ficar **100% verde**.
+4. Monitore os checks remotos (`gh pr checks <numero> --repo aresta-climb/<repo> --watch`). Se precisar editar o corpo da PR via `gh pr edit` para revalidar `pr-code-validator.yml`, **feche e reabra a PR** (ou envie novo push) — nunca confie em `gh run rerun`, pois ele reutiliza a descrição antiga do payload. Se qualquer check falhar no GitHub Actions, investigue, corrija em TDD na mesma branch, faça push e aguarde ficar **100% verde**.
 5. **Nunca execute `gh pr merge` sem confirmação explícita do usuário.**
 
 ---
