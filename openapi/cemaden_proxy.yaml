@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API do Proxy de Borda do CEMADEN (Aresta Climb)
+  version: 1.0.0
+  description: |
+    Contrato canônico do Cloudflare Worker `aresta-cemaden-proxy` (`https://cemaden-proxy.arestaclimb.com`),
+    utilizado pela Edge Function `atualizar-dados-dinamicos` para coletar leituras pluviométricas das 27 UFs
+    brasileiras (`getJson2.php?uf=<UF>`) e o cadastro nacional completo (`311_24.json`) através do resolvedor
+    DNS resiliente da Cloudflare (`1.1.1.1`), isolando falhas de `SERVFAIL` nos servidores autoritativos do
+    CEMADEN e agrupando requisições em lotes (até 15 UFs por chamada, sem `JSON.parse` na borda).
+
+    Todas as rotas de dados exigem autenticação máquina-a-máquina via `Authorization: Bearer <CEMADEN_PROXY_TOKEN>`
+    validada em tempo constante (HMAC-SHA256).
+servers:
+  - url: https://cemaden-proxy.arestaclimb.com
+    description: Cloudflare Worker dedicado (`aresta-cemaden-proxy`) para proxy autenticado e batching do CEMADEN.
+paths:
+  /health:
+    get:
+      operationId: verificar_saude_cemaden_proxy
+      summary: Verifica a disponibilidade operacional do Cloudflare Worker proxy do CEMADEN.
+      responses:
+        "200":
+          description: Worker operacional.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSaudeCemadenProxy"
+  /v1/cemaden/lote:
+    get:
+      operationId: coletar_lote_ufs_cemaden
+      summary: Coleta em lote (até 15 UFs) os payloads brutos de `getJson2.php` do CEMADEN sem `JSON.parse` na borda.
+      description: |
+        Aceita de `1` a `15` siglas de UFs brasileiras válidas em `ufs` (separadas por vírgula), busca cada UF
+        no CEMADEN em mini-lotes de concorrência controlada com retentativa curta e concatena os arrays JSON
+        brutos diretamente no mapa `ok` (preservando erros individuais por UF no mapa `erros`).
+        Retorna `HTTP 200` quando ao menos uma UF é coletada com sucesso e `HTTP 502` quando todas as UFs
+        solicitadas falham no upstream do CEMADEN.
+      parameters:
+        - name: ufs
+          in: query
+          required: true
+          description: Lista separada por vírgula de 1 a 15 siglas de UFs brasileiras válidas (ex. `AC,AL,AM,AP,BA,CE,DF,ES,GO`).
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 64
+      responses:
+        "200":
+          description: Envelope consolidado contendo os arrays brutos das UFs bem-sucedidas em `ok` e eventuais falhas parciais em `erros`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaLoteUfsCemaden"
+        "400":
+          description: Parâmetro `ufs` ausente, inválido ou acima do limite máximo de 15 UFs por chamada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroCemadenProxy"
+        "401":
+          description: Token Bearer ausente ou inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroCemadenProxy"
+        "500":
+          description: Segredo `CEMADEN_PROXY_TOKEN` não configurado no Worker (Fail-Fast).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroCemadenProxy"
+        "502":
+          description: Todas as UFs solicitadas falharam na origem do CEMADEN (envelope inclui o detalhe por UF em `erros`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaLoteUfsCemaden"
+  /v1/cemaden/cadastro:
+    get:
+      operationId: obter_cadastro_cemaden
+      summary: Faz streaming autenticado do cadastro nacional oficial `311_24.json` do CEMADEN.
+      responses:
+        "200":
+          description: Corpo JSONP bruto de `311_24.json` transmitido diretamente em streaming.
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+        "401":
+          description: Token Bearer ausente ou inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroCemadenProxy"
+        "500":
+          description: Segredo `CEMADEN_PROXY_TOKEN` não configurado no Worker (Fail-Fast).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroCemadenProxy"
+        "502":
+          description: Falha ao obter `311_24.json` no upstream do CEMADEN.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroCemadenProxy"
+components:
+  schemas:
+    RespostaSaudeCemadenProxy:
+      type: object
+      description: Resposta de saúde do Worker `aresta-cemaden-proxy`.
+      required:
+        - status
+        - servico
+      properties:
+        status:
+          type: string
+          description: Estado operacional (`ok`).
+        servico:
+          type: string
+          description: Identificador canônico do serviço (`aresta-cemaden-proxy`).
+    RespostaLoteUfsCemaden:
+      type: object
+      description: Envelope JSON retornado por `GET /v1/cemaden/lote`, montado por concatenação bruta sem `JSON.parse` na borda.
+      required:
+        - ok
+        - erros
+      properties:
+        ok:
+          type: object
+          description: Mapa de sigla da UF (2 letras) para o array bruto de leituras retornado por `getJson2.php?uf=<UF>`.
+          additionalProperties:
+            type: array
+            items:
+              type: object
+        erros:
+          type: object
+          description: Mapa de sigla da UF (2 letras) para a mensagem diagnóstica da falha ocorrida no upstream do CEMADEN.
+          additionalProperties:
+            type: string
+    ErroCemadenProxy:
+      type: object
+      description: Resposta estruturada de erro do Worker `aresta-cemaden-proxy`.
+      required:
+        - erro
+      properties:
+        erro:
+          type: string
+          description: Mensagem diagnóstica clara em português.
