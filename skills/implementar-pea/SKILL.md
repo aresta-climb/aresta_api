@@ -133,6 +133,7 @@ Antes de iniciar qualquer edição em um repositório, **leia obrigatoriamente o
    - **Anti-mocking** para código interno (instâncias reais + Fakes determinísticos testados nas fronteiras externas);
    - **Tudo em Português Brasileiro**, **zero dados mockados em produção**, **Fail-Fast + observabilidade no Sentry** e **orçamento de meio frame** na UI;
    - **Toda nova feature**: inclua teste de **jornada ponta a ponta** pelo caminho real de produção (evitando testar apenas helpers isolados com parâmetros diferentes dos usados em runtime), validação determinística de escala/complexidade sobre **fixture sintética fixa** (sem flakiness de CPU no CI) quando houver processamento sobre coleções na UI, e integração nos **harnesses de caos/fuzzing e smoke test pós-build** do repositório (quando aplicável).
+   - **Segurança de Supply Chain em CI/CD**: ao criar ou alterar workflows, fixe GitHub Actions por commit SHA de 40 caracteres imutável, verifique a integridade (checksum SHA-256) de downloads externos em pipelines e nunca use `if: env.*` lendo variáveis declaradas no próprio *step* (o contexto `env` local ainda não existe na avaliação da condição).
 3. Execute todas as validações nativas do repositório até ficarem 100% verdes:
    - `aresta_api`: `uv run python build.py`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy .`, `uv run pytest` (e `deno test` se alterar TypeScript);
    - `aresta_backend`: testes Deno/Vitest/lint/typecheck aplicáveis;
