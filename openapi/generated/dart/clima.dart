@@ -9,7 +9,7 @@ const String rotaConsultarHistoricoChuvaPicos = '/rest/v1/historico_chuva_picos'
 const String rotaRegistrarHistoricoChuvaPicos = '/rest/v1/rpc/registrar_historico_chuva_picos';
 const String rotaRotacionarSnapshotAltimetriaPicos = '/rest/v1/rpc/rotacionar_snapshot_altimetria_picos';
 const String rotaRotacionarSnapshotMalhaViariaPicos = '/rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos';
-const String rotaSincronizarClimaPicos = '/functions/v1/sincronizar-clima-picos';
+const String rotaAtualizarDadosDinamicos = '/functions/v1/atualizar-dados-dinamicos';
 
 class EstadoFonteJson {
   final String status;
@@ -467,7 +467,7 @@ class ParametrosRotacionarMalhaViaria {
   }
 }
 
-class RespostaSincronizarClimaPicos {
+class RespostaAtualizarDadosDinamicos {
   final bool sucesso;
   final String? geradoEm;
   final int? totalPicos;
@@ -479,12 +479,18 @@ class RespostaSincronizarClimaPicos {
   final int? picosComChuvaRecente;
   final int? picosSemPluviometro;
   final int? diasHistoricoRegistrados;
+  final int? comunidadePicosProcessados;
+  final int? comunidadePicosPublicados;
+  final int? comunidadePicosRemovidos;
+  final int? comunidadePicosSemMudanca;
+  final int? comunidadeFalhas;
+  final bool? licencaDinamicoPublicada;
   final List<String>? fontesDegradadas;
   final Map<String, EstadoFonteJson>? saudeFontes;
   final String? erro;
   final String? detalhe;
 
-  const RespostaSincronizarClimaPicos({
+  const RespostaAtualizarDadosDinamicos({
     required this.sucesso,
     this.geradoEm,
     this.totalPicos,
@@ -496,14 +502,20 @@ class RespostaSincronizarClimaPicos {
     this.picosComChuvaRecente,
     this.picosSemPluviometro,
     this.diasHistoricoRegistrados,
+    this.comunidadePicosProcessados,
+    this.comunidadePicosPublicados,
+    this.comunidadePicosRemovidos,
+    this.comunidadePicosSemMudanca,
+    this.comunidadeFalhas,
+    this.licencaDinamicoPublicada,
     this.fontesDegradadas,
     this.saudeFontes,
     this.erro,
     this.detalhe,
   });
 
-  factory RespostaSincronizarClimaPicos.fromJson(Map<String, dynamic> json) {
-    return RespostaSincronizarClimaPicos(
+  factory RespostaAtualizarDadosDinamicos.fromJson(Map<String, dynamic> json) {
+    return RespostaAtualizarDadosDinamicos(
       sucesso: json['sucesso'] as bool,
       geradoEm: json['gerado_em'] as String?,
       totalPicos: json['total_picos'] as int?,
@@ -515,6 +527,12 @@ class RespostaSincronizarClimaPicos {
       picosComChuvaRecente: json['picos_com_chuva_recente'] as int?,
       picosSemPluviometro: json['picos_sem_pluviometro'] as int?,
       diasHistoricoRegistrados: json['dias_historico_registrados'] as int?,
+      comunidadePicosProcessados: json['comunidade_picos_processados'] as int?,
+      comunidadePicosPublicados: json['comunidade_picos_publicados'] as int?,
+      comunidadePicosRemovidos: json['comunidade_picos_removidos'] as int?,
+      comunidadePicosSemMudanca: json['comunidade_picos_sem_mudanca'] as int?,
+      comunidadeFalhas: json['comunidade_falhas'] as int?,
+      licencaDinamicoPublicada: json['licenca_dinamico_publicada'] as bool?,
       fontesDegradadas: json['fontes_degradadas'] != null ? (json['fontes_degradadas'] as List<dynamic>).map((e) => e as String).toList() : null,
       saudeFontes: json['saude_fontes'] != null ? (json['saude_fontes'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, EstadoFonteJson.fromJson(v as Map<String, dynamic>))) : null,
       erro: json['erro'] as String?,
@@ -535,6 +553,12 @@ class RespostaSincronizarClimaPicos {
       if (picosComChuvaRecente != null) 'picos_com_chuva_recente': picosComChuvaRecente,
       if (picosSemPluviometro != null) 'picos_sem_pluviometro': picosSemPluviometro,
       if (diasHistoricoRegistrados != null) 'dias_historico_registrados': diasHistoricoRegistrados,
+      if (comunidadePicosProcessados != null) 'comunidade_picos_processados': comunidadePicosProcessados,
+      if (comunidadePicosPublicados != null) 'comunidade_picos_publicados': comunidadePicosPublicados,
+      if (comunidadePicosRemovidos != null) 'comunidade_picos_removidos': comunidadePicosRemovidos,
+      if (comunidadePicosSemMudanca != null) 'comunidade_picos_sem_mudanca': comunidadePicosSemMudanca,
+      if (comunidadeFalhas != null) 'comunidade_falhas': comunidadeFalhas,
+      if (licencaDinamicoPublicada != null) 'licenca_dinamico_publicada': licencaDinamicoPublicada,
       if (fontesDegradadas != null) 'fontes_degradadas': fontesDegradadas,
       if (saudeFontes != null) 'saude_fontes': saudeFontes!.map((k, v) => MapEntry(k, v.toJson())),
       if (erro != null) 'erro': erro,

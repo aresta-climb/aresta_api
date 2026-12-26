@@ -26,6 +26,11 @@ LIMITE_CARACTERES_NOME_PUBLICO: int = 50
 LIMITE_CARACTERES_CLUBE_ASSOCIACAO: int = 160
 OPCAO_NAO_ASSOCIADO: str = "Não sou associado"
 OPCAO_OUTRO_CLUBE: str = "Outro"
+# Código de erro HTTP 403 devolvido pelo Worker R2 quando a conta está em carência de exclusão (PEA-0036).
+CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = "CONTA_EXCLUSAO_AGENDADA"
+# Marcador neutro usado exclusivamente ao desvincular eventos técnicos alerta_ativo=false após purga (PEA-0036).
+AUTOR_ID_SISTEMA_DESVINCULADO: str = "00000000000000"
+AUTOR_NOME_SISTEMA_DESVINCULADO: str = "Sistema"
 
 CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
     "CBME — Confederação Brasileira de Montanhismo e Escalada",
@@ -67,6 +72,8 @@ CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
 _REGEX_AUTOR_ID_PUBLICO = re.compile(r"^[0-9A-Za-z]{14}$")
 _REGEX_NOME_ARQUIVO_WEBP = re.compile(r"^[a-z0-9][a-z0-9._-]*\.webp$")
 _REGEX_SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
+_REGEX_IDIOMA_PREFERIDO = re.compile(r"^[a-z]{2}(-[A-Za-z0-9]{2,8})?$")
+_REGEX_REGIAO_DUAS_LETRAS = re.compile(r"^[A-Za-z]{2}$")
 
 
 @dataclass(frozen=True)
@@ -79,8 +86,8 @@ class EnderecoMidiaPerfil:
 
 
 def validar_autor_id_publico(valor: str) -> bool:
-    """Valida se `valor` é um NanoID Base62 de exatamente 14 caracteres."""
-    return bool(_REGEX_AUTOR_ID_PUBLICO.match(valor))
+    """Valida se `valor` é um NanoID Base62 de exatamente 14 caracteres (sem `\\n` final)."""
+    return bool(_REGEX_AUTOR_ID_PUBLICO.fullmatch(valor))
 
 
 def validar_nome_arquivo_midia_perfil(nome_arquivo: str) -> bool:
@@ -88,13 +95,13 @@ def validar_nome_arquivo_midia_perfil(nome_arquivo: str) -> bool:
     return (
         1 <= len(nome_arquivo) <= 64
         and ".." not in nome_arquivo
-        and bool(_REGEX_NOME_ARQUIVO_WEBP.match(nome_arquivo))
+        and bool(_REGEX_NOME_ARQUIVO_WEBP.fullmatch(nome_arquivo))
     )
 
 
 def validar_sha256_hex(valor: str) -> bool:
     """Valida digest SHA-256 hexadecimal completo de 64 caracteres."""
-    return bool(_REGEX_SHA256_HEX.match(valor))
+    return bool(_REGEX_SHA256_HEX.fullmatch(valor))
 
 
 def validar_assinatura_webp(dados: bytes | bytearray | memoryview) -> bool:
@@ -189,6 +196,38 @@ def normalizar_clube_associacao(valor: str | None) -> str | None:
     return limpo
 
 
+def validar_idioma_preferido(valor: str) -> bool:
+    """Valida código BCP-47 curto (`^[a-z]{2}(-[A-Za-z0-9]{2,8})?$`, sem underscore nem `\\n`)."""
+    return bool(_REGEX_IDIOMA_PREFERIDO.fullmatch(valor))
+
+
+def normalizar_idioma_preferido(valor: str | None) -> str | None:
+    """
+    Normaliza `idioma_preferido` em formato BCP-47 curto (`pt`, `pt-BR`, `pt-Latn`):
+    - `None` permanece `None`;
+    - strings vazias/em branco ou fora do padrão lançam `ValueError` (*Fail-Fast*);
+    - subtag primária de 2 letras vai para minúsculas e região de 2 letras para maiúsculas.
+    """
+    if valor is None:
+        return None
+    limpo = valor.strip(" \t\r\n")
+    partes = limpo.split("-")
+    if len(partes) == 1:
+        candidato = partes[0].lower()
+    elif len(partes) == 2:
+        lingua = partes[0].lower()
+        subtag = partes[1].upper() if _REGEX_REGIAO_DUAS_LETRAS.fullmatch(partes[1]) else partes[1]
+        candidato = f"{lingua}-{subtag}"
+    else:
+        candidato = ""
+
+    if not validar_idioma_preferido(candidato):
+        raise ValueError(
+            f"idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): {valor!r}"
+        )
+    return candidato
+
+
 def _gerar_python_identidade_perfil() -> str:
     itens_py = ",\n".join(
         f"    {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
@@ -213,6 +252,9 @@ LIMITE_CARACTERES_NOME_PUBLICO: int = {LIMITE_CARACTERES_NOME_PUBLICO}
 LIMITE_CARACTERES_CLUBE_ASSOCIACAO: int = {LIMITE_CARACTERES_CLUBE_ASSOCIACAO}
 OPCAO_NAO_ASSOCIADO: str = {json.dumps(OPCAO_NAO_ASSOCIADO, ensure_ascii=False)}
 OPCAO_OUTRO_CLUBE: str = {json.dumps(OPCAO_OUTRO_CLUBE, ensure_ascii=False)}
+CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = {json.dumps(CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA)}
+AUTOR_ID_SISTEMA_DESVINCULADO: str = {json.dumps(AUTOR_ID_SISTEMA_DESVINCULADO)}
+AUTOR_NOME_SISTEMA_DESVINCULADO: str = {json.dumps(AUTOR_NOME_SISTEMA_DESVINCULADO)}
 
 CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
 {itens_py},
@@ -221,6 +263,8 @@ CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
 _REGEX_AUTOR_ID_PUBLICO = re.compile(r"^[0-9A-Za-z]{{14}}$")
 _REGEX_NOME_ARQUIVO_WEBP = re.compile(r"^[a-z0-9][a-z0-9._-]*\\.webp$")
 _REGEX_SHA256_HEX = re.compile(r"^[0-9a-fA-F]{{64}}$")
+_REGEX_IDIOMA_PREFERIDO = re.compile(r"^[a-z]{{2}}(-[A-Za-z0-9]{{2,8}})?$")
+_REGEX_REGIAO_DUAS_LETRAS = re.compile(r"^[A-Za-z]{{2}}$")
 
 
 @dataclass(frozen=True)
@@ -233,19 +277,19 @@ class EnderecoMidiaPerfil:
 
 
 def validar_autor_id_publico(valor: str) -> bool:
-    return bool(_REGEX_AUTOR_ID_PUBLICO.match(valor))
+    return bool(_REGEX_AUTOR_ID_PUBLICO.fullmatch(valor))
 
 
 def validar_nome_arquivo_midia_perfil(nome_arquivo: str) -> bool:
     return (
         1 <= len(nome_arquivo) <= 64
         and ".." not in nome_arquivo
-        and bool(_REGEX_NOME_ARQUIVO_WEBP.match(nome_arquivo))
+        and bool(_REGEX_NOME_ARQUIVO_WEBP.fullmatch(nome_arquivo))
     )
 
 
 def validar_sha256_hex(valor: str) -> bool:
-    return bool(_REGEX_SHA256_HEX.match(valor))
+    return bool(_REGEX_SHA256_HEX.fullmatch(valor))
 
 
 def validar_assinatura_webp(dados: bytes | bytearray | memoryview) -> bool:
@@ -331,6 +375,32 @@ def normalizar_clube_associacao(valor: str | None) -> str | None:
             f"O clube/associação deve ter no máximo {{LIMITE_CARACTERES_CLUBE_ASSOCIACAO}} caracteres."
         )
     return limpo
+
+
+def validar_idioma_preferido(valor: str) -> bool:
+    return bool(_REGEX_IDIOMA_PREFERIDO.fullmatch(valor))
+
+
+def normalizar_idioma_preferido(valor: str | None) -> str | None:
+    if valor is None:
+        return None
+    limpo = valor.strip(" \\t\\r\\n")
+    partes = limpo.split("-")
+    if len(partes) == 1:
+        candidato = partes[0].lower()
+    elif len(partes) == 2:
+        lingua = partes[0].lower()
+        subtag = (
+            partes[1].upper() if _REGEX_REGIAO_DUAS_LETRAS.fullmatch(partes[1]) else partes[1]
+        )
+        candidato = f"{{lingua}}-{{subtag}}"
+    else:
+        candidato = ""
+    if not validar_idioma_preferido(candidato):
+        raise ValueError(
+            f"idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): {{valor!r}}"
+        )
+    return candidato
 '''
 
 
@@ -352,6 +422,9 @@ const int limiteCaracteresNomePublico = {LIMITE_CARACTERES_NOME_PUBLICO};
 const int limiteCaracteresClubeAssociacao = {LIMITE_CARACTERES_CLUBE_ASSOCIACAO};
 const String opcaoNaoAssociado = '{OPCAO_NAO_ASSOCIADO}';
 const String opcaoOutroClube = '{OPCAO_OUTRO_CLUBE}';
+const String codigoErroContaExclusaoAgendada = '{CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA}';
+const String autorIdSistemaDesvinculado = '{AUTOR_ID_SISTEMA_DESVINCULADO}';
+const String autorNomeSistemaDesvinculado = '{AUTOR_NOME_SISTEMA_DESVINCULADO}';
 
 const List<String> catalogoClubesAssociacoesBrasil = <String>[
 {itens_dart},
@@ -360,6 +433,9 @@ const List<String> catalogoClubesAssociacoesBrasil = <String>[
 final RegExp _regexAutorIdPublico = RegExp(r'^[0-9A-Za-z]{{14}}$');
 final RegExp _regexNomeArquivoWebp = RegExp(r'^[a-z0-9][a-z0-9._-]*\\.webp$');
 final RegExp _regexSha256Hex = RegExp(r'^[0-9a-fA-F]{{64}}$');
+final RegExp _regexIdiomaPreferido = RegExp(r'^[a-z]{{2}}(-[A-Za-z0-9]{{2,8}})?$');
+final RegExp _regexRegiaoDuasLetras = RegExp(r'^[A-Za-z]{{2}}$');
+final RegExp _regexEspacosAsciiBordas = RegExp(r'^[ \\t\\r\\n]+|[ \\t\\r\\n]+$');
 
 class EnderecoMidiaPerfil {{
   final String autorIdPublico;
@@ -483,6 +559,34 @@ String? normalizarClubeAssociacao(String? valor) {{
   }}
   return limpo;
 }}
+
+bool validarIdiomaPreferido(String valor) => _regexIdiomaPreferido.hasMatch(valor);
+
+String? normalizarIdiomaPreferido(String? valor) {{
+  if (valor == null) return null;
+  final limpo = valor.replaceAll(_regexEspacosAsciiBordas, '');
+  final partes = limpo.split('-');
+  late final String candidato;
+  if (partes.length == 1) {{
+    candidato = partes[0].toLowerCase();
+  }} else if (partes.length == 2) {{
+    final lingua = partes[0].toLowerCase();
+    final subtag = _regexRegiaoDuasLetras.hasMatch(partes[1])
+        ? partes[1].toUpperCase()
+        : partes[1];
+    candidato = '$lingua-$subtag';
+  }} else {{
+    candidato = '';
+  }}
+  if (!validarIdiomaPreferido(candidato)) {{
+    throw ArgumentError.value(
+      valor,
+      'valor',
+      'idioma_preferido inválido (esperado BCP-47 curto ex. pt ou pt-BR).',
+    );
+  }}
+  return candidato;
+}}
 """
 
 
@@ -504,6 +608,9 @@ export const LIMITE_CARACTERES_NOME_PUBLICO = {LIMITE_CARACTERES_NOME_PUBLICO};
 export const LIMITE_CARACTERES_CLUBE_ASSOCIACAO = {LIMITE_CARACTERES_CLUBE_ASSOCIACAO};
 export const OPCAO_NAO_ASSOCIADO = {json.dumps(OPCAO_NAO_ASSOCIADO, ensure_ascii=False)};
 export const OPCAO_OUTRO_CLUBE = {json.dumps(OPCAO_OUTRO_CLUBE, ensure_ascii=False)};
+export const CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA = {json.dumps(CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA)};
+export const AUTOR_ID_SISTEMA_DESVINCULADO = {json.dumps(AUTOR_ID_SISTEMA_DESVINCULADO)};
+export const AUTOR_NOME_SISTEMA_DESVINCULADO = {json.dumps(AUTOR_NOME_SISTEMA_DESVINCULADO)};
 
 export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
 {itens_ts},
@@ -512,6 +619,9 @@ export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
 const REGEX_AUTOR_ID_PUBLICO = /^[0-9A-Za-z]{{14}}$/;
 const REGEX_NOME_ARQUIVO_WEBP = /^[a-z0-9][a-z0-9._-]*\\.webp$/;
 const REGEX_SHA256_HEX = /^[0-9a-fA-F]{{64}}$/;
+const REGEX_IDIOMA_PREFERIDO = /^[a-z]{{2}}(-[A-Za-z0-9]{{2,8}})?$/;
+const REGEX_REGIAO_DUAS_LETRAS = /^[A-Za-z]{{2}}$/;
+const REGEX_ESPACOS_ASCII_BORDAS = /^[ \\t\\r\\n]+|[ \\t\\r\\n]+$/g;
 
 export interface EnderecoMidiaPerfil {{
   autor_id_publico: string;
@@ -637,6 +747,34 @@ export function normalizarClubeAssociacao(valor: string | null | undefined): str
     );
   }}
   return limpo;
+}}
+
+export function validarIdiomaPreferido(valor: string): boolean {{
+  return REGEX_IDIOMA_PREFERIDO.test(valor);
+}}
+
+export function normalizarIdiomaPreferido(valor: string | null | undefined): string | null {{
+  if (valor === null || valor === undefined) return null;
+  const limpo = valor.replace(REGEX_ESPACOS_ASCII_BORDAS, "");
+  const partes = limpo.split("-");
+  let candidato: string;
+  if (partes.length === 1) {{
+    candidato = partes[0].toLowerCase();
+  }} else if (partes.length === 2) {{
+    const lingua = partes[0].toLowerCase();
+    const subtag = REGEX_REGIAO_DUAS_LETRAS.test(partes[1])
+      ? partes[1].toUpperCase()
+      : partes[1];
+    candidato = `${{lingua}}-${{subtag}}`;
+  }} else {{
+    candidato = "";
+  }}
+  if (!validarIdiomaPreferido(candidato)) {{
+    throw new Error(
+      `idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): ${{valor}}`,
+    );
+  }}
+  return candidato;
 }}
 """
 

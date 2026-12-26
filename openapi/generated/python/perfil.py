@@ -16,7 +16,8 @@ ROTA_OBTER_USUARIO_AUTH: str = "/auth/v1/user"
 ROTA_ATUALIZAR_USUARIO_AUTH: str = "/auth/v1/user"
 ROTA_CONSULTAR_PERFIS: str = "/rest/v1/perfis"
 ROTA_UPSERT_PERFIL: str = "/rest/v1/perfis"
-ROTA_EXCLUIR_MINHA_CONTA: str = "/rest/v1/rpc/excluir_minha_conta"
+ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA: str = "/rest/v1/rpc/agendar_exclusao_minha_conta"
+ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA: str = "/rest/v1/rpc/cancelar_exclusao_minha_conta"
 
 
 class RequisicaoOtpEmailAuth(TypedDict):
@@ -91,3 +92,11 @@ class LinhaPerfilPublico(TypedDict):
     autor_nome_publico: str
     avatar_url: str | None
     clube_associacao: str | None
+    exclusao_agendada_em: NotRequired[str | None]
+    idioma_preferido: NotRequired[str | None]
+
+
+class RespostaAgendamentoExclusaoConta(TypedDict):
+    """Schema OpenAPI `RespostaAgendamentoExclusaoConta`."""
+
+    exclusao_agendada_em: str

@@ -42,11 +42,16 @@ flowchart TD
 | PEA | Título |
 |---|---|
 | [PEA-0001](PEA-0001-processo-evolucao-pea.md) | Processo de Propostas de Evolução do Aresta (PEAs) |
-| [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 4 Abas e Acesso Multi-Ponto a Croquis Offline |
-| [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 14 Dias de Chuva Observada e Remoção do Open-Meteo |
+| [PEA-0014](PEA-0014-navegacao-quatro-abas-croquis-offline.md) | Barra Inferior de 3 Abas, Carrossel Offline no Início e Comunidade Integrada ao Perfil |
+| [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md) | Histórico de 5 Dias de Chuva Observada e Remoção do Open-Meteo |
 | [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) | Fundação de Dados Dinâmicos, Previsão Climática Multimodelo e Data Lake Histórico (R2) |
 | [PEA-0018](PEA-0018-blindagem-seguranca-estabilidade-arquitetura-app.md) | Blindagem de Segurança, Estabilidade e Arquitetura do Aplicativo |
 | [PEA-0023](PEA-0023-internacionalizacao-global-ui-e-croquis.md) | Internacionalização Global do Aresta (9 Idiomas na UI e Tradução Offline-First de Croquis) |
 | [PEA-0027](PEA-0027-agente-ia-embutido-editor-acp.md) | Assistente de IA Embutido no Editor Aresta via ACP e MCP |
+| [PEA-0029](PEA-0029-padronizacao-feedback-e-fechamento-ios.md) | Padronização do Botão de Feedback e Controles de Voltar em Modais no iOS |
 | [PEA-0035](PEA-0035-integracao-weathernext-3-bigquery-datalake.md) | Integração do Google DeepMind WeatherNext 3 no Data Lake Climático Privado |
+| [PEA-0036](PEA-0036-carencia-exclusao-conta-e-purga-total.md) | Exclusão de Conta com Carência de 7 Dias, Ocultação Imediata e Purga Total de Contribuições |
+| [PEA-0037](PEA-0037-comunidade-aberta-odbl-dados-dinamicos.md) | Comunidade Aberta (ODbL 1.0) em dinamico.arestaclimb.com e Unificação do Orquestrador Dinâmico |
 | [PEA-0040](PEA-0040-datalake-climatico-escalavel-calibracao.md) | Data Lake Climático Escalável (500 Picos), Pontos Privados de Calibração e Arquivo Frio no Google Drive |
+| [PEA-0043](PEA-0043-protecao-schema-auto-merge-e-alertas-editor.md) | Proteção de Versão de Schema, Auto-Merge Seguro de Croquis e Alertas de Release do Editor |
+| [PEA-0049](PEA-0049-internacionalizacao-fixalog-9-idiomas-slang.md) | Internacionalização Global do Fixalog em 9 Idiomas com Motor Unificado (`slang`) |

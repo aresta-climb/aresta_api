@@ -380,6 +380,7 @@ class MensagemAchatada:
     nome_ts: str
     descritor: descriptor_pb2.DescriptorProto
     empacotamento_padrao: bool = True
+    presenca_explicita_padrao: bool = False
 
 
 @dataclass(frozen=True)
@@ -408,6 +409,17 @@ def _resolver_empacotamento_features(
     return padrao_pai
 
 
+def _resolver_presenca_explicita_features(
+    features: descriptor_pb2.FeatureSet,
+    padrao_pai: bool,
+) -> bool:
+    if features.field_presence == descriptor_pb2.FeatureSet.IMPLICIT:
+        return False
+    if features.field_presence == descriptor_pb2.FeatureSet.EXPLICIT:
+        return True
+    return padrao_pai
+
+
 def _coletar_tipos_arquivo(
     pacote: str,
     modulo_ts: str,
@@ -416,6 +428,7 @@ def _coletar_tipos_arquivo(
     registro_global: dict[str, RegistroTipoProto],
     mapas_globais: dict[str, MapaProto],
     empacotamento_padrao_arquivo: bool = True,
+    presenca_explicita_padrao_arquivo: bool = False,
 ) -> tuple[list[EnumAchatado], list[MensagemAchatada]]:
     prefixo_fqn = f".{pacote}" if pacote else ""
     enums_coletados: list[EnumAchatado] = []
@@ -436,6 +449,7 @@ def _coletar_tipos_arquivo(
         caminho_fqn: str,
         caminho_ts: list[str],
         padrao_pai: bool,
+        presenca_pai: bool,
     ) -> None:
         fqn = f"{caminho_fqn}.{msg_desc.name}"
         if msg_desc.options.map_entry:
@@ -449,6 +463,10 @@ def _coletar_tipos_arquivo(
             return
 
         padrao_msg = _resolver_empacotamento_features(msg_desc.options.features, padrao_pai)
+        presenca_msg = _resolver_presenca_explicita_features(
+            msg_desc.options.features,
+            presenca_pai,
+        )
         novo_ts = [*caminho_ts, msg_desc.name]
         nome_ts = "_".join(novo_ts)
         registro_global[fqn] = RegistroTipoProto(
@@ -457,19 +475,26 @@ def _coletar_tipos_arquivo(
         for sub_enum in msg_desc.enum_type:
             visitar_enum(sub_enum, fqn, novo_ts)
         for sub_msg in msg_desc.nested_type:
-            visitar_mensagem(sub_msg, fqn, novo_ts, padrao_msg)
+            visitar_mensagem(sub_msg, fqn, novo_ts, padrao_msg, presenca_msg)
         mensagens_coletadas.append(
             MensagemAchatada(
                 nome_ts=nome_ts,
                 descritor=msg_desc,
                 empacotamento_padrao=padrao_msg,
+                presenca_explicita_padrao=presenca_msg,
             )
         )
 
     for enum_topo in enums_topo:
         visitar_enum(enum_topo, prefixo_fqn, [])
     for msg_topo in mensagens_topo:
-        visitar_mensagem(msg_topo, prefixo_fqn, [], empacotamento_padrao_arquivo)
+        visitar_mensagem(
+            msg_topo,
+            prefixo_fqn,
+            [],
+            empacotamento_padrao_arquivo,
+            presenca_explicita_padrao_arquivo,
+        )
 
     return enums_coletados, mensagens_coletadas
 
@@ -478,6 +503,21 @@ def _eh_campo_em_oneof_real(
     campo: descriptor_pb2.FieldDescriptorProto,
 ) -> bool:
     return campo.HasField("oneof_index") and not campo.proto3_optional
+
+
+def _possui_presenca_explicita_escalar(
+    campo: descriptor_pb2.FieldDescriptorProto,
+    presenca_mensagem: bool,
+) -> bool:
+    if (
+        campo.label == FDP.LABEL_REPEATED
+        or campo.type == FDP.TYPE_MESSAGE
+        or _eh_campo_em_oneof_real(campo)
+    ):
+        return False
+    if campo.proto3_optional:
+        return True
+    return _resolver_presenca_explicita_features(campo.options.features, presenca_mensagem)
 
 
 def _eh_campo_repetido_empacotado(
@@ -505,6 +545,7 @@ def _gerar_linhas_codificacao_campo(
     tipo_ts: str,
     eh_mensagem: bool,
     em_oneof: bool,
+    presenca_explicita: bool,
     empacotamento_padrao: bool,
 ) -> str:
     repetido = campo.label == FDP.LABEL_REPEATED
@@ -554,7 +595,7 @@ def _gerar_linhas_codificacao_campo(
     else:
         _, _, _, metodo_esc, wt, _ = MAPA_ESCALARES_TS[campo.type]
 
-    if em_oneof:
+    if em_oneof or presenca_explicita:
         return (
             f"  if ({acesso} !== undefined) {{\n"
             f"    escritor.escreverTag({num}, {wt});\n"
@@ -711,6 +752,10 @@ def _gerar_modulo_ts_arquivo(
 
             repetido = campo.label == FDP.LABEL_REPEATED
             em_oneof = _eh_campo_em_oneof_real(campo)
+            presenca_explicita = _possui_presenca_explicita_escalar(
+                campo,
+                item_msg.presenca_explicita_padrao,
+            )
 
             if campo.type in (FDP.TYPE_MESSAGE, FDP.TYPE_ENUM):
                 info_tipo = registro_global[campo.type_name]
@@ -731,6 +776,7 @@ def _gerar_modulo_ts_arquivo(
                         tipo_ts=tipo_ts,
                         eh_mensagem=eh_mensagem,
                         em_oneof=em_oneof,
+                        presenca_explicita=presenca_explicita,
                         empacotamento_padrao=item_msg.empacotamento_padrao,
                     ),
                 )
@@ -789,7 +835,7 @@ def _gerar_modulo_ts_arquivo(
                         f"        msg.{campo.name} = {decod_fn}(leitor.criarSubleitor());\n"
                         f"        break;"
                     )
-                elif em_oneof:
+                elif em_oneof or presenca_explicita:
                     linhas_interface.append(f"  {campo.name}?: {tipo_ts};")
                     leitura_expr = (
                         "leitor.lerInt32()"
@@ -933,6 +979,10 @@ def compilar_protos_para_ts(
             arq_desc.options.features,
             padrao_pai=arq_desc.syntax != "",
         )
+        presenca_arquivo = _resolver_presenca_explicita_features(
+            arq_desc.options.features,
+            padrao_pai=False,
+        )
         enums, mensagens = _coletar_tipos_arquivo(
             pacote=arq_desc.package,
             modulo_ts=modulo_ts,
@@ -941,6 +991,7 @@ def compilar_protos_para_ts(
             registro_global=registro_global,
             mapas_globais=mapas_globais,
             empacotamento_padrao_arquivo=padrao_arquivo,
+            presenca_explicita_padrao_arquivo=presenca_arquivo,
         )
         ast_por_modulo.append((modulo_ts, enums, mensagens))
 

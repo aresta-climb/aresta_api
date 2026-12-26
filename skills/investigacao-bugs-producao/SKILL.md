@@ -90,7 +90,7 @@ Aplique somente se o bug **não** exigir alteração em `aresta_api` nem compila
    - Abra (ou atualize) uma **Draft Pull Request** (`draft: true`) contra a branch padrão (`main`, ou `master` no `umami`) contendo no corpo:
      - Resumo da causa-raiz e dos testes adicionados;
      - `Fixes #<NUMERO>`;
-     - `- [x] **Dispensa PEA** — correção de bug de produção sem alteração de produto ou contrato.`
+     - Seção **`## Governança PEA`** com o checkbox exato do template do repositório: `- [x] **Dispensa PEA** — correção de bug de produção sem alteração de produto ou contrato.` (no Windows PowerShell, passe a descrição via `--body-file` para evitar truncamento por escape de crases).
    - Comente o link da Draft PR na Issue e aplique `ia:pr-aberta` via `marcar-estado`.
 4. **Se os testes não passarem ou o problema exigir decisão humana / ambiente nativo indisponível**:
    - Reverta alterações locais (`git checkout -- .` e volte para `main`), **não** abra PR quebrada e siga pelo Caminho C.

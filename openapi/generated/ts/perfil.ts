@@ -12,7 +12,8 @@ export const ROTA_OBTER_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_ATUALIZAR_USUARIO_AUTH = "/auth/v1/user";
 export const ROTA_CONSULTAR_PERFIS = "/rest/v1/perfis";
 export const ROTA_UPSERT_PERFIL = "/rest/v1/perfis";
-export const ROTA_EXCLUIR_MINHA_CONTA = "/rest/v1/rpc/excluir_minha_conta";
+export const ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA = "/rest/v1/rpc/agendar_exclusao_minha_conta";
+export const ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA = "/rest/v1/rpc/cancelar_exclusao_minha_conta";
 
 export interface RequisicaoOtpEmailAuth {
   email: string;
@@ -68,4 +69,10 @@ export interface LinhaPerfilPublico {
   autor_nome_publico: string;
   avatar_url: string | null;
   clube_associacao: string | null;
+  exclusao_agendada_em?: string | null;
+  idioma_preferido?: string | null;
+}
+
+export interface RespostaAgendamentoExclusaoConta {
+  exclusao_agendada_em: string;
 }

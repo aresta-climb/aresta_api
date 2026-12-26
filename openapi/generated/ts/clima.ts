@@ -9,7 +9,7 @@ export const ROTA_CONSULTAR_HISTORICO_CHUVA_PICOS = "/rest/v1/historico_chuva_pi
 export const ROTA_REGISTRAR_HISTORICO_CHUVA_PICOS = "/rest/v1/rpc/registrar_historico_chuva_picos";
 export const ROTA_ROTACIONAR_SNAPSHOT_ALTIMETRIA_PICOS = "/rest/v1/rpc/rotacionar_snapshot_altimetria_picos";
 export const ROTA_ROTACIONAR_SNAPSHOT_MALHA_VIARIA_PICOS = "/rest/v1/rpc/rotacionar_snapshot_malha_viaria_picos";
-export const ROTA_SINCRONIZAR_CLIMA_PICOS = "/functions/v1/sincronizar-clima-picos";
+export const ROTA_ATUALIZAR_DADOS_DINAMICOS = "/functions/v1/atualizar-dados-dinamicos";
 
 export interface EstadoFonteJson {
   status: "ok" | "parcial" | "falha";
@@ -112,7 +112,7 @@ export interface ParametrosRotacionarMalhaViaria {
   p_rodovias: RodoviaMalhaViariaJson[];
 }
 
-export interface RespostaSincronizarClimaPicos {
+export interface RespostaAtualizarDadosDinamicos {
   sucesso: boolean;
   gerado_em?: string;
   total_picos?: number;
@@ -124,6 +124,12 @@ export interface RespostaSincronizarClimaPicos {
   picos_com_chuva_recente?: number;
   picos_sem_pluviometro?: number;
   dias_historico_registrados?: number;
+  comunidade_picos_processados?: number;
+  comunidade_picos_publicados?: number;
+  comunidade_picos_removidos?: number;
+  comunidade_picos_sem_mudanca?: number;
+  comunidade_falhas?: number;
+  licenca_dinamico_publicada?: boolean;
   fontes_degradadas?: string[];
   saude_fontes?: Record<string, EstadoFonteJson>;
   erro?: string;

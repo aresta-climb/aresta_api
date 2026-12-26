@@ -434,10 +434,12 @@ class TipoArtefatoDinamico(_message.Message):
         DESCRIPTOR: _descriptor.EnumDescriptor
         INDEFINIDO: TipoArtefatoDinamico._Enum.ValueType  # 0
         PREVISAO: TipoArtefatoDinamico._Enum.ValueType  # 1
+        COMUNIDADE: TipoArtefatoDinamico._Enum.ValueType  # 2
 
     class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
     INDEFINIDO: TipoArtefatoDinamico.Enum.ValueType  # 0
     PREVISAO: TipoArtefatoDinamico.Enum.ValueType  # 1
+    COMUNIDADE: TipoArtefatoDinamico.Enum.ValueType  # 2
 
     def __init__(
         self,
@@ -449,6 +451,78 @@ class TipoArtefatoDinamico(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___TipoArtefatoDinamico: _TypeAlias = TipoArtefatoDinamico  # noqa: Y015
+
+@_typing.final
+class TipoAscensaoComunidade(_message.Message):
+    """Estilo de ascensão registrado em votos de grau ou comentários comunitários (PEA-0037)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[TipoAscensaoComunidade._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: TipoAscensaoComunidade._Enum.ValueType  # 0
+        A_VISTA: TipoAscensaoComunidade._Enum.ValueType  # 1
+        FLASH: TipoAscensaoComunidade._Enum.ValueType  # 2
+        TRABALHADO: TipoAscensaoComunidade._Enum.ValueType  # 3
+        TENTATIVA: TipoAscensaoComunidade._Enum.ValueType  # 4
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: TipoAscensaoComunidade.Enum.ValueType  # 0
+    A_VISTA: TipoAscensaoComunidade.Enum.ValueType  # 1
+    FLASH: TipoAscensaoComunidade.Enum.ValueType  # 2
+    TRABALHADO: TipoAscensaoComunidade.Enum.ValueType  # 3
+    TENTATIVA: TipoAscensaoComunidade.Enum.ValueType  # 4
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___TipoAscensaoComunidade: _TypeAlias = TipoAscensaoComunidade  # noqa: Y015
+
+@_typing.final
+class CategoriaAlertaComunidade(_message.Message):
+    """Categoria de alerta de segurança ativo na via ou setor (PEA-0037)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[CategoriaAlertaComunidade._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: CategoriaAlertaComunidade._Enum.ValueType  # 0
+        FAUNA: CategoriaAlertaComunidade._Enum.ValueType  # 1
+        ROCHA_AGARRA_INSTAVEL: CategoriaAlertaComunidade._Enum.ValueType  # 2
+        PROTECAO_PRECARIA: CategoriaAlertaComunidade._Enum.ValueType  # 3
+        EXPOSICAO_E4_MAIS: CategoriaAlertaComunidade._Enum.ValueType  # 4
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: CategoriaAlertaComunidade.Enum.ValueType  # 0
+    FAUNA: CategoriaAlertaComunidade.Enum.ValueType  # 1
+    ROCHA_AGARRA_INSTAVEL: CategoriaAlertaComunidade.Enum.ValueType  # 2
+    PROTECAO_PRECARIA: CategoriaAlertaComunidade.Enum.ValueType  # 3
+    EXPOSICAO_E4_MAIS: CategoriaAlertaComunidade.Enum.ValueType  # 4
+
+    def __init__(
+        self,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___CategoriaAlertaComunidade: _TypeAlias = CategoriaAlertaComunidade  # noqa: Y015
 
 @_typing.final
 class ArtefatoDinamicoPico(_message.Message):
@@ -732,3 +806,185 @@ class PrevisaoPicoDetalhada(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___PrevisaoPicoDetalhada: _TypeAlias = PrevisaoPicoDetalhada  # noqa: Y015
+
+@_typing.final
+class VotoGrauComunidade(_message.Message):
+    """Voto de percepção de grau de um escalador em uma via (1 entrada mais recente por `autor_id_publico`).
+    Não inclui nome nem avatar para preservar anonimato relativo nos votos e permitir recálculo aberto sob ODbL 1.0.
+    `delta_grau` e `grau_sugerido` usam presença explícita para distinguir `delta_grau = 0` ("grau justo") de ausente.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    AUTOR_ID_PUBLICO_FIELD_NUMBER: _builtins.int
+    DELTA_GRAU_FIELD_NUMBER: _builtins.int
+    GRAU_SUGERIDO_FIELD_NUMBER: _builtins.int
+    TIPO_ASCENSAO_FIELD_NUMBER: _builtins.int
+    CRIADO_EM_FIELD_NUMBER: _builtins.int
+    autor_id_publico: _builtins.str
+    delta_grau: _builtins.int
+    grau_sugerido: _builtins.int
+    tipo_ascensao: Global___TipoAscensaoComunidade.Enum.ValueType
+    criado_em: _builtins.str
+    def __init__(
+        self,
+        *,
+        autor_id_publico: _builtins.str = ...,
+        delta_grau: _builtins.int | None = ...,
+        grau_sugerido: _builtins.int | None = ...,
+        tipo_ascensao: Global___TipoAscensaoComunidade.Enum.ValueType = ...,
+        criado_em: _builtins.str = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["delta_grau", b"delta_grau", "grau_sugerido", b"grau_sugerido"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["autor_id_publico", b"autor_id_publico", "criado_em", b"criado_em", "delta_grau", b"delta_grau", "grau_sugerido", b"grau_sugerido", "tipo_ascensao", b"tipo_ascensao"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___VotoGrauComunidade: _TypeAlias = VotoGrauComunidade  # noqa: Y015
+
+@_typing.final
+class ComentarioComunidade(_message.Message):
+    """Comentário público de beta hidratado com nome e avatar vigentes de `public.perfis`."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    UID_FIELD_NUMBER: _builtins.int
+    AUTOR_ID_PUBLICO_FIELD_NUMBER: _builtins.int
+    AUTOR_NOME_PUBLICO_FIELD_NUMBER: _builtins.int
+    AUTOR_AVATAR_URL_FIELD_NUMBER: _builtins.int
+    TIPO_ASCENSAO_FIELD_NUMBER: _builtins.int
+    TEXTO_FIELD_NUMBER: _builtins.int
+    CRIADO_EM_FIELD_NUMBER: _builtins.int
+    uid: _builtins.str
+    autor_id_publico: _builtins.str
+    autor_nome_publico: _builtins.str
+    autor_avatar_url: _builtins.str
+    tipo_ascensao: Global___TipoAscensaoComunidade.Enum.ValueType
+    texto: _builtins.str
+    criado_em: _builtins.str
+    def __init__(
+        self,
+        *,
+        uid: _builtins.str = ...,
+        autor_id_publico: _builtins.str = ...,
+        autor_nome_publico: _builtins.str = ...,
+        autor_avatar_url: _builtins.str = ...,
+        tipo_ascensao: Global___TipoAscensaoComunidade.Enum.ValueType = ...,
+        texto: _builtins.str = ...,
+        criado_em: _builtins.str = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["autor_avatar_url", b"autor_avatar_url", "autor_id_publico", b"autor_id_publico", "autor_nome_publico", b"autor_nome_publico", "criado_em", b"criado_em", "texto", b"texto", "tipo_ascensao", b"tipo_ascensao", "uid", b"uid"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ComentarioComunidade: _TypeAlias = ComentarioComunidade  # noqa: Y015
+
+@_typing.final
+class AlertaAtivoComunidade(_message.Message):
+    """Episódio ativo de alerta de segurança consolidado na via (episódios encerrados são omitidos).
+    `confirmadores_uids` contém a lista deduplicada e ordenada de `autor_id_publico` que abriram ou reforçaram (+1).
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    UID_FIELD_NUMBER: _builtins.int
+    CATEGORIA_FIELD_NUMBER: _builtins.int
+    DETALHE_FIELD_NUMBER: _builtins.int
+    AUTOR_ID_PUBLICO_FIELD_NUMBER: _builtins.int
+    AUTOR_NOME_PUBLICO_FIELD_NUMBER: _builtins.int
+    CRIADO_EM_FIELD_NUMBER: _builtins.int
+    CONFIRMADORES_UIDS_FIELD_NUMBER: _builtins.int
+    uid: _builtins.str
+    categoria: Global___CategoriaAlertaComunidade.Enum.ValueType
+    detalhe: _builtins.str
+    autor_id_publico: _builtins.str
+    autor_nome_publico: _builtins.str
+    criado_em: _builtins.str
+    @_builtins.property
+    def confirmadores_uids(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]: ...
+    def __init__(
+        self,
+        *,
+        uid: _builtins.str = ...,
+        categoria: Global___CategoriaAlertaComunidade.Enum.ValueType = ...,
+        detalhe: _builtins.str = ...,
+        autor_id_publico: _builtins.str = ...,
+        autor_nome_publico: _builtins.str = ...,
+        criado_em: _builtins.str = ...,
+        confirmadores_uids: _abc.Iterable[_builtins.str] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["autor_id_publico", b"autor_id_publico", "autor_nome_publico", b"autor_nome_publico", "categoria", b"categoria", "confirmadores_uids", b"confirmadores_uids", "criado_em", b"criado_em", "detalhe", b"detalhe", "uid", b"uid"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___AlertaAtivoComunidade: _TypeAlias = AlertaAtivoComunidade  # noqa: Y015
+
+@_typing.final
+class ComunidadeEscalada(_message.Message):
+    """Camada comunitária consolidada de uma única escalada (`escalada_uid` NanoID 14c)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    ESCALADA_UID_FIELD_NUMBER: _builtins.int
+    VOTOS_GRAU_FIELD_NUMBER: _builtins.int
+    COMENTARIOS_FIELD_NUMBER: _builtins.int
+    ALERTAS_ATIVOS_FIELD_NUMBER: _builtins.int
+    escalada_uid: _builtins.str
+    @_builtins.property
+    def votos_grau(self) -> _containers.RepeatedCompositeFieldContainer[Global___VotoGrauComunidade]: ...
+    @_builtins.property
+    def comentarios(self) -> _containers.RepeatedCompositeFieldContainer[Global___ComentarioComunidade]: ...
+    @_builtins.property
+    def alertas_ativos(self) -> _containers.RepeatedCompositeFieldContainer[Global___AlertaAtivoComunidade]: ...
+    def __init__(
+        self,
+        *,
+        escalada_uid: _builtins.str = ...,
+        votos_grau: _abc.Iterable[Global___VotoGrauComunidade] = ...,
+        comentarios: _abc.Iterable[Global___ComentarioComunidade] = ...,
+        alertas_ativos: _abc.Iterable[Global___AlertaAtivoComunidade] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["alertas_ativos", b"alertas_ativos", "comentarios", b"comentarios", "escalada_uid", b"escalada_uid", "votos_grau", b"votos_grau"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ComunidadeEscalada: _TypeAlias = ComunidadeEscalada  # noqa: Y015
+
+@_typing.final
+class ComunidadePico(_message.Message):
+    """Pacote comunitário aberto (ODbL 1.0) publicado por pico em
+    `https://dinamico.arestaclimb.com/v1/picos/{pico_id}/comunidade.binarypb` (com espelho 1:1 `.yaml`).
+    `pico_id` utiliza o identificador canônico `ResumoCroqui.id` (`id_slug`), idêntico a `ResumoDinamicoPico.pico_id`.
+    `escaladas` deve ser ordenado deterministicamente por `escalada_uid` para estabilidade do hash SHA-256.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    PICO_ID_FIELD_NUMBER: _builtins.int
+    GERADO_EM_FIELD_NUMBER: _builtins.int
+    ESCALADAS_FIELD_NUMBER: _builtins.int
+    pico_id: _builtins.str
+    gerado_em: _builtins.str
+    @_builtins.property
+    def escaladas(self) -> _containers.RepeatedCompositeFieldContainer[Global___ComunidadeEscalada]: ...
+    def __init__(
+        self,
+        *,
+        pico_id: _builtins.str = ...,
+        gerado_em: _builtins.str = ...,
+        escaladas: _abc.Iterable[Global___ComunidadeEscalada] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["escaladas", b"escaladas", "gerado_em", b"gerado_em", "pico_id", b"pico_id"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ComunidadePico: _TypeAlias = ComunidadePico  # noqa: Y015

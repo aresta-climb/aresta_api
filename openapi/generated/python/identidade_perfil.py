@@ -18,6 +18,9 @@ LIMITE_CARACTERES_NOME_PUBLICO: int = 50
 LIMITE_CARACTERES_CLUBE_ASSOCIACAO: int = 160
 OPCAO_NAO_ASSOCIADO: str = "Não sou associado"
 OPCAO_OUTRO_CLUBE: str = "Outro"
+CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = "CONTA_EXCLUSAO_AGENDADA"
+AUTOR_ID_SISTEMA_DESVINCULADO: str = "00000000000000"
+AUTOR_NOME_SISTEMA_DESVINCULADO: str = "Sistema"
 
 CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
     "CBME — Confederação Brasileira de Montanhismo e Escalada",
@@ -59,6 +62,8 @@ CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
 _REGEX_AUTOR_ID_PUBLICO = re.compile(r"^[0-9A-Za-z]{14}$")
 _REGEX_NOME_ARQUIVO_WEBP = re.compile(r"^[a-z0-9][a-z0-9._-]*\.webp$")
 _REGEX_SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
+_REGEX_IDIOMA_PREFERIDO = re.compile(r"^[a-z]{2}(-[A-Za-z0-9]{2,8})?$")
+_REGEX_REGIAO_DUAS_LETRAS = re.compile(r"^[A-Za-z]{2}$")
 
 
 @dataclass(frozen=True)
@@ -71,19 +76,19 @@ class EnderecoMidiaPerfil:
 
 
 def validar_autor_id_publico(valor: str) -> bool:
-    return bool(_REGEX_AUTOR_ID_PUBLICO.match(valor))
+    return bool(_REGEX_AUTOR_ID_PUBLICO.fullmatch(valor))
 
 
 def validar_nome_arquivo_midia_perfil(nome_arquivo: str) -> bool:
     return (
         1 <= len(nome_arquivo) <= 64
         and ".." not in nome_arquivo
-        and bool(_REGEX_NOME_ARQUIVO_WEBP.match(nome_arquivo))
+        and bool(_REGEX_NOME_ARQUIVO_WEBP.fullmatch(nome_arquivo))
     )
 
 
 def validar_sha256_hex(valor: str) -> bool:
-    return bool(_REGEX_SHA256_HEX.match(valor))
+    return bool(_REGEX_SHA256_HEX.fullmatch(valor))
 
 
 def validar_assinatura_webp(dados: bytes | bytearray | memoryview) -> bool:
@@ -169,3 +174,29 @@ def normalizar_clube_associacao(valor: str | None) -> str | None:
             f"O clube/associação deve ter no máximo {LIMITE_CARACTERES_CLUBE_ASSOCIACAO} caracteres."
         )
     return limpo
+
+
+def validar_idioma_preferido(valor: str) -> bool:
+    return bool(_REGEX_IDIOMA_PREFERIDO.fullmatch(valor))
+
+
+def normalizar_idioma_preferido(valor: str | None) -> str | None:
+    if valor is None:
+        return None
+    limpo = valor.strip(" \t\r\n")
+    partes = limpo.split("-")
+    if len(partes) == 1:
+        candidato = partes[0].lower()
+    elif len(partes) == 2:
+        lingua = partes[0].lower()
+        subtag = (
+            partes[1].upper() if _REGEX_REGIAO_DUAS_LETRAS.fullmatch(partes[1]) else partes[1]
+        )
+        candidato = f"{lingua}-{subtag}"
+    else:
+        candidato = ""
+    if not validar_idioma_preferido(candidato):
+        raise ValueError(
+            f"idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): {valor!r}"
+        )
+    return candidato

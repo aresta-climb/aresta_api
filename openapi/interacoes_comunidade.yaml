@@ -3,59 +3,66 @@
 
 openapi: 3.1.0
 info:
-  title: API da Fila Comunitária de Interações e Alertas de Segurança Aresta
-  version: 1.0.0
+  title: API Comunitária de Interações e Alertas de Segurança Aresta (PEA-0037)
+  version: 2.0.0
   description: |
-    Contrato PostgREST da tabela `public.fila_interacoes` — buffer transitório de leitura pública e
-    escrita autenticada para votos democráticos de grau, comentários de beta e alertas rápidos de
-    segurança na via/setor.
+    Contrato PostgREST da tabela viva `public.interacoes_comunidade` — fonte primária autenticada de
+    escrita para votos democráticos de grau, comentários de beta e alertas rápidos de segurança na
+    via/setor, indexada por `pico_id` (`ResumoCroqui.id` / `id_slug`).
+
+    A consulta comunitária aberta ocorre exclusivamente via pacotes estáticos ODbL 1.0 em
+    `https://dinamico.arestaclimb.com/v1/picos/{pico_id}/comunidade.{binarypb,yaml}`.
+    O acesso `GET /rest/v1/interacoes_comunidade` é estritamente autenticado (acesso `anon` revogado)
+    e restrito por RLS às próprias contribuições do titular ativo (além de eventos de confirmação/resolução
+    sobre alertas criados pelo próprio titular) para sincronizar "Meus Alertas" na Caderneta.
 servers:
   - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
     description: Servidor canônico Supabase do ecossistema Aresta Climb.
 paths:
-  /rest/v1/fila_interacoes:
+  /rest/v1/interacoes_comunidade:
     get:
-      operationId: listar_fila_interacoes
-      summary: Consulta interações pendentes de uma via, conjunto de vias ou autor público.
+      operationId: listar_interacoes_comunidade
+      summary: Consulta autenticada das próprias interações e confirmações de alertas do titular ativo ("Meus Alertas").
       responses:
         "200":
-          description: Lista cronológica de eventos pendentes.
+          description: Lista cronológica das interações visíveis ao titular autenticado sob RLS.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/LinhaFilaInteracaoPostgrest"
+                  $ref: "#/components/schemas/LinhaInteracaoComunidadePostgrest"
     post:
-      operationId: inserir_fila_interacao
+      operationId: inserir_interacao_comunidade
       summary: Insere um novo voto de grau, comentário, alerta de segurança ou confirmação de alerta sob RLS.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LinhaFilaInteracaoPostgrest"
+              $ref: "#/components/schemas/LinhaInteracaoComunidadePostgrest"
       responses:
         "201":
-          description: Interação registrada na fila.
+          description: Interação comunitária registrada com sucesso.
     patch:
-      operationId: atualizar_fila_interacao
-      summary: Atualiza texto de comentário ou categoria/detalhe de alerta pendente do próprio autor.
+      operationId: atualizar_interacao_comunidade
+      summary: Atualiza texto de comentário ou categoria/detalhe de alerta do próprio titular autenticado.
       responses:
         "204":
           description: Interação atualizada com sucesso.
     delete:
-      operationId: excluir_fila_interacao
-      summary: Exclui comentário ou alerta de segurança pendente do próprio autor.
+      operationId: excluir_interacao_comunidade
+      summary: Exclui comentário ou alerta de segurança do próprio titular autenticado.
       responses:
         "204":
           description: Interação excluída com sucesso.
 components:
   schemas:
-    LinhaFilaInteracaoPostgrest:
+    LinhaInteracaoComunidadePostgrest:
       type: object
       required:
         - autor_id_publico
+        - pico_id
         - escalada_uid
         - tipo
       properties:
@@ -63,12 +70,21 @@ components:
           type: string
         autor_id_publico:
           type: string
+          description: NanoID Base62 de 14 caracteres do autor (ou marcador neutro `00000000000000` exclusivamente em `CONFIRMACAO_ALERTA` com `alerta_ativo = false` após purga definitiva da conta, conforme PEA-0036).
         autor_nome_publico:
           type: string
+          description: Nome público de exibição do autor (ou `Sistema` no marcador neutro de encerramento desvinculado após purga de conta, conforme PEA-0036).
         autor_avatar_url:
           type:
             - string
             - "null"
+        pico_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: "^[A-Za-z0-9_-]{1,128}$"
+          example: "br_mg_serra_do_cipo"
+          description: Identificador canônico do pico (`ResumoCroqui.id` / `id_slug`), alinhado a `ResumoDinamicoPico.pico_id` e `ComunidadePico.pico_id`.
         escalada_uid:
           type: string
         tipo:
@@ -112,24 +128,19 @@ components:
           type:
             - string
             - "null"
-        status:
-          type: string
-          enum:
-            - PENDENTE
-            - PROCESSADO
         criado_em:
           type: string
-    AtualizacaoComentarioFilaPostgrest:
+    AtualizacaoComentarioComunidadePostgrest:
       type: object
       required:
         - texto_comentario
       properties:
         texto_comentario:
           type: string
-    AtualizacaoAlertaFilaPostgrest:
+    AtualizacaoAlertaComunidadePostgrest:
       type: object
       description: |
-        Payload de `PATCH` para edição de alerta pendente; `texto_comentario` é `required` e anulável
+        Payload de `PATCH` para edição de alerta do próprio titular; `texto_comentario` é `required` e anulável
         para permitir limpar explicitamente o detalhe opcional no banco enviando `null`.
       required:
         - categoria_alerta

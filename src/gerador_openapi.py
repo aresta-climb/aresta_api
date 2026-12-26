@@ -22,6 +22,7 @@ import yaml
 from openapi_spec_validator import validate
 
 from .identidade_perfil import emitir_modulos_identidade_perfil
+from .idiomas_oficiais import emitir_modulos_idiomas_oficiais
 
 TIPOS_PRIMITIVOS_OPENAPI: dict[str, tuple[str, str, str]] = {
     # tipo_openapi: (tipo_python, tipo_dart, tipo_ts)
@@ -651,4 +652,5 @@ def compilar_arquivos_openapi(diretorio_openapi: Path, diretorio_saida: Path) ->
         arquivos_gerados.append(caminho_ts)
 
     arquivos_gerados.extend(emitir_modulos_identidade_perfil(diretorio_saida))
+    arquivos_gerados.extend(emitir_modulos_idiomas_oficiais(diretorio_saida))
     return arquivos_gerados

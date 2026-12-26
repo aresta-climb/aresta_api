@@ -1033,6 +1033,96 @@ class TipoArtefatoDinamico extends $pb.GeneratedMessage {
   static TipoArtefatoDinamico? _defaultInstance;
 }
 
+/// Estilo de ascensão registrado em votos de grau ou comentários comunitários (PEA-0037).
+class TipoAscensaoComunidade extends $pb.GeneratedMessage {
+  factory TipoAscensaoComunidade() => TipoAscensaoComunidade._();
+
+  TipoAscensaoComunidade._();
+
+  factory TipoAscensaoComunidade.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoAscensaoComunidade()..mergeFromBuffer(data, registry);
+  factory TipoAscensaoComunidade.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TipoAscensaoComunidade()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TipoAscensaoComunidade',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: TipoAscensaoComunidade.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoAscensaoComunidade clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TipoAscensaoComunidade copyWith(
+          void Function(TipoAscensaoComunidade) updates) =>
+      super.copyWith((message) => updates(message as TipoAscensaoComunidade))
+          as TipoAscensaoComunidade;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use TipoAscensaoComunidade() / TipoAscensaoComunidade.new instead')
+  static TipoAscensaoComunidade create() => TipoAscensaoComunidade._();
+  static $pb.GeneratedMessage $_createMessage() => TipoAscensaoComunidade._();
+  @$core.override
+  TipoAscensaoComunidade createEmptyInstance() => TipoAscensaoComunidade._();
+  @$core.pragma('dart2js:noInline')
+  static TipoAscensaoComunidade getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TipoAscensaoComunidade>(
+          TipoAscensaoComunidade.$_createMessage);
+  static TipoAscensaoComunidade? _defaultInstance;
+}
+
+/// Categoria de alerta de segurança ativo na via ou setor (PEA-0037).
+class CategoriaAlertaComunidade extends $pb.GeneratedMessage {
+  factory CategoriaAlertaComunidade() => CategoriaAlertaComunidade._();
+
+  CategoriaAlertaComunidade._();
+
+  factory CategoriaAlertaComunidade.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CategoriaAlertaComunidade()..mergeFromBuffer(data, registry);
+  factory CategoriaAlertaComunidade.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CategoriaAlertaComunidade()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CategoriaAlertaComunidade',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: CategoriaAlertaComunidade.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CategoriaAlertaComunidade clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CategoriaAlertaComunidade copyWith(
+          void Function(CategoriaAlertaComunidade) updates) =>
+      super.copyWith((message) => updates(message as CategoriaAlertaComunidade))
+          as CategoriaAlertaComunidade;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CategoriaAlertaComunidade() / CategoriaAlertaComunidade.new instead')
+  static CategoriaAlertaComunidade create() => CategoriaAlertaComunidade._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      CategoriaAlertaComunidade._();
+  @$core.override
+  CategoriaAlertaComunidade createEmptyInstance() =>
+      CategoriaAlertaComunidade._();
+  @$core.pragma('dart2js:noInline')
+  static CategoriaAlertaComunidade getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CategoriaAlertaComunidade>(
+          CategoriaAlertaComunidade.$_createMessage);
+  static CategoriaAlertaComunidade? _defaultInstance;
+}
+
 /// Referência versionada por SHA-256 a um sub-arquivo dinâmico de um pico servido na borda R2.
 class ArtefatoDinamicoPico extends $pb.GeneratedMessage {
   factory ArtefatoDinamicoPico({
@@ -1761,6 +1851,535 @@ class PrevisaoPicoDetalhada extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(4)
   $pb.PbList<SeriePrevisaoFonte> get series => $_getList(3);
+}
+
+/// Voto de percepção de grau de um escalador em uma via (1 entrada mais recente por `autor_id_publico`).
+/// Não inclui nome nem avatar para preservar anonimato relativo nos votos e permitir recálculo aberto sob ODbL 1.0.
+/// `delta_grau` e `grau_sugerido` usam presença explícita para distinguir `delta_grau = 0` ("grau justo") de ausente.
+class VotoGrauComunidade extends $pb.GeneratedMessage {
+  factory VotoGrauComunidade({
+    $core.String? autorIdPublico,
+    $core.int? deltaGrau,
+    $core.int? grauSugerido,
+    TipoAscensaoComunidade_Enum? tipoAscensao,
+    $core.String? criadoEm,
+  }) {
+    final result = VotoGrauComunidade._();
+    if (autorIdPublico != null) result.autorIdPublico = autorIdPublico;
+    if (deltaGrau != null) result.deltaGrau = deltaGrau;
+    if (grauSugerido != null) result.grauSugerido = grauSugerido;
+    if (tipoAscensao != null) result.tipoAscensao = tipoAscensao;
+    if (criadoEm != null) result.criadoEm = criadoEm;
+    return result;
+  }
+
+  VotoGrauComunidade._();
+
+  factory VotoGrauComunidade.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      VotoGrauComunidade()..mergeFromBuffer(data, registry);
+  factory VotoGrauComunidade.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      VotoGrauComunidade()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'VotoGrauComunidade',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: VotoGrauComunidade.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'autorIdPublico')
+    ..aI(2, _omitFieldNames ? '' : 'deltaGrau')
+    ..aI(3, _omitFieldNames ? '' : 'grauSugerido')
+    ..aE<TipoAscensaoComunidade_Enum>(4, _omitFieldNames ? '' : 'tipoAscensao',
+        enumValues: TipoAscensaoComunidade_Enum.values)
+    ..aOS(5, _omitFieldNames ? '' : 'criadoEm')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  VotoGrauComunidade clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  VotoGrauComunidade copyWith(void Function(VotoGrauComunidade) updates) =>
+      super.copyWith((message) => updates(message as VotoGrauComunidade))
+          as VotoGrauComunidade;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use VotoGrauComunidade() / VotoGrauComunidade.new instead')
+  static VotoGrauComunidade create() => VotoGrauComunidade._();
+  static $pb.GeneratedMessage $_createMessage() => VotoGrauComunidade._();
+  @$core.override
+  VotoGrauComunidade createEmptyInstance() => VotoGrauComunidade._();
+  @$core.pragma('dart2js:noInline')
+  static VotoGrauComunidade getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<VotoGrauComunidade>(
+          VotoGrauComunidade.$_createMessage);
+  static VotoGrauComunidade? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get autorIdPublico => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set autorIdPublico($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAutorIdPublico() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAutorIdPublico() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get deltaGrau => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set deltaGrau($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDeltaGrau() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDeltaGrau() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get grauSugerido => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set grauSugerido($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasGrauSugerido() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearGrauSugerido() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  TipoAscensaoComunidade_Enum get tipoAscensao => $_getN(3);
+  @$pb.TagNumber(4)
+  set tipoAscensao(TipoAscensaoComunidade_Enum value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTipoAscensao() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTipoAscensao() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get criadoEm => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set criadoEm($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCriadoEm() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCriadoEm() => $_clearField(5);
+}
+
+/// Comentário público de beta hidratado com nome e avatar vigentes de `public.perfis`.
+class ComentarioComunidade extends $pb.GeneratedMessage {
+  factory ComentarioComunidade({
+    $core.String? uid,
+    $core.String? autorIdPublico,
+    $core.String? autorNomePublico,
+    $core.String? autorAvatarUrl,
+    TipoAscensaoComunidade_Enum? tipoAscensao,
+    $core.String? texto,
+    $core.String? criadoEm,
+  }) {
+    final result = ComentarioComunidade._();
+    if (uid != null) result.uid = uid;
+    if (autorIdPublico != null) result.autorIdPublico = autorIdPublico;
+    if (autorNomePublico != null) result.autorNomePublico = autorNomePublico;
+    if (autorAvatarUrl != null) result.autorAvatarUrl = autorAvatarUrl;
+    if (tipoAscensao != null) result.tipoAscensao = tipoAscensao;
+    if (texto != null) result.texto = texto;
+    if (criadoEm != null) result.criadoEm = criadoEm;
+    return result;
+  }
+
+  ComentarioComunidade._();
+
+  factory ComentarioComunidade.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ComentarioComunidade()..mergeFromBuffer(data, registry);
+  factory ComentarioComunidade.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ComentarioComunidade()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ComentarioComunidade',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ComentarioComunidade.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'uid')
+    ..aOS(2, _omitFieldNames ? '' : 'autorIdPublico')
+    ..aOS(3, _omitFieldNames ? '' : 'autorNomePublico')
+    ..aOS(4, _omitFieldNames ? '' : 'autorAvatarUrl')
+    ..aE<TipoAscensaoComunidade_Enum>(5, _omitFieldNames ? '' : 'tipoAscensao',
+        enumValues: TipoAscensaoComunidade_Enum.values)
+    ..aOS(6, _omitFieldNames ? '' : 'texto')
+    ..aOS(7, _omitFieldNames ? '' : 'criadoEm')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ComentarioComunidade clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ComentarioComunidade copyWith(void Function(ComentarioComunidade) updates) =>
+      super.copyWith((message) => updates(message as ComentarioComunidade))
+          as ComentarioComunidade;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ComentarioComunidade() / ComentarioComunidade.new instead')
+  static ComentarioComunidade create() => ComentarioComunidade._();
+  static $pb.GeneratedMessage $_createMessage() => ComentarioComunidade._();
+  @$core.override
+  ComentarioComunidade createEmptyInstance() => ComentarioComunidade._();
+  @$core.pragma('dart2js:noInline')
+  static ComentarioComunidade getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ComentarioComunidade>(
+          ComentarioComunidade.$_createMessage);
+  static ComentarioComunidade? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get uid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set uid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUid() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get autorIdPublico => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set autorIdPublico($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAutorIdPublico() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAutorIdPublico() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get autorNomePublico => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set autorNomePublico($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAutorNomePublico() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAutorNomePublico() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get autorAvatarUrl => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set autorAvatarUrl($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAutorAvatarUrl() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearAutorAvatarUrl() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  TipoAscensaoComunidade_Enum get tipoAscensao => $_getN(4);
+  @$pb.TagNumber(5)
+  set tipoAscensao(TipoAscensaoComunidade_Enum value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasTipoAscensao() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearTipoAscensao() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get texto => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set texto($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasTexto() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearTexto() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get criadoEm => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set criadoEm($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasCriadoEm() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearCriadoEm() => $_clearField(7);
+}
+
+/// Episódio ativo de alerta de segurança consolidado na via (episódios encerrados são omitidos).
+/// `confirmadores_uids` contém a lista deduplicada e ordenada de `autor_id_publico` que abriram ou reforçaram (+1).
+class AlertaAtivoComunidade extends $pb.GeneratedMessage {
+  factory AlertaAtivoComunidade({
+    $core.String? uid,
+    CategoriaAlertaComunidade_Enum? categoria,
+    $core.String? detalhe,
+    $core.String? autorIdPublico,
+    $core.String? autorNomePublico,
+    $core.String? criadoEm,
+    $core.Iterable<$core.String>? confirmadoresUids,
+  }) {
+    final result = AlertaAtivoComunidade._();
+    if (uid != null) result.uid = uid;
+    if (categoria != null) result.categoria = categoria;
+    if (detalhe != null) result.detalhe = detalhe;
+    if (autorIdPublico != null) result.autorIdPublico = autorIdPublico;
+    if (autorNomePublico != null) result.autorNomePublico = autorNomePublico;
+    if (criadoEm != null) result.criadoEm = criadoEm;
+    if (confirmadoresUids != null)
+      result.confirmadoresUids.addAll(confirmadoresUids);
+    return result;
+  }
+
+  AlertaAtivoComunidade._();
+
+  factory AlertaAtivoComunidade.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AlertaAtivoComunidade()..mergeFromBuffer(data, registry);
+  factory AlertaAtivoComunidade.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AlertaAtivoComunidade()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'AlertaAtivoComunidade',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: AlertaAtivoComunidade.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'uid')
+    ..aE<CategoriaAlertaComunidade_Enum>(2, _omitFieldNames ? '' : 'categoria',
+        enumValues: CategoriaAlertaComunidade_Enum.values)
+    ..aOS(3, _omitFieldNames ? '' : 'detalhe')
+    ..aOS(4, _omitFieldNames ? '' : 'autorIdPublico')
+    ..aOS(5, _omitFieldNames ? '' : 'autorNomePublico')
+    ..aOS(6, _omitFieldNames ? '' : 'criadoEm')
+    ..pPS(7, _omitFieldNames ? '' : 'confirmadoresUids')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AlertaAtivoComunidade clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AlertaAtivoComunidade copyWith(
+          void Function(AlertaAtivoComunidade) updates) =>
+      super.copyWith((message) => updates(message as AlertaAtivoComunidade))
+          as AlertaAtivoComunidade;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use AlertaAtivoComunidade() / AlertaAtivoComunidade.new instead')
+  static AlertaAtivoComunidade create() => AlertaAtivoComunidade._();
+  static $pb.GeneratedMessage $_createMessage() => AlertaAtivoComunidade._();
+  @$core.override
+  AlertaAtivoComunidade createEmptyInstance() => AlertaAtivoComunidade._();
+  @$core.pragma('dart2js:noInline')
+  static AlertaAtivoComunidade getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AlertaAtivoComunidade>(
+          AlertaAtivoComunidade.$_createMessage);
+  static AlertaAtivoComunidade? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get uid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set uid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUid() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  CategoriaAlertaComunidade_Enum get categoria => $_getN(1);
+  @$pb.TagNumber(2)
+  set categoria(CategoriaAlertaComunidade_Enum value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCategoria() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCategoria() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get detalhe => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set detalhe($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDetalhe() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDetalhe() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get autorIdPublico => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set autorIdPublico($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAutorIdPublico() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearAutorIdPublico() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get autorNomePublico => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set autorNomePublico($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasAutorNomePublico() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearAutorNomePublico() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get criadoEm => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set criadoEm($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasCriadoEm() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearCriadoEm() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $pb.PbList<$core.String> get confirmadoresUids => $_getList(6);
+}
+
+/// Camada comunitária consolidada de uma única escalada (`escalada_uid` NanoID 14c).
+class ComunidadeEscalada extends $pb.GeneratedMessage {
+  factory ComunidadeEscalada({
+    $core.String? escaladaUid,
+    $core.Iterable<VotoGrauComunidade>? votosGrau,
+    $core.Iterable<ComentarioComunidade>? comentarios,
+    $core.Iterable<AlertaAtivoComunidade>? alertasAtivos,
+  }) {
+    final result = ComunidadeEscalada._();
+    if (escaladaUid != null) result.escaladaUid = escaladaUid;
+    if (votosGrau != null) result.votosGrau.addAll(votosGrau);
+    if (comentarios != null) result.comentarios.addAll(comentarios);
+    if (alertasAtivos != null) result.alertasAtivos.addAll(alertasAtivos);
+    return result;
+  }
+
+  ComunidadeEscalada._();
+
+  factory ComunidadeEscalada.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ComunidadeEscalada()..mergeFromBuffer(data, registry);
+  factory ComunidadeEscalada.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ComunidadeEscalada()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ComunidadeEscalada',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ComunidadeEscalada.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'escaladaUid')
+    ..pPM<VotoGrauComunidade>(2, _omitFieldNames ? '' : 'votosGrau',
+        subBuilder: VotoGrauComunidade.$_createMessage)
+    ..pPM<ComentarioComunidade>(3, _omitFieldNames ? '' : 'comentarios',
+        subBuilder: ComentarioComunidade.$_createMessage)
+    ..pPM<AlertaAtivoComunidade>(4, _omitFieldNames ? '' : 'alertasAtivos',
+        subBuilder: AlertaAtivoComunidade.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ComunidadeEscalada clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ComunidadeEscalada copyWith(void Function(ComunidadeEscalada) updates) =>
+      super.copyWith((message) => updates(message as ComunidadeEscalada))
+          as ComunidadeEscalada;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ComunidadeEscalada() / ComunidadeEscalada.new instead')
+  static ComunidadeEscalada create() => ComunidadeEscalada._();
+  static $pb.GeneratedMessage $_createMessage() => ComunidadeEscalada._();
+  @$core.override
+  ComunidadeEscalada createEmptyInstance() => ComunidadeEscalada._();
+  @$core.pragma('dart2js:noInline')
+  static ComunidadeEscalada getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ComunidadeEscalada>(
+          ComunidadeEscalada.$_createMessage);
+  static ComunidadeEscalada? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get escaladaUid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set escaladaUid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEscaladaUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEscaladaUid() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<VotoGrauComunidade> get votosGrau => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<ComentarioComunidade> get comentarios => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<AlertaAtivoComunidade> get alertasAtivos => $_getList(3);
+}
+
+/// Pacote comunitário aberto (ODbL 1.0) publicado por pico em
+/// `https://dinamico.arestaclimb.com/v1/picos/{pico_id}/comunidade.binarypb` (com espelho 1:1 `.yaml`).
+/// `pico_id` utiliza o identificador canônico `ResumoCroqui.id` (`id_slug`), idêntico a `ResumoDinamicoPico.pico_id`.
+/// `escaladas` deve ser ordenado deterministicamente por `escalada_uid` para estabilidade do hash SHA-256.
+class ComunidadePico extends $pb.GeneratedMessage {
+  factory ComunidadePico({
+    $core.String? picoId,
+    $core.String? geradoEm,
+    $core.Iterable<ComunidadeEscalada>? escaladas,
+  }) {
+    final result = ComunidadePico._();
+    if (picoId != null) result.picoId = picoId;
+    if (geradoEm != null) result.geradoEm = geradoEm;
+    if (escaladas != null) result.escaladas.addAll(escaladas);
+    return result;
+  }
+
+  ComunidadePico._();
+
+  factory ComunidadePico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ComunidadePico()..mergeFromBuffer(data, registry);
+  factory ComunidadePico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ComunidadePico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ComunidadePico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ComunidadePico.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'picoId')
+    ..aOS(2, _omitFieldNames ? '' : 'geradoEm')
+    ..pPM<ComunidadeEscalada>(3, _omitFieldNames ? '' : 'escaladas',
+        subBuilder: ComunidadeEscalada.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ComunidadePico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ComunidadePico copyWith(void Function(ComunidadePico) updates) =>
+      super.copyWith((message) => updates(message as ComunidadePico))
+          as ComunidadePico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ComunidadePico() / ComunidadePico.new instead')
+  static ComunidadePico create() => ComunidadePico._();
+  static $pb.GeneratedMessage $_createMessage() => ComunidadePico._();
+  @$core.override
+  ComunidadePico createEmptyInstance() => ComunidadePico._();
+  @$core.pragma('dart2js:noInline')
+  static ComunidadePico getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ComunidadePico>(
+          ComunidadePico.$_createMessage);
+  static ComunidadePico? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get picoId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set picoId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPicoId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPicoId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get geradoEm => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set geradoEm($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasGeradoEm() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearGeradoEm() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<ComunidadeEscalada> get escaladas => $_getList(2);
 }
 
 const $core.bool _omitFieldNames =
