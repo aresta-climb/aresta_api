@@ -660,6 +660,7 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "midia_perfil": "https://serving.arestaclimb.com",
         "caderneta": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "interacoes_comunidade": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "painel": "https://painel.arestaclimb.com",
     }
 
     for nome, url_esperada in servidores_esperados.items():
@@ -2294,6 +2295,393 @@ void main() {
   });
   if (est.ultimaDataArquivadaDriveUtc != null) {
     throw StateError('ultimaDataArquivadaDriveUtc deveria ser null');
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    res_dart = subprocess.run(
+        [binario_dart, "run", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
+
+
+def _carregar_contrato_painel() -> tuple[EspecificacaoOpenApi, dict[str, Any]]:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "painel.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="painel")
+    return spec, yaml.safe_load(conteudo)
+
+
+def test_contrato_painel_expoe_rotas_schemas_query_params_e_enums_canonicos_pea_0044() -> None:
+    spec, doc_bruto = _carregar_contrato_painel()
+
+    assert spec.url_servidor_padrao == "https://painel.arestaclimb.com"
+
+    rotas = {(r.metodo, r.operation_id, r.caminho) for r in spec.rotas}
+    assert rotas == {
+        ("GET", "obter_robots_txt_painel", "/robots.txt"),
+        ("GET", "obter_saude_painel_api", "/health"),
+        ("GET", "obter_sessao_painel", "/api/v1/painel/sessao"),
+        ("GET", "listar_contas_painel", "/api/v1/painel/admin/contas"),
+        ("PUT", "salvar_conta_painel", "/api/v1/painel/admin/contas"),
+        ("DELETE", "revogar_conta_painel", "/api/v1/painel/admin/contas/{conta_id}"),
+        ("GET", "obter_saude_backends", "/api/v1/painel/saude/backends"),
+        ("GET", "obter_erros_sentry", "/api/v1/painel/erros/sentry"),
+        ("GET", "obter_analytics_panorama", "/api/v1/painel/analytics/panorama"),
+        ("GET", "obter_analytics_croqui", "/api/v1/painel/analytics/croquis/{croqui_id}"),
+        ("GET", "listar_feedbacks_croqui", "/api/v1/painel/croquis/{croqui_id}/feedbacks"),
+        ("GET", "obter_saude_clima_painel", "/api/v1/painel/clima/saude"),
+        ("GET", "listar_epochs_clima", "/api/v1/painel/clima/epochs"),
+        ("GET", "obter_conteudo_epoch_clima", "/api/v1/painel/clima/epochs/conteudo"),
+        ("GET", "listar_dados_abertos", "/api/v1/painel/dados-abertos/listar"),
+        ("GET", "obter_objeto_dados_abertos", "/api/v1/painel/dados-abertos/objeto"),
+        ("POST", "ingerir_metricas_vm_gcp", "/api/v1/painel/ingestao/vm-gcp"),
+        ("POST", "ingerir_saude_clima", "/api/v1/painel/ingestao/saude-clima"),
+    }
+
+    conteudo_epoch_200 = doc_bruto["paths"]["/api/v1/painel/clima/epochs/conteudo"]["get"][
+        "responses"
+    ]["200"]["content"]
+    assert "application/json" in conteudo_epoch_200
+    assert "application/gzip" in conteudo_epoch_200
+    assert (
+        conteudo_epoch_200["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/RespostaEpochAtualClima"
+    )
+    assert conteudo_epoch_200["application/gzip"]["schema"]["format"] == "binary"
+
+    schemas = {s.nome: {p.nome: p for p in s.propriedades} for s in spec.schemas}
+    schemas_brutos = doc_bruto["components"]["schemas"]
+
+    # Todos os 6 schemas dedicados de query parameters devem estar presentes
+    for schema_query in (
+        "ParametrosConsultaPeriodoPainel",
+        "ParametrosConsultaErrosSentry",
+        "ParametrosConsultaAnalyticsPainel",
+        "ParametrosConteudoEpochClima",
+        "ParametrosListarDadosAbertos",
+        "ParametrosObjetoDadosAbertos",
+    ):
+        assert schema_query in schemas
+        assert len(schemas[schema_query]) >= 1
+
+    # Enums de status climático devem incluir "falha" (paridade com saude_fontes.ts)
+    estados_clima_esperados = ("ok", "parcial", "falha", "indisponivel")
+    assert schemas["EstadoFonteClimaLog"]["status"].valores_enum == estados_clima_esperados
+    assert schemas["ResumoSaudeFonteClima"]["status_atual"].valores_enum == estados_clima_esperados
+
+    # Enums anuláveis devem incluir null explicitamente no YAML (JSON Schema 2020-12 / OpenAPI 3.1)
+    enums_anulaveis = (
+        ("RespostaSessaoPainel", "papel"),
+        ("ItemArquivoEpochClima", "pacote_cold"),
+        ("ParametrosConsultaErrosSentry", "ambiente"),
+        ("ParametrosConteudoEpochClima", "pacote"),
+        ("ParametrosConteudoEpochClima", "escopo_primario"),
+    )
+    for nome_schema, nome_campo in enums_anulaveis:
+        prop_bruta = schemas_brutos[nome_schema]["properties"][nome_campo]
+        assert "null" in prop_bruta["type"]
+        assert None in prop_bruta["enum"]
+        assert schemas[nome_schema][nome_campo].anulavel is True
+
+    # Paridade com auditar_saude_infra_clima e sondas sem status HTTP sintético
+    assert schemas["ResultadoSondaAlvo"]["status"].anulavel is True
+    assert schemas["FalhaHttpBancoSupabase"]["status_code"].anulavel is True
+    assert "FalhaCronBancoSupabase" in schemas
+    assert {"runid", "jobid", "jobname", "status", "return_message", "start_time"}.issubset(
+        schemas["FalhaCronBancoSupabase"].keys()
+    )
+    assert schemas["EstadoBancoSupabase"]["maior_runid_cron"].anulavel is True
+    assert schemas["EstadoBancoSupabase"]["falhas_cron"].ref_schema == "FalhaCronBancoSupabase"
+    assert schemas["RespostaSaudeBackends"]["banco_supabase"].anulavel is True
+
+    # Resolução nos dois escopos para pontos climáticos e picos mais acessados
+    ponto_clima = schemas["ResumoPontoClimaPainel"]
+    assert ponto_clima["tipo"].valores_enum == (
+        "pico_publico",
+        "estacao_cemaden",
+        "estacao_inmet",
+        "residencia_camera",
+    )
+    assert ponto_clima["celulas_por_fonte"].obrigatoria is True
+    assert ponto_clima["escopo_por_fonte"].obrigatoria is False
+    assert schemas["ItemArquivoEpochClima"]["camada"].valores_enum == ("atual", "hot", "cold")
+    assert schemas["ItemArquivoEpochClima"]["categoria"].valores_enum == (
+        "previsao",
+        "tempo_real",
+        "radar_calibracao",
+        "cemaden_cadastro",
+        "avisos_inmet",
+        "pardig",
+        "catalogo",
+        "indice_atual",
+    )
+    assert schemas["DiaEpochsClima"]["camada"].valores_enum == ("atual", "hot", "cold")
+    assert schemas["IssueAbertaSentry"]["servico"].anulavel is True
+
+    # Artefatos gerados commitados devem coincidir exatamente com o gerador (anti-drift no CI)
+    raiz_api = Path(__file__).resolve().parent.parent
+    assert (raiz_api / "openapi" / "generated" / "ts" / "painel.ts").read_text(
+        encoding="utf-8"
+    ) == gerar_codigo_ts_openapi(spec)
+    assert (raiz_api / "openapi" / "generated" / "python" / "painel.py").read_text(
+        encoding="utf-8"
+    ) == gerar_codigo_python_openapi(spec)
+    assert (raiz_api / "openapi" / "generated" / "dart" / "painel.dart").read_text(
+        encoding="utf-8"
+    ) == gerar_codigo_dart_openapi(spec)
+
+    # Panorama e Croqui: ausência de dados / falhas explícitas sem fallback silencioso
+    panorama = schemas["RespostaAnalyticsPanorama"]
+    assert panorama["umami_web"].anulavel is True
+    assert panorama["umami_erro"].anulavel is True
+    assert panorama["fonte_ga4_indisponivel"].anulavel is True
+    assert panorama["picos_mais_acessados"].ref_schema == "ItemPicoMaisAcessadoPainel"
+    assert schemas["RespostaAnalyticsCroqui"]["fonte_ga4_indisponivel"].anulavel is True
+
+
+def test_roundtrip_multilinguagem_contrato_painel_pea_0044(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    spec, _ = _carregar_contrato_painel()
+
+    # 1. Python: módulo compilado e importável em memória
+    codigo_py = gerar_codigo_python_openapi(spec)
+    ns: dict[str, Any] = {}
+    exec(compile(codigo_py, "painel.py", "exec"), ns)
+    assert ns["URL_SERVIDOR_PADRAO"] == "https://painel.arestaclimb.com"
+    assert ns["ROTA_OBTER_ROBOTS_TXT_PAINEL"] == "/robots.txt"
+    assert ns["ROTA_OBTER_SAUDE_PAINEL_API"] == "/health"
+    assert ns["ROTA_OBTER_CONTEUDO_EPOCH_CLIMA"] == "/api/v1/painel/clima/epochs/conteudo"
+    assert "ParametrosConteudoEpochClima" in ns
+    assert "FalhaCronBancoSupabase" in ns
+
+    # 2. TypeScript: checagem real com Deno
+    binario_deno = shutil.which("deno")
+    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
+    (tmp_path / "painel.ts").write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
+    arq_ts = tmp_path / "verificar_painel_pea_0044.ts"
+    arq_ts.write_text(
+        """
+import {
+  EstadoBancoSupabase,
+  ParametrosConteudoEpochClima,
+  RespostaAnalyticsPanorama,
+  RespostaSaudeBackends,
+  RespostaSessaoPainel,
+  ResumoPontoClimaPainel,
+  ROTA_LISTAR_FEEDBACKS_CROQUI,
+  ROTA_OBTER_CONTEUDO_EPOCH_CLIMA,
+  ROTA_OBTER_ROBOTS_TXT_PAINEL,
+  ROTA_OBTER_SAUDE_PAINEL_API,
+  URL_SERVIDOR_PADRAO,
+} from "./painel.ts";
+
+const sessaoNegada: RespostaSessaoPainel = {
+  autenticado: true,
+  autorizado: false,
+  papel: null,
+  croquis_permitidos: [],
+  email: "visitante@arestaclimb.com",
+};
+
+const banco: EstadoBancoSupabase = {
+  tamanho_banco_bytes: 52428800,
+  maior_id_http_response: 100,
+  maior_runid_cron: 42,
+  falhas_http: [
+    {
+      id: 99,
+      status_code: null,
+      timed_out: true,
+      error_msg: "timeout",
+      content: null,
+      created: "2026-12-26T00:00:00Z",
+    },
+  ],
+  falhas_cron: [
+    {
+      runid: 41,
+      jobid: 7,
+      jobname: "sincronizar-clima",
+      status: "failed",
+      return_message: "timeout",
+      start_time: "2026-12-26T00:00:00Z",
+    },
+  ],
+  coletado_em: "2026-12-26T00:05:00Z",
+};
+
+const saude: RespostaSaudeBackends = {
+  inicio: "2026-12-25",
+  fim: "2026-12-26",
+  resumo_alvos: [],
+  logs_uptime: [
+    {
+      ts: "2026-12-26T00:05:00Z",
+      alvos: {
+        "aresta-catalogo": { ok: false, status: null, ms: 5000, erro: "AbortError" },
+      },
+      db_bytes: 52428800,
+    },
+  ],
+  logs_vm_gcp: [],
+  banco_supabase: banco,
+};
+
+const paramsEpoch: ParametrosConteudoEpochClima = {
+  camada: "cold",
+  data: "2026-12-01",
+  pacote: "calibracao",
+  arquivo: "calibracao/previsoes/open_meteo_ecmwf_ifs_20261201T000000Z.json.gz",
+  ponto_id: "cal_mg_sete_lagoas",
+  fonte_id: "open_meteo_ecmwf_ifs",
+  celula_id: "g0.09:-19.440,-44.280",
+  escopo_primario: "calibracao",
+};
+
+const ponto: ResumoPontoClimaPainel = {
+  id: "cal_mg_sete_lagoas",
+  rotulo: "Sete Lagoas (CEMADEN)",
+  escopo: "calibracao",
+  tipo: "estacao_cemaden",
+  uf: "MG",
+  latitude: -19.45,
+  longitude: -44.24,
+  altitude_m: null,
+  estacao_cemaden_id: 9410,
+  estacao_inmet_codigo: null,
+  celulas_por_fonte: { open_meteo_ecmwf_ifs: "g0.09:-19.440,-44.280" },
+  escopo_por_fonte: { open_meteo_ecmwf_ifs: "calibracao" },
+};
+
+const panorama: RespostaAnalyticsPanorama = {
+  inicio: "2026-12-01",
+  fim: "2026-12-26",
+  historico_normalizado: true,
+  latencia_pendente_cadastro_ga4: true,
+  fonte_ga4_indisponivel: null,
+  umami_web: null,
+  umami_erro: "timeout",
+  escaladores_ativos: { valor_atual: 120, valor_anterior: 100, variacao_pct: 20 },
+  tempo_sessao_segundos: { valor_atual: 185.5, valor_anterior: 170.0, variacao_pct: 9.1 },
+  eventos_por_sessao: { valor_atual: 6.4, valor_anterior: 6.0, variacao_pct: 6.7 },
+  croquis_abertos: { valor_atual: 410, valor_anterior: 390, variacao_pct: 5.1 },
+  setores_visualizados: { valor_atual: 900, valor_anterior: 850, variacao_pct: 5.9 },
+  escaladas_consultadas: { valor_atual: 1500, valor_anterior: 1400, variacao_pct: 7.1 },
+  sessoes_por_dia: [],
+  picos_mais_acessados: [
+    {
+      id_croqui: "br_mg_cipoclimb",
+      rotulo: "Serra do Cipó",
+      sessoes: 55,
+      aberturas: 120,
+      percentual_sessoes: 45.8,
+    },
+  ],
+  novos_escaladores_por_dia: [],
+  distribuicao_plataforma: [],
+  distribuicao_versao_por_dia: [],
+  uso_por_aba: [],
+  aberturas_online_vs_offline: [],
+  origens_home: [],
+  latencia_por_tier: [],
+};
+
+if (
+  URL_SERVIDOR_PADRAO !== "https://painel.arestaclimb.com" ||
+  ROTA_OBTER_ROBOTS_TXT_PAINEL !== "/robots.txt" ||
+  ROTA_OBTER_SAUDE_PAINEL_API !== "/health" ||
+  ROTA_OBTER_CONTEUDO_EPOCH_CLIMA !== "/api/v1/painel/clima/epochs/conteudo" ||
+  ROTA_LISTAR_FEEDBACKS_CROQUI !== "/api/v1/painel/croquis/{croqui_id}/feedbacks" ||
+  sessaoNegada.papel !== null ||
+  saude.logs_uptime[0].alvos["aresta-catalogo"].status !== null ||
+  paramsEpoch.escopo_primario !== "calibracao" ||
+  ponto.escopo_por_fonte?.open_meteo_ecmwf_ifs !== "calibracao" ||
+  panorama.umami_web !== null
+) {
+  throw new Error("Contrato painel.ts inválido");
+}
+""",
+        encoding="utf-8",
+    )
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_ts)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+
+    # 3. Dart: round-trip real fromJson/toJson na VM Dart
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None, "Binário 'dart' obrigatório no PATH."
+    (tmp_path / "painel.dart").write_text(gerar_codigo_dart_openapi(spec), encoding="utf-8")
+    arq_dart = tmp_path / "verificar_painel_pea_0044.dart"
+    arq_dart.write_text(
+        """
+import 'painel.dart';
+
+void main() {
+  final sessao = RespostaSessaoPainel.fromJson(<String, dynamic>{
+    'autenticado': true,
+    'autorizado': false,
+    'papel': null,
+    'croquis_permitidos': <Object?>[],
+    'email': 'teste@arestaclimb.com',
+  });
+  final jsonSessao = sessao.toJson();
+  if (!jsonSessao.containsKey('papel') || jsonSessao['papel'] != null) {
+    throw StateError('papel obrigatório anulável deve emitir null explícito');
+  }
+
+  final sonda = ResultadoSondaAlvo.fromJson(<String, dynamic>{
+    'ok': false,
+    'status': null,
+    'ms': 5000,
+  });
+  final jsonSonda = sonda.toJson();
+  if (jsonSonda.containsKey('erro')) {
+    throw StateError('erro opcional ausente deve ser omitido em toJson');
+  }
+  if (!jsonSonda.containsKey('status') || jsonSonda['status'] != null) {
+    throw StateError('status obrigatório anulável deve emitir null explícito');
+  }
+
+  final ponto = ResumoPontoClimaPainel.fromJson(<String, dynamic>{
+    'id': 'cal_mg_sete_lagoas',
+    'rotulo': 'Sete Lagoas',
+    'escopo': 'calibracao',
+    'tipo': 'estacao_cemaden',
+    'uf': 'MG',
+    'latitude': -19.45,
+    'longitude': -44.24,
+    'altitude_m': null,
+    'estacao_cemaden_id': 9410,
+    'estacao_inmet_codigo': null,
+    'celulas_por_fonte': <String, dynamic>{'open_meteo_ecmwf_ifs': 'g0.09:-19.440,-44.280'},
+    'escopo_por_fonte': <String, dynamic>{'open_meteo_ecmwf_ifs': 'publico'},
+  });
+  final pontoRec = ResumoPontoClimaPainel.fromJson(ponto.toJson());
+  if (pontoRec.escopoPorFonte?['open_meteo_ecmwf_ifs'] != 'publico') {
+    throw StateError('Round-trip de ResumoPontoClimaPainel falhou');
+  }
+
+  final saude = RespostaSaudeBackends.fromJson(<String, dynamic>{
+    'inicio': '2026-12-25',
+    'fim': '2026-12-26',
+    'resumo_alvos': <Object?>[],
+    'logs_uptime': <Object?>[],
+    'logs_vm_gcp': <Object?>[],
+    'banco_supabase': null,
+  });
+  if (!saude.toJson().containsKey('banco_supabase') || saude.bancoSupabase != null) {
+    throw StateError('banco_supabase obrigatório anulável falhou');
   }
 }
 """,

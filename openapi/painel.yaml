@@ -1,0 +1,1634 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API do Painel Unificado de Observabilidade, Métricas de Croquis e Explorador de Dados (PEA-0044)
+  version: 1.0.0
+  description: |
+    Contrato canônico da API privada do Painel Aresta (`https://painel.arestaclimb.com`),
+    atendida pelo Worker Cloudflare `aresta-painel-api` (`aresta_backend/cloudflare/painel-api/`)
+    via Service Binding `PAINEL_API` a partir do Worker de assets estáticos (`aresta_painel`).
+
+    **Regras obrigatórias de segurança e privacidade:**
+    - 100% privado sob autenticação Supabase Auth (`Authorization: Bearer <supabase_jwt>`) e
+      RBAC explícito (`admin`, `dev`, `autor_croqui`) armazenado no Supabase Postgres.
+    - Todas as respostas incluem `X-Robots-Tag: noindex, nofollow, noarchive` e `Cache-Control: no-store`.
+    - `GET /robots.txt` responde `User-agent: *\nDisallow: /`.
+    - Rotas máquina-a-máquina (`/ingestao/vm-gcp` e `/ingestao/saude-clima`) exigem token dedicado
+      em comparação de tempo constante.
+    - Falhas de integração ou ausência de dados jamais são mascaradas com valores fabricados:
+      campos anuláveis comunicam indisponibilidade de forma explícita (*Fail-Fast*).
+servers:
+  - url: https://painel.arestaclimb.com
+    description: Origem única canônica do Painel Aresta (SPA + Service Binding para painel-api).
+paths:
+  /robots.txt:
+    get:
+      operationId: obter_robots_txt_painel
+      summary: Bloqueia indexação por buscadores em todo o subdomínio do painel privado.
+      responses:
+        "200":
+          description: "Diretiva de bloqueio integral para crawlers (`Disallow: /`)."
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+  /health:
+    get:
+      operationId: obter_saude_painel_api
+      summary: Sonda leve de disponibilidade do Worker `aresta-painel-api`.
+      responses:
+        "200":
+          description: Serviço operacional.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaHealthPainelApi"
+  /api/v1/painel/sessao:
+    get:
+      operationId: obter_sessao_painel
+      summary: Valida o JWT Supabase Auth, vincula pré-cadastro confirmado e devolve papel e escopo RBAC.
+      responses:
+        "200":
+          description: Estado da sessão autenticada (autorizado ou fail-closed).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSessaoPainel"
+        "401":
+          description: JWT ausente, inválido ou expirado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/admin/contas:
+    get:
+      operationId: listar_contas_painel
+      summary: Lista contas/pré-cadastros RBAC e histórico recente de auditoria (exclusivo `admin`).
+      responses:
+        "200":
+          description: Lista de contas, vínculos de croquis e auditoria imutável recente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaListarContasPainel"
+        "401":
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "403":
+          description: Papel insuficiente (exige `admin`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+    put:
+      operationId: salvar_conta_painel
+      summary: Cria ou atualiza conta/pré-cadastro RBAC e lista de croquis permitidos (exclusivo `admin`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoSalvarContaPainel"
+      responses:
+        "200":
+          description: Conta salva e auditoria registrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContaPainel"
+        "400":
+          description: Payload inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "403":
+          description: Papel insuficiente (exige `admin`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "409":
+          description: Operação bloqueada para evitar remoção/rebaixamento do último `admin` ativo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/admin/contas/{conta_id}:
+    delete:
+      operationId: revogar_conta_painel
+      summary: Revoga imediatamente o acesso de uma conta do painel (exclusivo `admin`).
+      parameters:
+        - name: conta_id
+          in: path
+          required: true
+          description: UUID da conta em `public.papeis_painel`.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Acesso revogado e evento gravado em `auditoria_painel_acesso`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaRevogarContaPainel"
+        "403":
+          description: Papel insuficiente (exige `admin`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "404":
+          description: Conta não encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "409":
+          description: Operação bloqueada para evitar revogação do último `admin` ativo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/saude/backends:
+    get:
+      operationId: obter_saude_backends
+      summary: Retorna série de uptime dos 12 alvos, métricas da VM GCP e estado atual do Supabase (`admin`/`dev`).
+      parameters:
+        - name: inicio
+          in: query
+          required: false
+          description: Data inicial UTC (`AAAA-MM-DD`, janela máxima de 90 dias).
+          schema:
+            type: string
+        - name: fim
+          in: query
+          required: false
+          description: Data final UTC (`AAAA-MM-DD`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Logs diários de saúde e disponibilidade consolidada do intervalo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSaudeBackends"
+        "403":
+          description: Acesso negado (`autor_croqui` ou não autorizado).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/erros/sentry:
+    get:
+      operationId: obter_erros_sentry
+      summary: Proxy live para a Sentry Business REST API com filtros por projeto, serviço e ambiente (`admin`/`dev`).
+      parameters:
+        - name: periodo
+          in: query
+          required: false
+          description: "Janela temporal Sentry (ex.: `24h`, `7d`, `14d`, `30d`)."
+          schema:
+            type: string
+        - name: projeto
+          in: query
+          required: false
+          description: "Slug do projeto Sentry (ex.: `aresta-backend`, `aresta-app`, `aresta-painel`)."
+          schema:
+            type: string
+        - name: servico
+          in: query
+          required: false
+          description: Tag `servico` dentro de `aresta-backend`.
+          schema:
+            type: string
+        - name: ambiente
+          in: query
+          required: false
+          description: Ambiente de execução (`producao`, `teste` ou `dev`).
+          schema:
+            type: string
+            enum: [producao, teste, dev]
+      responses:
+        "200":
+          description: Série temporal de erros e top issues abertas no Sentry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaErrosSentry"
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/analytics/panorama:
+    get:
+      operationId: obter_analytics_panorama
+      summary: Consulta live GA4 Data API v1 (Panorama Geral) + resumo live Umami (`admin`/`dev`).
+      parameters:
+        - name: inicio
+          in: query
+          required: false
+          description: Data inicial (`AAAA-MM-DD`).
+          schema:
+            type: string
+        - name: fim
+          in: query
+          required: false
+          description: Data final (`AAAA-MM-DD`).
+          schema:
+            type: string
+        - name: normalizar_historico
+          in: query
+          required: false
+          description: Aplica correção 2x→1x nas versões 0.6.0–0.7.3 (padrão `true`).
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Métricas consolidadas de panorama geral do ecossistema.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaAnalyticsPanorama"
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/analytics/croquis/{croqui_id}:
+    get:
+      operationId: obter_analytics_croqui
+      summary: Consulta live GA4 Data API v1 escopada a um croqui específico (`admin`/`dev`/`autor_croqui` autorizado).
+      parameters:
+        - name: croqui_id
+          in: path
+          required: true
+          description: Identificador canônico do croqui/pico (`id_croqui`).
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "^[A-Za-z0-9_-]{1,128}$"
+        - name: inicio
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: fim
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: normalizar_historico
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Métricas de uso e engajamento do croqui com escopo de sessão corrigido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaAnalyticsCroqui"
+        "403":
+          description: Autor de croqui sem permissão para o `croqui_id` informado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/croquis/{croqui_id}/feedbacks:
+    get:
+      operationId: listar_feedbacks_croqui
+      summary: Lista Issues abertas `[Croqui]` no repositório `aresta-climb/aresta_db` para o croqui (`admin`/`dev`/`autor_croqui` autorizado).
+      parameters:
+        - name: croqui_id
+          in: path
+          required: true
+          description: Identificador canônico do croqui/pico (`id_croqui`).
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "^[A-Za-z0-9_-]{1,128}$"
+      responses:
+        "200":
+          description: Lista pública filtrada por match exato delimitado de `croqui_id`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaFeedbacksCroqui"
+        "403":
+          description: Autor de croqui sem permissão para o `croqui_id` informado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/clima/saude:
+    get:
+      operationId: obter_saude_clima_painel
+      summary: Retorna histórico de saúde e coletas das 13 fontes meteorológicas e estado atual do orquestrador (`admin`/`dev`).
+      parameters:
+        - name: inicio
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: fim
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Disponibilidade das 13 fontes, logs diários e cota BigQuery WeatherNext 3.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSaudeClimaPainel"
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/clima/epochs:
+    get:
+      operationId: listar_epochs_clima
+      summary: Lista pontos públicos/calibração (com `escopo_por_fonte`) e epochs disponíveis nas 3 camadas (`atual`, `hot`, `cold`) (`admin`/`dev`).
+      parameters:
+        - name: inicio
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: fim
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Catálogo unificado de pontos e dias/epochs disponíveis para inspeção.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaListarEpochsClima"
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/clima/epochs/conteudo:
+    get:
+      operationId: obter_conteudo_epoch_clima
+      summary: Faz streaming autenticado do conteúdo de um epoch climático (`atual` JSON, `hot` R2 `.json.gz` ou `cold` Drive `Range` `.json.gz`) (`admin`/`dev`).
+      parameters:
+        - name: camada
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [atual, hot, cold]
+        - name: chave
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: data
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pacote
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [previsoes, observacoes, calibracao]
+        - name: arquivo
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: ponto_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: fonte_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: celula_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: escopo_primario
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [publico, calibracao]
+      responses:
+        "200":
+          description: "Payload JSON ao vivo (`camada=atual`) ou stream binário `.json.gz` (`camada=hot|cold`, `Content-Encoding: identity`) para descompressão client-side."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaEpochAtualClima"
+            application/gzip:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "404":
+          description: Epoch, índice frio ou célula não encontrados nos escopos verificados.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/dados-abertos/listar:
+    get:
+      operationId: listar_dados_abertos
+      summary: Lista pastas e objetos dos buckets públicos `aresta-serving` ou `aresta-dinamico` via binding R2 (`admin`/`dev`).
+      parameters:
+        - name: bucket
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [serving, dinamico]
+        - name: prefixo
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pastas (prefixos com `/`) e objetos encontrados na página solicitada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaListarDadosAbertos"
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/dados-abertos/objeto:
+    get:
+      operationId: obter_objeto_dados_abertos
+      summary: Entrega os bytes brutos de um objeto dos buckets `serving` ou `dinamico` para decodificação `.binarypb` no navegador (`admin`/`dev`).
+      parameters:
+        - name: bucket
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [serving, dinamico]
+        - name: chave
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conteúdo binário bruto do objeto R2.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: Acesso negado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+        "404":
+          description: Objeto não encontrado no bucket informado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/ingestao/vm-gcp:
+    post:
+      operationId: ingerir_metricas_vm_gcp
+      summary: Recebe snapshot a cada 5 min da VM GCP (`monitor-saude`) e anexa no log diário NDJSON no R2 Privado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoIngestaoVmGcp"
+      responses:
+        "202":
+          description: Snapshot aceito e gravado no log diário da VM GCP.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaIngestaoOperacional"
+        "401":
+          description: Token máquina-a-máquina ausente ou inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+  /api/v1/painel/ingestao/saude-clima:
+    post:
+      operationId: ingerir_saude_clima
+      summary: Recebe tick de saúde das 13 fontes climáticas e anexa no log diário NDJSON no R2 Privado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoIngestaoSaudeClima"
+      responses:
+        "202":
+          description: Tick climático aceito e gravado no log diário de saúde climática.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaIngestaoOperacional"
+        "401":
+          description: Token máquina-a-máquina ausente ou inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroApiPainel"
+
+components:
+  schemas:
+    ErroApiPainel:
+      type: object
+      required: [erro, codigo]
+      properties:
+        erro:
+          type: string
+        codigo:
+          type: string
+        detalhes:
+          type: [string, "null"]
+
+    RespostaHealthPainelApi:
+      type: object
+      required: [ok, servico, ts]
+      properties:
+        ok:
+          type: boolean
+        servico:
+          type: string
+        ts:
+          type: string
+
+    ParametrosConsultaPeriodoPainel:
+      type: object
+      properties:
+        inicio:
+          type: string
+        fim:
+          type: string
+
+    ParametrosConsultaErrosSentry:
+      type: object
+      properties:
+        periodo:
+          type: string
+        projeto:
+          type: string
+        servico:
+          type: string
+        ambiente:
+          type: [string, "null"]
+          enum: [producao, teste, dev, null]
+
+    ParametrosConsultaAnalyticsPainel:
+      type: object
+      properties:
+        inicio:
+          type: string
+        fim:
+          type: string
+        normalizar_historico:
+          type: boolean
+
+    ParametrosConteudoEpochClima:
+      type: object
+      required: [camada]
+      properties:
+        camada:
+          type: string
+          enum: [atual, hot, cold]
+        chave:
+          type: string
+        data:
+          type: string
+        pacote:
+          type: [string, "null"]
+          enum: [previsoes, observacoes, calibracao, null]
+        arquivo:
+          type: string
+        ponto_id:
+          type: string
+        fonte_id:
+          type: string
+        celula_id:
+          type: string
+        escopo_primario:
+          type: [string, "null"]
+          enum: [publico, calibracao, null]
+
+    ParametrosListarDadosAbertos:
+      type: object
+      required: [bucket]
+      properties:
+        bucket:
+          type: string
+          enum: [serving, dinamico]
+        prefixo:
+          type: string
+        cursor:
+          type: string
+
+    ParametrosObjetoDadosAbertos:
+      type: object
+      required: [bucket, chave]
+      properties:
+        bucket:
+          type: string
+          enum: [serving, dinamico]
+        chave:
+          type: string
+
+    RespostaSessaoPainel:
+      type: object
+      required: [autenticado, autorizado, papel, croquis_permitidos, email]
+      properties:
+        autenticado:
+          type: boolean
+        autorizado:
+          type: boolean
+        papel:
+          type: [string, "null"]
+          enum: [admin, dev, autor_croqui, null]
+        croquis_permitidos:
+          type: array
+          items:
+            type: string
+        email:
+          type: [string, "null"]
+
+    ContaPainel:
+      type: object
+      required:
+        [id, email_normalizado, user_id, papel, ativo, croquis_permitidos, criado_em, atualizado_em]
+      properties:
+        id:
+          type: string
+        email_normalizado:
+          type: string
+        user_id:
+          type: [string, "null"]
+        papel:
+          type: string
+          enum: [admin, dev, autor_croqui]
+        ativo:
+          type: boolean
+        croquis_permitidos:
+          type: array
+          items:
+            type: string
+        criado_em:
+          type: string
+        atualizado_em:
+          type: string
+
+    RegistroAuditoriaPainel:
+      type: object
+      required: [id, ocorrido_em, ator_user_id, alvo_conta_id, alvo_email, acao, detalhes]
+      properties:
+        id:
+          type: string
+        ocorrido_em:
+          type: string
+        ator_user_id:
+          type: [string, "null"]
+        alvo_conta_id:
+          type: [string, "null"]
+        alvo_email:
+          type: string
+        acao:
+          type: string
+          enum:
+            - CONTA_CRIADA
+            - PAPEL_ALTERADO
+            - VINCULOS_CROQUIS_ATUALIZADOS
+            - ACESSO_REVOGADO
+            - USER_ID_VINCULADO_PRIMEIRO_LOGIN
+        detalhes:
+          type: object
+
+    RespostaListarContasPainel:
+      type: object
+      required: [contas, auditoria_recente]
+      properties:
+        contas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContaPainel"
+        auditoria_recente:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegistroAuditoriaPainel"
+
+    RequisicaoSalvarContaPainel:
+      type: object
+      required: [email, papel, croquis_permitidos]
+      properties:
+        email:
+          type: string
+        papel:
+          type: string
+          enum: [admin, dev, autor_croqui]
+        croquis_permitidos:
+          type: array
+          items:
+            type: string
+        ativo:
+          type: boolean
+
+    RespostaRevogarContaPainel:
+      type: object
+      required: [conta_id, revogada, atualizado_em]
+      properties:
+        conta_id:
+          type: string
+        revogada:
+          type: boolean
+        atualizado_em:
+          type: string
+
+    ResultadoSondaAlvo:
+      type: object
+      required: [ok, status, ms]
+      properties:
+        ok:
+          type: boolean
+        status:
+          type: [integer, "null"]
+        ms:
+          type: integer
+        erro:
+          type: [string, "null"]
+
+    LinhaLogUptimeBackends:
+      type: object
+      required: [ts, alvos]
+      properties:
+        ts:
+          type: string
+        alvos:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ResultadoSondaAlvo"
+        db_bytes:
+          type: [integer, "null"]
+
+    ContainerDegradadoPainel:
+      type: object
+      required: [nome, estado]
+      properties:
+        nome:
+          type: string
+        estado:
+          type: string
+        detalhe:
+          type: [string, "null"]
+
+    LinhaLogVmGcp:
+      type: object
+      required:
+        [ts, ram_pct, disco_pct, load_1m, load_5m, load_15m, containers_saudaveis, containers_degradados]
+      properties:
+        ts:
+          type: string
+        ram_pct:
+          type: number
+        disco_pct:
+          type: number
+        load_1m:
+          type: number
+        load_5m:
+          type: number
+        load_15m:
+          type: number
+        containers_saudaveis:
+          type: integer
+        containers_degradados:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContainerDegradadoPainel"
+
+    RequisicaoIngestaoVmGcp:
+      type: object
+      required:
+        [ram_pct, disco_pct, load_1m, load_5m, load_15m, containers_saudaveis, containers_degradados]
+      properties:
+        ts:
+          type: string
+        ram_pct:
+          type: number
+        disco_pct:
+          type: number
+        load_1m:
+          type: number
+        load_5m:
+          type: number
+        load_15m:
+          type: number
+        containers_saudaveis:
+          type: integer
+        containers_degradados:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContainerDegradadoPainel"
+
+    FalhaHttpBancoSupabase:
+      type: object
+      required: [id, status_code, timed_out, error_msg, content, created]
+      properties:
+        id:
+          type: integer
+        status_code:
+          type: [integer, "null"]
+        timed_out:
+          type: boolean
+        error_msg:
+          type: [string, "null"]
+        content:
+          type: [string, "null"]
+        created:
+          type: string
+
+    FalhaCronBancoSupabase:
+      type: object
+      required: [runid, jobid, jobname, status, return_message, start_time]
+      properties:
+        runid:
+          type: integer
+        jobid:
+          type: integer
+        jobname:
+          type: [string, "null"]
+        status:
+          type: string
+        return_message:
+          type: [string, "null"]
+        start_time:
+          type: string
+
+    EstadoBancoSupabase:
+      type: object
+      required:
+        [tamanho_banco_bytes, maior_id_http_response, maior_runid_cron, falhas_http, falhas_cron, coletado_em]
+      properties:
+        tamanho_banco_bytes:
+          type: integer
+        maior_id_http_response:
+          type: [integer, "null"]
+        maior_runid_cron:
+          type: [integer, "null"]
+        falhas_http:
+          type: array
+          items:
+            $ref: "#/components/schemas/FalhaHttpBancoSupabase"
+        falhas_cron:
+          type: array
+          items:
+            $ref: "#/components/schemas/FalhaCronBancoSupabase"
+        coletado_em:
+          type: string
+
+    ResumoDisponibilidadeAlvo:
+      type: object
+      required:
+        [alvo, uptime_pct, latencia_media_ms, latencia_p95_ms, total_sondas, sondas_ok, ultimo_ok, ultimo_status, ultimo_ts]
+      properties:
+        alvo:
+          type: string
+        uptime_pct:
+          type: [number, "null"]
+        latencia_media_ms:
+          type: [number, "null"]
+        latencia_p95_ms:
+          type: [number, "null"]
+        total_sondas:
+          type: integer
+        sondas_ok:
+          type: integer
+        ultimo_ok:
+          type: [boolean, "null"]
+        ultimo_status:
+          type: [integer, "null"]
+        ultimo_ts:
+          type: [string, "null"]
+
+    RespostaSaudeBackends:
+      type: object
+      required: [inicio, fim, resumo_alvos, logs_uptime, logs_vm_gcp, banco_supabase]
+      properties:
+        inicio:
+          type: string
+        fim:
+          type: string
+        resumo_alvos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumoDisponibilidadeAlvo"
+        logs_uptime:
+          type: array
+          items:
+            $ref: "#/components/schemas/LinhaLogUptimeBackends"
+        logs_vm_gcp:
+          type: array
+          items:
+            $ref: "#/components/schemas/LinhaLogVmGcp"
+        banco_supabase:
+          anyOf:
+            - $ref: "#/components/schemas/EstadoBancoSupabase"
+            - type: "null"
+
+    RespostaIngestaoOperacional:
+      type: object
+      required: [aceito, chave_r2, registrado_em]
+      properties:
+        aceito:
+          type: boolean
+        chave_r2:
+          type: string
+        registrado_em:
+          type: string
+
+    PontoSerieErrosSentry:
+      type: object
+      required: [ts, projeto, quantidade]
+      properties:
+        ts:
+          type: string
+        projeto:
+          type: string
+        quantidade:
+          type: integer
+
+    IssueAbertaSentry:
+      type: object
+      required:
+        [id, short_id, titulo, projeto, servico, ambiente, nivel, eventos, usuarios_afetados, primeira_vez, ultima_vez, permalink, github_issue_url]
+      properties:
+        id:
+          type: string
+        short_id:
+          type: string
+        titulo:
+          type: string
+        projeto:
+          type: string
+        servico:
+          type: [string, "null"]
+        ambiente:
+          type: [string, "null"]
+        nivel:
+          type: string
+        eventos:
+          type: integer
+        usuarios_afetados:
+          type: integer
+        primeira_vez:
+          type: string
+        ultima_vez:
+          type: string
+        permalink:
+          type: string
+        github_issue_url:
+          type: [string, "null"]
+
+    RespostaErrosSentry:
+      type: object
+      required:
+        [periodo, projeto, servico, ambiente, total_eventos, serie, issues_abertas, projetos_disponiveis, servicos_disponiveis, gerado_em]
+      properties:
+        periodo:
+          type: string
+        projeto:
+          type: [string, "null"]
+        servico:
+          type: [string, "null"]
+        ambiente:
+          type: [string, "null"]
+        total_eventos:
+          type: integer
+        serie:
+          type: array
+          items:
+            $ref: "#/components/schemas/PontoSerieErrosSentry"
+        issues_abertas:
+          type: array
+          items:
+            $ref: "#/components/schemas/IssueAbertaSentry"
+        projetos_disponiveis:
+          type: array
+          items:
+            type: string
+        servicos_disponiveis:
+          type: array
+          items:
+            type: string
+        gerado_em:
+          type: string
+
+    ScorecardMetricaPainel:
+      type: object
+      required: [valor_atual, valor_anterior, variacao_pct]
+      properties:
+        valor_atual:
+          type: [number, "null"]
+        valor_anterior:
+          type: [number, "null"]
+        variacao_pct:
+          type: [number, "null"]
+
+    PontoSerieTemporalNumero:
+      type: object
+      required: [data, valor]
+      properties:
+        data:
+          type: string
+        valor:
+          type: number
+
+    ItemRankingPainel:
+      type: object
+      required: [chave, rotulo, valor, percentual]
+      properties:
+        chave:
+          type: string
+        rotulo:
+          type: string
+        valor:
+          type: number
+        percentual:
+          type: [number, "null"]
+
+    ItemPicoMaisAcessadoPainel:
+      type: object
+      required: [id_croqui, rotulo, sessoes, aberturas, percentual_sessoes]
+      properties:
+        id_croqui:
+          type: string
+        rotulo:
+          type: string
+        sessoes:
+          type: integer
+        aberturas:
+          type: integer
+        percentual_sessoes:
+          type: [number, "null"]
+
+    SerieVersaoDiaPainel:
+      type: object
+      required: [data, usuarios_por_versao]
+      properties:
+        data:
+          type: string
+        usuarios_por_versao:
+          type: object
+          additionalProperties:
+            type: integer
+
+    MetricaLatenciaTierPainel:
+      type: object
+      required: [tier_dispositivo, media_ms, amostras]
+      properties:
+        tier_dispositivo:
+          type: string
+        media_ms:
+          type: number
+        amostras:
+          type: integer
+
+    ResumoUmamiWebPainel:
+      type: object
+      required:
+        [pageviews, visitantes, visitas, rejeicoes, tempo_total_segundos, paginas_principais, paises_principais]
+      properties:
+        pageviews:
+          type: integer
+        visitantes:
+          type: integer
+        visitas:
+          type: integer
+        rejeicoes:
+          type: integer
+        tempo_total_segundos:
+          type: integer
+        paginas_principais:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        paises_principais:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+
+    RespostaAnalyticsPanorama:
+      type: object
+      required:
+        - inicio
+        - fim
+        - historico_normalizado
+        - latencia_pendente_cadastro_ga4
+        - fonte_ga4_indisponivel
+        - umami_web
+        - umami_erro
+        - escaladores_ativos
+        - tempo_sessao_segundos
+        - eventos_por_sessao
+        - croquis_abertos
+        - setores_visualizados
+        - escaladas_consultadas
+        - sessoes_por_dia
+        - picos_mais_acessados
+        - novos_escaladores_por_dia
+        - distribuicao_plataforma
+        - distribuicao_versao_por_dia
+        - uso_por_aba
+        - aberturas_online_vs_offline
+        - origens_home
+        - latencia_por_tier
+      properties:
+        inicio:
+          type: string
+        fim:
+          type: string
+        historico_normalizado:
+          type: boolean
+        latencia_pendente_cadastro_ga4:
+          type: boolean
+        fonte_ga4_indisponivel:
+          type: [string, "null"]
+        umami_web:
+          anyOf:
+            - $ref: "#/components/schemas/ResumoUmamiWebPainel"
+            - type: "null"
+        umami_erro:
+          type: [string, "null"]
+        escaladores_ativos:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        tempo_sessao_segundos:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        eventos_por_sessao:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        croquis_abertos:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        setores_visualizados:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        escaladas_consultadas:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        sessoes_por_dia:
+          type: array
+          items:
+            $ref: "#/components/schemas/PontoSerieTemporalNumero"
+        picos_mais_acessados:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemPicoMaisAcessadoPainel"
+        novos_escaladores_por_dia:
+          type: array
+          items:
+            $ref: "#/components/schemas/PontoSerieTemporalNumero"
+        distribuicao_plataforma:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        distribuicao_versao_por_dia:
+          type: array
+          items:
+            $ref: "#/components/schemas/SerieVersaoDiaPainel"
+        uso_por_aba:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        aberturas_online_vs_offline:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        origens_home:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        latencia_por_tier:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricaLatenciaTierPainel"
+
+    RespostaAnalyticsCroqui:
+      type: object
+      required:
+        - croqui_id
+        - nome_croqui
+        - inicio
+        - fim
+        - historico_normalizado
+        - fonte_ga4_indisponivel
+        - escaladores_no_pico
+        - tempo_engajamento_medio_segundos
+        - acoes_por_visita
+        - acessos_ao_croqui
+        - setores_explorados
+        - escaladas_consultadas
+        - top_setores
+        - top_escaladas
+        - sessoes_por_dia
+        - downloads_offline_por_dia
+        - online_vs_offline
+        - origens_descoberta
+      properties:
+        croqui_id:
+          type: string
+        nome_croqui:
+          type: [string, "null"]
+        inicio:
+          type: string
+        fim:
+          type: string
+        historico_normalizado:
+          type: boolean
+        fonte_ga4_indisponivel:
+          type: [string, "null"]
+        escaladores_no_pico:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        tempo_engajamento_medio_segundos:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        acoes_por_visita:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        acessos_ao_croqui:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        setores_explorados:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        escaladas_consultadas:
+          $ref: "#/components/schemas/ScorecardMetricaPainel"
+        top_setores:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        top_escaladas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        sessoes_por_dia:
+          type: array
+          items:
+            $ref: "#/components/schemas/PontoSerieTemporalNumero"
+        downloads_offline_por_dia:
+          type: array
+          items:
+            $ref: "#/components/schemas/PontoSerieTemporalNumero"
+        online_vs_offline:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+        origens_descoberta:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRankingPainel"
+
+    FeedbackAbertoCroqui:
+      type: object
+      required: [numero, titulo, criado_em, labels, html_url, comentarios]
+      properties:
+        numero:
+          type: integer
+        titulo:
+          type: string
+        criado_em:
+          type: string
+        labels:
+          type: array
+          items:
+            type: string
+        html_url:
+          type: string
+        comentarios:
+          type: integer
+
+    RespostaFeedbacksCroqui:
+      type: object
+      required: [croqui_id, total_abertos, itens, consultado_em]
+      properties:
+        croqui_id:
+          type: string
+        total_abertos:
+          type: integer
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackAbertoCroqui"
+        consultado_em:
+          type: string
+
+    EstadoFonteClimaLog:
+      type: object
+      required: [status, coletou]
+      properties:
+        status:
+          type: string
+          enum: [ok, parcial, falha, indisponivel]
+        coletou:
+          type: boolean
+        rodada_utc:
+          type: [string, "null"]
+        detalhe:
+          type: [string, "null"]
+        bytes_mes:
+          type: [integer, "null"]
+
+    LinhaLogSaudeClima:
+      type: object
+      required: [ts, duracao_ms, fontes]
+      properties:
+        ts:
+          type: string
+        duracao_ms:
+          type: integer
+        cpu_ms:
+          type: [integer, "null"]
+        fontes:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/EstadoFonteClimaLog"
+        ufs_falhas_cemaden:
+          type: array
+          items:
+            type: string
+
+    RequisicaoIngestaoSaudeClima:
+      type: object
+      required: [duracao_ms, fontes]
+      properties:
+        ts:
+          type: string
+        duracao_ms:
+          type: integer
+        cpu_ms:
+          type: [integer, "null"]
+        fontes:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/EstadoFonteClimaLog"
+        ufs_falhas_cemaden:
+          type: array
+          items:
+            type: string
+
+    ResumoSaudeFonteClima:
+      type: object
+      required:
+        [fonte_id, nome_exibicao, status_atual, uptime_pct, total_ticks, ticks_coleta, ultima_rodada_utc, detalhe_atual]
+      properties:
+        fonte_id:
+          type: string
+        nome_exibicao:
+          type: string
+        status_atual:
+          type: string
+          enum: [ok, parcial, falha, indisponivel]
+        uptime_pct:
+          type: [number, "null"]
+        total_ticks:
+          type: integer
+        ticks_coleta:
+          type: integer
+        ultima_rodada_utc:
+          type: [string, "null"]
+        detalhe_atual:
+          type: [string, "null"]
+        bytes_mes:
+          type: [integer, "null"]
+
+    RespostaSaudeClimaPainel:
+      type: object
+      required:
+        - inicio
+        - fim
+        - fontes
+        - logs_saude_clima
+        - cota_mensal_bigquery_bytes
+        - limite_mensal_bigquery_bytes
+        - ufs_falhas_cemaden
+        - ultima_execucao_orquestrador
+      properties:
+        inicio:
+          type: string
+        fim:
+          type: string
+        fontes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumoSaudeFonteClima"
+        logs_saude_clima:
+          type: array
+          items:
+            $ref: "#/components/schemas/LinhaLogSaudeClima"
+        cota_mensal_bigquery_bytes:
+          type: [integer, "null"]
+        limite_mensal_bigquery_bytes:
+          type: [integer, "null"]
+        ufs_falhas_cemaden:
+          type: array
+          items:
+            type: string
+        ultima_execucao_orquestrador:
+          type: [string, "null"]
+
+    ResumoPontoClimaPainel:
+      type: object
+      required:
+        - id
+        - rotulo
+        - escopo
+        - tipo
+        - uf
+        - latitude
+        - longitude
+        - altitude_m
+        - estacao_cemaden_id
+        - estacao_inmet_codigo
+        - celulas_por_fonte
+      properties:
+        id:
+          type: string
+        rotulo:
+          type: string
+        escopo:
+          type: string
+          enum: [publico, calibracao]
+        tipo:
+          type: string
+          enum: [pico_publico, estacao_cemaden, estacao_inmet, residencia_camera]
+        uf:
+          type: [string, "null"]
+        latitude:
+          type: number
+        longitude:
+          type: number
+        altitude_m:
+          type: [number, "null"]
+        estacao_cemaden_id:
+          type: [integer, "null"]
+        estacao_inmet_codigo:
+          type: [string, "null"]
+        celulas_por_fonte:
+          type: object
+          additionalProperties:
+            type: string
+        escopo_por_fonte:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [publico, calibracao]
+
+    ItemArquivoEpochClima:
+      type: object
+      required:
+        [camada, escopo, categoria, fonte_id, coletado_em, chave_ou_caminho, pacote_cold, tamanho_bytes]
+      properties:
+        camada:
+          type: string
+          enum: [atual, hot, cold]
+        escopo:
+          type: string
+          enum: [publico, calibracao]
+        categoria:
+          type: string
+          enum:
+            - previsao
+            - tempo_real
+            - radar_calibracao
+            - cemaden_cadastro
+            - avisos_inmet
+            - pardig
+            - catalogo
+            - indice_atual
+        fonte_id:
+          type: [string, "null"]
+        coletado_em:
+          type: [string, "null"]
+        chave_ou_caminho:
+          type: string
+        pacote_cold:
+          type: [string, "null"]
+          enum: [previsoes, observacoes, calibracao, null]
+        tamanho_bytes:
+          type: [integer, "null"]
+
+    DiaEpochsClima:
+      type: object
+      required: [data_utc, camada, arquivos]
+      properties:
+        data_utc:
+          type: string
+        camada:
+          type: string
+          enum: [atual, hot, cold]
+        arquivos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemArquivoEpochClima"
+
+    RespostaListarEpochsClima:
+      type: object
+      required: [pontos, dias, gerado_em]
+      properties:
+        pontos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumoPontoClimaPainel"
+        dias:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiaEpochsClima"
+        gerado_em:
+          type: string
+
+    RespostaEpochAtualClima:
+      type: object
+      required: [ponto_id, coletado_em, origem, dados]
+      properties:
+        ponto_id:
+          type: [string, "null"]
+        coletado_em:
+          type: string
+        origem:
+          type: string
+          enum: [supabase, r2_dinamico]
+        dados:
+          type: object
+
+    ObjetoDadosAbertos:
+      type: object
+      required: [chave, nome, eh_pasta, tamanho_bytes, atualizado_em, etag]
+      properties:
+        chave:
+          type: string
+        nome:
+          type: string
+        eh_pasta:
+          type: boolean
+        tamanho_bytes:
+          type: [integer, "null"]
+        atualizado_em:
+          type: [string, "null"]
+        etag:
+          type: [string, "null"]
+
+    RespostaListarDadosAbertos:
+      type: object
+      required: [bucket, prefixo, proximo_cursor, itens]
+      properties:
+        bucket:
+          type: string
+          enum: [serving, dinamico]
+        prefixo:
+          type: string
+        proximo_cursor:
+          type: [string, "null"]
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ObjetoDadosAbertos"
