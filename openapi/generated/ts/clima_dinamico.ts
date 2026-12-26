@@ -125,3 +125,207 @@ export interface ArquivoDiarioObservacoesR2 {
   quadros_pardig: QuadroPardigObservacaoR2[];
   alertas_inmet: AlertaInmetHistoricoR2[];
 }
+
+export interface SerieCelulaPrevisaoR2 {
+  fonte_id: "open_meteo_ecmwf_ifs" | "open_meteo_ecmwf_aifs" | "open_meteo_gfs" | "open_meteo_icon" | "open_meteo_ukmo" | "open_meteo_gem" | "met_norway" | "weathernext_3";
+  nome_fonte: string;
+  coletado_em: string;
+  rodada_modelo_utc: string;
+  inicio_utc: string;
+  passo_horas: number;
+  horizonte_horas: number;
+  resolucao_nativa_horas: number;
+  latitude_celula: number;
+  longitude_celula: number;
+  altitude_modelo_m: number | null;
+  temp_c?: (number | null)[];
+  ponto_orvalho_c?: (number | null)[];
+  umidade_pct?: (number | null)[];
+  chuva_mm?: (number | null)[];
+  prob_chuva_pct?: (number | null)[];
+  vento_kmh?: (number | null)[];
+  rajada_kmh?: (number | null)[];
+  vento_dir_graus?: (number | null)[];
+  radiacao_solar_wm2?: (number | null)[];
+  codigo_wmo?: (number | null)[];
+  indice_uv?: (number | null)[];
+  indice_uv_ceu_limpo?: (number | null)[];
+  neblina_pct?: (number | null)[];
+  temp_p10_c?: (number | null)[];
+  temp_p50_c?: (number | null)[];
+  temp_p90_c?: (number | null)[];
+  chuva_p10_mm?: (number | null)[];
+  chuva_p25_mm?: (number | null)[];
+  chuva_p50_mm?: (number | null)[];
+  chuva_p75_mm?: (number | null)[];
+  chuva_p90_mm?: (number | null)[];
+  chuva_imerg_mm?: (number | null)[];
+  chuva_imerg_p50_mm?: (number | null)[];
+  chuva_imerg_p90_mm?: (number | null)[];
+  vento_p90_kmh?: (number | null)[];
+  cobertura_nuvens_pct?: (number | null)[];
+  nuvens_baixas_pct?: (number | null)[];
+  radiacao_solar_direta_wm2?: (number | null)[];
+  pressao_nivel_mar_hpa?: (number | null)[];
+}
+
+export interface MicroArquivoPrevisaoR2 {
+  versao_schema: number;
+  data_utc: string;
+  coletado_em: string;
+  fonte_id: "open_meteo_ecmwf_ifs" | "open_meteo_ecmwf_aifs" | "open_meteo_gfs" | "open_meteo_icon" | "open_meteo_ukmo" | "open_meteo_gem" | "met_norway" | "weathernext_3";
+  grade_graus: number;
+  escopo: "publico" | "calibracao";
+  migrado_de_v1?: boolean;
+  previsoes_por_celula: Record<string, SerieCelulaPrevisaoR2>;
+}
+
+export interface SnapshotCemadenNacionalR2 {
+  idestacao: number[];
+  mm_10m: (number | null)[];
+  acc_1h: (number | null)[];
+  acc_3h: (number | null)[];
+  acc_6h: (number | null)[];
+  acc_12h: (number | null)[];
+  acc_24h: (number | null)[];
+  acc_48h: (number | null)[];
+  acc_72h: (number | null)[];
+  acc_96h: (number | null)[];
+  idade_min: (number | null)[];
+  leitura_em: (string | null)[];
+  ufs_falhas: string[];
+}
+
+export interface FocoIncendioCompactoR2 {
+  lat: number;
+  lon: number;
+  frp_mw: number;
+  confianca: string | null;
+}
+
+export interface ResumoBolhasIncendioR2 {
+  total_focos: number;
+  fonte_satelite?: string | null;
+  coletado_em?: string;
+  focos: FocoIncendioCompactoR2[];
+}
+
+export interface MicroArquivoTempoRealR2 {
+  versao_schema: number;
+  data_utc: string;
+  coletado_em: string;
+  migrado_de_v1?: boolean;
+  cemaden_nacional: SnapshotCemadenNacionalR2;
+  radar_por_pico: Record<string, ObservacaoRadarPicoR2>;
+  bolhas_incendio_resumo: ResumoBolhasIncendioR2 | null;
+}
+
+export interface MicroArquivoRadarCalibracaoR2 {
+  versao_schema: number;
+  data_utc: string;
+  coletado_em: string;
+  radar_por_ponto: Record<string, ObservacaoRadarPicoR2>;
+}
+
+export interface EstacaoCadastroCemadenR2 {
+  idestacao: number;
+  codestacao: string | null;
+  nomeestacao: string;
+  uf: string;
+  cidade: string | null;
+  latitude: number;
+  longitude: number;
+  idtipoestacao: number | null;
+  tipoestacao: string | null;
+  status: number;
+}
+
+export interface SnapshotCadastroCemadenR2 {
+  versao_schema: number;
+  data_utc: string;
+  coletado_em: string;
+  total_estacoes: number;
+  estacoes: EstacaoCadastroCemadenR2[];
+}
+
+export interface MicroArquivoPardigR2 {
+  versao_schema: number;
+  data_utc: string;
+  quadro_utc: string;
+  coletado_em: string;
+  escopo: "publico" | "calibracao";
+  migrado_de_v1?: boolean;
+  precipitacao_mm_por_ponto: Record<string, number | null>;
+}
+
+export interface MicroArquivoAvisosInmetR2 {
+  versao_schema: number;
+  data_utc: string;
+  coletado_em: string;
+  hash_avisos: string;
+  migrado_de_v1?: boolean;
+  alertas: AlertaInmetHistoricoR2[];
+}
+
+export interface PontoCatalogoDiaR2 {
+  id: string;
+  tipo: "pico_publico" | "estacao_cemaden" | "estacao_inmet" | "residencia_camera";
+  rotulo?: string;
+  uf?: string;
+  latitude: number;
+  longitude: number;
+  altitude_m: number | null;
+  estacao_cemaden_id?: number | null;
+  estacao_inmet_codigo?: string | null;
+  celulas_por_fonte: Record<string, string>;
+  escopo_por_fonte?: Record<string, "publico" | "calibracao">;
+}
+
+export interface CatalogoPontosDiaR2 {
+  versao_schema: number;
+  data_utc: string;
+  gerado_em: string;
+  escopo: "publico" | "calibracao";
+  migrado_de_v1?: boolean;
+  pontos: PontoCatalogoDiaR2[];
+}
+
+export interface EntradaTarArquivoFrio {
+  caminho: string;
+  offset_dados: number;
+  tamanho_bytes: number;
+}
+
+export interface PacoteTarArquivoFrio {
+  drive_file_id: string;
+  nome_arquivo: string;
+  tamanho_bytes: number;
+  sha256: string;
+  entradas: EntradaTarArquivoFrio[];
+}
+
+export interface IndiceTarArquivoFrio {
+  versao_schema: number;
+  data_utc: string;
+  gerado_em: string;
+  pacotes: Record<string, PacoteTarArquivoFrio>;
+}
+
+export interface EstadoSincronizacaoInmetAnoR2 {
+  ano: number;
+  last_modified: string | null;
+  content_length: number | null;
+  etag: string | null;
+  sha256: string | null;
+  drive_file_id: string | null;
+  nome_arquivo: string | null;
+  sincronizado_em: string | null;
+}
+
+export interface EstadoArquivamentoFrioR2 {
+  versao_schema: number;
+  atualizado_em: string;
+  ultima_data_arquivada_drive_utc: string | null;
+  datas_arquivadas_drive?: string[];
+  inmet_por_ano: Record<string, EstadoSincronizacaoInmetAnoR2>;
+}

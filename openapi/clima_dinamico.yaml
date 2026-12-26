@@ -3,12 +3,23 @@
 
 openapi: 3.1.0
 info:
-  title: API de Dados Dinâmicos em Borda (Clima e Comunidade ODbL 1.0) e Data Lake Histórico (PEA-0017 / PEA-0035 / PEA-0037)
-  version: 1.2.0
+  title: API de Dados Dinâmicos em Borda (Clima e Comunidade ODbL 1.0) e Data Lake Histórico v2 (PEA-0017 / PEA-0035 / PEA-0037 / PEA-0040)
+  version: 2.0.0
   description: |
     Contratos canônicos da entrega em borda de dados dinâmicos por pico (`https://dinamico.arestaclimb.com`)
-    e dos arquivos históricos diários imutáveis armazenados no bucket privado Cloudflare R2
-    (`aresta-clima-historico`) para futura validação científica (*hindcast*) e calibração de pesos por pico.
+    e dos micro-arquivos históricos imutáveis (`versao_schema: 2`, PEA-0040) armazenados no bucket privado
+    Cloudflare R2 (`aresta-clima-historico`, janela quente de 14 dias) e arquivados na camada fria no
+    Google Drive com mini-índice `IndiceTarArquivoFrio` para validação científica (*hindcast*), calibração
+    de pesos por pico e consulta sob demanda via HTTP `Range` (PEA-0044).
+
+    **Regra obrigatória de privacidade e resolução nos dois escopos (`v2/previsoes/` ↔ `v2/calibracao/previsoes/`):**
+    - `v2/previsoes/` armazena exclusivamente células de grade cobertas por picos públicos (100% livres de
+      coordenadas residenciais privadas).
+    - `v2/calibracao/previsoes/` armazena exclusivamente células exclusivas de pontos privados de calibração
+      (sem duplicar células compartilhadas com picos públicos).
+    - Todo consumidor de calibração (Painel Aresta, Colab ou DuckDB) deve consultar primeiro o escopo indicado
+      em `escopo_por_fonte[fonte_id]` no `catalogo_calibracao` e, caso a célula não esteja presente naquele
+      pacote, verificar o escopo complementar antes de reportar ausência.
 
     **Delimitação explícita de licenciamento (`GET /LICENCA.txt`):**
     1. **Dados Comunitários (`v1/picos/{pico_id}/comunidade.binarypb` e `v1/picos/{pico_id}/comunidade.yaml`)**:
@@ -537,3 +548,736 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AlertaInmetHistoricoR2"
+    SerieCelulaPrevisaoR2:
+      type: object
+      description: |
+        Série horária colunar bruta em UTC por célula de grade nativa de um modelo meteorológico
+        (`versao_schema: 2`, PEA-0040). Preserva os valores originais retornados pela fonte sem
+        ajuste sintético de altitude SRTM, registrando `altitude_modelo_m` para correção local
+        posterior no aplicativo e análises científicas offline.
+      required:
+        - fonte_id
+        - nome_fonte
+        - coletado_em
+        - rodada_modelo_utc
+        - inicio_utc
+        - passo_horas
+        - horizonte_horas
+        - resolucao_nativa_horas
+        - latitude_celula
+        - longitude_celula
+        - altitude_modelo_m
+      properties:
+        fonte_id:
+          type: string
+          enum:
+            - open_meteo_ecmwf_ifs
+            - open_meteo_ecmwf_aifs
+            - open_meteo_gfs
+            - open_meteo_icon
+            - open_meteo_ukmo
+            - open_meteo_gem
+            - met_norway
+            - weathernext_3
+        nome_fonte:
+          type: string
+        coletado_em:
+          type: string
+        rodada_modelo_utc:
+          type: string
+        inicio_utc:
+          type: string
+        passo_horas:
+          type: integer
+        horizonte_horas:
+          type: integer
+        resolucao_nativa_horas:
+          type: integer
+        latitude_celula:
+          type: number
+          description: Latitude normalizada do centro da célula na grade nativa do modelo.
+        longitude_celula:
+          type: number
+          description: Longitude normalizada do centro da célula na grade nativa do modelo.
+        altitude_modelo_m:
+          type: [number, "null"]
+          description: Altitude da grade do modelo (ou altitude média SRTM da célula) em metros; `null` quando indisponível (nunca `0`).
+        temp_c:
+          type: array
+          items:
+            type: [number, "null"]
+        ponto_orvalho_c:
+          type: array
+          items:
+            type: [number, "null"]
+        umidade_pct:
+          type: array
+          items:
+            type: [number, "null"]
+        chuva_mm:
+          type: array
+          items:
+            type: [number, "null"]
+        prob_chuva_pct:
+          type: array
+          items:
+            type: [number, "null"]
+        vento_kmh:
+          type: array
+          items:
+            type: [number, "null"]
+        rajada_kmh:
+          type: array
+          items:
+            type: [number, "null"]
+        vento_dir_graus:
+          type: array
+          items:
+            type: [number, "null"]
+        radiacao_solar_wm2:
+          type: array
+          items:
+            type: [number, "null"]
+        codigo_wmo:
+          type: array
+          items:
+            type: [integer, "null"]
+        indice_uv:
+          type: array
+          items:
+            type: [number, "null"]
+        indice_uv_ceu_limpo:
+          type: array
+          items:
+            type: [number, "null"]
+        neblina_pct:
+          type: array
+          items:
+            type: [number, "null"]
+        temp_p10_c:
+          type: array
+          description: "Percentil 10 da temperatura a 2 m (°C) do ensemble (ex.: WeatherNext 3); omitido quando a fonte não fornece."
+          items:
+            type: [number, "null"]
+        temp_p50_c:
+          type: array
+          description: Mediana (percentil 50) da temperatura a 2 m (°C) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        temp_p90_c:
+          type: array
+          description: Percentil 90 da temperatura a 2 m (°C) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p10_mm:
+          type: array
+          description: Percentil 10 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p25_mm:
+          type: array
+          description: Percentil 25 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p50_mm:
+          type: array
+          description: Mediana (percentil 50) da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p75_mm:
+          type: array
+          description: Percentil 75 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_p90_mm:
+          type: array
+          description: Percentil 90 da precipitação acumulada em 1 h (mm) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_imerg_mm:
+          type: array
+          description: Média da precipitação horária calibrada contra satélite IMERG (mm/h, WeatherNext 3); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_imerg_p50_mm:
+          type: array
+          description: Mediana (percentil 50) da precipitação horária calibrada IMERG (mm/h); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        chuva_imerg_p90_mm:
+          type: array
+          description: Percentil 90 da precipitação horária calibrada IMERG (mm/h); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        vento_p90_kmh:
+          type: array
+          description: Percentil 90 da velocidade do vento a 10 m (km/h) do ensemble; omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        cobertura_nuvens_pct:
+          type: array
+          description: Cobertura total de nuvens (0..100 %); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        nuvens_baixas_pct:
+          type: array
+          description: Cobertura de nuvens baixas (0..100 %, relevante para neblina/teto baixo em serras); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        radiacao_solar_direta_wm2:
+          type: array
+          description: Radiação solar direta média na superfície horizontal na hora anterior (W/m²); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+        pressao_nivel_mar_hpa:
+          type: array
+          description: Pressão atmosférica reduzida ao nível médio do mar (hPa); omitido quando a fonte não fornece.
+          items:
+            type: [number, "null"]
+    MicroArquivoPrevisaoR2:
+      type: object
+      description: |
+        Micro-arquivo imutável por rodada de modelo gravado diretamente no R2 Privado (`versao_schema: 2`):
+        - `v2/previsoes/ano=AAAA/mes=MM/dia=DD/{fonte_id}_{AAAAMMDDTHHMMSSZ}.json.gz` (`escopo: "publico"`)
+        - `v2/calibracao/previsoes/ano=AAAA/mes=MM/dia=DD/{fonte_id}_{AAAAMMDDTHHMMSSZ}.json.gz` (`escopo: "calibracao"`, apenas células exclusivas de pontos privados)
+      required:
+        - versao_schema
+        - data_utc
+        - coletado_em
+        - fonte_id
+        - grade_graus
+        - escopo
+        - previsoes_por_celula
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+          description: Data UTC (`YYYY-MM-DD`) derivada de `rodada_modelo_utc` quando presente, ou de `coletado_em`.
+        coletado_em:
+          type: string
+          description: Instante ISO-8601 UTC da coleta da rodada.
+        fonte_id:
+          type: string
+          enum:
+            - open_meteo_ecmwf_ifs
+            - open_meteo_ecmwf_aifs
+            - open_meteo_gfs
+            - open_meteo_icon
+            - open_meteo_ukmo
+            - open_meteo_gem
+            - met_norway
+            - weathernext_3
+        grade_graus:
+          type: number
+          description: "Resolução espacial de deduplicação declarada pelo modelo em graus (ex.: `0.09`, `0.1`, `0.125`, `0.15`, `0.25`)."
+        escopo:
+          type: string
+          enum:
+            - publico
+            - calibracao
+        migrado_de_v1:
+          type: boolean
+          description: Preenchido como `true` exclusivamente em micro-arquivos convertidos pelo script one-off `v1 -> v2`.
+        previsoes_por_celula:
+          type: object
+          description: "Mapa de `celula_id` (`g{passo}:{lat},{lon}`) para a série horária bruta da célula."
+          additionalProperties:
+            $ref: "#/components/schemas/SerieCelulaPrevisaoR2"
+    SnapshotCemadenNacionalR2:
+      type: object
+      description: |
+        Snapshot compacto orientado a colunas de todas as estações CEMADEN com leitura válida (`<= 75 min`)
+        nas 27 UFs brasileiras. Todos os 12 vetores de medição possuem obrigatoriamente o mesmo comprimento `N`;
+        valores ausentes ou traço `"-"` são serializados estritamente como `null` (nunca `0`).
+      required:
+        - idestacao
+        - mm_10m
+        - acc_1h
+        - acc_3h
+        - acc_6h
+        - acc_12h
+        - acc_24h
+        - acc_48h
+        - acc_72h
+        - acc_96h
+        - idade_min
+        - leitura_em
+        - ufs_falhas
+      properties:
+        idestacao:
+          type: array
+          items:
+            type: integer
+        mm_10m:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_1h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_3h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_6h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_12h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_24h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_48h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_72h:
+          type: array
+          items:
+            type: [number, "null"]
+        acc_96h:
+          type: array
+          items:
+            type: [number, "null"]
+        idade_min:
+          type: array
+          items:
+            type: [number, "null"]
+        leitura_em:
+          type: array
+          items:
+            type: [string, "null"]
+        ufs_falhas:
+          type: array
+          description: "Lista de siglas de UFs (ex.: \"RR\", \"AP\") que falharam na coleta deste tick (Fail-Fast explícito)."
+          items:
+            type: string
+    FocoIncendioCompactoR2:
+      type: object
+      description: Registro compacto de um foco orbital de incêndio ativo no Brasil.
+      required:
+        - lat
+        - lon
+        - frp_mw
+        - confianca
+      properties:
+        lat:
+          type: number
+        lon:
+          type: number
+        frp_mw:
+          type: number
+        confianca:
+          type: [string, "null"]
+          description: "Nível de confiança reportado pelo satélite (ex.: \"nominal\", \"high\", \"85\"); `null` quando não fornecido."
+    ResumoBolhasIncendioR2:
+      type: object
+      description: Resumo da leitura orbital de focos de incêndio ativos quando medida com sucesso no tick.
+      required:
+        - total_focos
+        - focos
+      properties:
+        total_focos:
+          type: integer
+        fonte_satelite:
+          type: [string, "null"]
+          description: "Origem efetiva da leitura orbital (ex.: \"NASA_FIRMS_VIIRS_375M\" ou \"INPE_BDQUEIMADAS_NASA_VIIRS_MODIS\")."
+        coletado_em:
+          type: string
+          description: Instante ISO-8601 UTC da coleta orbital utilizada.
+        focos:
+          type: array
+          items:
+            $ref: "#/components/schemas/FocoIncendioCompactoR2"
+    MicroArquivoTempoRealR2:
+      type: object
+      description: |
+        Micro-arquivo de observações de tempo real (~10 min) em
+        `v2/observacoes/tempo_real/ano=AAAA/mes=MM/dia=DD/tempo_real_{AAAAMMDDTHHMMSSZ}.json.gz`.
+      required:
+        - versao_schema
+        - data_utc
+        - coletado_em
+        - cemaden_nacional
+        - radar_por_pico
+        - bolhas_incendio_resumo
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        coletado_em:
+          type: string
+        migrado_de_v1:
+          type: boolean
+        cemaden_nacional:
+          $ref: "#/components/schemas/SnapshotCemadenNacionalR2"
+        radar_por_pico:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ObservacaoRadarPicoR2"
+        bolhas_incendio_resumo:
+          description: |
+            Resumo de focos orbitais quando a fonte `nasa_firms_inpe` foi medida neste tick;
+            estritamente `null` quando a fonte não foi consultada no slot, falhou totalmente ou
+            em registros migrados de `v1` (proibição absoluta de fabricar `{ total_focos: 0, focos: [] }`).
+          anyOf:
+            - $ref: "#/components/schemas/ResumoBolhasIncendioR2"
+            - type: "null"
+    MicroArquivoRadarCalibracaoR2:
+      type: object
+      description: |
+        Micro-arquivo estritamente privado de leituras RainViewer nos pontos de calibração em
+        `v2/calibracao/observacoes/tempo_real/ano=AAAA/mes=MM/dia=DD/radar_{AAAAMMDDTHHMMSSZ}.json.gz`.
+      required:
+        - versao_schema
+        - data_utc
+        - coletado_em
+        - radar_por_ponto
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        coletado_em:
+          type: string
+        radar_por_ponto:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ObservacaoRadarPicoR2"
+    EstacaoCadastroCemadenR2:
+      type: object
+      description: Registro individual de uma estação no cadastro nacional completo do CEMADEN (`311_24.json`).
+      required:
+        - idestacao
+        - codestacao
+        - nomeestacao
+        - uf
+        - cidade
+        - latitude
+        - longitude
+        - idtipoestacao
+        - tipoestacao
+        - status
+      properties:
+        idestacao:
+          type: integer
+        codestacao:
+          type: [string, "null"]
+        nomeestacao:
+          type: string
+        uf:
+          type: string
+        cidade:
+          type: [string, "null"]
+        latitude:
+          type: number
+        longitude:
+          type: number
+        idtipoestacao:
+          type: [integer, "null"]
+        tipoestacao:
+          type: [string, "null"]
+        status:
+          type: integer
+    SnapshotCadastroCemadenR2:
+      type: object
+      description: |
+        Snapshot diário do cadastro nacional completo do CEMADEN (`311_24.json`, ~6.055 estações)
+        gravado em `v2/observacoes/cemaden_cadastro/ano=AAAA/mes=MM/dia=DD/cadastro_{AAAA-MM-DD}.json.gz`.
+      required:
+        - versao_schema
+        - data_utc
+        - coletado_em
+        - total_estacoes
+        - estacoes
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        coletado_em:
+          type: string
+        total_estacoes:
+          type: integer
+        estacoes:
+          type: array
+          items:
+            $ref: "#/components/schemas/EstacaoCadastroCemadenR2"
+    MicroArquivoPardigR2:
+      type: object
+      description: |
+        Micro-arquivo de um quadro de 15 minutos do satélite PARDIG-NRT gravado em:
+        - `v2/observacoes/pardig/ano=AAAA/mes=MM/dia=DD/pardig_{AAAAMMDDTHHMMZ}.json.gz` (`escopo: "publico"`)
+        - `v2/calibracao/observacoes/pardig/ano=AAAA/mes=MM/dia=DD/pardig_{AAAAMMDDTHHMMZ}.json.gz` (`escopo: "calibracao"`)
+      required:
+        - versao_schema
+        - data_utc
+        - quadro_utc
+        - coletado_em
+        - escopo
+        - precipitacao_mm_por_ponto
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        quadro_utc:
+          type: string
+        coletado_em:
+          type: string
+        escopo:
+          type: string
+          enum:
+            - publico
+            - calibracao
+        migrado_de_v1:
+          type: boolean
+        precipitacao_mm_por_ponto:
+          type: object
+          description: Mapa de `pico_id` (escopo público) ou `ponto_id` (escopo calibração) para precipitação em mm (`null` quando fora da grade/sem dado).
+          additionalProperties:
+            type: [number, "null"]
+    MicroArquivoAvisosInmetR2:
+      type: object
+      description: |
+        Micro-arquivo de avisos oficiais INMET gravado em
+        `v2/observacoes/inmet_avisos/ano=AAAA/mes=MM/dia=DD/avisos_{AAAAMMDDTHHMMSSZ}.json.gz`
+        somente quando `hash_avisos` mudar em relação ao último snapshot gravado.
+      required:
+        - versao_schema
+        - data_utc
+        - coletado_em
+        - hash_avisos
+        - alertas
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        coletado_em:
+          type: string
+        hash_avisos:
+          type: string
+          description: SHA-256 determinístico dos avisos ativos usado para deduplicação de gravação.
+        migrado_de_v1:
+          type: boolean
+        alertas:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertaInmetHistoricoR2"
+    PontoCatalogoDiaR2:
+      type: object
+      description: Metadados geográficos e mapeamento de células por modelo de um pico público ou ponto privado de calibração.
+      required:
+        - id
+        - tipo
+        - latitude
+        - longitude
+        - altitude_m
+        - celulas_por_fonte
+      properties:
+        id:
+          type: string
+        tipo:
+          type: string
+          enum:
+            - pico_publico
+            - estacao_cemaden
+            - estacao_inmet
+            - residencia_camera
+        rotulo:
+          type: string
+        uf:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        altitude_m:
+          type: [number, "null"]
+        estacao_cemaden_id:
+          type: [integer, "null"]
+        estacao_inmet_codigo:
+          type: [string, "null"]
+        celulas_por_fonte:
+          type: object
+          description: Mapa `fonte_id -> celula_id` na grade nativa de cada modelo meteorológico.
+          additionalProperties:
+            type: string
+        escopo_por_fonte:
+          type: object
+          description: |
+            Preenchido exclusivamente em pontos de `escopo: "calibracao"` indicando se a `celula_id` daquela
+            `fonte_id` foi gravada em `v2/previsoes/` (`"publico"`) ou em `v2/calibracao/previsoes/` (`"calibracao"`).
+            Consumidores devem consultar o escopo primário e, se ausente, realizar fallback no escopo complementar.
+          additionalProperties:
+            type: string
+            enum:
+              - publico
+              - calibracao
+    CatalogoPontosDiaR2:
+      type: object
+      description: |
+        Snapshot diário dos pontos e suas associações às células de grade gravado em:
+        - `v2/catalogo/ano=AAAA/mes=MM/dia=DD/catalogo_picos_{AAAA-MM-DD}.json.gz` (`escopo: "publico"`)
+        - `v2/calibracao/catalogo/ano=AAAA/mes=MM/dia=DD/catalogo_calibracao_{AAAA-MM-DD}.json.gz` (`escopo: "calibracao"`)
+      required:
+        - versao_schema
+        - data_utc
+        - gerado_em
+        - escopo
+        - pontos
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        gerado_em:
+          type: string
+        escopo:
+          type: string
+          enum:
+            - publico
+            - calibracao
+        migrado_de_v1:
+          type: boolean
+        pontos:
+          type: array
+          items:
+            $ref: "#/components/schemas/PontoCatalogoDiaR2"
+    EntradaTarArquivoFrio:
+      type: object
+      description: Posição exata em bytes de um membro `.json.gz` dentro de um pacote `.tar` POSIX ustar no Google Drive.
+      required:
+        - caminho
+        - offset_dados
+        - tamanho_bytes
+      properties:
+        caminho:
+          type: string
+          description: "Caminho relativo determinístico do membro dentro do pacote `.tar` (ex.: `previsoes/open_meteo_ecmwf_ifs_20261201T000000Z.json.gz`)."
+        offset_dados:
+          type: integer
+          description: "Índice em bytes do 1º byte de dados do membro `.json.gz`, imediatamente após seu cabeçalho TAR POSIX ustar de 512 bytes (usado em `Range: bytes={offset_dados}-{offset_dados + tamanho_bytes - 1}`)."
+        tamanho_bytes:
+          type: integer
+          description: Tamanho exato em bytes do payload `.json.gz` (sem o padding de alinhamento de 512 bytes do TAR).
+    PacoteTarArquivoFrio:
+      type: object
+      description: Metadados, integridade SHA-256 e índice de membros de um pacote `.tar` armazenado na camada fria do Google Drive.
+      required:
+        - drive_file_id
+        - nome_arquivo
+        - tamanho_bytes
+        - sha256
+        - entradas
+      properties:
+        drive_file_id:
+          type: string
+          description: Identificador imutável retornado pela Google Drive API v3 (`files.create`).
+        nome_arquivo:
+          type: string
+          description: "Nome do pacote `.tar` no Google Drive (ex.: `previsoes_2026-12-01.tar`)."
+        tamanho_bytes:
+          type: integer
+        sha256:
+          type: string
+          description: Hash SHA-256 hexadecimal validado contra `sha256Checksum` retornado pela Google Drive API v3.
+        entradas:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntradaTarArquivoFrio"
+    IndiceTarArquivoFrio:
+      type: object
+      description: |
+        Mini-índice diário leve (`indice_AAAA-MM-DD.json`, ~5–8 KB) gravado simultaneamente no Google Drive
+        (`aresta-clima-historico/v2/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`) e no R2 Privado
+        (`v2/meta/indices_frio/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`, fora do expurgo de 14 dias),
+        permitindo listagem instantânea e leitura parcial via HTTP `Range` (PEA-0040 / PEA-0044 seção 6).
+      required:
+        - versao_schema
+        - data_utc
+        - gerado_em
+        - pacotes
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        data_utc:
+          type: string
+        gerado_em:
+          type: string
+        pacotes:
+          type: object
+          description: Mapa pelas chaves canônicas `"previsoes"`, `"observacoes"` e `"calibracao"` (omitindo pacotes sem arquivos naquele dia).
+          additionalProperties:
+            $ref: "#/components/schemas/PacoteTarArquivoFrio"
+    EstadoSincronizacaoInmetAnoR2:
+      type: object
+      description: Estado de controle da sincronização diária (`HEAD` 24h) do arquivo histórico anual `{ano}.zip` do INMET.
+      required:
+        - ano
+        - last_modified
+        - content_length
+        - etag
+        - sha256
+        - drive_file_id
+        - nome_arquivo
+        - sincronizado_em
+      properties:
+        ano:
+          type: integer
+        last_modified:
+          type: [string, "null"]
+        content_length:
+          type: [integer, "null"]
+        etag:
+          type: [string, "null"]
+        sha256:
+          type: [string, "null"]
+        drive_file_id:
+          type: [string, "null"]
+        nome_arquivo:
+          type: [string, "null"]
+        sincronizado_em:
+          type: [string, "null"]
+    EstadoArquivamentoFrioR2:
+      type: object
+      description: Documento de controle operacional em `v2/meta/estado_arquivamento_frio.json` (preservado fora do expurgo de 14 dias).
+      required:
+        - versao_schema
+        - atualizado_em
+        - ultima_data_arquivada_drive_utc
+        - inmet_por_ano
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        atualizado_em:
+          type: string
+        ultima_data_arquivada_drive_utc:
+          type: [string, "null"]
+        datas_arquivadas_drive:
+          type: array
+          description: Lista ordenada de datas UTC (`YYYY-MM-DD`) recentemente arquivadas no Drive para rastreamento idempotente.
+          items:
+            type: string
+        inmet_por_ano:
+          type: object
+          description: "Mapa indexado pelo ano civil em texto (ex.: \"2026\") para o último estado conhecido do arquivo anual do INMET."
+          additionalProperties:
+            $ref: "#/components/schemas/EstadoSincronizacaoInmetAnoR2"
