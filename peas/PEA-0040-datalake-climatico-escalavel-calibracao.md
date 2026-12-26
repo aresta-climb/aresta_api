@@ -49,12 +49,12 @@ Para entregar uma base limpa e começar imediatamente a acumular medições conf
 
 ## 5. Impacto em Contratos e Repositórios
 
-- **Contratos aresta_api**: evolução estrutural em `openapi/clima_dinamico.yaml` para a **versão `2` do schema do Data Lake** (arquivo histórico privado de dados brutos), substituindo o envelope monolítico diário por contratos leves de micro-arquivos imutáveis por rodada de previsão (indexados por célula de grade de cada modelo), snapshot nacional compacto do CEMADEN (todas as 27 UFs com acumulados completos), catálogo diário de pontos e células, observações de tempo real/PARDIG/INMET separadas por fronteira de privacidade e metadados de controle da camada fria no Google Drive e da sincronização do INMET — com regeneração automática dos bindings em TypeScript, Python e Dart. Nenhuma alteração em `proto/dinamico.proto` nem em `openapi/clima.yaml`.
+- **Contratos aresta_api**: evolução estrutural em `openapi/clima_dinamico.yaml` para a **versão `2` do schema do Data Lake** (arquivo histórico privado de dados brutos), substituindo o envelope monolítico diário por contratos leves de micro-arquivos imutáveis por rodada de previsão (indexados por célula de grade de cada modelo), snapshot nacional compacto do CEMADEN (todas as 27 UFs com acumulados completos), catálogo diário de pontos e células (incluindo o escopo de armazenamento por modelo nos pontos privados), observações de tempo real/PARDIG/INMET separadas por fronteira de privacidade, mini-índice de posições em bytes dos pacotes `.tar` do arquivo frio (`IndiceTarArquivoFrio`, com `SHA-256`) e metadados de controle da camada fria no Google Drive e da sincronização do INMET — com regeneração automática dos bindings em TypeScript, Python e Dart. Nenhuma alteração em `proto/dinamico.proto` nem em `openapi/clima.yaml`.
 
 A entrega impacta apenas dois repositórios:
 
-- **`aresta_api` (contratos canônicos):** define e gera os novos tipos da versão `2` do Data Lake em `openapi/clima_dinamico.yaml`, mantendo a compatibilidade dos contratos públicos de entrega ao aplicativo.
-- **`aresta_backend` (coleta, banco quente, micro-arquivos R2, camada fria no Google Drive, INMET e migração *one-off*):** reestrutura a rotina `sincronizar-clima-picos` para trabalhar por grade nativa de cada modelo, grava micro-arquivos imutáveis direto no R2 Privado, migra o estado quente do Postgres para linhas granulares por célula, cria a tabela privada de pontos de calibração com acesso restrito ao servidor, adiciona os dois workflows automatizados no GitHub Actions (arquivamento diário para o Google Drive e checagem diária do arquivo anual do INMET) e fornece o script único de migração dos dados `v1` já coletados.
+- **`aresta_api` (contratos canônicos):** define e gera os novos tipos da versão `2` do Data Lake em `openapi/clima_dinamico.yaml` (incluindo `IndiceTarArquivoFrio`), mantendo a compatibilidade dos contratos públicos de entrega ao aplicativo.
+- **`aresta_backend` (coleta, banco quente, micro-arquivos R2, camada fria no Google Drive, INMET e migração *one-off*):** reestrutura a rotina `atualizar-dados-dinamicos` para trabalhar por grade nativa de cada modelo, grava micro-arquivos imutáveis direto no R2 Privado, migra o estado quente do Postgres para linhas granulares por célula, cria a tabela privada de pontos de calibração com acesso restrito ao servidor, adiciona os dois workflows automatizados no GitHub Actions (arquivamento diário para o Google Drive já gravando o mini-índice `.tar` desde a primeira versão e checagem diária do arquivo anual do INMET) e fornece o script único de migração dos dados `v1` já coletados.
 - **`aresta_app`, `aresta_db`, `arestaclimb.com` e `fixalog`:** sem alterações.
 
 ## 6. Fluxo de Dados e Arquitetura
@@ -74,7 +74,7 @@ Por isso, cortamos definitivamente o buffer histórico monolítico do Postgres:
 
 Cada um dos 8 modelos meteorológicos declara no registro de fontes a sua resolução espacial nativa em graus — desde **`0,09°` (~9–10 km)** no ECMWF IFS (atualizado nesta proposta de `25 km` para `9 km`), UKMO e MET Norway, passando por **`0,10°` (~11 km)** no WeatherNext 3, **`0,125°` (~13 km)** no ICON e GFS, **`0,15°` (~15 km)** no GEM, até **`0,25°` (~28 km)** no ECMWF AIFS.
 
-Antes de chamar cada fonte, o orquestrador arredonda as coordenadas de todos os picos públicos e pontos privados de calibração pela grade própria daquele modelo. Picos próximos que caem na mesma célula geram uma única consulta externa; na montagem das previsões para o aplicativo, a temperatura e o ponto de orvalho continuam ajustados individualmente para a **altitude SRTM exata de cada pico** (gradiente atmosférico de `-0,65 °C` a cada `100 m`). Para facilitar o cruzamento *offline*, gravamos diariamente um catálogo leve que já associa cada pico e ponto de calibração às suas chaves de célula em todos os 8 modelos.
+Antes de chamar cada fonte, o orquestrador arredonda as coordenadas de todos os picos públicos e pontos privados de calibração pela grade própria daquele modelo. Picos próximos que caem na mesma célula geram uma única consulta externa; na montagem das previsões para o aplicativo, a temperatura e o ponto de orvalho continuam ajustados individualmente para a **altitude SRTM exata de cada pico** (gradiente atmosférico de `-0,65 °C` a cada `100 m`). Para facilitar o cruzamento *offline* e a leitura direta sem duplicar células compartilhadas, gravamos diariamente um catálogo leve que associa cada pico e ponto de calibração às suas chaves de célula em todos os 8 modelos — anotando também, nos pontos privados, se a célula de cada modelo foi armazenada no pacote público ou no de calibração.
 
 ### Passo 3 — Pontos privados de calibração, CEMADEN Brasil completo e INMET diário
 
@@ -88,9 +88,9 @@ Antes de chamar cada fonte, o orquestrador arredonda as coordenadas de todos os 
 Para que o bucket privado do R2 permaneça eternamente abaixo dos `10 GB` gratuitos (operando como uma janela quente de **14 dias**, `< 2 GB`), um workflow diário no GitHub Actions:
 
 1. Identifica dias UTC fechados com mais de 14 dias no R2 Privado;
-2. Agrupa os micro-arquivos `.json.gz` de cada dia em pacotes `.tar` limpos (sem recomprimir, evitando dezenas de milhares de arquivos soltos no Drive);
-3. Envia os pacotes para a pasta dedicada no Google Drive usando a **API oficial Google Drive v3** com OAuth 2.0 pessoal (escopo mínimo `drive.file`, em modo `In Production` para o token não expirar em 7 dias, sem qualquer risco de bloqueio anti-bot e com cota oficial de `750 GB`/dia);
-4. **Regra *Fail-Fast* contra perda de dados:** o workflow compara o checksum `SHA-256` devolvido pela própria API do Google Drive (`sha256Checksum`) com o hash calculado localmente antes do upload. **Apenas** após confirmação 100% idêntica o dia correspondente é removido do R2 Privado. Qualquer erro de rede, token revogado ou divergência de hash aborta a remoção, mantém os dados intactos no R2 e reporta imediatamente ao **Sentry** com contexto completo.
+2. Agrupa os micro-arquivos `.json.gz` de cada dia em pacotes `.tar` limpos (sem dupla compressão, pois cada micro-arquivo interno já está comprimido em gzip), anotando a posição exata em bytes de cada membro para gerar o mini-índice leve do dia (`indice_AAAA-MM-DD.json`, `IndiceTarArquivoFrio`, ~`5–8 KB`);
+3. Envia os pacotes `.tar` para a pasta dedicada no Google Drive usando a **API oficial Google Drive v3** com OAuth 2.0 pessoal (escopo mínimo `drive.file`, em modo `In Production` para o token não expirar em 7 dias, sem qualquer risco de bloqueio anti-bot e com cota oficial de `750 GB`/dia) e grava o mini-índice `indice_AAAA-MM-DD.json` tanto no Drive quanto em uma cópia leve no R2 Privado (`v2/meta/indices_frio/`), liberando leituras parciais via HTTP `Range` de apenas dezenas de quilobytes pelo futuro painel sem baixar pacotes `.tar` inteiros nem exigir *backfill*;
+4. **Regra *Fail-Fast* contra perda de dados:** o workflow compara o checksum `SHA-256` devolvido pela própria API do Google Drive (`sha256Checksum`) com o hash calculado localmente antes do upload. **Apenas** após confirmação 100% idêntica de todos os pacotes `.tar` e do mini-índice do dia (no Drive e no R2) os micro-arquivos brutos daquele dia são removidos do R2 Privado. Qualquer erro de rede, token revogado ou divergência de hash aborta a remoção, mantém os dados intactos no R2 e reporta imediatamente ao **Sentry** com contexto completo.
 
 ### Passo 5 — Migração *one-off* dos dados `v1` já coletados
 
@@ -100,7 +100,7 @@ Para não desperdiçar nenhum dia de histórico coletado desde a `PEA-0017` e a 
 flowchart TD
   PUB["Picos públicos (32 -> 500 do aresta_db)"] --> GRADE["Deduplicação por grade nativa de cada modelo (9 km a 28 km)"]
   PRIV["Pontos privados de calibração (Supabase RLS: ~50 estações + casas)"] --> GRADE
-  GRADE --> ORQ["sincronizar-clima-picos (a cada 10 min)"]
+  GRADE --> ORQ["atualizar-dados-dinamicos (a cada 10 min)"]
 
   ORQ -->|"7 modelos públicos (120 h, 1 linha por modelo/célula)"| PG["Supabase Postgres: estado_celulas_clima (~4 MB)"]
   PG -->|"Ajuste SRTM por pico -> Protobuf 120 h"| R2PUB["R2 Público: dinamico.arestaclimb.com"]
@@ -108,7 +108,7 @@ flowchart TD
   ORQ -->|"Micro-arquivos .json.gz imutáveis (células públicas + CEMADEN 27 UFs)"| R2PRIV["R2 Privado: janela quente de 14 dias (< 2 GB)"]
   ORQ -->|"Micro-arquivos isolados de calibração (sem exposição pública)"| R2PRIV
 
-  R2PRIV -->|"GitHub Actions diário: pacote .tar + valida SHA-256 antes de apagar"| GDRIVE["Google Drive (28 TB): arquivo frio v2 + backup v1"]
+  R2PRIV -->|"GitHub Actions diário: pacote .tar + mini-índice + valida SHA-256"| GDRIVE["Google Drive (28 TB): arquivo frio v2 + backup v1"]
   INMET["GitHub Actions 24h: ping HEAD no portal INMET (AAAA.zip)"] -->|"Baixa só quando atualizado (~1x/mês)"| GDRIVE
 
   GDRIVE -->|"Leitura direta no Google Colab / DuckDB (custo zero)"| ANALISE["Análise offline: limpeza, confiabilidade e calibração dos 8 modelos"]

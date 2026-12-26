@@ -23,8 +23,11 @@ Particionamento imutável por data UTC (`ano=AAAA/mes=MM/dia=DD`) e separação 
 | `v2/calibracao/observacoes/pardig/ano=AAAA/mes=MM/dia=DD/pardig_{AAAAMMDDTHHMMZ}.json.gz` | `MicroArquivoPardigR2`: quadros 15 min do PARDIG nos pontos privados | Quando houver novo quadro (~`24`/dia) | Estritamente privado |
 | `v2/observacoes/inmet_avisos/ano=AAAA/mes=MM/dia=DD/avisos_{AAAAMMDDTHHMMSSZ}.json.gz` | `MicroArquivoAvisosInmetR2`: avisos oficiais INMET ativos sobre os picos públicos | Somente quando o hash dos avisos mudar (~`1–10`/dia) | Picos públicos |
 | `v2/catalogo/ano=AAAA/mes=MM/dia=DD/catalogo_picos_{AAAA-MM-DD}.json.gz` | `CatalogoPontosDiaR2`: snapshot diário dos picos públicos (`pico_id`, `lat`, `lon`, `altitude_m`, `celulas_por_fonte`) | 1×/dia (ou quando mudar) | Picos públicos |
-| `v2/calibracao/catalogo/ano=AAAA/mes=MM/dia=DD/catalogo_calibracao_{AAAA-MM-DD}.json.gz` | `CatalogoPontosDiaR2`: snapshot diário dos pontos privados (`ponto_id`, `tipo`, `rotulo`, `lat`, `lon`, `altitude_m`, `estacao_cemaden_id`, `estacao_inmet_codigo`, `celulas_por_fonte`) | 1×/dia (ou quando mudar) | Estritamente privado |
+| `v2/calibracao/catalogo/ano=AAAA/mes=MM/dia=DD/catalogo_calibracao_{AAAA-MM-DD}.json.gz` | `CatalogoPontosDiaR2`: snapshot diário dos pontos privados (`ponto_id`, `tipo`, `rotulo`, `lat`, `lon`, `altitude_m`, `estacao_cemaden_id`, `estacao_inmet_codigo`, `celulas_por_fonte`, `escopo_por_fonte`) | 1×/dia (ou quando mudar) | Estritamente privado |
+| `v2/meta/indices_frio/ano=AAAA/mes=MM/indice_{AAAA-MM-DD}.json` | `IndiceTarArquivoFrio`: cópia leve de catálogo (~`5–8 KB`, `< 3 MB/ano`) com `drive_file_id`, `sha256` e offsets em bytes de cada membro nos `.tar` do Google Drive (preservada fora do expurgo de 14 dias) | 1×/dia (ao arquivar `D-14`) | Controle operacional / catálogo frio |
 | `v2/meta/estado_arquivamento_frio.json` | Estado de controle (última data migrada para o Google Drive + último `Last-Modified`/`ETag` do INMET por ano) | 1×/dia | Controle operacional |
+
+> **Regra obrigatória de leitura para células compartilhadas (`v2/previsoes/` ↔ `v2/calibracao/previsoes/`):** como `v2/calibracao/previsoes/` guarda **somente** células exclusivas de pontos privados (sem duplicar células que já coincidem com picos públicos), um mesmo ponto privado (ex.: estação CEMADEN ou câmera residencial próxima a um pico) pode ter modelos de grade fina (`0.09°`) em `v2/calibracao/previsoes/` e modelos de grade larga (`0.25°`) em `v2/previsoes/`. Todo consumidor de calibração (Painel Aresta, Colab ou DuckDB) deve consultar primeiro o escopo indicado em `escopo_por_fonte[fonte_id]` no `catalogo_calibracao` e, se a `celula_id` não estiver presente naquele pacote, verificar automaticamente o escopo complementar antes de reportar ausência.
 
 ### 1.2 Novos schemas OpenAPI (`openapi/clima_dinamico.yaml`, `versao_schema: 2`)
 
@@ -47,7 +50,40 @@ Particionamento imutável por data UTC (`ano=AAAA/mes=MM/dia=DD`) e separação 
   - `bolhas_incendio_resumo`: contagem + lista compacta de focos ativos (`lat`, `lon`, `frp_mw`, `confianca`) no Brasil.
 - **`CatalogoPontosDiaR2`**:
   - `versao_schema`: `2`, `data_utc`, `gerado_em`, `escopo`: `"publico" | "calibracao"`
-  - `pontos`: array de `{ id, tipo, rotulo?, uf?, latitude, longitude, altitude_m, estacao_cemaden_id?, estacao_inmet_codigo?, celulas_por_fonte: Record<string, string> }`.
+  - `pontos`: array de `{ id, tipo, rotulo?, uf?, latitude, longitude, altitude_m, estacao_cemaden_id?, estacao_inmet_codigo?, celulas_por_fonte: Record<string, string>, escopo_por_fonte?: Record<string, "publico" | "calibracao"> }` (onde `escopo_por_fonte` é preenchido nos pontos de `escopo: "calibracao"` indicando em qual prefixo/pacote a célula daquela fonte foi gravada no dia).
+- **`IndiceTarArquivoFrio`**:
+  ```yaml
+  IndiceTarArquivoFrio:
+    type: object
+    required: [versao_schema, data_utc, gerado_em, pacotes]
+    properties:
+      versao_schema:
+        type: integer
+        const: 2
+      data_utc:
+        type: string # YYYY-MM-DD
+      gerado_em:
+        type: string # ISO-8601 UTC
+      pacotes:
+        type: object # chaves: previsoes | observacoes | calibracao
+        additionalProperties:
+          type: object
+          required: [drive_file_id, nome_arquivo, tamanho_bytes, sha256, entradas]
+          properties:
+            drive_file_id: { type: string }
+            nome_arquivo: { type: string }
+            tamanho_bytes: { type: integer }
+            sha256: { type: string } # sha256Checksum retornado pela Google Drive API v3
+            entradas:
+              type: array
+              items:
+                type: object
+                required: [caminho, offset_dados, tamanho_bytes]
+                properties:
+                  caminho: { type: string }
+                  offset_dados: { type: integer } # byte exato do início do conteúdo (após header TAR POSIX ustar de 512B)
+                  tamanho_bytes: { type: integer }
+  ```
 
 ---
 
@@ -185,14 +221,17 @@ Validado ao vivo em `23/12/2026` (`311_24.json` + `getJson2.php` em 20 UFs + `ap
 
 ### 5.2 Workflow 1: `arquivar-datalake-google-drive.yml` (diário às `06:00 UTC`)
 
-1. Lista todos os dias `data_utc <= hoje - 14 dias` presentes sob `v2/` no R2 Privado (mantendo janela quente de `14 dias` no R2).
-2. Para cada dia elegível, agrupa os micro-arquivos `.json.gz` em até 3 pacotes `.tar` (sem dupla compressão):
+1. Lista todos os dias `data_utc <= hoje - 14 dias` presentes sob `v2/` no R2 Privado (mantendo janela quente de `14 dias` no R2 e preservando sempre `v2/meta/` intacto).
+2. Para cada dia elegível, agrupa os micro-arquivos `.json.gz` em até 3 pacotes `.tar` (formato POSIX ustar, bloco de cabeçalho de `512 bytes`, conteúdo alinhado em múltiplos de `512 bytes`, sem dupla compressão sobre os `.json.gz`), registrando durante a montagem a lista exata `{ caminho, offset_dados, tamanho_bytes }` de cada membro (onde `offset_dados` aponta para o 1º byte de dados logo após o header TAR de `512 bytes`):
    - `aresta-clima-historico/v2/ano=AAAA/mes=MM/previsoes_AAAA-MM-DD.tar`
    - `aresta-clima-historico/v2/ano=AAAA/mes=MM/observacoes_AAAA-MM-DD.tar`
    - `aresta-clima-historico/v2/ano=AAAA/mes=MM/calibracao_AAAA-MM-DD.tar`
 3. Calcula o `SHA-256` local de cada `.tar`, realiza *resumable upload* na Google Drive API v3 (idempotente: se o arquivo já existir com o mesmo `SHA-256`, não duplica) e solicita explicitamente `fields=id,name,sha256Checksum` na resposta do Drive.
-4. **Validação Fail-Fast:** verifica `resposta.sha256Checksum === sha256Local` para **todos** os pacotes do dia. Se qualquer validação falhar, se `sha256Checksum` vier ausente ou ocorrer erro HTTP/OAuth, **aborta a deleção no R2**, envia evento de erro ao Sentry e encerra com código de falha.
-5. Somente após confirmação de `SHA-256` de todos os pacotes do dia, remove os objetos daquele dia do R2 Privado e atualiza `v2/meta/estado_arquivamento_frio.json`.
+4. Monta o mini-índice **`IndiceTarArquivoFrio`** (`indice_AAAA-MM-DD.json`, ~`5–8 KB`, contendo `drive_file_id`, `sha256` e `entradas` de cada pacote `.tar` do dia) e grava-o em **dois locais**:
+   - No Google Drive junto à pasta do mês (`aresta-clima-historico/v2/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`), validando também o `sha256Checksum` retornado pelo Drive; e
+   - Uma cópia leve de catálogo no R2 Privado (`v2/meta/indices_frio/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`, `< 3 MB/ano`, fora do expurgo de 14 dias) para listagem instantânea e leitura parcial via HTTP `Range` pelo Painel Aresta sem precisar de *backfill*.
+5. **Validação Fail-Fast:** verifica `resposta.sha256Checksum === sha256Local` para **todos** os pacotes `.tar` e para o `indice_AAAA-MM-DD.json` no Drive, além do `HTTP 200` na cópia em `v2/meta/indices_frio/`. Se qualquer validação falhar, se `sha256Checksum` vier ausente ou ocorrer erro HTTP/OAuth, **aborta a deleção no R2**, envia evento de erro ao Sentry e encerra com código de falha.
+6. Somente após confirmação integral de `SHA-256` de todos os artefatos do dia, remove os micro-arquivos brutos daquele dia do R2 Privado (preservando `v2/meta/`) e atualiza `v2/meta/estado_arquivamento_frio.json`.
 
 ### 5.3 Workflow 2: `sincronizar-inmet-historico.yml` (diário às `07:00 UTC` — ping 24h)
 
