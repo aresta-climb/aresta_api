@@ -32,10 +32,10 @@ Todas as rotas sob `/api/v1/painel/*` exigem `Authorization: Bearer <supabase_jw
 | `GET /api/v1/painel/erros/sentry` | `admin`, `dev` | Proxy live para Sentry Business REST API: série temporal de erros/eventos (`stats_v2`), filtrável por `projeto`, `servico` (tag) e `ambiente` (`producao`, `teste`, `dev`), mais top issues abertas com links diretos para Sentry e GitHub. |
 | `GET /api/v1/painel/analytics/panorama` | `admin`, `dev` | Consulta live na GA4 Data API v1 (Panorama Geral — paridade Looker pág. 1 + abas, offline/online, origens Home, `duracao_ms` por `tier_dispositivo`) + resumo live da API Umami (`analytics.arestaclimb.com`). |
 | `GET /api/v1/painel/analytics/croquis/{croqui_id}` | `admin`, `dev`, `autor_croqui` *(escopado)* | Consulta live na GA4 Data API v1 para `croqui_id` (paridade Looker pág. 2 + offline/online e origens). Para `autor_croqui`, retorna `HTTP 403` se `croqui_id` não estiver na sua lista autorizada. |
-| `GET /api/v1/painel/croquis/{croqui_id}/feedbacks` | `admin`, `dev`, `autor_croqui` *(escopado)* | Consulta live na GitHub REST API por Issues **abertas** em `aresta-climb/aresta_db` correspondentes ao `croqui_id` / prefixo `[Croqui]`, retornando apenas metadados públicos (`numero`, `titulo`, `criado_em`, `labels`, `html_url`, `comentarios`). Jamais lê `feedback_diagnosticos`. |
+| `GET /api/v1/painel/croquis/{croqui_id}/feedbacks` | `admin`, `dev`, `autor_croqui` *(escopado)* | Consulta live na GitHub REST API por Issues **abertas** em `aresta-climb/aresta_db` filtradas por `labels=feedback:croqui,pico:<trunc50>` (paginado via `Link`, descartando itens com `pull_request` e exigindo match exato delimitado do `croqui_id` completo no título ou corpo), retornando apenas metadados públicos (`numero`, `titulo`, `criado_em`, `labels`, `html_url`, `comentarios`). Jamais lê `feedback_diagnosticos`. |
 | `GET /api/v1/painel/clima/saude` | `admin`, `dev` | Retorna histórico de saúde/coletas das 13 fontes climáticas (`logs_saude/saude_clima/`) no período + estado atual em `estado_orquestrador_clima` (incluindo cota mensal BigQuery WeatherNext 3 e UFs falhas do CEMADEN). |
-| `GET /api/v1/painel/clima/epochs` | `admin`, `dev` | Lista epochs disponíveis nas 3 camadas: `atual` (Supabase/Edge), `hot` (dias e micro-arquivos `v2/` no R2 Privado) e `cold` (dias com `indice_AAAA-MM-DD.json` no Google Drive / R2), além do catálogo de picos públicos e `pontos_calibracao_privados`. |
-| `GET /api/v1/painel/clima/epochs/conteudo` | `admin`, `dev` | Faz *streaming* autenticado do payload solicitado: JSON ao vivo (`camada=atual`), micro-arquivo `.json.gz` via binding R2 (`camada=hot`, `chave=...`) ou fatia exata via `GET Range` no Google Drive (`camada=cold`, `data=...`, `pacote=...`, `arquivo=...`) com `Content-Encoding: identity` e `Content-Type: application/gzip` para descompressão client-side via `DecompressionStream`. |
+| `GET /api/v1/painel/clima/epochs` | `admin`, `dev` | Lista epochs disponíveis nas 3 camadas: `atual` (Supabase/Edge), `hot` (dias e micro-arquivos `v2/` no R2 Privado) e `cold` (dias com `indice_AAAA-MM-DD.json` / `IndiceTarArquivoFrio` no Google Drive e espelhado em `v2/meta/indices_frio/` no R2), além do catálogo de picos públicos e `pontos_calibracao_privados` (com `escopo_por_fonte` para resolver células compartilhadas). |
+| `GET /api/v1/painel/clima/epochs/conteudo` | `admin`, `dev` | Faz *streaming* autenticado do payload solicitado: JSON ao vivo (`camada=atual`), micro-arquivo `.json.gz` via binding R2 (`camada=hot`, `chave=...`) ou fatia exata via `GET Range` no Google Drive (`camada=cold`, `data=...`, `pacote=...`, `arquivo=...`) com `Content-Encoding: identity` e `Content-Type: application/gzip` para descompressão client-side via `DecompressionStream`. Para consultas de previsão por `ponto_id`/`celula_id` de calibração, resolve o `celula_id` nos dois escopos (`previsoes` e `calibracao`) — consultando primeiro o `escopo_por_fonte` do catálogo com fallback determinístico para o escopo complementar antes de falhar. |
 | `GET /api/v1/painel/dados-abertos/listar` | `admin`, `dev` | Lista prefixos/pastas e objetos (`chave`, `tamanho_bytes`, `atualizado_em`, `etag`) dos buckets públicos `aresta-serving` ou `aresta-dinamico` via binding R2 nativo (delimitador `/`, paginação por `cursor`). |
 | `GET /api/v1/painel/dados-abertos/objeto` | `admin`, `dev` | Entrega o binário bruto `.binarypb` (ou outro arquivo listado) do bucket `aresta-serving` / `aresta-dinamico` com `Content-Type: application/octet-stream` para decodificação 100% no navegador via `aresta_api/proto/generated/ts/`. |
 | `POST /api/v1/painel/ingestao/vm-gcp` | Máquina (`PAINEL_INGESTAO_VM_TOKEN`) | Recebe snapshot a cada 5 min do `monitor-saude` (`ram_pct`, `disco_pct`, `load_1m`, `load_5m`, `load_15m`, `containers_saudaveis`, `containers_degradados`) e anexa em `logs_saude/vm_gcp/ano=AAAA/mes=MM/dia=DD/vm_gcp_AAAA-MM-DD.ndjson`. |
@@ -43,39 +43,7 @@ Todas as rotas sob `/api/v1/painel/*` exigem `Authorization: Bearer <supabase_jw
 
 ### 1.3 Evolução de `aresta_api/openapi/clima_dinamico.yaml`
 
-1. **Novo schema `IndiceTarArquivoFrioV2`** (gravado pelo workflow `arquivar-datalake-google-drive.yml` ao lado de cada dia migrado):
-   ```yaml
-   IndiceTarArquivoFrioV2:
-     type: object
-     required: [versao_schema, data_utc, gerado_em, pacotes]
-     properties:
-       versao_schema:
-         type: integer
-         const: 2
-       data_utc:
-         type: string # YYYY-MM-DD
-       gerado_em:
-         type: string # ISO-8601 UTC
-       pacotes:
-         type: object # chaves: previsoes | observacoes | calibracao
-         additionalProperties:
-           type: object
-           required: [drive_file_id, nome_arquivo, tamanho_bytes, md5, entradas]
-           properties:
-             drive_file_id: { type: string }
-             nome_arquivo: { type: string }
-             tamanho_bytes: { type: integer }
-             md5: { type: string }
-             entradas:
-               type: array
-               items:
-                 type: object
-                 required: [caminho, offset_dados, tamanho_bytes]
-                 properties:
-                   caminho: { type: string }
-                   offset_dados: { type: integer } # byte exato do inicio do conteudo (apos header TAR 512B)
-                   tamanho_bytes: { type: integer }
-   ```
+1. **Consumo do schema `IndiceTarArquivoFrio` (definido na `PEA-0040`):** o contrato do mini-índice diário (`indice_AAAA-MM-DD.json`, com `drive_file_id`, `tamanho_bytes`, **`sha256`** / `sha256Checksum` e `entradas[]` com `{ caminho, offset_dados, tamanho_bytes }`) já nasce na primeira versão do workflow `arquivar-datalake-google-drive.yml` na `PEA-0040`, sendo apenas consumido pela Fase 3 desta proposta sem necessidade de *backfill*.
 2. **Remoção dos espelhos `.yaml` na Fase 4:** atualizar a documentação de `clima_dinamico.yaml` e a spec `publicacao-dados-dinamicos-r2` (e adendo na `PEA-0037`) removendo a geração dos artefatos `.yaml` em `dinamico.arestaclimb.com` (`v1/indice.yaml`, `v1/picos/{pico_id}/previsao.yaml`, `v1/picos/{pico_id}/comunidade.yaml`).
 
 ---
@@ -226,28 +194,28 @@ Todas as chamadas usam `batchRunReports` (até 5 relatórios por requisição HT
   - Top issues abertas: `GET /organizations/{org}/issues/?query=is:unresolved&sort=freq&limit=25`, devolvendo título, projeto, ambiente, contagem, usuários afetados, `permalink` do Sentry e link da Issue no GitHub (quando anotado).
   - Cache volátil de `3 minutos` na borda (`caches.default`).
 - **GitHub API (Feedbacks `[Croqui]` para `autor_croqui` / `admin` / `dev`):**
-  - Consulta `GET https://api.github.com/repos/aresta-climb/aresta_db/issues?state=open&per_page=100` (com `GITHUB_READ_TOKEN` — `5.000 req/h`), filtrando no BFF as Issues com `[Croqui]` cujo título/corpo referencia o `croqui_id` (ou nome oficial do pico do catálogo) e aplicando cache volátil de `5 minutos`.
+  - Consulta `GET https://api.github.com/repos/aresta-climb/aresta_db/issues?state=open&labels=feedback:croqui,<label_pico_trunc50>&per_page=100` (com `GITHUB_READ_TOKEN` — `5.000 req/h`), onde `<label_pico_trunc50>` aplica exatamente a mesma regra de truncamento em `50` caracteres do `app-feedback` (`sanitizarLabel("pico:" + croqui_id)`), eliminando no servidor do GitHub todos os PRs, issues de CI/Sentry e demais picos.
+  - Pagina todas as páginas via cabeçalho `Link: rel="next"` e descarta defensivamente qualquer item com propriedade `pull_request` presente (blindagem extra contra a mistura de PRs no endpoint `/issues` do GitHub).
+  - Aplica **casamento exato e delimitado pelo `croqui_id` completo** no BFF — exigindo que `title` comece exatamente com `[Croqui | ${croqui_id}]` **ou** que `body` contenha a linha estruturada ``- **Pico / Croqui:** `${croqui_id}` `` — garantindo zero colisão entre slugs parecidos (ex.: `br_mg_ouro_preto_ouroboulder` vs. `br_mg_ouro_preto_ouroboulder_sunset`) e desempate exato quando slugs longos empatarem nos primeiros 50 caracteres da label `pico:...`, sem jamais usar busca solta por nome legível do pico. Cache volátil de `5 minutos`.
 - **Observabilidade própria do novo stack:**
   - Novo projeto Sentry **`aresta-painel`** (DSN pública no build Vite + upload de *source maps* via `@sentry/vite-plugin` no CI).
   - Worker `painel-api` usa `relator_sentry.ts` (projeto `aresta-backend`, tag `servico: painel-api`) + **Sentry Crons** (`monitorSlug: aresta-painel-uptime-cron`, expressão `*/5 * * * *`).
 
 ---
 
-## 6. Mini-Índice `.tar` e Leitura `Range` do Cold Storage (Google Drive — Pós-PEA-0040)
+## 6. Consumo do Mini-Índice `.tar` (`IndiceTarArquivoFrio`) e Leitura `Range` do Cold Storage (Pós-PEA-0040)
 
-### 6.1 Geração no Workflow `arquivar-datalake-google-drive.yml`
+### 6.1 Pré-requisito já entregue na v1 da `PEA-0040`
 
-Durante a montagem de cada pacote `.tar` diário (`previsoes_AAAA-MM-DD.tar`, `observacoes_AAAA-MM-DD.tar`, `calibracao_AAAA-MM-DD.tar` — sem dupla compressão, pois os membros já são `.json.gz`):
-1. Ao escrever cada entrada no TAR (formato POSIX ustar, bloco de cabeçalho de `512 bytes`, conteúdo alinhado em múltiplos de `512 bytes`), o empacotador registra exatamente `{ caminho, offset_dados, tamanho_bytes }` (onde `offset_dados` é a posição do 1º byte após o header de `512 bytes`).
-2. Após o upload do `.tar` no Google Drive e confirmação de `md5Checksum`, grava o arquivo `IndiceTarArquivoFrioV2` (`indice_AAAA-MM-DD.json`, ~`5–8 KB`) em **dois locais**:
-   - No Google Drive junto à pasta do mês (`aresta-clima-historico/v2/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`); e
-   - Uma cópia de catálogo leve no R2 Privado (`v2/meta/indices_frio/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`, < `3 MB/ano`!) para que a listagem de dias e epochs frios no painel aconteça em **< 20 ms via binding R2** sem sequer listar pastas no Google Drive!
+A geração do mini-índice **`IndiceTarArquivoFrio`** (`indice_AAAA-MM-DD.json`, ~`5–8 KB`, com `drive_file_id`, `tamanho_bytes`, **`sha256`** / `sha256Checksum` validado pela Google Drive API v3 e offsets exatos `offset_dados` / `tamanho_bytes` de cada membro `.json.gz` dentro dos pacotes `.tar` sem dupla compressão) já nasce pronta na primeira versão do workflow `arquivar-datalake-google-drive.yml` da `PEA-0040`, gravada em dois locais (dispensando qualquer *backfill* na Fase 3):
+- No Google Drive junto à pasta do mês (`aresta-clima-historico/v2/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`); e
+- Uma cópia de catálogo leve no R2 Privado (`v2/meta/indices_frio/ano=AAAA/mes=MM/indice_AAAA-MM-DD.json`, < `3 MB/ano`) para que a listagem de dias e epochs frios no painel aconteça em **< 20 ms via binding R2** sem sequer listar pastas no Google Drive.
 
-### 6.2 Leitura Sob Demanda no Worker `painel-api`
+### 6.2 Leitura Sob Demanda e Resolução de Células Compartilhadas no Worker `painel-api`
 
-1. Usuário (`admin`/`dev`) clica em uma data > 14 dias e seleciona um epoch (ex.: `open_meteo_ecmwf_ifs_20261201T000000Z.json.gz` + `catalogo_picos_2026-12-01.json.gz`).
-2. O Worker lê `v2/meta/indices_frio/.../indice_AAAA-MM-DD.json` no R2 Privado, obtém `drive_file_id`, `offset_dados` e `tamanho_bytes`.
-3. O Worker executa:
+1. Usuário (`admin`/`dev`) clica em uma data (em `hot` no R2 ou `cold` > 14 dias no Drive) e seleciona um ponto (pico público ou ponto privado de calibração) e um epoch (ex.: `open_meteo_ecmwf_ifs_20261201T000000Z.json.gz`).
+2. **Resolução nos dois escopos para pontos privados (`previsoes` ↔ `calibracao`):** pela `PEA-0040`, `v2/calibracao/previsoes/` armazena apenas células exclusivas de pontos privados (sem duplicar células compartilhadas com picos públicos próximos). Portanto, ao inspecionar um ponto privado, o explorador lê o `catalogo_calibracao_AAAA-MM-DD.json.gz`, obtém `celula_id = celulas_por_fonte[fonte_id]` e consulta primeiro o escopo indicado em `escopo_por_fonte[fonte_id]` (`"publico"` → `v2/previsoes/` / pacote `previsoes`; `"calibracao"` → `v2/calibracao/previsoes/` / pacote `calibracao`). Se a `celula_id` (ou o arquivo da rodada) não for encontrada no escopo primário, faz **fallback determinístico automático no escopo complementar** — tanto em `camada=hot` (R2) quanto em `camada=cold` (Google Drive via `IndiceTarArquivoFrio`) — só falhando e reportando ao Sentry se a célula não existir em nenhum dos dois pacotes.
+3. No modo `cold`, o Worker lê `v2/meta/indices_frio/.../indice_AAAA-MM-DD.json` no R2 Privado, obtém `drive_file_id`, `offset_dados` e `tamanho_bytes` do pacote escolhido (`previsoes` ou `calibracao`) e executa:
    ```http
    GET https://www.googleapis.com/drive/v3/files/{drive_file_id}?alt=media
    Authorization: Bearer <google_drive_access_token>
@@ -335,9 +303,9 @@ Qualquer arquivo decodificado gera instantaneamente a aba **YAML reconstruído**
    - Implementar páginas **Panorama Geral** e **Detalhes por Croqui** no `aresta_painel` e validar paridade numérica contra o relatório atual do Looker Studio.
 3. **Fase 3 — Saúde & Explorador de Epochs Climáticos (depende da PEA-0040):**
    - Gravar tick histórico das 13 fontes em `logs_saude/saude_clima/` a cada 10 min no orquestrador dinâmico.
-   - Adicionar geração de `indice_AAAA-MM-DD.json` (`IndiceTarArquivoFrioV2`) no workflow `arquivar-datalake-google-drive.yml` (salvo no Drive + cópia em `v2/meta/indices_frio/` no R2 Privado) e backfill dos dias já arquivados em `v2`.
-   - Implementar rotas `/clima/saude`, `/clima/epochs` e `/clima/epochs/conteudo` (Atual + Hot R2 + Cold Drive `Range`) e tela gráfica/bruta no `aresta_painel` (descompressão client-side + ECharts comparativo 8 modelos + P10/P50/P90 vs chuva medida).
+   - Consumir o `indice_AAAA-MM-DD.json` (`IndiceTarArquivoFrio`, validado em `SHA-256`) já gerado desde a v1 pela `PEA-0040` (no Drive e espelhado em `v2/meta/indices_frio/` no R2 Privado, sem necessidade de *backfill*).
+   - Implementar rotas `/clima/saude`, `/clima/epochs` e `/clima/epochs/conteudo` (Atual + Hot R2 + Cold Drive `Range`, com resolução nos dois escopos `previsoes` ↔ `calibracao` para pontos privados) e tela gráfica/bruta no `aresta_painel` (descompressão client-side + ECharts comparativo 8 modelos + P10/P50/P90 vs chuva medida).
 4. **Fase 4 — Explorador `.binarypb` e Corte Limpo dos `.yaml`:**
    - Implementar rotas `/dados-abertos/listar` e `/dados-abertos/objeto` no `painel-api` e o visualizador com decoders `aresta_api/proto/generated/ts/` + reconstrução YAML no `aresta_painel`.
    - Validar em produção a leitura completa de `serving.arestaclimb.com` e `dinamico.arestaclimb.com` via `painel.arestaclimb.com`.
-   - **Somente após validação:** remover a geração/upload de `.yaml` em `aresta_backend` (`atualizar-dados-dinamicos` / `sincronizar-clima-picos`) e `aresta_db` (`deploy_generated.py`), atualizar testes/specs (incluindo adendo na `PEA-0037`) e executar script *one-off* de limpeza dos `.yaml` legados nos buckets R2 `aresta-serving` e `aresta-dinamico`.
+   - **Somente após validação:** remover a geração/upload de `.yaml` em `aresta_backend` (`atualizar-dados-dinamicos`) e `aresta_db` (`deploy_generated.py`), atualizar testes/specs (incluindo adendo na `PEA-0037`) e executar script *one-off* de limpeza dos `.yaml` legados nos buckets R2 `aresta-serving` e `aresta-dinamico`.
