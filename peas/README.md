@@ -54,4 +54,5 @@ flowchart TD
 | [PEA-0037](PEA-0037-comunidade-aberta-odbl-dados-dinamicos.md) | Comunidade Aberta (ODbL 1.0) em dinamico.arestaclimb.com e Unificação do Orquestrador Dinâmico |
 | [PEA-0040](PEA-0040-datalake-climatico-escalavel-calibracao.md) | Data Lake Climático Escalável (500 Picos), Pontos Privados de Calibração e Arquivo Frio no Google Drive |
 | [PEA-0043](PEA-0043-protecao-schema-auto-merge-e-alertas-editor.md) | Proteção de Versão de Schema, Auto-Merge Seguro de Croquis e Alertas de Release do Editor |
+| [PEA-0044](PEA-0044-painel-observabilidade-e-dados.md) | Painel Unificado de Observabilidade, Métricas de Croquis e Explorador de Dados |
 | [PEA-0049](PEA-0049-internacionalizacao-fixalog-9-idiomas-slang.md) | Internacionalização Global do Fixalog em 9 Idiomas com Motor Unificado (`slang`) |
