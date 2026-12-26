@@ -127,19 +127,83 @@ class TipoArtefatoDinamico_Enum extends $pb.ProtobufEnum {
       TipoArtefatoDinamico_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
   static const TipoArtefatoDinamico_Enum PREVISAO =
       TipoArtefatoDinamico_Enum._(1, _omitEnumNames ? '' : 'PREVISAO');
+  static const TipoArtefatoDinamico_Enum COMUNIDADE =
+      TipoArtefatoDinamico_Enum._(2, _omitEnumNames ? '' : 'COMUNIDADE');
 
   static const $core.List<TipoArtefatoDinamico_Enum> values =
       <TipoArtefatoDinamico_Enum>[
     INDEFINIDO,
     PREVISAO,
+    COMUNIDADE,
   ];
 
   static final $core.List<TipoArtefatoDinamico_Enum?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 1);
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
   static TipoArtefatoDinamico_Enum? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const TipoArtefatoDinamico_Enum._(super.value, super.name);
+}
+
+class TipoAscensaoComunidade_Enum extends $pb.ProtobufEnum {
+  static const TipoAscensaoComunidade_Enum INDEFINIDO =
+      TipoAscensaoComunidade_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const TipoAscensaoComunidade_Enum A_VISTA =
+      TipoAscensaoComunidade_Enum._(1, _omitEnumNames ? '' : 'A_VISTA');
+  static const TipoAscensaoComunidade_Enum FLASH =
+      TipoAscensaoComunidade_Enum._(2, _omitEnumNames ? '' : 'FLASH');
+  static const TipoAscensaoComunidade_Enum TRABALHADO =
+      TipoAscensaoComunidade_Enum._(3, _omitEnumNames ? '' : 'TRABALHADO');
+  static const TipoAscensaoComunidade_Enum TENTATIVA =
+      TipoAscensaoComunidade_Enum._(4, _omitEnumNames ? '' : 'TENTATIVA');
+
+  static const $core.List<TipoAscensaoComunidade_Enum> values =
+      <TipoAscensaoComunidade_Enum>[
+    INDEFINIDO,
+    A_VISTA,
+    FLASH,
+    TRABALHADO,
+    TENTATIVA,
+  ];
+
+  static final $core.List<TipoAscensaoComunidade_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static TipoAscensaoComunidade_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const TipoAscensaoComunidade_Enum._(super.value, super.name);
+}
+
+class CategoriaAlertaComunidade_Enum extends $pb.ProtobufEnum {
+  static const CategoriaAlertaComunidade_Enum INDEFINIDO =
+      CategoriaAlertaComunidade_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const CategoriaAlertaComunidade_Enum FAUNA =
+      CategoriaAlertaComunidade_Enum._(1, _omitEnumNames ? '' : 'FAUNA');
+  static const CategoriaAlertaComunidade_Enum ROCHA_AGARRA_INSTAVEL =
+      CategoriaAlertaComunidade_Enum._(
+          2, _omitEnumNames ? '' : 'ROCHA_AGARRA_INSTAVEL');
+  static const CategoriaAlertaComunidade_Enum PROTECAO_PRECARIA =
+      CategoriaAlertaComunidade_Enum._(
+          3, _omitEnumNames ? '' : 'PROTECAO_PRECARIA');
+  static const CategoriaAlertaComunidade_Enum EXPOSICAO_E4_MAIS =
+      CategoriaAlertaComunidade_Enum._(
+          4, _omitEnumNames ? '' : 'EXPOSICAO_E4_MAIS');
+
+  static const $core.List<CategoriaAlertaComunidade_Enum> values =
+      <CategoriaAlertaComunidade_Enum>[
+    INDEFINIDO,
+    FAUNA,
+    ROCHA_AGARRA_INSTAVEL,
+    PROTECAO_PRECARIA,
+    EXPOSICAO_E4_MAIS,
+  ];
+
+  static final $core.List<CategoriaAlertaComunidade_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static CategoriaAlertaComunidade_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const CategoriaAlertaComunidade_Enum._(super.value, super.name);
 }
 
 const $core.bool _omitEnumNames =

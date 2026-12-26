@@ -126,6 +126,29 @@ message TipoArtefatoDinamico {
   enum Enum {
     INDEFINIDO = 0;
     PREVISAO = 1;
+    COMUNIDADE = 2;
+  }
+}
+
+// Estilo de ascensão registrado em votos de grau ou comentários comunitários (PEA-0037).
+message TipoAscensaoComunidade {
+  enum Enum {
+    INDEFINIDO = 0;
+    A_VISTA = 1;
+    FLASH = 2;
+    TRABALHADO = 3;
+    TENTATIVA = 4;
+  }
+}
+
+// Categoria de alerta de segurança ativo na via ou setor (PEA-0037).
+message CategoriaAlertaComunidade {
+  enum Enum {
+    INDEFINIDO = 0;
+    FAUNA = 1;
+    ROCHA_AGARRA_INSTAVEL = 2;
+    PROTECAO_PRECARIA = 3;
+    EXPOSICAO_E4_MAIS = 4;
   }
 }
 
@@ -208,4 +231,56 @@ message PrevisaoPicoDetalhada {
   string gerado_em = 2;
   repeated AlertaOficialInmet alertas_inmet = 3;
   repeated SeriePrevisaoFonte series = 4;
+}
+
+// Voto de percepção de grau de um escalador em uma via (1 entrada mais recente por `autor_id_publico`).
+// Não inclui nome nem avatar para preservar anonimato relativo nos votos e permitir recálculo aberto sob ODbL 1.0.
+// `delta_grau` e `grau_sugerido` usam presença explícita para distinguir `delta_grau = 0` ("grau justo") de ausente.
+message VotoGrauComunidade {
+  string autor_id_publico = 1;
+  int32 delta_grau = 2 [features.field_presence = EXPLICIT];
+  int32 grau_sugerido = 3 [features.field_presence = EXPLICIT];
+  TipoAscensaoComunidade.Enum tipo_ascensao = 4;
+  string criado_em = 5;
+}
+
+// Comentário público de beta hidratado com nome e avatar vigentes de `public.perfis`.
+message ComentarioComunidade {
+  string uid = 1;
+  string autor_id_publico = 2;
+  string autor_nome_publico = 3;
+  string autor_avatar_url = 4;
+  TipoAscensaoComunidade.Enum tipo_ascensao = 5;
+  string texto = 6;
+  string criado_em = 7;
+}
+
+// Episódio ativo de alerta de segurança consolidado na via (episódios encerrados são omitidos).
+// `confirmadores_uids` contém a lista deduplicada e ordenada de `autor_id_publico` que abriram ou reforçaram (+1).
+message AlertaAtivoComunidade {
+  string uid = 1;
+  CategoriaAlertaComunidade.Enum categoria = 2;
+  string detalhe = 3;
+  string autor_id_publico = 4;
+  string autor_nome_publico = 5;
+  string criado_em = 6;
+  repeated string confirmadores_uids = 7;
+}
+
+// Camada comunitária consolidada de uma única escalada (`escalada_uid` NanoID 14c).
+message ComunidadeEscalada {
+  string escalada_uid = 1;
+  repeated VotoGrauComunidade votos_grau = 2;
+  repeated ComentarioComunidade comentarios = 3;
+  repeated AlertaAtivoComunidade alertas_ativos = 4;
+}
+
+// Pacote comunitário aberto (ODbL 1.0) publicado por pico em
+// `https://dinamico.arestaclimb.com/v1/picos/{pico_id}/comunidade.binarypb` (com espelho 1:1 `.yaml`).
+// `pico_id` utiliza o identificador canônico `ResumoCroqui.id` (`id_slug`), idêntico a `ResumoDinamicoPico.pico_id`.
+// `escaladas` deve ser ordenado deterministicamente por `escalada_uid` para estabilidade do hash SHA-256.
+message ComunidadePico {
+  string pico_id = 1;
+  string gerado_em = 2;
+  repeated ComunidadeEscalada escaladas = 3;
 }

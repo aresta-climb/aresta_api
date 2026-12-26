@@ -7,8 +7,11 @@ from __future__ import annotations
 from typing import Literal, NotRequired, TypedDict
 
 URL_SERVIDOR_PADRAO: str = "https://dinamico.arestaclimb.com"
+ROTA_OBTER_LICENCA_DINAMICO: str = "/LICENCA.txt"
 ROTA_OBTER_INDICE_DINAMICO: str = "/v1/indice.binarypb"
 ROTA_OBTER_PREVISAO_PICO: str = "/v1/picos/{pico_id}/previsao.binarypb"
+ROTA_OBTER_COMUNIDADE_PICO: str = "/v1/picos/{pico_id}/comunidade.binarypb"
+ROTA_OBTER_COMUNIDADE_PICO_YAML: str = "/v1/picos/{pico_id}/comunidade.yaml"
 
 
 class CoordenadaPicoSnapshotR2(TypedDict):

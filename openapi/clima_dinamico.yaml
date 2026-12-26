@@ -3,18 +3,37 @@
 
 openapi: 3.1.0
 info:
-  title: API de Dados Dinâmicos de Clima em Borda e Data Lake Histórico (PEA-0017 / PEA-0035)
-  version: 1.1.0
+  title: API de Dados Dinâmicos em Borda (Clima e Comunidade ODbL 1.0) e Data Lake Histórico (PEA-0017 / PEA-0035 / PEA-0037)
+  version: 1.2.0
   description: |
-    Contratos canônicos da entrega em borda de dados climáticos dinâmicos em Protobuf
-    (`https://dinamico.arestaclimb.com`, janela de 120 h para o app móvel) e dos arquivos
-    históricos diários imutáveis armazenados no bucket privado Cloudflare R2
-    (`aresta-clima-historico`) no horizonte máximo de cada fonte (até D+16) para futura
-    validação científica (*hindcast*) e calibração de pesos por pico.
+    Contratos canônicos da entrega em borda de dados dinâmicos por pico (`https://dinamico.arestaclimb.com`)
+    e dos arquivos históricos diários imutáveis armazenados no bucket privado Cloudflare R2
+    (`aresta-clima-historico`) para futura validação científica (*hindcast*) e calibração de pesos por pico.
+
+    **Delimitação explícita de licenciamento (`GET /LICENCA.txt`):**
+    1. **Dados Comunitários (`v1/picos/{pico_id}/comunidade.binarypb` e `v1/picos/{pico_id}/comunidade.yaml`)**:
+       disponibilizados sob licença aberta **ODbL 1.0** (`https://opendatacommons.org/licenses/odbl/1-0/`),
+       com atribuição requerida (*"Contém dados comunitários do Aresta Climb (arestaclimb.com), disponibilizados
+       sob licença ODbL 1.0."*) e remoção nas republicações periódicas após exclusão de conta (`PEA-0036`).
+    2. **Dados Meteorológicos e Índice Global (`v1/picos/{pico_id}/previsao.*` e `v1/indice.*`)**:
+       **não** cobertos por ODbL 1.0; seguem integralmente as licenças e atribuições das fontes meteorológicas
+       originais (ECMWF/Open-Meteo, MET Norway CC BY 4.0, CEMADEN, INMET, RainViewer, NASA FIRMS/INPE e
+       Google DeepMind PARDIG).
 servers:
   - url: https://dinamico.arestaclimb.com
     description: Servidor canônico CDN/R2 público para dados dinâmicos do ecossistema Aresta Climb.
 paths:
+  /LICENCA.txt:
+    get:
+      operationId: obter_licenca_dinamico
+      summary: Obtém o documento público oficial de licenciamento bipartido do domínio `dinamico.arestaclimb.com`.
+      responses:
+        "200":
+          description: Texto oficial em UTF-8 delimitando ODbL 1.0 para `comunidade.*` e licenças das fontes meteorológicas originais para `previsao.*` e `indice.*`.
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
   /v1/indice.binarypb:
     get:
       operationId: obter_indice_dinamico
@@ -44,9 +63,12 @@ paths:
         - name: pico_id
           in: path
           required: true
-          description: Identificador canônico do pico publicado no catálogo.
+          description: Identificador canônico do pico (`ResumoCroqui.id` / `id_slug`) publicado no catálogo.
           schema:
             type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "^[A-Za-z0-9_-]{1,128}$"
         - name: If-None-Match
           in: header
           required: false
@@ -65,6 +87,69 @@ paths:
           description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
         "404":
           description: Pico sem previsão publicada no bucket dinâmico.
+  /v1/picos/{pico_id}/comunidade.binarypb:
+    get:
+      operationId: obter_comunidade_pico
+      summary: Obtém o pacote comunitário aberto (ODbL 1.0) em Protobuf (`ComunidadePico`) de um pico.
+      parameters:
+        - name: pico_id
+          in: path
+          required: true
+          description: Identificador canônico do pico (`ResumoCroqui.id` / `id_slug`) publicado no catálogo.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "^[A-Za-z0-9_-]{1,128}$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último arquivo local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `ComunidadePico` (`proto/dinamico.proto`, licença ODbL 1.0).
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Pico sem contribuições comunitárias públicas ativas no bucket dinâmico.
+  /v1/picos/{pico_id}/comunidade.yaml:
+    get:
+      operationId: obter_comunidade_pico_yaml
+      summary: Obtém o espelho legível 1:1 em YAML (ODbL 1.0) do pacote comunitário (`ComunidadePico`) de um pico.
+      parameters:
+        - name: pico_id
+          in: path
+          required: true
+          description: Identificador canônico do pico (`ResumoCroqui.id` / `id_slug`) publicado no catálogo.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: "^[A-Za-z0-9_-]{1,128}$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último arquivo local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Espelho determinístico legível em YAML do pacote `ComunidadePico` (licença ODbL 1.0).
+          content:
+            application/yaml; charset=utf-8:
+              schema:
+                type: string
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Pico sem contribuições comunitárias públicas ativas no bucket dinâmico.
 components:
   schemas:
     CoordenadaPicoSnapshotR2:

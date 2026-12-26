@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout do Repositório
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configurar uv e Python 3.13
-        uses: astral-sh/setup-uv@v10.3.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
           python-version: "3.13"
@@ -30,13 +30,13 @@ jobs:
         run: uv sync --frozen
 
       - name: Configurar Dart
-        uses: dart-lang/setup-dart@v1
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
 
       - name: Instalar Plugin Dart Protoc (fornece package:protobuf para round-trip Dart)
         run: dart pub global activate protoc_plugin
 
       - name: Configurar Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
 
       - name: Validar Estrutura de Todas as PEAs
         run: uv run python -m src.validador_pea peas/

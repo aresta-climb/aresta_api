@@ -3,16 +3,17 @@
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/gerador_openapi.py — NÃO EDITE MANUALMENTE.
 
 const String urlServidorPadraoInteracoesComunidade = 'https://yzkhiaoqtxvvcyyuwmqg.supabase.co';
-const String rotaListarFilaInteracoes = '/rest/v1/fila_interacoes';
-const String rotaInserirFilaInteracao = '/rest/v1/fila_interacoes';
-const String rotaAtualizarFilaInteracao = '/rest/v1/fila_interacoes';
-const String rotaExcluirFilaInteracao = '/rest/v1/fila_interacoes';
+const String rotaListarInteracoesComunidade = '/rest/v1/interacoes_comunidade';
+const String rotaInserirInteracaoComunidade = '/rest/v1/interacoes_comunidade';
+const String rotaAtualizarInteracaoComunidade = '/rest/v1/interacoes_comunidade';
+const String rotaExcluirInteracaoComunidade = '/rest/v1/interacoes_comunidade';
 
-class LinhaFilaInteracaoPostgrest {
+class LinhaInteracaoComunidadePostgrest {
   final String? id;
   final String autorIdPublico;
   final String? autorNomePublico;
   final String? autorAvatarUrl;
+  final String picoId;
   final String escaladaUid;
   final String tipo;
   final String? categoriaAlerta;
@@ -22,14 +23,14 @@ class LinhaFilaInteracaoPostgrest {
   final int? deltaGrau;
   final int? tipoAscensao;
   final String? textoComentario;
-  final String? status;
   final String? criadoEm;
 
-  const LinhaFilaInteracaoPostgrest({
+  const LinhaInteracaoComunidadePostgrest({
     this.id,
     required this.autorIdPublico,
     this.autorNomePublico,
     this.autorAvatarUrl,
+    required this.picoId,
     required this.escaladaUid,
     required this.tipo,
     this.categoriaAlerta,
@@ -39,16 +40,16 @@ class LinhaFilaInteracaoPostgrest {
     this.deltaGrau,
     this.tipoAscensao,
     this.textoComentario,
-    this.status,
     this.criadoEm,
   });
 
-  factory LinhaFilaInteracaoPostgrest.fromJson(Map<String, dynamic> json) {
-    return LinhaFilaInteracaoPostgrest(
+  factory LinhaInteracaoComunidadePostgrest.fromJson(Map<String, dynamic> json) {
+    return LinhaInteracaoComunidadePostgrest(
       id: json['id'] as String?,
       autorIdPublico: json['autor_id_publico'] as String,
       autorNomePublico: json['autor_nome_publico'] as String?,
       autorAvatarUrl: json['autor_avatar_url'] as String?,
+      picoId: json['pico_id'] as String,
       escaladaUid: json['escalada_uid'] as String,
       tipo: json['tipo'] as String,
       categoriaAlerta: json['categoria_alerta'] as String?,
@@ -58,7 +59,6 @@ class LinhaFilaInteracaoPostgrest {
       deltaGrau: json['delta_grau'] as int?,
       tipoAscensao: json['tipo_ascensao'] as int?,
       textoComentario: json['texto_comentario'] as String?,
-      status: json['status'] as String?,
       criadoEm: json['criado_em'] as String?,
     );
   }
@@ -69,6 +69,7 @@ class LinhaFilaInteracaoPostgrest {
       'autor_id_publico': autorIdPublico,
       if (autorNomePublico != null) 'autor_nome_publico': autorNomePublico,
       if (autorAvatarUrl != null) 'autor_avatar_url': autorAvatarUrl,
+      'pico_id': picoId,
       'escalada_uid': escaladaUid,
       'tipo': tipo,
       if (categoriaAlerta != null) 'categoria_alerta': categoriaAlerta,
@@ -78,21 +79,20 @@ class LinhaFilaInteracaoPostgrest {
       if (deltaGrau != null) 'delta_grau': deltaGrau,
       if (tipoAscensao != null) 'tipo_ascensao': tipoAscensao,
       if (textoComentario != null) 'texto_comentario': textoComentario,
-      if (status != null) 'status': status,
       if (criadoEm != null) 'criado_em': criadoEm,
     };
   }
 }
 
-class AtualizacaoComentarioFilaPostgrest {
+class AtualizacaoComentarioComunidadePostgrest {
   final String textoComentario;
 
-  const AtualizacaoComentarioFilaPostgrest({
+  const AtualizacaoComentarioComunidadePostgrest({
     required this.textoComentario,
   });
 
-  factory AtualizacaoComentarioFilaPostgrest.fromJson(Map<String, dynamic> json) {
-    return AtualizacaoComentarioFilaPostgrest(
+  factory AtualizacaoComentarioComunidadePostgrest.fromJson(Map<String, dynamic> json) {
+    return AtualizacaoComentarioComunidadePostgrest(
       textoComentario: json['texto_comentario'] as String,
     );
   }
@@ -104,17 +104,17 @@ class AtualizacaoComentarioFilaPostgrest {
   }
 }
 
-class AtualizacaoAlertaFilaPostgrest {
+class AtualizacaoAlertaComunidadePostgrest {
   final String categoriaAlerta;
   final String? textoComentario;
 
-  const AtualizacaoAlertaFilaPostgrest({
+  const AtualizacaoAlertaComunidadePostgrest({
     required this.categoriaAlerta,
     this.textoComentario,
   });
 
-  factory AtualizacaoAlertaFilaPostgrest.fromJson(Map<String, dynamic> json) {
-    return AtualizacaoAlertaFilaPostgrest(
+  factory AtualizacaoAlertaComunidadePostgrest.fromJson(Map<String, dynamic> json) {
+    return AtualizacaoAlertaComunidadePostgrest(
       categoriaAlerta: json['categoria_alerta'] as String,
       textoComentario: json['texto_comentario'] as String?,
     );

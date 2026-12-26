@@ -1,0 +1,170 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API Administrativa Interna de Ciclo de Vida de Contas (`service_role`, PEA-0036)
+  version: 1.0.0
+  description: |
+    Contrato estritamente servidor-a-servidor (`service_role`), separado do contrato voltado aos
+    aplicativos cliente (`perfil.yaml`), para a rotina diária de purga definitiva de contas com
+    carência vencida (`processar-exclusoes-agendadas`), execução transacional (`purgar_conta_agendada`),
+    consulta de e-mail no GoTrue Admin para envio do aviso final pós-purga e auditoria somente-leitura
+    do catálogo PostgREST (`dry_run: true`).
+
+    Nenhuma operação deste arquivo é acessível por clientes móveis, web ou desktop (`anon` ou
+    `authenticated` recebem erro de permissão).
+servers:
+  - url: https://yzkhiaoqtxvvcyyuwmqg.supabase.co
+    description: Servidor canônico Supabase do ecossistema Aresta Climb (`service_role`).
+paths:
+  /auth/v1/admin/users/{user_id}:
+    get:
+      operationId: obter_usuario_admin_auth
+      summary: Consulta dados administrativos de um usuário (incluindo e-mail para envio pós-purga) via GoTrue Admin (`service_role`).
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Dados do usuário encontrados no GoTrue Admin.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioAdminAuth"
+        "401":
+          description: Credencial `service_role` ausente ou inválida.
+        "404":
+          description: Usuário não encontrado no GoTrue.
+  /rest/v1/:
+    get:
+      operationId: obter_schema_openapi_postgrest
+      summary: Obtém o documento OpenAPI exposto pelo PostgREST para auditoria somente-leitura de RPCs ativas (`service_role`).
+      responses:
+        "200":
+          description: Documento OpenAPI do PostgREST retornado com sucesso.
+        "401":
+          description: Credencial ausente ou inválida.
+  /rest/v1/rpc/purgar_conta_agendada:
+    post:
+      operationId: purgar_conta_agendada
+      summary: Executa a purga transacional definitiva de uma conta vencida (`service_role`, PEA-0036).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParametrosPurgarContaAgendada"
+      responses:
+        "200":
+          description: Retorna `true` se a conta foi purgada ou `false` se o usuário cancelou antes do lock transacional.
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /functions/v1/processar-exclusoes-agendadas:
+    post:
+      operationId: processar_exclusoes_agendadas
+      summary: "Executa o lote diário de purga definitiva de contas vencidas ou verificação somente-leitura (`dry_run: true`, `service_role`)."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequisicaoProcessarExclusoesAgendadas"
+      responses:
+        "200":
+          description: "Lote concluído ou verificação de saúde (`dry_run: true`) aprovada em todas as dependências."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaProcessarExclusoesAgendadas"
+        "401":
+          description: Autorização `service_role` ausente ou inválida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroProcessarExclusoesAgendadas"
+        "500":
+          description: Erro interno ou segredo obrigatório ausente (Fail-Fast).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroProcessarExclusoesAgendadas"
+        "503":
+          description: "Dependência externa degradada durante a verificação somente-leitura (`dry_run: true`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroProcessarExclusoesAgendadas"
+components:
+  schemas:
+    UsuarioAdminAuth:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+    ParametrosPurgarContaAgendada:
+      type: object
+      required:
+        - p_user_id
+      properties:
+        p_user_id:
+          type: string
+          format: uuid
+    RequisicaoProcessarExclusoesAgendadas:
+      type: object
+      properties:
+        dry_run:
+          type: boolean
+          description: Quando `true`, executa verificação somente-leitura (segredos, bucket R2 via S3 SigV4 e esquema do banco) sem alterar dados nem enviar e-mails.
+    RespostaProcessarExclusoesAgendadas:
+      type: object
+      required:
+        - modo
+        - verificado_em
+        - total_vencidas
+        - purgadas
+        - canceladas_antes_purga
+        - adiadas_erro_r2
+        - emails_enviados
+        - emails_com_falha
+      properties:
+        modo:
+          type: string
+          enum:
+            - execucao
+            - saude
+        verificado_em:
+          type: string
+          format: date-time
+        total_vencidas:
+          type: integer
+        purgadas:
+          type: integer
+        canceladas_antes_purga:
+          type: integer
+        adiadas_erro_r2:
+          type: integer
+        emails_enviados:
+          type: integer
+        emails_com_falha:
+          type: integer
+    ErroProcessarExclusoesAgendadas:
+      type: object
+      required:
+        - erro
+        - mensagem
+      properties:
+        erro:
+          type: string
+        mensagem:
+          type: string

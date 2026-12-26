@@ -152,7 +152,7 @@ ALTER TABLE public.perfis
   - Adicionar `cancelarExclusaoConta()` (chama `POST /rest/v1/rpc/cancelar_exclusao_minha_conta`, limpa `exclusaoAgendadaEm` local e dispara sincronização da caderneta).
   - `encerrarSessao()` limpa apenas sessão/estado de conta local, preservando croquis offline.
 - **UI**:
-  - Atualizar `PaginaExcluirConta` (e os 9 dicionários `i18n` do app) com a explicação clara do prazo de 7 dias, ocultação das contribuições **"em poucos minutos"** (em até 10 minutos, já alinhado à propagação em borda R2 da proposta seguinte) e confirmação por e-mail após o prazo.
+  - Atualizar `PaginaExcluirConta` (e os 9 dicionários `i18n` do app) com a explicação clara do prazo de 7 dias, ocultação das contribuições **"em até 30 minutos"** (margem sobre o ciclo de propagação em borda R2 de 10 minutos da proposta seguinte), esclarecimento de contribuições públicas no GitHub (**ODbL 1.0** e **MPL 2.0**) e confirmação por e-mail após o prazo.
   - Criar `PaginaContaExclusaoAgendada` montada como portão bloqueante na raiz da árvore de navegação sempre que `perfil.estaAutenticado && perfil.exclusaoAgendadaEm != null` (persiste ao reiniciar mesmo offline; botão **Cancelar exclusão** exige rede com mensagem clara offline; botão **Sair da conta** funciona também offline).
 
 ### 5.2 `fixalog` (Flutter)
@@ -167,8 +167,8 @@ ALTER TABLE public.perfis
 
 ### 5.4 `arestaclimb.com` (Política de Privacidade)
 - Atualizar `public/docs/politica-de-privacidade.md` (e respectivas traduções) com:
-  - Carência de 7 dias com ocultação reversível das contribuições em poucos minutos (até 10 minutos na camada de cache dinâmico);
-  - Purga definitiva após 7 dias de conta, caderneta, foto R2 e todas as interações comunitárias no app (diferenciando explicitamente contribuições públicas enviadas ao GitHub);
+  - Carência de 7 dias com ocultação reversível das contribuições em até 30 minutos (margem sobre a camada de cache dinâmico);
+  - Purga definitiva após 7 dias de conta, caderneta, foto R2 e todas as interações comunitárias no app (diferenciando explicitamente contribuições públicas enviadas ao GitHub sob **ODbL 1.0** e **MPL 2.0**);
   - Envio de e-mail final de confirmação;
   - Inclusão do **Resend** (`https://resend.com/legal/privacy-policy`) na lista *Serviços de Terceiros*.
 
