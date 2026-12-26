@@ -149,3 +149,243 @@ class ArquivoDiarioObservacoesR2(TypedDict):
     ticks_tempo_real: list[TickTempoRealObservacaoR2]
     quadros_pardig: list[QuadroPardigObservacaoR2]
     alertas_inmet: list[AlertaInmetHistoricoR2]
+
+
+class SerieCelulaPrevisaoR2(TypedDict):
+    """Schema OpenAPI `SerieCelulaPrevisaoR2`."""
+
+    fonte_id: Literal["open_meteo_ecmwf_ifs", "open_meteo_ecmwf_aifs", "open_meteo_gfs", "open_meteo_icon", "open_meteo_ukmo", "open_meteo_gem", "met_norway", "weathernext_3"]
+    nome_fonte: str
+    coletado_em: str
+    rodada_modelo_utc: str
+    inicio_utc: str
+    passo_horas: int
+    horizonte_horas: int
+    resolucao_nativa_horas: int
+    latitude_celula: float
+    longitude_celula: float
+    altitude_modelo_m: float | None
+    temp_c: NotRequired[list[float | None]]
+    ponto_orvalho_c: NotRequired[list[float | None]]
+    umidade_pct: NotRequired[list[float | None]]
+    chuva_mm: NotRequired[list[float | None]]
+    prob_chuva_pct: NotRequired[list[float | None]]
+    vento_kmh: NotRequired[list[float | None]]
+    rajada_kmh: NotRequired[list[float | None]]
+    vento_dir_graus: NotRequired[list[float | None]]
+    radiacao_solar_wm2: NotRequired[list[float | None]]
+    codigo_wmo: NotRequired[list[int | None]]
+    indice_uv: NotRequired[list[float | None]]
+    indice_uv_ceu_limpo: NotRequired[list[float | None]]
+    neblina_pct: NotRequired[list[float | None]]
+    temp_p10_c: NotRequired[list[float | None]]
+    temp_p50_c: NotRequired[list[float | None]]
+    temp_p90_c: NotRequired[list[float | None]]
+    chuva_p10_mm: NotRequired[list[float | None]]
+    chuva_p25_mm: NotRequired[list[float | None]]
+    chuva_p50_mm: NotRequired[list[float | None]]
+    chuva_p75_mm: NotRequired[list[float | None]]
+    chuva_p90_mm: NotRequired[list[float | None]]
+    chuva_imerg_mm: NotRequired[list[float | None]]
+    chuva_imerg_p50_mm: NotRequired[list[float | None]]
+    chuva_imerg_p90_mm: NotRequired[list[float | None]]
+    vento_p90_kmh: NotRequired[list[float | None]]
+    cobertura_nuvens_pct: NotRequired[list[float | None]]
+    nuvens_baixas_pct: NotRequired[list[float | None]]
+    radiacao_solar_direta_wm2: NotRequired[list[float | None]]
+    pressao_nivel_mar_hpa: NotRequired[list[float | None]]
+
+
+class MicroArquivoPrevisaoR2(TypedDict):
+    """Schema OpenAPI `MicroArquivoPrevisaoR2`."""
+
+    versao_schema: int
+    data_utc: str
+    coletado_em: str
+    fonte_id: Literal["open_meteo_ecmwf_ifs", "open_meteo_ecmwf_aifs", "open_meteo_gfs", "open_meteo_icon", "open_meteo_ukmo", "open_meteo_gem", "met_norway", "weathernext_3"]
+    grade_graus: float
+    escopo: Literal["publico", "calibracao"]
+    migrado_de_v1: NotRequired[bool]
+    previsoes_por_celula: dict[str, SerieCelulaPrevisaoR2]
+
+
+class SnapshotCemadenNacionalR2(TypedDict):
+    """Schema OpenAPI `SnapshotCemadenNacionalR2`."""
+
+    idestacao: list[int]
+    mm_10m: list[float | None]
+    acc_1h: list[float | None]
+    acc_3h: list[float | None]
+    acc_6h: list[float | None]
+    acc_12h: list[float | None]
+    acc_24h: list[float | None]
+    acc_48h: list[float | None]
+    acc_72h: list[float | None]
+    acc_96h: list[float | None]
+    idade_min: list[float | None]
+    leitura_em: list[str | None]
+    ufs_falhas: list[str]
+
+
+class FocoIncendioCompactoR2(TypedDict):
+    """Schema OpenAPI `FocoIncendioCompactoR2`."""
+
+    lat: float
+    lon: float
+    frp_mw: float
+    confianca: str | None
+
+
+class ResumoBolhasIncendioR2(TypedDict):
+    """Schema OpenAPI `ResumoBolhasIncendioR2`."""
+
+    total_focos: int
+    fonte_satelite: NotRequired[str | None]
+    coletado_em: NotRequired[str]
+    focos: list[FocoIncendioCompactoR2]
+
+
+class MicroArquivoTempoRealR2(TypedDict):
+    """Schema OpenAPI `MicroArquivoTempoRealR2`."""
+
+    versao_schema: int
+    data_utc: str
+    coletado_em: str
+    migrado_de_v1: NotRequired[bool]
+    cemaden_nacional: SnapshotCemadenNacionalR2
+    radar_por_pico: dict[str, ObservacaoRadarPicoR2]
+    bolhas_incendio_resumo: ResumoBolhasIncendioR2 | None
+
+
+class MicroArquivoRadarCalibracaoR2(TypedDict):
+    """Schema OpenAPI `MicroArquivoRadarCalibracaoR2`."""
+
+    versao_schema: int
+    data_utc: str
+    coletado_em: str
+    radar_por_ponto: dict[str, ObservacaoRadarPicoR2]
+
+
+class EstacaoCadastroCemadenR2(TypedDict):
+    """Schema OpenAPI `EstacaoCadastroCemadenR2`."""
+
+    idestacao: int
+    codestacao: str | None
+    nomeestacao: str
+    uf: str
+    cidade: str | None
+    latitude: float
+    longitude: float
+    idtipoestacao: int | None
+    tipoestacao: str | None
+    status: int
+
+
+class SnapshotCadastroCemadenR2(TypedDict):
+    """Schema OpenAPI `SnapshotCadastroCemadenR2`."""
+
+    versao_schema: int
+    data_utc: str
+    coletado_em: str
+    total_estacoes: int
+    estacoes: list[EstacaoCadastroCemadenR2]
+
+
+class MicroArquivoPardigR2(TypedDict):
+    """Schema OpenAPI `MicroArquivoPardigR2`."""
+
+    versao_schema: int
+    data_utc: str
+    quadro_utc: str
+    coletado_em: str
+    escopo: Literal["publico", "calibracao"]
+    migrado_de_v1: NotRequired[bool]
+    precipitacao_mm_por_ponto: dict[str, float | None]
+
+
+class MicroArquivoAvisosInmetR2(TypedDict):
+    """Schema OpenAPI `MicroArquivoAvisosInmetR2`."""
+
+    versao_schema: int
+    data_utc: str
+    coletado_em: str
+    hash_avisos: str
+    migrado_de_v1: NotRequired[bool]
+    alertas: list[AlertaInmetHistoricoR2]
+
+
+class PontoCatalogoDiaR2(TypedDict):
+    """Schema OpenAPI `PontoCatalogoDiaR2`."""
+
+    id: str
+    tipo: Literal["pico_publico", "estacao_cemaden", "estacao_inmet", "residencia_camera"]
+    rotulo: NotRequired[str]
+    uf: NotRequired[str]
+    latitude: float
+    longitude: float
+    altitude_m: float | None
+    estacao_cemaden_id: NotRequired[int | None]
+    estacao_inmet_codigo: NotRequired[str | None]
+    celulas_por_fonte: dict[str, str]
+    escopo_por_fonte: NotRequired[dict[str, Literal["publico", "calibracao"]]]
+
+
+class CatalogoPontosDiaR2(TypedDict):
+    """Schema OpenAPI `CatalogoPontosDiaR2`."""
+
+    versao_schema: int
+    data_utc: str
+    gerado_em: str
+    escopo: Literal["publico", "calibracao"]
+    migrado_de_v1: NotRequired[bool]
+    pontos: list[PontoCatalogoDiaR2]
+
+
+class EntradaTarArquivoFrio(TypedDict):
+    """Schema OpenAPI `EntradaTarArquivoFrio`."""
+
+    caminho: str
+    offset_dados: int
+    tamanho_bytes: int
+
+
+class PacoteTarArquivoFrio(TypedDict):
+    """Schema OpenAPI `PacoteTarArquivoFrio`."""
+
+    drive_file_id: str
+    nome_arquivo: str
+    tamanho_bytes: int
+    sha256: str
+    entradas: list[EntradaTarArquivoFrio]
+
+
+class IndiceTarArquivoFrio(TypedDict):
+    """Schema OpenAPI `IndiceTarArquivoFrio`."""
+
+    versao_schema: int
+    data_utc: str
+    gerado_em: str
+    pacotes: dict[str, PacoteTarArquivoFrio]
+
+
+class EstadoSincronizacaoInmetAnoR2(TypedDict):
+    """Schema OpenAPI `EstadoSincronizacaoInmetAnoR2`."""
+
+    ano: int
+    last_modified: str | None
+    content_length: int | None
+    etag: str | None
+    sha256: str | None
+    drive_file_id: str | None
+    nome_arquivo: str | None
+    sincronizado_em: str | None
+
+
+class EstadoArquivamentoFrioR2(TypedDict):
+    """Schema OpenAPI `EstadoArquivamentoFrioR2`."""
+
+    versao_schema: int
+    atualizado_em: str
+    ultima_data_arquivada_drive_utc: str | None
+    datas_arquivadas_drive: NotRequired[list[str]]
+    inmet_por_ano: dict[str, EstadoSincronizacaoInmetAnoR2]

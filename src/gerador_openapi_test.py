@@ -1765,3 +1765,544 @@ def test_contrato_clima_dinamico_expoe_comunidade_yaml_e_licenca_bipartida() -> 
     assert "ODbL 1.0" in descricao
     assert "LICENCA.txt" in descricao
     assert "fontes meteorológicas" in descricao.lower()
+
+
+def test_contrato_clima_dinamico_pea_0040_define_todos_os_schemas_v2_e_preserva_v1() -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima_dinamico")
+    doc_bruto = yaml.safe_load(conteudo)
+    assert isinstance(doc_bruto, dict)
+
+    assert spec.versao == "2.0.0"
+    assert "PEA-0040" in spec.titulo
+    assert "v2/calibracao/previsoes/" in doc_bruto["info"]["description"]
+
+    # Rotas públicas permanecem intactas
+    rotas = {(r.metodo, r.caminho) for r in spec.rotas}
+    assert rotas == {
+        ("GET", "/LICENCA.txt"),
+        ("GET", "/v1/indice.binarypb"),
+        ("GET", "/v1/picos/{pico_id}/previsao.binarypb"),
+        ("GET", "/v1/picos/{pico_id}/comunidade.binarypb"),
+        ("GET", "/v1/picos/{pico_id}/comunidade.yaml"),
+    }
+
+    schemas_brutos = doc_bruto["components"]["schemas"]
+    schemas = {s.nome: {p.nome: p for p in s.propriedades} for s in spec.schemas}
+
+    novos_schemas_v2 = {
+        "SerieCelulaPrevisaoR2",
+        "MicroArquivoPrevisaoR2",
+        "SnapshotCemadenNacionalR2",
+        "FocoIncendioCompactoR2",
+        "ResumoBolhasIncendioR2",
+        "MicroArquivoTempoRealR2",
+        "MicroArquivoRadarCalibracaoR2",
+        "EstacaoCadastroCemadenR2",
+        "SnapshotCadastroCemadenR2",
+        "MicroArquivoPardigR2",
+        "MicroArquivoAvisosInmetR2",
+        "PontoCatalogoDiaR2",
+        "CatalogoPontosDiaR2",
+        "EntradaTarArquivoFrio",
+        "PacoteTarArquivoFrio",
+        "IndiceTarArquivoFrio",
+        "EstadoSincronizacaoInmetAnoR2",
+        "EstadoArquivamentoFrioR2",
+    }
+    assert novos_schemas_v2.issubset(schemas.keys())
+
+    # Todos os documentos v2 raiz declaram versao_schema com const: 2
+    for nome_doc_v2 in (
+        "MicroArquivoPrevisaoR2",
+        "MicroArquivoTempoRealR2",
+        "MicroArquivoRadarCalibracaoR2",
+        "SnapshotCadastroCemadenR2",
+        "MicroArquivoPardigR2",
+        "MicroArquivoAvisosInmetR2",
+        "CatalogoPontosDiaR2",
+        "IndiceTarArquivoFrio",
+        "EstadoArquivamentoFrioR2",
+    ):
+        prop_versao_bruta = schemas_brutos[nome_doc_v2]["properties"]["versao_schema"]
+        assert prop_versao_bruta["type"] == "integer"
+        assert prop_versao_bruta["const"] == 2
+        assert schemas[nome_doc_v2]["versao_schema"].obrigatoria is True
+
+    # SerieCelulaPrevisaoR2 herda todos os campos de SeriePrevisaoHistoricoR2 + metadados de célula
+    campos_v1_serie = set(schemas["SeriePrevisaoHistoricoR2"].keys())
+    campos_v2_serie = set(schemas["SerieCelulaPrevisaoR2"].keys())
+    assert campos_v1_serie.issubset(campos_v2_serie)
+    assert {"latitude_celula", "longitude_celula", "altitude_modelo_m"}.issubset(campos_v2_serie)
+    assert schemas["SerieCelulaPrevisaoR2"]["altitude_modelo_m"].obrigatoria is True
+    assert schemas["SerieCelulaPrevisaoR2"]["altitude_modelo_m"].anulavel is True
+
+    # MicroArquivoPrevisaoR2 restringe fonte_id aos 8 modelos de previsão e escopo publico/calibracao
+    prev_v2 = schemas["MicroArquivoPrevisaoR2"]
+    assert set(prev_v2["fonte_id"].valores_enum) == {
+        "open_meteo_ecmwf_ifs",
+        "open_meteo_ecmwf_aifs",
+        "open_meteo_gfs",
+        "open_meteo_icon",
+        "open_meteo_ukmo",
+        "open_meteo_gem",
+        "met_norway",
+        "weathernext_3",
+    }
+    assert prev_v2["escopo"].valores_enum == ("publico", "calibracao")
+    assert prev_v2["migrado_de_v1"].obrigatoria is False
+    assert prev_v2["previsoes_por_celula"].tipo.categoria == "mapa"
+    assert prev_v2["previsoes_por_celula"].tipo.subtipo is not None
+    assert prev_v2["previsoes_por_celula"].tipo.subtipo.ref_schema == "SerieCelulaPrevisaoR2"
+
+    # SnapshotCemadenNacionalR2 colunar completo (12 vetores + ufs_falhas)
+    cemaden_nac = schemas["SnapshotCemadenNacionalR2"]
+    assert set(cemaden_nac.keys()) == {
+        "idestacao",
+        "mm_10m",
+        "acc_1h",
+        "acc_3h",
+        "acc_6h",
+        "acc_12h",
+        "acc_24h",
+        "acc_48h",
+        "acc_72h",
+        "acc_96h",
+        "idade_min",
+        "leitura_em",
+        "ufs_falhas",
+    }
+    assert all(p.obrigatoria for p in cemaden_nac.values())
+    assert cemaden_nac["mm_10m"].tipo.subtipo is not None
+    assert cemaden_nac["mm_10m"].tipo.subtipo.anulavel is True
+    assert cemaden_nac["leitura_em"].tipo.subtipo is not None
+    assert cemaden_nac["leitura_em"].tipo.subtipo.anulavel is True
+
+    # MicroArquivoTempoRealR2 exige bolhas_incendio_resumo anulável (proibição de falso zero)
+    tr = schemas["MicroArquivoTempoRealR2"]
+    assert tr["bolhas_incendio_resumo"].obrigatoria is True
+    assert tr["bolhas_incendio_resumo"].anulavel is True
+    assert tr["bolhas_incendio_resumo"].ref_schema == "ResumoBolhasIncendioR2"
+
+    # ResumoBolhasIncendioR2 suporta rastreabilidade opcional de fonte e instante
+    resumo_inc = schemas["ResumoBolhasIncendioR2"]
+    assert resumo_inc["fonte_satelite"].obrigatoria is False
+    assert resumo_inc["fonte_satelite"].anulavel is True
+    assert resumo_inc["coletado_em"].obrigatoria is False
+
+    # EstacaoCadastroCemadenR2 aceita codestacao/cidade/idtipoestacao/tipoestacao nulos
+    est_cad = schemas["EstacaoCadastroCemadenR2"]
+    for campo_nulo in ("codestacao", "cidade", "idtipoestacao", "tipoestacao"):
+        assert est_cad[campo_nulo].obrigatoria is True
+        assert est_cad[campo_nulo].anulavel is True
+
+    # PontoCatalogoDiaR2 traz escopo_por_fonte opcional mapeando para publico | calibracao
+    ponto_cat = schemas["PontoCatalogoDiaR2"]
+    assert ponto_cat["tipo"].valores_enum == (
+        "pico_publico",
+        "estacao_cemaden",
+        "estacao_inmet",
+        "residencia_camera",
+    )
+    assert ponto_cat["escopo_por_fonte"].obrigatoria is False
+    assert ponto_cat["escopo_por_fonte"].tipo.categoria == "mapa"
+    assert ponto_cat["escopo_por_fonte"].tipo.subtipo is not None
+    assert ponto_cat["escopo_por_fonte"].tipo.subtipo.valores_enum == ("publico", "calibracao")
+
+    # IndiceTarArquivoFrio tipado com PacoteTarArquivoFrio e EntradaTarArquivoFrio
+    ind_frio = schemas["IndiceTarArquivoFrio"]
+    assert ind_frio["pacotes"].tipo.categoria == "mapa"
+    assert ind_frio["pacotes"].tipo.subtipo is not None
+    assert ind_frio["pacotes"].tipo.subtipo.ref_schema == "PacoteTarArquivoFrio"
+    pacote_frio = schemas["PacoteTarArquivoFrio"]
+    assert set(pacote_frio.keys()) == {
+        "drive_file_id",
+        "nome_arquivo",
+        "tamanho_bytes",
+        "sha256",
+        "entradas",
+    }
+    entrada_frio = schemas["EntradaTarArquivoFrio"]
+    assert set(entrada_frio.keys()) == {"caminho", "offset_dados", "tamanho_bytes"}
+
+
+def test_contrato_clima_dinamico_pea_0040_roundtrip_python_typescript_e_dart(
+    tmp_path: Path,
+) -> None:
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo = (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="clima_dinamico")
+
+    # 1. Python: sintaxe executável e anotações esperadas
+    codigo_py = gerar_codigo_python_openapi(spec)
+    assert "class MicroArquivoPrevisaoR2(TypedDict):" in codigo_py
+    assert "class IndiceTarArquivoFrio(TypedDict):" in codigo_py
+    assert "bolhas_incendio_resumo: ResumoBolhasIncendioR2 | None" in codigo_py
+    assert 'escopo_por_fonte: NotRequired[dict[str, Literal["publico", "calibracao"]]]' in codigo_py
+    escopo_py: dict[str, object] = {}
+    exec(codigo_py, escopo_py)
+    assert "MicroArquivoTempoRealR2" in escopo_py
+    assert "EstadoArquivamentoFrioR2" in escopo_py
+
+    # 2. TypeScript: typecheck real no Deno exercitando todos os contratos v2
+    binario_deno = shutil.which("deno")
+    assert binario_deno is not None, "Binário 'deno' obrigatório no PATH."
+    (tmp_path / "clima_dinamico.ts").write_text(gerar_codigo_ts_openapi(spec), encoding="utf-8")
+    arq_ts = tmp_path / "verificar_pea_0040.ts"
+    arq_ts.write_text(
+        """
+import {
+  CatalogoPontosDiaR2,
+  EstadoArquivamentoFrioR2,
+  IndiceTarArquivoFrio,
+  MicroArquivoAvisosInmetR2,
+  MicroArquivoPardigR2,
+  MicroArquivoPrevisaoR2,
+  MicroArquivoRadarCalibracaoR2,
+  MicroArquivoTempoRealR2,
+  SnapshotCadastroCemadenR2,
+} from "./clima_dinamico.ts";
+
+const previsao: MicroArquivoPrevisaoR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-25",
+  coletado_em: "2026-12-25T06:03:00Z",
+  fonte_id: "open_meteo_ecmwf_ifs",
+  grade_graus: 0.09,
+  escopo: "publico",
+  previsoes_por_celula: {
+    "g0.09:-20.340,-43.560": {
+      fonte_id: "open_meteo_ecmwf_ifs",
+      nome_fonte: "ECMWF IFS 9 km",
+      coletado_em: "2026-12-25T06:03:00Z",
+      rodada_modelo_utc: "2026-12-25T00:00:00Z",
+      inicio_utc: "2026-12-25T01:00:00Z",
+      passo_horas: 1,
+      horizonte_horas: 360,
+      resolucao_nativa_horas: 3,
+      latitude_celula: -20.34,
+      longitude_celula: -43.56,
+      altitude_modelo_m: 1180.5,
+      temp_c: [21.4, null],
+      chuva_mm: [0.0, 1.2],
+    },
+  },
+};
+
+const tempoRealMigrado: MicroArquivoTempoRealR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-20",
+  coletado_em: "2026-12-20T14:10:00Z",
+  migrado_de_v1: true,
+  cemaden_nacional: {
+    idestacao: [9410],
+    mm_10m: [0.2],
+    acc_1h: [1.4],
+    acc_3h: [null],
+    acc_6h: [null],
+    acc_12h: [null],
+    acc_24h: [8.6],
+    acc_48h: [null],
+    acc_72h: [null],
+    acc_96h: [null],
+    idade_min: [6.0],
+    leitura_em: ["2026-12-20T14:04:00Z"],
+    ufs_falhas: [],
+  },
+  radar_por_pico: {
+    br_mg_serra_do_cipo: { coberto: true, baixa_altitude: false, taxa_mm_h: 1.5 },
+  },
+  bolhas_incendio_resumo: null,
+};
+
+const tempoRealComFocos: MicroArquivoTempoRealR2 = {
+  ...tempoRealMigrado,
+  migrado_de_v1: undefined,
+  bolhas_incendio_resumo: {
+    total_focos: 1,
+    fonte_satelite: "NASA_FIRMS_VIIRS_375M",
+    coletado_em: "2026-12-25T06:00:00Z",
+    focos: [{ lat: -19.5, lon: -43.6, frp_mw: 12.4, confianca: "nominal" }],
+  },
+};
+
+const radarCal: MicroArquivoRadarCalibracaoR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-25",
+  coletado_em: "2026-12-25T06:10:00Z",
+  radar_por_ponto: {
+    cal_mg_sete_lagoas_g2: { coberto: true, baixa_altitude: false, taxa_mm_h: 0.0 },
+  },
+};
+
+const cadastroCemaden: SnapshotCadastroCemadenR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-25",
+  coletado_em: "2026-12-25T06:03:00Z",
+  total_estacoes: 1,
+  estacoes: [
+    {
+      idestacao: 19562,
+      codestacao: null,
+      nomeestacao: "G2-316720202A",
+      uf: "MG",
+      cidade: null,
+      latitude: -19.45,
+      longitude: -44.24,
+      idtipoestacao: 1,
+      tipoestacao: "Pluviometrica",
+      status: 0,
+    },
+  ],
+};
+
+const pardig: MicroArquivoPardigR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-25",
+  quadro_utc: "2026-12-25T05:45:00Z",
+  coletado_em: "2026-12-25T06:03:00Z",
+  escopo: "calibracao",
+  precipitacao_mm_por_ponto: { cal_mg_sete_lagoas_g2: 0.4, cal_mg_bh_jaragua_inmet: null },
+};
+
+const avisos: MicroArquivoAvisosInmetR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-25",
+  coletado_em: "2026-12-25T06:03:00Z",
+  hash_avisos: "abc123",
+  alertas: [],
+};
+
+const catalogoCal: CatalogoPontosDiaR2 = {
+  versao_schema: 2,
+  data_utc: "2026-12-25",
+  gerado_em: "2026-12-25T06:03:00Z",
+  escopo: "calibracao",
+  pontos: [
+    {
+      id: "cal_mg_sete_lagoas_g2",
+      tipo: "estacao_cemaden",
+      rotulo: "Sete Lagoas G2",
+      uf: "MG",
+      latitude: -19.45,
+      longitude: -44.24,
+      altitude_m: 760.0,
+      estacao_cemaden_id: 19562,
+      estacao_inmet_codigo: "A569",
+      celulas_por_fonte: { open_meteo_ecmwf_ifs: "g0.09:-19.440,-44.280" },
+      escopo_por_fonte: {
+        open_meteo_ecmwf_ifs: "calibracao",
+        open_meteo_ecmwf_aifs: "publico",
+      },
+    },
+  ],
+};
+
+const indiceFrio: IndiceTarArquivoFrio = {
+  versao_schema: 2,
+  data_utc: "2026-12-01",
+  gerado_em: "2026-12-16T06:00:00Z",
+  pacotes: {
+    previsoes: {
+      drive_file_id: "1AbCdEf",
+      nome_arquivo: "previsoes_2026-12-01.tar",
+      tamanho_bytes: 1048576,
+      sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      entradas: [
+        {
+          caminho: "previsoes/open_meteo_ecmwf_ifs_20261201T000000Z.json.gz",
+          offset_dados: 512,
+          tamanho_bytes: 14200,
+        },
+      ],
+    },
+  },
+};
+
+const estadoFrio: EstadoArquivamentoFrioR2 = {
+  versao_schema: 2,
+  atualizado_em: "2026-12-25T07:00:00Z",
+  ultima_data_arquivada_drive_utc: "2026-12-10",
+  datas_arquivadas_drive: ["2026-12-09", "2026-12-10"],
+  inmet_por_ano: {
+    "2026": {
+      ano: 2026,
+      last_modified: "Mon, 01 Dec 2026 10:00:00 GMT",
+      content_length: 94371840,
+      etag: "\\"abc\\"",
+      sha256: "deadbeef",
+      drive_file_id: "1InmetZip",
+      nome_arquivo: "inmet_2026_20261201.zip",
+      sincronizado_em: "2026-12-02T07:00:05Z",
+    },
+  },
+};
+
+if (
+  previsao.versao_schema !== 2 ||
+  tempoRealMigrado.bolhas_incendio_resumo !== null ||
+  tempoRealComFocos.bolhas_incendio_resumo?.total_focos !== 1 ||
+  radarCal.versao_schema !== 2 ||
+  cadastroCemaden.estacoes[0].codestacao !== null ||
+  pardig.escopo !== "calibracao" ||
+  avisos.hash_avisos !== "abc123" ||
+  catalogoCal.pontos[0].escopo_por_fonte?.open_meteo_ecmwf_aifs !== "publico" ||
+  indiceFrio.pacotes.previsoes.entradas[0].offset_dados !== 512 ||
+  estadoFrio.inmet_por_ano["2026"].ano !== 2026
+) {
+  throw new Error("Contratos v2 TS invalidos");
+}
+""",
+        encoding="utf-8",
+    )
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_ts)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_deno.returncode == 0, f"Erro no Deno: {res_deno.stderr}\n{res_deno.stdout}"
+
+    # 3. Dart: round-trip real fromJson/toJson na VM Dart
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None, "Binário 'dart' obrigatório no PATH."
+    (tmp_path / "clima_dinamico.dart").write_text(gerar_codigo_dart_openapi(spec), encoding="utf-8")
+    arq_dart = tmp_path / "verificar_pea_0040.dart"
+    arq_dart.write_text(
+        """
+import 'clima_dinamico.dart';
+
+void main() {
+  // MicroArquivoTempoRealR2 com bolhas_incendio_resumo nulo (migracao v1 -> v2 / sem coleta)
+  final trNulo = MicroArquivoTempoRealR2.fromJson(<String, dynamic>{
+    'versao_schema': 2,
+    'data_utc': '2026-12-20',
+    'coletado_em': '2026-12-20T14:10:00Z',
+    'migrado_de_v1': true,
+    'cemaden_nacional': <String, dynamic>{
+      'idestacao': <Object?>[9410],
+      'mm_10m': <Object?>[0.2],
+      'acc_1h': <Object?>[null],
+      'acc_3h': <Object?>[null],
+      'acc_6h': <Object?>[null],
+      'acc_12h': <Object?>[null],
+      'acc_24h': <Object?>[12],
+      'acc_48h': <Object?>[null],
+      'acc_72h': <Object?>[null],
+      'acc_96h': <Object?>[null],
+      'idade_min': <Object?>[5],
+      'leitura_em': <Object?>['2026-12-20T14:05:00Z'],
+      'ufs_falhas': <Object?>['RR'],
+    },
+    'radar_por_pico': <String, dynamic>{},
+    'bolhas_incendio_resumo': null,
+  });
+  final jsonTrNulo = trNulo.toJson();
+  if (!jsonTrNulo.containsKey('bolhas_incendio_resumo') ||
+      jsonTrNulo['bolhas_incendio_resumo'] != null) {
+    throw StateError('bolhas_incendio_resumo obrigatorio anulavel deve emitir null explicito');
+  }
+  if (trNulo.cemadenNacional.acc24h[0] != 12.0 || trNulo.cemadenNacional.acc1h[0] != null) {
+    throw StateError('cemadenNacional colunar invalido');
+  }
+
+  // MicroArquivoPrevisaoR2 sem migrado_de_v1 (opcional omitido) e altitude_modelo_m nulo
+  final prev = MicroArquivoPrevisaoR2.fromJson(<String, dynamic>{
+    'versao_schema': 2,
+    'data_utc': '2026-12-25',
+    'coletado_em': '2026-12-25T06:03:00Z',
+    'fonte_id': 'open_meteo_ecmwf_ifs',
+    'grade_graus': 0.09,
+    'escopo': 'publico',
+    'previsoes_por_celula': <String, dynamic>{
+      'g0.09:-20.340,-43.560': <String, dynamic>{
+        'fonte_id': 'open_meteo_ecmwf_ifs',
+        'nome_fonte': 'ECMWF IFS 9 km',
+        'coletado_em': '2026-12-25T06:03:00Z',
+        'rodada_modelo_utc': '2026-12-25T00:00:00Z',
+        'inicio_utc': '2026-12-25T01:00:00Z',
+        'passo_horas': 1,
+        'horizonte_horas': 360,
+        'resolucao_nativa_horas': 3,
+        'latitude_celula': -20.34,
+        'longitude_celula': -43.56,
+        'altitude_modelo_m': null,
+      },
+    },
+  });
+  final jsonPrev = prev.toJson();
+  if (jsonPrev.containsKey('migrado_de_v1')) {
+    throw StateError('migrado_de_v1 opcional nulo deve ser omitido');
+  }
+
+  // CatalogoPontosDiaR2 com escopo_por_fonte e IndiceTarArquivoFrio
+  final cat = CatalogoPontosDiaR2.fromJson(<String, dynamic>{
+    'versao_schema': 2,
+    'data_utc': '2026-12-25',
+    'gerado_em': '2026-12-25T06:03:00Z',
+    'escopo': 'calibracao',
+    'pontos': <Object?>[
+      <String, dynamic>{
+        'id': 'cal_mg_sete_lagoas_g2',
+        'tipo': 'estacao_cemaden',
+        'latitude': -19.45,
+        'longitude': -44.24,
+        'altitude_m': null,
+        'celulas_por_fonte': <String, dynamic>{'open_meteo_ecmwf_ifs': 'g0.09:-19.440,-44.280'},
+        'escopo_por_fonte': <String, dynamic>{'open_meteo_ecmwf_ifs': 'calibracao'},
+      },
+    ],
+  });
+  if (cat.pontos[0].escopoPorFonte?['open_meteo_ecmwf_ifs'] != 'calibracao') {
+    throw StateError('escopoPorFonte invalido');
+  }
+
+  final ind = IndiceTarArquivoFrio.fromJson(<String, dynamic>{
+    'versao_schema': 2,
+    'data_utc': '2026-12-01',
+    'gerado_em': '2026-12-16T06:00:00Z',
+    'pacotes': <String, dynamic>{
+      'previsoes': <String, dynamic>{
+        'drive_file_id': '1AbCdEf',
+        'nome_arquivo': 'previsoes_2026-12-01.tar',
+        'tamanho_bytes': 1024,
+        'sha256': 'abcd',
+        'entradas': <Object?>[
+          <String, dynamic>{
+            'caminho': 'previsoes/open_meteo_ecmwf_ifs_20261201T000000Z.json.gz',
+            'offset_dados': 512,
+            'tamanho_bytes': 256,
+          },
+        ],
+      },
+    },
+  });
+  final indRec = IndiceTarArquivoFrio.fromJson(ind.toJson());
+  if (indRec.pacotes['previsoes']?.entradas[0].offsetDados != 512) {
+    throw StateError('IndiceTarArquivoFrio round-trip falhou');
+  }
+
+  final est = EstadoArquivamentoFrioR2.fromJson(<String, dynamic>{
+    'versao_schema': 2,
+    'atualizado_em': '2026-12-25T07:00:00Z',
+    'ultima_data_arquivada_drive_utc': null,
+    'inmet_por_ano': <String, dynamic>{},
+  });
+  if (est.ultimaDataArquivadaDriveUtc != null) {
+    throw StateError('ultimaDataArquivadaDriveUtc deveria ser null');
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    res_dart = subprocess.run(
+        [binario_dart, "run", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
