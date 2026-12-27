@@ -641,7 +641,10 @@ def test_compilar_arquivos_openapi_em_diretorio_temporario(tmp_path: Path) -> No
     assert (dir_saida / "python" / "idiomas_oficiais.py").exists()
     assert (dir_saida / "dart" / "idiomas_oficiais.dart").exists()
     assert (dir_saida / "ts" / "idiomas_oficiais.ts").exists()
-    assert len(arquivos_gerados) == 10
+    assert (dir_saida / "python" / "ufs_brasil.py").exists()
+    assert (dir_saida / "dart" / "ufs_brasil.dart").exists()
+    assert (dir_saida / "ts" / "ufs_brasil.ts").exists()
+    assert len(arquivos_gerados) == 13
 
 
 def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonicos() -> None:
@@ -655,6 +658,7 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "feedback": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "clima": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "clima_dinamico": "https://dinamico.arestaclimb.com",
+        "cemaden_proxy": "https://cemaden-proxy.arestaclimb.com",
         "perfil": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "perfil_admin": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "midia_perfil": "https://serving.arestaclimb.com",
