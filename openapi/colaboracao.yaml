@@ -94,12 +94,16 @@ paths:
         - name: service
           in: query
           required: true
-          description: Nome do serviço Git Smart HTTP solicitado pelo cliente (ex. `git-receive-pack`).
+          description: Nome do serviço Git Smart HTTP solicitado pelo cliente (exclusivamente `git-receive-pack`).
           schema:
             type: string
+            enum:
+              - git-receive-pack
       responses:
         "200":
           description: Anúncio de referências (`application/x-git-receive-pack-advertisement`) retornado pelo GitHub.
+        "400":
+          description: Parâmetro `service` ausente, diferente de `git-receive-pack` ou acompanhado de parâmetros não permitidos.
         "401":
           description: Credenciais ausentes ou token JWT inválido.
   /functions/v1/git-proxy/git-receive-pack:
@@ -122,6 +126,8 @@ paths:
           description: Tentativa de escrita fora de `refs/heads/sugestao/*` ou em branch pertencente a outro autor.
         "409":
           description: Conflito na criação de branch (`a branch de sugestão já existe`).
+        "413":
+          description: Pacote Git excede o limite máximo permitido pelo proxy.
 components:
   schemas:
     RequisicaoCriarPullRequest:
