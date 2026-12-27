@@ -12,8 +12,9 @@ info:
     DNS resiliente da Cloudflare (`1.1.1.1`), isolando falhas de `SERVFAIL` nos servidores autoritativos do
     CEMADEN e agrupando requisições em lotes (até 15 UFs por chamada, sem `JSON.parse` na borda).
 
-    Todas as rotas de dados exigem autenticação máquina-a-máquina via `Authorization: Bearer <CEMADEN_PROXY_TOKEN>`
-    validada em tempo constante (HMAC-SHA256).
+    Todas as rotas de dados exigem proteção em duas camadas: Cloudflare Access Zero Trust (Service Auth
+    na borda via cabeçalhos `CF-Access-Client-Id` e `CF-Access-Client-Secret`) e autenticação máquina-a-máquina
+    via `Authorization: Bearer <CEMADEN_PROXY_TOKEN>` validada em tempo constante (HMAC-SHA256).
 servers:
   - url: https://cemaden-proxy.arestaclimb.com
     description: Cloudflare Worker dedicado (`aresta-cemaden-proxy`) para proxy autenticado e batching do CEMADEN.
