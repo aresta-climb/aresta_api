@@ -58,4 +58,5 @@ flowchart TD
 | [PMA-0049](PMA-0049-internacionalizacao-fixalog-9-idiomas-slang.md) | Internacionalização Global do Fixalog em 9 Idiomas com Motor Unificado (`slang`) |
 | [PMA-0055](PMA-0055-internacionalizacao-web-emails-lojas-ecossistema.md) | Internacionalização da Camada Web, E-mails de Login, Lojas e Paridade Final do Ecossistema (9 Idiomas) |
 | [PMA-0056](PMA-0056-avaliacao-lojas-nao-invasiva.md) | Avaliação Não Invasiva do Aplicativo nas Lojas |
+| [PMA-0057](PMA-0057-isolamento-midia-perfil-r2.md) | Isolamento das Fotos de Perfil em Domínio e Armazenamento Dedicados (`perfil.arestaclimb.com`) |
 | [PMA-0064](PMA-0064-evolucao-pma-leitura-humana.md) | Evolução para PMAs, Camada Técnica Narrativa e Anexo Técnico Obrigatório |
