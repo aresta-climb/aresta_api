@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
 # SPDX-License-Identifier: MPL-2.0
 
-# Revisão cruzada humana obrigatória de um mantenedor exclusivamente para PEAs (PEA-0001).
+# Revisão cruzada humana obrigatória de um mantenedor exclusivamente para PMAs (PMA-0064).
 # Demais caminhos (proto/, openapi/, sql/, skills/, src/) permanecem elegíveis para /approve e /aprovar.
-/peas/ @RenatoUtsch @eduardoutsch
+/pmas/ @RenatoUtsch @eduardoutsch
