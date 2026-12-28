@@ -1,6 +1,6 @@
-# PEA-0000 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
+# PEA-0064 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
 
-> Este documento complementa a [PEA-0000](../PEA-0000-evolucao-pma-leitura-humana.md) reunindo o contrato estrutural exato de `src/validador_pma.py`, os moldes `pmas/PMA-modelo.md` e `pmas/anexos/PMA-anexo-modelo.md`, as regras editoriais verificáveis para as skills em `aresta_api/skills/`, o mapeamento exato de arquivos nos 10 repositórios impactados, a estratégia de migração em 2 tempos para `validar-governanca-pma.yml` e GitHub Rulesets, e a suíte de testes com 100% de cobertura.
+> Este documento complementa a [PEA-0064](../PEA-0064-evolucao-pma-leitura-humana.md) reunindo o contrato estrutural exato de `src/validador_pma.py`, os moldes `pmas/PMA-modelo.md` e `pmas/anexos/PMA-anexo-modelo.md`, as regras editoriais verificáveis para as skills em `aresta_api/skills/`, o mapeamento exato de arquivos nos 10 repositórios impactados, a estratégia de migração em 2 tempos para `validar-governanca-pma.yml` e GitHub Rulesets, e a suíte de testes com 100% de cobertura.
 
 ---
 
@@ -184,9 +184,9 @@ PADRAO_DECLARACAO_CONTRATOS = re.compile(
    - Atualizar título `# PEA-NNNN:` → `# PMA-NNNN:` e metadado `- **PEA**: PEA-NNNN` → `- **PMA**: PMA-NNNN`.
    - Atualizar links Markdown internos entre propostas (`PEA-NNNN-<slug>.md` → `PMA-NNNN-<slug>.md`) e entre propostas e anexos (`anexos/PEA-NNNN-anexo-tecnico.md` → `anexos/PMA-NNNN-anexo-tecnico.md`, e links de volta `../PEA-NNNN-<slug>.md` → `../PMA-NNNN-<slug>.md` nos 14 anexos).
    - Corrigir especificamente na `PMA-0036` o link quebrado `anexos/PEA-0000-anexo-tecnico.md` → `anexos/PMA-0036-anexo-tecnico.md`.
-   - Adicionar `- **Status**: Substituída por PMA-<NNNN_DESTA_PROPOSTA>` no cabeçalho da `PMA-0001`.
+   - Adicionar `- **Status**: Substituída por PMA-0064` no cabeçalho da `PMA-0001`.
 3. **Adaptação desta própria proposta no PR de implementação do `aresta_api`**:
-   - Renomear para `pmas/PMA-<NNNN>-evolucao-pma-leitura-humana.md` e `pmas/anexos/PMA-<NNNN>-anexo-tecnico.md`, reordenar e renomear sua Camada 2 para os novos títulos `5. Como Funciona por Baixo dos Panos`, `6. Decisões, Alternativas e Riscos` e `7. Repositórios e Contratos`, removendo a nota de bootstrap para servir como o primeiro exemplo vivo do novo formato.
+   - Renomear para `pmas/PMA-0064-evolucao-pma-leitura-humana.md` e `pmas/anexos/PMA-0064-anexo-tecnico.md`, reordenar e renomear sua Camada 2 para os novos títulos `5. Como Funciona por Baixo dos Panos`, `6. Decisões, Alternativas e Riscos` e `7. Repositórios e Contratos`, removendo a nota de bootstrap para servir como o primeiro exemplo vivo do novo formato.
 4. **PRs abertos no `aresta_api` (`#5`, `#55`, `#56`, `#57`, `#58`, `#60`, `#61`, `#62`)**:
    - Não constam em `CODIGOS_PMA_LEGADOS_ISENTOS`; cada PR aberto deverá ser rebased após a Fase 1, movido para `pmas/PMA-NNNN` e ajustado para o novo formato leve da Camada 2 antes do merge.
 

@@ -1,6 +1,6 @@
-# PEA-0000: Evolução para PMAs, Camada Técnica Narrativa e Anexo Técnico Obrigatório
+# PEA-0064: Evolução para PMAs, Camada Técnica Narrativa e Anexo Técnico Obrigatório
 
-- **PEA**: PEA-0000
+- **PEA**: PEA-0064
 - **Autor**: Renato Utsch (@RenatoUtsch)
 - **Data**: 2026-12-28
 - **Repositórios Impactados**: aresta_api, .github, aresta_app, aresta_db, aresta_backend, arestaclimb.com, fixalog, aresta_painel, umami, aresta_memoria
@@ -45,7 +45,7 @@ Para manter a virada limpa, segura e sem retrabalho desnecessário, ficam explic
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
-> **Anexo Técnico (referência para implementação e OpenSpec):** [anexos/PEA-0000-anexo-tecnico.md](anexos/PEA-0000-anexo-tecnico.md).
+> **Anexo Técnico (referência para implementação e OpenSpec):** [anexos/PEA-0064-anexo-tecnico.md](anexos/PEA-0064-anexo-tecnico.md).
 
 *(Nota de bootstrap: para passar pelo validador atual antes da virada, esta proposta entra com os títulos legados da Camada 2; durante a implementação no repositório central de contratos, ela própria será migrada para os novos títulos de PMA como o primeiro exemplo vivo do formato.)*
 
