@@ -7,7 +7,7 @@
 
 ## 1. Resumo
 
-Introduz no aplicativo **Aresta Climb** um fluxo ético, silencioso e não invasivo para incentivar avaliações na Google Play e na App Store, combinando dois caminhos complementares: atalhos discretos sob demanda na aba **Comunidade** e no modal de **Beta Aberto**, e o diálogo nativo de avaliação das próprias lojas — disparado apenas em momentos calmos de valor comprovado (após registrar novas cadenas concluídas ou retornar de croquis usados em dias diferentes), sempre online e protegido por pausas automáticas contra incômodo. A proposta também adiciona telemetria com a trilha resumida das ações recentes antes de cada pedido, permitindo acompanhar com precisão o impacto real sem coletar dados pessoais. Ficam de fora pré-perguntas para filtrar opiniões, notificações insistentes e qualquer mudança no servidor, na base de croquis ou no FixaLog.
+Introduz no aplicativo **Aresta Climb** um fluxo ético, silencioso e não invasivo para incentivar avaliações na Google Play e na App Store, combinando dois caminhos complementares: atalhos discretos sob demanda na seção **Aplicativo e Comunidade** da aba **Perfil** e no modal de **Beta Aberto**, e o diálogo nativo de avaliação das próprias lojas — disparado apenas em momentos calmos de valor comprovado (após registrar novas cadenas concluídas ou retornar de croquis usados em dias diferentes), sempre online e protegido por pausas automáticas contra incômodo. A proposta também adiciona telemetria com a trilha resumida das ações recentes antes de cada pedido, permitindo acompanhar com precisão o impacto real sem coletar dados pessoais. Ficam de fora pré-perguntas para filtrar opiniões, notificações insistentes e qualquer mudança no servidor, na base de croquis ou no FixaLog.
 
 ## 2. Problema e Motivação
 
@@ -24,7 +24,7 @@ A saída mais respeitosa para o escalador acabou sendo também a mais alinhada �
 A experiência foi desenhada em duas camadas leves e complementares, mantendo o tom calmo e transparente do Aresta em todos os 9 idiomas suportados pelo aplicativo:
 
 - **Camada 1 — Atalho passivo e sempre disponível (zero interrupção):**
-  - A aba **Comunidade** ganha um cartão discreto (*"Avaliar o Aresta"*) convidando quem quiser a avaliar o aplicativo na loja para ajudar outros escaladores a encontrarem o guia.
+  - A seção **Aplicativo e Comunidade** da aba **Perfil** (onde os canais comunitários foram consolidados pela `PMA-0014`) ganha um cartão discreto (*"Avaliar o Aresta"*) convidando quem quiser a avaliar o aplicativo na loja para ajudar outros escaladores a encontrarem o guia.
   - O modal informativo de **Beta Aberto** também passa a oferecer um botão secundário com o mesmo propósito, ao lado dos links do Instagram, WhatsApp e envio de sugestões.
   - Os textos são sempre neutros e honestos — nunca pedem especificamente *"5 estrelas"* na interface — e levam o usuário diretamente para a página oficial do Aresta na loja do aparelho.
   - Sempre que o escalador tocar nesse atalho manual, o aplicativo entende que ele já teve a oportunidade de avaliar e **silencia pedidos automáticos por um ano inteiro** (365 dias).
@@ -72,7 +72,7 @@ Para entendermos o resultado real sem abrir incidentes artificiais no monitorame
 
 ```mermaid
 flowchart TD
-    Uso["Uso do Aresta\n(dias de uso, croquis e cadenas locais)"] --> Manual["Atalho passivo\n(Comunidade e Modal Beta)"]
+    Uso["Uso do Aresta\n(dias de uso, croquis e cadenas locais)"] --> Manual["Atalho passivo\n(Seção Aplicativo e Comunidade do Perfil e Modal Beta)"]
     Uso --> Calmo["Momento calmo\n(nova cadena ou retorno de croqui)"]
     Manual --> LojaLink["Abre página da loja\ne silencia convites por 1 ano"]
     Calmo --> Guardas{"Elegível e todas as\nproteções liberadas?"}
@@ -101,4 +101,4 @@ flowchart TD
 
 - **Contratos aresta_api**: Nenhum (não há criação nem alteração de rotas HTTP, esquemas binários ou bancos compartilhados entre processos; toda a funcionalidade usa APIs nativas do sistema, preferências locais do aparelho e os serviços já configurados de configuração remota e métricas).
 
-- **`aresta_app`**: adiciona o módulo isolado de elegibilidade e persistência local por data, o canal nativo Android (Play Review) e iOS (StoreKit) com endereço padrão da App Store, os atalhos discretos na aba Comunidade e no modal de Beta Aberto traduzidos nos 9 idiomas e a telemetria com trilha resumida de ações recentes.
+- **`aresta_app`**: adiciona o módulo isolado de elegibilidade e persistência local por data, o canal nativo Android (Play Review) e iOS (StoreKit) com endereço padrão da App Store, os atalhos discretos na seção Aplicativo e Comunidade da aba Perfil e no modal de Beta Aberto traduzidos nos 9 idiomas e a telemetria com trilha resumida de ações recentes.

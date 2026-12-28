@@ -16,7 +16,7 @@ Todo o estado de elegibilidade e proteção fica estritamente local ao dispositi
 | `avaliacao_loja_ultimo_pedido_ms` | `int` | Timestamp UTC em milissegundos da última chamada efetiva ao diálogo nativo da loja. |
 | `avaliacao_loja_ultima_versao_pedida` | `String` | Versão do aplicativo (`PackageInfo.version`, ex.: `0.7.4`) na qual o último pedido nativo foi disparado. |
 | `avaliacao_loja_ultimo_atrito_ms` | `int` | Timestamp UTC em milissegundos do último atrito elegível (envio de feedback via `BetterFeedback` ou falha definitiva de download/sync/abertura de croqui). |
-| `avaliacao_loja_ultimo_clique_manual_ms` | `int` | Timestamp UTC em milissegundos do último toque no atalho manual da Camada 1 (`Comunidade` ou `ModalBetaAberto`). |
+| `avaliacao_loja_ultimo_clique_manual_ms` | `int` | Timestamp UTC em milissegundos do último toque no atalho manual da Camada 1 (`HubPerfilCadernetaPage` — Seção 2 Aplicativo e Comunidade, ou `ModalBetaAberto`). |
 
 ---
 
@@ -67,7 +67,7 @@ elegivel =
 - **Registro de dia de uso do app**: na inicialização/retomada de primeiro plano (`AppLifecycleState.resumed` em `main.dart`), gravando a data local apenas se ainda não constar no conjunto do dia.
 - **Registro de dia de uso de croqui**: ao concluir abertura de croqui com sucesso nos pontos já centralizados que alimentam `RegistroPrimeiraVisita` (`OrquestradorSincronizacaoAberturaViewModel` e `BuscaGlobalViewModel`, além de `MeusCroquisPage`).
 - **Gatilho `cadena`**: no callback de salvamento concluído de `ModalRegistroCadena` / `RegistroCadenaViewModel`, exclusivamente quando `cadenaOriginal == null && cadenaSalva.tipoAscensao.isCadena`, avaliado imediatamente após o fechamento do modal (`Navigator.pop()`).
-- **Gatilho `retorno_croqui`**: na transição da árvore de navegação (`NavegadorArvore`) ao sair de um nó descendente de `PicoNode` para um nó raiz sem croqui (`HomeNode`, `ExplorarNode`, `MeusCroquisNode`), propagando uma flag explícita informando se o `ModalConfirmacaoSaida` (Guardião de Saída) foi exibido nessa saída.
+- **Gatilho `retorno_croqui`**: na transição da árvore de navegação (`NavegadorArvore`) ao sair de um nó descendente de `PicoNode` para um nó raiz sem croqui (`HomeNode`, `BrowseNode`, `PerfilNode` ou `MeusCroquisNode`), propagando uma flag explícita informando se o `ModalConfirmacaoSaida` (Guardião de Saída) foi exibido nessa saída.
 - **Registro de atrito (`registrarAtrito`)**:
   - Ao confirmar submissão no fluxo de feedback (`processFeedbackSubmission` em `biblioteca_funcoes_comuns.dart` / `CasoUsoEnviarFeedback`);
   - Ao ocorrer falha definitiva (não-offline) ao baixar ou abrir um croqui (`SyncService` / `OrquestradorSincronizacaoAberturaViewModel` / `MeusCroquisViewModel`).
@@ -112,8 +112,8 @@ Centralizados em utilitário compartilhado com `VerificadorVersaoAppViewModel` p
 
 ## 5. Pontos Visuais Passivos (Camada 1) e Internacionalização (`slang`)
 
-- **`ComunidadePage` (`frontend/lib/pages/comunidade.dart` + `ComunidadeViewModel`)**:
-  - Novo card no padrão `buildActionCard` (ícone `Icons.star_outline_rounded`, cor coerente com a paleta `cores_app.dart`), acionando abertura direta da loja, registro de clique manual (`365` dias de silêncio automático) e telemetria `abrir_loja_manual` com `origem: 'comunidade'`.
+- **Seção 2 ("Aplicativo e Comunidade") da aba Perfil (`HubPerfilCadernetaPage` em `frontend/lib/pages/hub_perfil_caderneta.dart` + `HubPerfilCadernetaViewModel` / `ComunidadeViewModel`, alinhada à `PMA-0014`)**:
+  - Como a `ComunidadePage` isolada deixou de existir com a integração da Comunidade à aba Perfil (`PMA-0014`), o novo cartão passivo *"Avaliar o Aresta"* entra diretamente na Seção 2 (**Aplicativo e Comunidade**) da `HubPerfilCadernetaPage` (ícone `Icons.star_outline_rounded`, cor coerente com a paleta `cores_app.dart`), acionando abertura direta da loja, registro de clique manual (`365` dias de silêncio automático) e telemetria `abrir_loja_manual` mantendo **`origem: 'comunidade'`**.
 - **`ModalBetaAberto` (`frontend/lib/widgets/modal_beta_aberto.dart`)**:
   - Novo `OutlinedButton.icon` no mesmo estilo visual dos botões Instagram / WhatsApp / Enviar Sugestão, acionando a mesma ação com `origem: 'modal_beta'` (sem fechar ou quebrar o contexto montado, seguindo a regra de `State.mounted` e `rootNavigator: true`).
 - **i18n nos 9 idiomas (`pt-BR`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`)**:
@@ -156,5 +156,5 @@ Seguindo os Princípios III, IV, V e X do `AGENTS.md`:
 - **Cobertura 100% comportamental**:
   - Regra `OU` (`2+` dias de app + `2+` cadenas OU `3+` dias de croqui), resistência a `moveTaskToBack` com mudança de data local, não disparo em edição/tentativa de cadena, supressão pelo Guardião de Saída, pausa de 14 dias por feedback/erro, silêncio de 365 dias pós-clique manual, cooldown de 120 dias e trava de mesma versão.
   - Formatação da `trilha_acoes` (`<= 100 chars`) e emissão exata dos 4 tipos de `acao_avaliacao_loja` no `TelemetryService` (garantindo zero evento `suprimido_elegivel` quando `elegivel == false`).
-  - Testes de widget em `ComunidadePage` e `ModalBetaAberto` validando toque, fallback HTTPS em ROM sem Play Store, layout sem overflow em `320 dp` e direção RTL em árabe (`ar`).
+  - Testes de widget na Seção 2 de `HubPerfilCadernetaPage` e em `ModalBetaAberto` validando toque, fallback HTTPS em ROM sem Play Store, layout sem overflow em `320 dp` e direção RTL em árabe (`ar`).
   - Verificação de build Android release (R8 Full Mode) e iOS SPM no CI antes do corte de versão.
