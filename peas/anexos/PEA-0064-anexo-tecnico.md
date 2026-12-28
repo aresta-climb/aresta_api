@@ -122,23 +122,25 @@ SECOES_CAMADA_2_LEGADAS = (
 # Os 8 PRs abertos (#5, #55, #56, #57, #58, #60, #61, #62) NÃO entram nesta lista e devem
 # adotar o novo formato antes do merge. Esta própria proposta de virada também é adaptada
 # aos novos títulos 5/6/7 durante a implementação no aresta_api.
-CODIGOS_PMA_LEGADOS_ISENTOS = frozenset({
-    "PMA-0001",
-    "PMA-0014",
-    "PMA-0015",
-    "PMA-0017",
-    "PMA-0018",
-    "PMA-0023",
-    "PMA-0027",
-    "PMA-0029",
-    "PMA-0035",
-    "PMA-0036",
-    "PMA-0037",
-    "PMA-0040",
-    "PMA-0043",
-    "PMA-0044",
-    "PMA-0049",
-})
+CODIGOS_PMA_LEGADOS_ISENTOS = frozenset(
+    {
+        "PMA-0001",
+        "PMA-0014",
+        "PMA-0015",
+        "PMA-0017",
+        "PMA-0018",
+        "PMA-0023",
+        "PMA-0027",
+        "PMA-0029",
+        "PMA-0035",
+        "PMA-0036",
+        "PMA-0037",
+        "PMA-0040",
+        "PMA-0043",
+        "PMA-0044",
+        "PMA-0049",
+    }
+)
 
 PADRAO_DECLARACAO_CONTRATOS = re.compile(
     r"^-\s+\*\*Contratos\s+`?aresta_api`?\*\*:\s*(.+?)\s*$",
