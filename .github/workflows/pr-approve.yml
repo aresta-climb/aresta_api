@@ -27,5 +27,5 @@ jobs:
       )
     uses: aresta-climb/.github/.github/workflows/auto-merge-approve.yml@main
     with:
-      caminhos_bloqueados: "peas/"
+      caminhos_bloqueados: "pmas/"
     secrets: inherit
