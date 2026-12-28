@@ -7,144 +7,131 @@
 
 ## 1. Resumo
 
-Esta proposta entrega no Hub do Pico do aplicativo Aresta Climb a experiência visual prometida pela nossa fundação climática: um **cartão de previsão para os próximos 5 dias** baseado no consenso de **7 modelos meteorológicos globais**, destaque imediato para **alertas oficiais de tempo severo do INMET** e uma **página dedicada de comparação hora a hora enxuta** focada apenas nas três variáveis que decidem um dia de escalada — **chuva, temperatura e vento** — com opção de ligar ou desligar cada modelo na hora. Tudo funciona **100% offline** nos picos salvos no aparelho, mantém separação visual rigorosa entre chuva já ocorrida no passado e previsão futura, e permanece protegido sob a chave experimental *Explorar + Clima (Beta)* nas Configurações, deixando filtros na aba *Explorar* e variáveis secundárias (como ponto de orvalho, UV e radiação solar) para evoluções seguintes.
+Esta proposta traz para a tela de cada pico no aplicativo Aresta Climb a previsão do tempo dos **próximos 5 dias** cruzando **7 modelos meteorológicos globais**, acompanhada dos **alertas oficiais de tempestade e vento forte do INMET** e de uma tela simples para comparar **chuva, temperatura e vento** hora a hora, ligando ou desligando cada modelo com um toque. Tudo funciona **100% sem internet** nos guias salvos no celular e fica em um cartão separado do histórico de chuva já ocorrida, para ninguém confundir o que realmente choveu com o que é previsão. Neste primeiro momento, a novidade entra junto da opção experimental de Clima nas Configurações, deixando a aba *Explorar* intocada e guardando dados mais técnicos (como índice UV e ponto de orvalho) para etapas futuras.
 
 ## 2. Problema e Motivação
 
-Antes de viajar para escalar no fim de semana, quase todo escalador brasileiro passa pelo mesmo ritual: abre um aplicativo de tempo que mostra sol o dia todo, confere outro site que aponta pancada forte às 15h e consulta um terceiro que muda completamente o horário do vento e da chuva. Em regiões serranas tropicais, modelos meteorológicos diferentes divergem com frequência — e olhar apenas uma fonte isolada dá uma falsa sensação de certeza.
+Quem planeja escalar no fim de semana conhece bem a dúvida de toda quinta ou sexta-feira: você olha a previsão no celular e ela promete sol; abre outro aplicativo e aparece chuva forte às três da tarde; confere um terceiro site e o horário do vento muda todo. Em regiões de serra no Brasil, pancadas de verão variam muito de um modelo meteorológico para outro — confiar em uma fonte só costuma render viagem perdida ou desistência à toa.
 
-Nas etapas anteriores do projeto, resolvemos duas metades fundamentais desse problema. Primeiro, com a [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md), limpamos o olhar para o passado: o cartão de condição hídrica do pico passou a mostrar exclusivamente a chuva **realmente medida** nos últimos 5 dias por pluviômetros oficiais e radar, sem misturar estimativas de computador. Em seguida, com a [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) e a [PEA-0040](PEA-0040-datalake-climatico-escalavel-calibracao.md), colocamos no ar o motor que coleta **7 modelos globais independentes** (ajustados para a altitude real de cada montanha) mais os **avisos oficiais de perigo do INMET**, entregando arquivos binários ultraleves direto ao celular sem custo de tráfego.
+Nos últimos meses, preparamos o terreno em duas frentes para resolver isso dentro do próprio Aresta. Primeiro, na [PEA-0015](PEA-0015-historico-chuva-observada-sem-open-meteo.md), arrumamos o olhar para o passado: o cartão de umidade do pico passou a mostrar apenas a chuva que **realmente caiu** nos últimos 5 dias segundo estações oficiais e radar, sem misturar chute de computador. Depois, na [PEA-0017](PEA-0017-fundacao-previsao-climatica-multimodelo.md) e na [PEA-0040](PEA-0040-datalake-climatico-escalavel-calibracao.md), colocamos no ar o motor que busca **7 modelos meteorológicos mundiais** ajustados para a altitude de cada montanha, mais os avisos oficiais do Instituto Nacional de Meteorologia (INMET).
 
-Faltava, porém, o último passo — justamente o que chega às mãos de quem vai escalar. Hoje o aplicativo já baixa, valida e guarda esses pacotes de previsão no armazenamento offline do celular, mas **nenhuma tela os exibe**: o escalador continua precisando sair do Aresta e abrir vários sites externos para planejar a ida ao pico.
+Curiosamente, o aplicativo hoje já recebe e guarda esses pacotes de previsão no celular em segundo plano — mas **ainda não mostra nada disso na tela**. Na prática, o escalador continua precisando fechar o Aresta e abrir três sites diferentes para decidir para qual pico ir.
 
-Ao desenhar como essa informação deve entrar no aplicativo agora, três escolhas práticas deixam a entrega muito mais limpa e útil no celular:
+Ao desenhar como colocar essa previsão na mão de quem escala sem poluir o aplicativo, três escolhas deixaram tudo mais direto:
 
-1. **Manter sob a chave *Explorar + Clima (Beta)* por enquanto:** quem já ativou os recursos climáticos nas Configurações passa a testar o conjunto completo (passado medido + futuro previsto) em campo, permitindo refinar a leitura visual antes de ligar por padrão para toda a base.
-2. **Focar o comparador horário apenas em chuva, temperatura e vento:** embora o servidor colete mais de dez variáveis científicas para pesquisa futura, empilhar ponto de orvalho, índice UV, radiação solar e neblina de 7 modelos simultâneos em uma tela de celular gera poluição visual. Chuva, temperatura e vento respondem diretamente se a rocha vai molhar e qual será o conforto térmico na parede.
-3. **Concentrar 100% no Hub do Pico sem mexer na aba *Explorar*:** manter a aba *Explorar* intocada evita escopo cruzado com o Globo 3D e entrega valor imediato exatamente onde o escalador avalia as condições da montanha escolhida.
+- **Começar dentro da opção experimental de Clima nas Configurações:** quem já ligou os recursos de clima em teste passa a ver o conjunto completo (o que já choveu e o que vem pela frente), nos dando retorno real de uso em campo antes de abrir para todo mundo por padrão.
+- **Enxugar a tela hora a hora para apenas chuva, temperatura e vento:** nossos servidores guardam mais de dez medidas atmosféricas para estudo científico, mas jogar radiação solar, ponto de orvalho, neblina e UV de sete modelos ao mesmo tempo numa tela de celular só atrapalha. Chuva, temperatura e vento respondem direto se a parede vai molhar e se dá para escalar confortável.
+- **Focar só na página do Pico, sem mexer na aba *Explorar*:** manter o mapa geral quieto evita misturar mudanças e entrega a resposta exatamente onde a pessoa já entrou para avaliar as condições da montanha.
 
 ## 3. Experiência do Usuário e Operação Offline
 
-### Cartão de 5 dias e avisos do INMET no Hub do Pico (sob a chave Beta)
+### O novo cartão de 5 dias na página do Pico
 
-Para quem estiver com a opção experimental *Explorar + Clima* ativa nas Configurações, o Hub do Pico passa a exibir — logo abaixo do cartão atual de condição hídrica e chuva observada — um **novo cartão independente de Previsão para os Próximos 5 Dias**.
+Para quem estiver com a chave experimental *Explorar + Clima* ligada nas Configurações, a página principal do pico passa a mostrar um **cartão próprio de Previsão dos Próximos 5 Dias**, logo abaixo do cartão atual de rocha úmida e chuva recente.
 
-Manter dois cartões separados é intencional: o primeiro responde *"o que já choveu de verdade nos últimos 5 dias"* (medição física), enquanto o segundo responde *"o que os modelos projetam para os próximos 5 dias"* (simulação numérica), sem jamais misturar passado medido com previsão.
+Separar em dois cartões é proposital. O cartão de cima continua respondendo *"o que já choveu de verdade nos últimos dias"*; o de baixo responde *"o que os modelos preveem daqui para frente"*. Assim fica impossível confundir chuva medida no chão com previsão.
 
-Dentro desse novo cartão, o escalador enxerga de relance:
+Batendo o olho nesse novo cartão, o escalador vê três coisas:
 
-- **Faixa de alerta oficial do INMET (quando houver aviso ativo para a montanha):** se a coordenada do pico estiver dentro de um polígono oficial vigente (*Perigo Potencial*, *Perigo* ou *Grande Perigo*), um destaque colorido no topo do cartão mostra o nível e o tipo do evento (como tempestade ou ventos costeiros). Quando não há aviso ativo, nenhum banner vazio ocupa espaço.
-- **Resumo diário de consenso dos 5 dias:** cinco colunas compactas (de hoje aos próximos quatro dias, no fuso horário do pico) indicando **quantos modelos apontam chuva significativa** no dia (por exemplo, `5/7` modelos com pelo menos `1 mm` previsto), o volume central e a faixa entre o modelo mais seco e o mais chuvoso, além da temperatura mínima e máxima previstas para a altitude do pico.
-- **Carimbo transparente de atualização:** data e horário da última sincronização daquela previsão.
+- **Aviso oficial do INMET quando houver perigo ativo na região da montanha:** se o pico estiver dentro de uma área com alerta oficial vigente (*Perigo Potencial*, *Perigo* ou *Grande Perigo*), uma faixa destacada avisa na hora o nível e o motivo (como tempestade ou ventania). Se o tempo estiver tranquilo, nenhuma faixa vazia ocupa espaço.
+- **Resumo dos próximos 5 dias:** cinco colunas simples (de hoje até quatro dias à frente) mostrando **quantos dos 7 modelos preveem chuva** naquele dia (por exemplo, *"5 de 7 modelos indicam chuva"*), a faixa de volume esperado entre o modelo mais otimista e o mais pessimista, e a mínima e máxima de temperatura lá na altitude do pico.
+- **Horário da última atualização:** para a pessoa sempre saber quão fresca é aquela leitura.
 
-### Página dedicada do Comparador Compacto (7 Modelos, Hora a Hora)
+### A tela hora a hora comparando os 7 modelos
 
-Ao tocar no cartão de previsão no Hub do Pico, o aplicativo abre uma página própria na árvore de navegação — com cabeçalho claro, botão explícito de voltar no topo (essencial no iOS) e suporte total ao gesto/botão Voltar do sistema:
+Ao tocar nesse cartão de 5 dias, abre uma página dedicada — com botão visível de voltar no topo (importante no iPhone, que não tem botão físico de voltar) e funcionamento normal do gesto Voltar no Android:
 
-- **Detalhes completos do alerta INMET:** se houver um ou mais avisos oficiais ativos para o pico, um quadro expansível no topo apresenta o período de vigência, a descrição oficial e os riscos listados pelo instituto.
-- **Seletor de dia e filtro rápido dos 7 modelos:** o escalador escolhe qualquer um dos 5 dias e pode tocar nas pílulas dos **7 modelos** (*ECMWF IFS 9 km*, *ECMWF AIFS*, *GFS*, *ICON*, *UKMO*, *GEM* e *MET Norway*) para isolar um modelo específico ou comparar apenas seus favoritos. Como os dados dos 7 modelos já estão no celular, ligar ou desligar um modelo atualiza a tela instantaneamente, mesmo em modo avião.
-- **Comparação horária enxuta nas 3 variáveis essenciais:**
-  1. **Chuva (`mm/h` e probabilidade `%`):** mostra em quais janelas do dia os modelos convergem para tempo seco ou pancadas de chuva, exibindo a faixa entre modelos e os valores individuais (omitindo a probabilidade nos modelos que não fornecem esse campo, sem fingir `0%`);
-  2. **Temperatura (`°C`):** curva horária ajustada à altitude real do pico para escolher o melhor turno de sombra ou aderência;
-  3. **Vento (`km/h`, rajadas e direção):** evolução horária da velocidade do vento, rajadas e rumo predominante para avaliar exposição em paredes altas ou cumes.
+- **Explicação completa do alerta oficial:** quando houver aviso ativo do INMET para o pico, um quadro no topo permite abrir o horário de início e fim, o texto oficial e os cuidados recomendados.
+- **Escolha do dia e botões para ligar ou desligar modelos:** o escalador alterna entre os 5 dias e pode tocar no nome de cada um dos **7 modelos** (como o europeu, o norte-americano, o alemão, o britânico, o canadense e o norueguês) para esconder ou destacar quem quiser. Como os sete já estão salvos no aparelho, a tela responde na mesma hora.
+- **Três blocos visuais fáceis de ler:**
+  1. **Chuva hora a hora:** mostra em que turno do dia os modelos concordam que vai chover ou abrir sol, indicando o volume em milímetros e a chance de chuva (nos modelos que informam essa porcentagem);
+  2. **Temperatura:** a curva ao longo do dia já corrigida para a altitude daquela serra, ajudando a escolher entre fugir do sol ou buscar aderência;
+  3. **Vento e rajadas:** velocidade em quilômetros por hora, rajadas mais fortes e direção do vento para quem vai entrar em parede alta ou cume exposto.
 
-Todos os textos, unidades, abreviações de dias da semana e direções cardeais funcionam nativamente nos **9 idiomas suportados pelo aplicativo**, incluindo espelhamento completo para leitura da direita para a esquerda em árabe.
+Toda a tela já nasce traduzida nos **9 idiomas do aplicativo**, incluindo leitura espelhada da direita para a esquerda em árabe.
 
-### No pé da via: 100% offline e zero dados inventados
+### Na base da via: 100% sem internet e sem inventar números
 
-- **Picos salvos offline:** sempre que o aplicativo sincroniza com internet, o pacote detalhado de 120 horas dos picos baixados já é atualizado automaticamente em segundo plano quando muda no servidor. Na base da via sem sinal nenhum, tanto o cartão de 5 dias quanto o comparador horário dos 7 modelos abrem na hora a partir do armazenamento local.
-- **Picos consultados apenas online:** ao abrir o Hub de um pico não baixado enquanto conectado, o resumo de 5 dias aparece imediatamente (pois já vem no índice global leve) e o pacote horário detalhado (~`8–12 KB`) é baixado sob demanda ao abrir o comparador, ficando salvo em cache local.
-- **Aviso honesto de previsão antiga:** previsões envelhecem com o passar dos dias. Se o escalador estiver offline há mais de 24 horas sem atualizar o pacote, o cabeçalho destaca visualmente a idade da rodada (*"Previsão salva há 2 dias — conecte-se para atualizar"*) e oculta horas que já ficaram no passado, sem esticar nem extrapolar dias futuros inexistentes.
-- **Regra absoluta de zero dados inventados:** se algum modelo estiver temporariamente sem coleta ou não fornecer um subcampo (como probabilidade de chuva ou rajada em determinada fonte), o aplicativo exibe traço/indisponibilidade explícita naquela linha — **jamais** convertendo ausência em `0,0 mm`, `0 °C` ou `0 km/h`. E, se a pessoa estiver sem internet e tentar abrir o comparador detalhado de um pico que nunca foi sincronizado no aparelho, a tela informa claramente que a previsão detalhada não está disponível offline, sem travar nem mostrar gráficos vazios enganosos.
+- **Funciona offline nos picos baixados:** sempre que o celular tem internet, o aplicativo já atualiza sozinho a previsão detalhada dos guias salvos para uso offline. Quando você chega na serra sem sinal nenhum, tanto o resumo de 5 dias quanto o comparador hora a hora abrem na hora.
+- **Consulta rápida em picos não baixados:** se você estiver em casa com internet olhando um pico que não salvou no celular, o resumo de 5 dias aparece na hora e os detalhes horários (um arquivo minúsculo, mais leve que um ícone) são baixados no toque e guardados para consulta.
+- **Aviso claro quando a previsão salva ficou velha:** previsão do tempo perde validade rápido. Se você ficar mais de 24 horas acampado sem sinal, o topo da tela avisa com destaque há quanto tempo aquela previsão foi baixada e esconde as horas que já ficaram para trás, sem nunca inventar dias novos.
+- **Zero números inventados:** se algum dos 7 modelos sair do ar naquele dia ou não fornecer um dado específico (alguns modelos não calculam chance percentual de chuva ou rajada, por exemplo), aquela linha mostra claramente um traço de indisponível — **nunca** `0 mm` ou `0 km/h` falsos. E, se você estiver sem sinal e tentar abrir os detalhes horários de um pico que nunca consultou antes, a tela avisa de forma simples que aquele pacote não está salvo no aparelho.
 
 ## 4. Fora de Escopo
 
-Para manter a interface leve, rápida de validar em campo e fiel ao escopo combinado, ficam deliberadamente fora desta proposta:
-
-- **Exibição fora da chave *Explorar + Clima (Beta)*:** a graduação da camada climática para todos os usuários por padrão acontecerá em etapa própria após validarmos o uso real do novo cartão e do comparador.
-- **Variáveis atmosféricas secundárias na interface (ponto de orvalho, umidade relativa, índice UV, radiação solar e fração de neblina):** continuam preservadas no arquivo binário e no Data Lake para pesquisa, mas não entram nesta tela compacta para preservar legibilidade imediata em qualquer tamanho de celular.
-- **Selos de previsão, filtros por tempo seco ou qualquer alteração na aba *Explorar* e na tela *Início*:** a aba *Explorar* permanece 100% inalterada nesta proposta.
-- **Pesos diferentes entre modelos, notas de precisão por pico ou exibição pública do *WeatherNext 3*:** os 7 modelos públicos operam com peso visual idêntico até que o estudo estatístico de calibração (`PEA-0040`) acumule histórico suficiente e a licença pública de exibição do modelo experimental seja aplicável.
+- **Liberar fora da opção experimental de Clima agora:** manteremos o recurso sob a chave *Explorar + Clima (Beta)* nas Configurações até validarmos a leitura do novo cartão e do comparador com escaladores em campo.
+- **Medidas secundárias na tela (índice UV, ponto de orvalho, umidade do ar, radiação solar e neblina):** continuam guardadas nos bastidores para pesquisa futura, mas ficam fora desta versão para a tela caber limpa em qualquer celular.
+- **Filtros de tempo bom ou selos na aba *Explorar* e na tela *Início*:** nenhuma outra aba muda nesta entrega.
+- **Dar peso maior para um modelo específico:** enquanto nosso estudo histórico ainda está acumulando meses de comparação entre previsão e chuva real, todos os 7 modelos aparecem com o mesmo peso.
 
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
-> **Anexo Técnico (referência para implementação e OpenSpec):** contratos consumidos de `dinamico.proto`, regras matemáticas de projeção colunar e tratamento de `NaN`, estrutura de ViewModels/nós da árvore de navegação e invariantes de performance e testes estão detalhados em [anexos/PEA-0060-anexo-tecnico.md](anexos/PEA-0060-anexo-tecnico.md).
+> **Anexo Técnico (referência para implementação e OpenSpec):** nomes exatos das estruturas binárias consumidas, regras matemáticas de fuso e dados ausentes, organização interna de telas e plano completo de testes automatizados estão em [anexos/PEA-0060-anexo-tecnico.md](anexos/PEA-0060-anexo-tecnico.md).
 
 ## 5. Impacto em Contratos e Repositórios
 
-- **Contratos aresta_api**: Nenhum contrato novo ou alterado em `proto/`, `sql/` ou `openapi/` — esta proposta apenas registra a PEA em `peas/` e consome integralmente os artefatos binários e rotas de borda já padronizados e compilados pela `PEA-0017` (`proto/dinamico.proto` e `openapi/clima_dinamico.yaml`).
+- **Contratos aresta_api**: Nenhum (não cria nem altera formatos de comunicação entre sistemas; o aplicativo passa apenas a exibir os pacotes de previsão e alertas que nossos servidores já publicam todos os dias desde a `PEA-0017`).
 
-Apenas dois repositórios participam desta entrega:
+Apenas dois repositórios entram nesta entrega:
 
-- **`aresta_api` (documentação de governança):** registra esta PEA e seu anexo técnico, mantendo intactos os contratos binários e HTTP que já servem os 7 modelos e os alertas do INMET em produção.
-- **`aresta_app` (projeção, ViewModels, navegação em árvore e interface Dumb UI):**
-  - Conecta a leitura já existente do índice dinâmico global e do pacote `previsao.binarypb` por pico a modelos de apresentação imutáveis e ViewModels dedicados;
-  - Adiciona o cartão de resumo de 5 dias e alerta do INMET no Hub do Pico (respeitando a preferência reativa `ControladorExploracaoClimaBeta`);
-  - Registra um novo nó dedicado na árvore de navegação do aplicativo para a página do Comparador Horário Compacto dos 7 modelos;
-  - Inclui as chaves de tradução nos 9 idiomas oficiais gerenciados pelo `slang`, com testes comportamentais 1:1 e 100% de cobertura LCOV.
-- **`aresta_backend`, `aresta_db`, `arestaclimb.com` e `fixalog`:** sem alterações.
+- **`aresta_api` (registro da proposta):** guarda este documento e seu anexo técnico.
+- **`aresta_app` (aplicativo móvel):** ganha a lógica que organiza as séries horárias dos 7 modelos para a tela, o novo cartão de 5 dias na página do Pico (respeitando a chave experimental de Clima), a nova página do comparador horário integrada à navegação do aplicativo e os textos traduzidos nos 9 idiomas.
+- **Demais repositórios (`aresta_backend`, `aresta_db`, `arestaclimb.com` e `fixalog`):** não precisam de nenhuma alteração.
 
 ## 6. Fluxo de Dados e Arquitetura
 
-Como toda a coleta no servidor e a distribuição em borda (`dinamico.arestaclimb.com`) já operam em produção, a arquitetura no aplicativo concentra-se em transformar séries binárias brutas em uma interface instantânea, previsível e à prova de falhas silenciosas.
+Como o servidor já coleta os 7 modelos e o aplicativo já sabe baixar e conferir a integridade desses arquivos, o trabalho de engenharia no celular resume-se a quatro cuidados para manter tudo rápido e confiável.
 
-### Passo 1 — Reaproveitamento integral do cache offline em 4 camadas
+### Passo 1 — Aproveitar o que já chega de graça no celular
 
-O aplicativo já sincroniza dois níveis complementares de dados climáticos sem onerar o banco principal:
+O aplicativo já trabalha com dois arquivos leves vindos do nosso servidor de distribuição rápida na nuvem:
 
-1. **Resumo imediato via índice global:** ao abrir o Hub de qualquer pico, o `PicoViewModel` consulta em memória o resumo dinâmico daquele pico já decodificado do índice global (`v1/indice.binarypb`), obtendo sem nenhuma espera de rede o nível máximo de alerta do INMET e os 5 dias de consenso (`modelos_com_chuva`, `total_modelos`, volumes mínimo/mediano/máximo e temperaturas mínima/máxima).
-2. **Séries horárias em 4 camadas para o comparador:** ao abrir a página detalhada do comparador, o ViewModel solicita `SyncDinamicoService.obterPrevisaoPico(picoId)`, que já resolve automaticamente memória → validação de `checksum_sha256` contra o índice → arquivo local persistido em disco (pré-baixado nos croquis offline) → download sob demanda em borda com decodificação binária em segundo plano (`Isolate.run`).
+1. **Um resumo geral de todos os picos**, que já fica carregado na memória assim que o aplicativo abre. É dele que tiramos instantaneamente o aviso máximo do INMET e o resumo de 5 dias ao abrir a página do pico, sem esperar internet.
+2. **Um pacote horário individual por pico**, que já fica salvo na memória interna do celular para todos os guias baixados offline (e é buscado sob demanda nos picos visitados apenas online).
 
-### Passo 2 — Projeção limpa fora da pintura de quadros (orçamento de meio frame `< 4 ms`)
+### Passo 2 — Tela lisa mesmo em celulares mais simples
 
-O arquivo detalhado do pico guarda até 7 séries de 120 horas em UTC, onde vetores vazios significam *"modelo não fornece esta variável"* e valores `NaN` IEEE-754 significam *"ausência pontual naquela hora"*.
+O pacote detalhado traz 120 horas seguidas de dados para cada um dos 7 modelos. Para que a rolagem e os toques nos botões de modelos nunca deem engasgos na tela:
 
-Para garantir rolagem e troca de filtros a 120 quadros por segundo sem jamais exceder meio frame no Isolate principal:
+- A leitura e a verificação do arquivo comprimido continuam acontecendo em segundo plano, fora da fila principal que desenha a interface;
+- Antes de entregar os dados para os gráficos, um organizador leve agrupa as horas pelo dia local da montanha, separa rigorosamente valores ausentes de valores iguais a zero e calcula a faixa entre os modelos ativos em menos de um milésimo de segundo;
+- Os componentes visuais ficam responsáveis apenas por desenhar o que já veio pronto, mantendo folga tranquila dentro do limite de meio quadro por atualização de tela.
 
-- A desserialização e validação estrutural do Protobuf continuam rodando exclusivamente em `Isolate.run` (`DecodificadorPrevisaoDinamica`);
-- Um projetor puro e determinístico alinha os carimbos horários UTC dos 7 modelos para o dia civil selecionado, descarta valores `NaN` sem nunca convertê-los em `0.0` e pré-calcula em uma única passagem linear (`O(M × H)`, com `7 × 24 = 168` pontos por dia — frações de milissegundo) as faixas horárias de chuva, temperatura e vento apenas para o conjunto de modelos ativos;
-- Os widgets gráficos (`CustomPainter` / cartões horários) são **100% Dumb UI**: recebem estruturas imutáveis prontas para desenhar, sem fazer parsing de datas, ordenações ou cálculos estatísticos dentro de `build()` ou `paint()`.
+### Passo 3 — Navegação natural e suporte aos 9 idiomas
 
-### Passo 3 — Navegação em árvore, ergonomia multiplataforma e 9 idiomas (RTL)
+A nova página do comparador entra como filha direta da página do Pico na árvore de navegação do aplicativo. Na prática, isso significa que ao voltar do comparador o escalador encontra a página do pico exatamente na altura em que deixou, tanto usando o botão físico do Android quanto o botão de voltar no topo da tela no iPhone, com alinhamentos adaptados inclusive para idiomas lidos da direita para a esquerda.
 
-Em vez de empilhar rotas imperativas soltas sobre o Hub do Pico, a tela detalhada entra como um nó filho formal do pico na árvore canônica de navegação (`PrevisaoClimaPicoNode` sob `PicoNode`), preservando o estado do Hub ao voltar, suportando o botão Voltar nativo do Android e exibindo botão explícito de retorno na barra superior para iOS (`PEA-0029`). Todos os espaçamentos e alinhamentos usam equivalentes direcionais (`*Directional`) e estilos de texto sem `letterSpacing > 0`, garantindo paridade nos 9 idiomas e em layout RTL (`PEA-0023`).
+### Passo 4 — Nenhum erro escondido por baixo do tapete
 
-### Passo 4 — Filosofia *Fail-Fast* e observabilidade obrigatória no Sentry
-
-- **Falhas reais nunca são engolidas:** se `obterPrevisaoPico` encontrar binário corrompido, `pico_id` divergente, timestamp inválido ou erro HTTP inesperado (não-offline), o erro é reportado imediatamente via `AppLogger` (`logError` / `logFalhaSyncOuDownload`) com `StackTrace` completo ao Sentry, e o ViewModel expõe estado explícito de erro recuperável com botão *"Tentar novamente"* — sendo proibido `catch (_) {}` ou exibição silenciosa de gráficos zerados.
-- **Ausência legítima vs. defeito:** ausência de conexão ao consultar pela primeira vez um pico nunca salvo offline é um estado esperado de conectividade (exibido com mensagem clara de indisponibilidade offline, sem poluir o Sentry com falso crash).
+Se um pacote baixado vier corrompido, com código de pico trocado ou sofrer falha inesperada de servidor, o aplicativo nunca esconde o problema mostrando um gráfico todo zerado: ele avisa imediatamente nosso painel de monitoramento de erros (Sentry) com todos os detalhes técnicos e mostra na tela uma opção clara para tentar atualizar de novo. Já quando a pessoa está simplesmente sem sinal na rocha tentando abrir um pico que nunca baixou, o aplicativo trata isso como falta normal de conexão — informando o usuário sem disparar alarme falso para a equipe.
 
 ```mermaid
 flowchart TD
-    Flag["Chave Explorar + Clima Beta ativa (ControladorExploracaoClimaBeta)"] --> Hub["Hub do Pico (PicoDetailsPage)"]
-    Indice["Índice Dinâmico em RAM / Disco (v1/indice.binarypb)"] --> ResumoVM["Projeção do Cartão de 5 Dias + Alerta INMET"]
-    ResumoVM --> Hub
+    Chave["Opção Explorar + Clima (Beta) ativa nas Configurações"] --> PaginaPico["Página do Pico"]
+    ResumoLocal["Resumo geral já salvo no celular"] --> Cartao5Dias["Cartão de 5 Dias + Destaque de Alerta INMET"]
+    Cartao5Dias --> PaginaPico
 
-    Hub -->|"Toque no cartão de previsão"| Nav["Árvore AppNav: PrevisaoClimaPicoNode"]
-    Nav --> CompVM["PrevisaoClimaPicoViewModel"]
+    PaginaPico -->|"Toque no cartão"| Comparador["Página do Comparador Hora a Hora"]
+    Comparador --> BuscaPacote["Lê pacote detalhado do pico (do celular offline ou da nuvem)"]
 
-    CompVM -->|"4 camadas: RAM -> SHA-256 Disco -> Borda R2"| Sync["SyncDinamicoService.obterPrevisaoPico"]
-    Sync -->|"Decodificação Fail-Fast fora da UI (Isolate.run)"| Proto["PrevisaoPicoDetalhada (7 modelos x 120 h)"]
+    BuscaPacote -->|"Leitura em segundo plano"| Organizador["Separa horas do dia e filtra modelos ligados (sem trocar falta de dado por zero)"]
+    Organizador --> Graficos["Blocos enxutos: Chuva, Temperatura e Vento (nos 9 idiomas)"]
 
-    Proto --> Projetor["Projetor Horário Compacto (Chuva, Temperatura e Vento sem NaN->0)"]
-    Filtros["Seleção de Dia (1..5) + Pílulas dos 7 Modelos"] --> Projetor
-    Projetor --> Tela["Tela Comparadora Dumb UI (9 idiomas + RTL)"]
-
-    Sync -.->|"Corrupção binária, hash divergente ou erro HTTP"| Sentry["AppLogger -> Sentry (com StackTrace)"]
+    BuscaPacote -.->|"Arquivo corrompido ou falha inesperada"| PainelErros["Aviso automático no Sentry + mensagem clara na tela"]
 ```
 
 ## 7. Alternativas Descartadas e Riscos
 
 ### Caminhos que consideramos e descartamos
 
-- **Juntar as barras dos últimos 5 dias observados com os próximos 5 dias previstos em um único gráfico contínuo de 10 dias:** embora pareça compacto, borra a fronteira fundamental estabelecida na `PEA-0015` entre dado físico medido no chão e simulação numérica de modelo. Manter dois cartões irmãos mas visualmente distintos evita que o escalador confunda previsão com chuva que realmente caiu.
-- **Exibir todas as 13 variáveis meteorológicas coletadas já na primeira versão da tela comparadora:** incluir ponto de orvalho, radiação solar em `W/m²`, índice UV em céu limpo e fração de neblina multiplica abas e legendas para informações raramente consultadas na decisão rápida de escalada. Começar com **chuva, temperatura e vento** mantém a tela limpa e direta.
-- **Liberar o cartão de previsão imediatamente fora da chave Beta enquanto a condição hídrica ainda está em Beta:** criaria uma experiência partida no Hub do Pico (mostrando previsão futura sem mostrar a condição atual de umidade da rocha para quem está com a chave desligada). Manter ambos sob a mesma chave Beta garante coerência até a graduação conjunta.
-- **Incluir filtros climáticos e selos na aba *Explorar* nesta mesma entrega:** acoplaria uma entrega enxuta de visualização no Hub do Pico às regras de filtragem e marcadores do Globo 3D, atrasando o lançamento e dificultando revisões atômicas.
+- **Juntar os 5 dias passados e os 5 dias futuros em um gráfico único de 10 dias:** parecia economizar espaço, mas misturaria duas coisas de naturezas opostas — água que realmente caiu num pluviômetro oficial e simulação matemática do futuro. Manter dois cartões vizinhos e claramente nomeados preserva a confiança no dado.
+- **Mostrar todas as 13 medidas meteorológicas já na primeira versão:** encher a tela com abas de radiação solar, ponto de orvalho, UV de céu limpo e fração de nuvens deixaria a consulta lenta e confusa para 95% das decisões de escalada. Começar com chuva, temperatura e vento resolve o essencial com clareza.
+- **Abrir a previsão para todos os usuários enquanto o cartão de rocha úmida continua em teste:** deixaria a página do pico incoerente para quem está com o modo Beta desligado (mostrando se vai chover amanhã, mas escondendo se choveu ontem). Vale validar os dois juntos e depois liberar o pacote completo de uma vez.
+- **Colocar filtros de "picos sem chuva no fim de semana" na aba *Explorar* agora:** misturaria uma entrega simples na página do pico com as regras do Globo 3D, aumentando muito o tamanho da mudança.
 
 ### Riscos mapeados e como protegemos o projeto
 
-- **Escalador offline na montanha consultar uma previsão baixada há vários dias achando que é atual:** exibimos sempre a data e hora exatas da geração do pacote, destacamos um aviso âmbar de dados desatualizados quando o pacote tiver mais de 24 horas e ocultamos janelas horárias que já ficaram no passado segundo o relógio do aparelho (injetável nos testes).
-- **Confusão entre variável ausente (`NaN` / vetor vazio) e valor zero (`0,0 mm` ou `0 km/h`):** o projetor trata vetores vazios e `NaN` IEEE-754 como `null` tipado do início ao fim, com testes unitários dedicados garantindo que nenhum modelo sem cobertura de rajada ou probabilidade puxe a faixa visual para zero.
-- **Quebra de layout ou truncamento em telas estreitas (`320 px`) e idiomas longos ou RTL (alemão, árabe, japonês):** o comparador usa cartões/gráficos responsivos sem larguras fixas frágeis, validados por testes de widget multilocale e smoke de overflow antes da abertura do PR de implementação.
+- **Escalador na rocha olhar uma previsão salva há três dias achando que é de hoje:** mostramos sempre a data e a hora em que a previsão foi gerada, destacamos um aviso visível quando ela passa de 24 horas sem atualização e escondemos automaticamente horas que já ficaram no passado.
+- **Modelo que não informa rajada ou chance de chuva puxar o gráfico para zero:** tratamos dado não informado como espaço ausente do começo ao fim, garantindo com testes automáticos que nenhum modelo incompleto faça parecer que não há vento ou chuva.
+- **Textos cortados em celulares pequenos ou idiomas mais longos (como alemão e árabe):** desenhamos os blocos sem larguras travadas e validamos a tela nos 9 idiomas e em telas estreitas antes de publicar.
