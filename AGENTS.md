@@ -59,11 +59,11 @@ Os arquivos `.proto` definem o contrato canônico de dados entre todos os sistem
 - **Unicidade de Conteúdo Markdown**: Cada mensagem do `croqui.proto` pode possuir no máximo um campo marcado com a opção `[(aresta.conteudo_markdown) = true]`.
 - **Geração Sincronizada de Stubs**: Qualquer alteração nos arquivos `.proto` deve ser acompanhada pela execução de `python build.py` para atualizar os artefatos gerados de forma determinística.
 
-## X. Governança de Propostas de Evolução do Aresta (PEAs)
-Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Evolução do Aresta (`PEA-NNNN`)** previamente aprovada e integrada na branch `main` em `peas/` (sem campo `Status` de exceção como `Rascunho` ou `Rejeitada`):
-- Utilize `/explorar-pea` (seguido de `/grill-me`) para amadurecer a proposta considerando todos os repositórios do ecossistema, e `/propor-pea` para abrir o Pull Request numerado em `peas/`.
-- **Revisão Humana Obrigatória em `peas/`**: PRs que alteram `aresta_api/peas/` possuem bloqueio intencional de auto-aprovação via `/approve` / `/aprovar` (`caminhos_bloqueados: "peas/"` + `CODEOWNERS`) e exigem revisão cruzada humana — agentes jamais devem tentar acionar `/approve` em PRs de PEA.
-- Alterações na branch `main` ocorrem exclusivamente via Pull Request (sem `git push` direto na `main`). Correções de bugs internos nos geradores/validadores dispensam PEA, devendo declarar isso no template do Pull Request.
+## X. Governança de Propostas de Melhoria do Aresta (PMAs)
+Nenhuma nova funcionalidade ou evolução de contratos compartilhados (`proto/`, `sql/`, `openapi/`) pode ser iniciada sem uma **Proposta de Melhoria do Aresta (`PMA-NNNN`)** previamente aprovada e integrada na branch `main` em `pmas/` (sem campo `Status` de exceção como `Rascunho` ou `Rejeitada`):
+- Utilize `/explorar-pma` (seguido de `/grill-me`) para amadurecer a proposta considerando todos os repositórios do ecossistema, e `/propor-pma` para abrir o Pull Request numerado em `pmas/` (junto com o Anexo Técnico obrigatório em `pmas/anexos/`).
+- **Revisão Humana Obrigatória em `pmas/`**: PRs que alteram `aresta_api/pmas/` possuem bloqueio intencional de auto-aprovação via `/approve` / `/aprovar` (`caminhos_bloqueados: "pmas/"` + `CODEOWNERS`) e exigem revisão cruzada humana — agentes jamais devem tentar acionar `/approve` em PRs de PMA.
+- Alterações na branch `main` ocorrem exclusivamente via Pull Request (sem `git push` direto na `main`). Correções de bugs internos nos geradores/validadores dispensam PMA, devendo declarar isso no template do Pull Request.
 
 ## XI. Fronteiras de Repositório e Contratos Canônicos Obrigatórios em `aresta_api`
 Toda comunicação entre processos ou repositórios do ecossistema Aresta e todo schema compartilhado DEVEM obrigatoriamente ser implementados, validados e documentados neste repositório (`aresta_api`):
