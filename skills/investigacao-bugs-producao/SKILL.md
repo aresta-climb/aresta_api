@@ -18,8 +18,8 @@ Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-pr
    - **Nunca** processe Issues rotuladas com `origem:dev`, `origem:teste`, builds `-dev`/`debug` ou `feedback:croqui` (que pertence exclusivamente à skill `triagem-de-feedbacks` do `aresta_db`), **exceto** quando um mantenedor autorizado (`OWNER`, `MEMBER`, `COLLABORATOR`) tiver publicado explicitamente um comando `/ai-fix` posterior à última resposta do bot.
 3. **Teto Rígido de Cota e Subteto de Draft PRs**:
    - Processe no máximo **`5` itens por rodada** (`--limite 5`), na ordem de prioridade retornada pela CLI: `/ai-fix` (0) $\rightarrow$ `prioridade:p0-critica` / `severidade:fatal` (1) $\rightarrow$ `prioridade:p1-alta` / `origem:producao` (2) $\rightarrow$ `feedback:*` e issues manuais (3).
-   - **Subteto de `2` Draft PRs com TDD completo (Caminho B) por rodada**: após abrir ou atualizar `2` Draft PRs na mesma rodada, continue processando os itens restantes da fila apenas para desfechos leves (Caminho A — sugestão/PEA, Caminho C — pré-investigação sem PR ou Caminho D — fechamento de issue já corrigida). Se um item adicional exigir Draft PR de código (Caminho B), **não** aplique nenhuma label `ia:*` nele — deixe-o aberto na fila para ser tratado integralmente na próxima rodada.
-4. **Rigor de Draft PR e Governança PEA (Princípio XII)**:
+   - **Subteto de `2` Draft PRs com TDD completo (Caminho B) por rodada**: após abrir ou atualizar `2` Draft PRs na mesma rodada, continue processando os itens restantes da fila apenas para desfechos leves (Caminho A — sugestão/PMA, Caminho C — pré-investigação sem PR ou Caminho D — fechamento de issue já corrigida). Se um item adicional exigir Draft PR de código (Caminho B), **não** aplique nenhuma label `ia:*` nele — deixe-o aberto na fila para ser tratado integralmente na próxima rodada.
+4. **Rigor de Draft PR e Governança PMA (Princípio XII)**:
    - **NUNCA** abra PR de código para sugestões de novas funcionalidades ou mudanças de produto (`feedback:sugestao` ou pedido de feature em `feedback:app`).
    - **NUNCA** abra PR que altere contratos compartilhados no submódulo `aresta_api` (`.proto`, `openapi/`, `sql/`).
    - **NUNCA** abra PR sem executar e aprovar os testes TDD locais no container Linux remoto. Se o bug exigir hardware físico ou compilação nativa iOS/macOS indisponível no Linux, publique apenas a pré-investigação completa na Issue.
@@ -57,13 +57,13 @@ Para cada item selecionado:
 
 ### Passo 3 — Classificar o Desfecho e Agir
 
-#### Caminho A — Sugestão de Funcionalidade Nova ou Mudança de Produto/Contrato (PEA)
+#### Caminho A — Sugestão de Funcionalidade Nova ou Mudança de Produto/Contrato (PMA)
 1. **Não crie branch nem Pull Request.**
 2. Verifique se o recurso já existe parcialmente no repositório e mapeie os módulos/repositórios que seriam impactados.
 3. Publique um comentário conciso em português com:
-   - Classificação (`Evolução de Produto / Sugestão` — requer PEA conforme Governança);
+   - Classificação (`Evolução de Produto / Sugestão` — requer PMA conforme Governança);
    - Resumo técnico de viabilidade, impacto arquitetural e aderência ao modelo Offline-First;
-   - Indicação de próximo passo para o mantenedor (`/explorar-pea` ou fechamento).
+   - Indicação de próximo passo para o mantenedor (`/explorar-pma` ou fechamento).
 4. Aplique a label `ia:investigado`:
    ```bash
    uv run --directory <CAMINHO_ARESTA_API> python -m src.triagem_github_bot marcar-estado \
@@ -90,7 +90,7 @@ Aplique somente se o bug **não** exigir alteração em `aresta_api` nem compila
    - Abra (ou atualize) uma **Draft Pull Request** (`draft: true`) contra a branch padrão (`main`, ou `master` no `umami`) contendo no corpo:
      - Resumo da causa-raiz e dos testes adicionados;
      - `Fixes #<NUMERO>`;
-     - Seção **`## Governança PEA`** com o checkbox exato do template do repositório: `- [x] **Dispensa PEA** — correção de bug de produção sem alteração de produto ou contrato.` (no Windows PowerShell, passe a descrição via `--body-file` para evitar truncamento por escape de crases).
+     - Seção **`## Governança PMA`** com o checkbox exato do template do repositório: `- [x] **Dispensa PMA** — correção de bug de produção sem alteração de produto ou contrato.` (no Windows PowerShell, passe a descrição via `--body-file` para evitar truncamento por escape de crases).
    - Comente o link da Draft PR na Issue e aplique `ia:pr-aberta` via `marcar-estado`.
 4. **Se os testes não passarem ou o problema exigir decisão humana / ambiente nativo indisponível**:
    - Reverta alterações locais (`git checkout -- .` e volte para `main`), **não** abra PR quebrada e siga pelo Caminho C.
