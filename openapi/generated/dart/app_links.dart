@@ -11,11 +11,14 @@ const String rotaObterFaviconIco = '/favicon.ico';
 const String rotaObterFaviconSvg = '/favicon.svg';
 const String rotaObterThumbnailOg = '/og/{id_slug}.webp';
 const String rotaListarVitrineCroquis = '/croquis';
+const String rotaListarVitrineCroquisIdioma = '/{idioma}/croquis';
 const String rotaObterIndiceBuscaVitrine = '/croquis/busca.json';
 const String rotaObterSitemapVitrine = '/croquis/sitemap.xml';
 const String rotaPurgarCacheVitrine = '/croquis/purgar-cache';
 const String rotaRedirecionarVitrineUid = '/croquis/{uid}';
+const String rotaRedirecionarVitrineUidIdioma = '/{idioma}/croquis/{uid}';
 const String rotaExibirEntidadeVitrine = '/croquis/{uid}/{slug}';
+const String rotaExibirEntidadeVitrineIdioma = '/{idioma}/croquis/{uid}/{slug}';
 const String rotaResolverLinkUid = '/{uid}';
 const String rotaResolverLinkPrefixadoUid = '/{prefixo}/{uid}';
 
@@ -270,6 +273,7 @@ class MetadadosRotaLink {
   final String? origemLink;
   final String? utmSource;
   final String? utmMedium;
+  final String? idioma;
 
   const MetadadosRotaLink({
     required this.uid,
@@ -278,6 +282,7 @@ class MetadadosRotaLink {
     this.origemLink,
     this.utmSource,
     this.utmMedium,
+    this.idioma,
   });
 
   factory MetadadosRotaLink.fromJson(Map<String, dynamic> json) {
@@ -288,6 +293,7 @@ class MetadadosRotaLink {
       origemLink: json['origem_link'] as String?,
       utmSource: json['utm_source'] as String?,
       utmMedium: json['utm_medium'] as String?,
+      idioma: json['idioma'] as String?,
     );
   }
 
@@ -299,6 +305,7 @@ class MetadadosRotaLink {
       'origem_link': origemLink,
       'utm_source': utmSource,
       'utm_medium': utmMedium,
+      if (idioma != null) 'idioma': idioma,
     };
   }
 }

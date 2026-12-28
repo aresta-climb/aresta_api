@@ -101,6 +101,69 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErroProcessarExclusoesAgendadas"
+  /functions/v1/enviar-email-auth:
+    post:
+      operationId: enviar_email_auth_hook
+      summary: "Supabase Send Email Auth Hook assinado por HMAC (`standardwebhooks`) para envio de e-mails de autenticação OTP nos 9 idiomas oficiais via Resend (PMA-0055)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventoHookEnviarEmailAuth"
+      responses:
+        "200":
+          description: E-mail de autenticação despachado com sucesso (payload `{}` aceito pelo GoTrue).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaHookEnviarEmailAuth"
+        "400":
+          description: Payload ou método HTTP inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroEnviarEmailAuth"
+        "401":
+          description: Assinatura HMAC `standardwebhooks` ausente ou inválida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroEnviarEmailAuth"
+        "500":
+          description: Falha ao consultar perfil, configurar segredos ou entregar o e-mail no Resend (Fail-Fast com relato no Sentry).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroEnviarEmailAuth"
+    get:
+      operationId: verificar_saude_enviar_email_auth
+      summary: "Verificação somente-leitura de saúde e segredos da Edge Function `enviar-email-auth` no smoke test pós-deploy (PMA-0055)."
+      responses:
+        "200":
+          description: Segredos obrigatórios (`RESEND_API_KEY` e `SEND_EMAIL_HOOK_SECRET`) configurados e função operacional.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespostaSaudeEnviarEmailAuth"
+        "401":
+          description: Autorização administrativa ausente ou inválida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroEnviarEmailAuth"
+        "500":
+          description: Erro interno inesperado na verificação de saúde.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroEnviarEmailAuth"
+        "503":
+          description: Segredo obrigatório ausente ou dependência indisponível.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroEnviarEmailAuth"
 components:
   schemas:
     UsuarioAdminAuth:
@@ -168,3 +231,116 @@ components:
           type: string
         mensagem:
           type: string
+    MetadadosUsuarioHookAuth:
+      type: object
+      description: Subconjunto de `user_metadata` lido pelo hook `enviar-email-auth` para resolução de idioma (PMA-0055).
+      properties:
+        idioma_preferido:
+          type:
+            - string
+            - "null"
+    UsuarioHookEnviarEmailAuth:
+      type: object
+      description: Objeto `user` enviado pelo GoTrue (`supabase/auth`) no payload do Send Email Hook.
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        email:
+          type:
+            - string
+            - "null"
+        new_email:
+          type:
+            - string
+            - "null"
+        user_metadata:
+          anyOf:
+            - $ref: "#/components/schemas/MetadadosUsuarioHookAuth"
+            - type: "null"
+    DadosEmailHookEnviarEmailAuth:
+      type: object
+      description: Objeto `email_data` enviado pelo GoTrue no Send Email Hook (incluindo mapeamento duplo invertido em `email_change`).
+      required:
+        - email_action_type
+      properties:
+        email_action_type:
+          type: string
+        token:
+          type:
+            - string
+            - "null"
+        token_hash:
+          type:
+            - string
+            - "null"
+        token_new:
+          type:
+            - string
+            - "null"
+        token_hash_new:
+          type:
+            - string
+            - "null"
+        redirect_to:
+          type:
+            - string
+            - "null"
+        site_url:
+          type:
+            - string
+            - "null"
+        old_email:
+          type:
+            - string
+            - "null"
+    EventoHookEnviarEmailAuth:
+      type: object
+      description: Payload completo do Supabase Send Email Auth Hook recebido por `POST /functions/v1/enviar-email-auth`.
+      required:
+        - user
+        - email_data
+      properties:
+        user:
+          $ref: "#/components/schemas/UsuarioHookEnviarEmailAuth"
+        email_data:
+          $ref: "#/components/schemas/DadosEmailHookEnviarEmailAuth"
+    RespostaHookEnviarEmailAuth:
+      type: object
+      description: Resposta HTTP 200 do Send Email Hook (objeto JSON vazio `{}` esperado pelo GoTrue).
+      properties:
+        enviado:
+          type: boolean
+    RespostaSaudeEnviarEmailAuth:
+      type: object
+      description: Resposta da sonda somente-leitura `GET /functions/v1/enviar-email-auth`.
+      required:
+        - modo
+        - verificado_em
+        - resend_configurado
+        - hook_secret_configurado
+      properties:
+        modo:
+          type: string
+          enum:
+            - saude
+        verificado_em:
+          type: string
+          format: date-time
+        resend_configurado:
+          type: boolean
+        hook_secret_configurado:
+          type: boolean
+    ErroEnviarEmailAuth:
+      type: object
+      description: Erro estruturado higienizado (sem PII) retornado pela Edge Function `enviar-email-auth`.
+      required:
+        - erro
+      properties:
+        erro:
+          type: string
+        codigo:
+          type:
+            - string
+            - "null"

@@ -13,9 +13,11 @@ info:
     Mapão nacional, JSON compacto de busca client-side, sitemap XML e teasers SSR com OpenGraph).
 servers:
   - url: https://arestaclimb.com
-    description: Domínio institucional e vitrine canônica indexável (`/croquis*`).
+    description: Domínio institucional e vitrine canônica indexável (`/croquis*` e `/{idioma}/croquis*`).
   - url: https://aresta.cc
     description: Encurtador canônico de placas físicas e compartilhamentos (`301` para `/croquis*`).
+  - url: https://app.arestaclimb.com
+    description: Domínio de deep links nativos e fallback web de placas QR físicas.
 paths:
   /health:
     get:
@@ -98,9 +100,43 @@ paths:
     get:
       operationId: listar_vitrine_croquis
       summary: Renderiza a página índice da vitrine com Mapão nacional, busca rápida e diretório por estado.
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          description: Código opcional de idioma para seleção explícita em fallback web sem prefixo (PMA-0055).
+          schema:
+            type: string
       responses:
         "200":
           description: Página HTML SSR do catálogo público de croquis.
+          content:
+            text/html:
+              schema:
+                type: string
+  /{idioma}/croquis:
+    get:
+      operationId: listar_vitrine_croquis_idioma
+      summary: Renderiza a página índice da vitrine localizada em um dos 8 idiomas com prefixo (PMA-0055).
+      parameters:
+        - name: idioma
+          in: path
+          required: true
+          description: Prefixo de idioma oficial localizado (`pt-BR` reside exclusivamente na raiz `/croquis`).
+          schema:
+            type: string
+            enum:
+              - en
+              - es
+              - fr
+              - de
+              - it
+              - nl
+              - ja
+              - ar
+      responses:
+        "200":
+          description: Página HTML SSR localizada do catálogo público de croquis com `hreflang` e RTL quando árabe.
           content:
             text/html:
               schema:
@@ -160,9 +196,45 @@ paths:
           required: true
           schema:
             type: string
+        - name: lang
+          in: query
+          required: false
+          description: Código opcional de idioma preservado no redirecionamento ou fallback web (PMA-0055).
+          schema:
+            type: string
       responses:
         "301":
           description: Redirecionamento permanente para `/croquis/{uid}/{slug}`.
+        "404":
+          description: Entidade não encontrada no catálogo D1.
+  /{idioma}/croquis/{uid}:
+    get:
+      operationId: redirecionar_vitrine_uid_idioma
+      summary: Redireciona permanentemente (`301`) para a URL localizada `/{idioma}/croquis/{uid}/{slug}` preservando CGI args (PMA-0055).
+      parameters:
+        - name: idioma
+          in: path
+          required: true
+          description: Prefixo de idioma oficial localizado (`pt-BR` reside na raiz `/croquis/{uid}`).
+          schema:
+            type: string
+            enum:
+              - en
+              - es
+              - fr
+              - de
+              - it
+              - nl
+              - ja
+              - ar
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "301":
+          description: Redirecionamento permanente para `/{idioma}/croquis/{uid}/{slug}`.
         "404":
           description: Entidade não encontrada no catálogo D1.
   /croquis/{uid}/{slug}:
@@ -180,6 +252,12 @@ paths:
           required: true
           schema:
             type: string
+        - name: lang
+          in: query
+          required: false
+          description: Código opcional de idioma para fallback web sem prefixo (PMA-0055).
+          schema:
+            type: string
       responses:
         "200":
           description: Página HTML SSR com teaser hierárquico, OpenGraph, Google Maps e CTAs do aplicativo.
@@ -191,6 +269,47 @@ paths:
           description: Redirecionamento para o slug canônico atualizado.
         "404":
           description: UID inválido ou entidade inexistente no D1.
+  /{idioma}/croquis/{uid}/{slug}:
+    get:
+      operationId: exibir_entidade_vitrine_idioma
+      summary: Renderiza a página SSR localizada de uma entidade com overlay de `traducoes/{idioma}.binarypb`, `hreflang`, `og:locale` e RTL quando árabe (PMA-0055).
+      parameters:
+        - name: idioma
+          in: path
+          required: true
+          description: Prefixo de idioma oficial localizado (`pt-BR` reside na raiz `/croquis/{uid}/{slug}`).
+          schema:
+            type: string
+            enum:
+              - en
+              - es
+              - fr
+              - de
+              - it
+              - nl
+              - ja
+              - ar
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Página HTML SSR localizada com overlay de tradução do croqui, `hreflang` e metadados OpenGraph.
+          content:
+            text/html:
+              schema:
+                type: string
+        "301":
+          description: Redirecionamento para o slug canônico atualizado preservando o prefixo de idioma.
+        "404":
+          description: UID inválido ou entidade inexistente no D1.
   /{uid}:
     get:
       operationId: resolver_link_uid
@@ -199,6 +318,12 @@ paths:
         - name: uid
           in: path
           required: true
+          schema:
+            type: string
+        - name: lang
+          in: query
+          required: false
+          description: Código opcional de idioma para resolução em links curtos e fallback web de QR Code (PMA-0055).
           schema:
             type: string
       responses:
@@ -219,6 +344,12 @@ paths:
         - name: uid
           in: path
           required: true
+          schema:
+            type: string
+        - name: lang
+          in: query
+          required: false
+          description: Código opcional de idioma para resolução em links prefixados e placas QR físicas (PMA-0055).
           schema:
             type: string
       responses:
@@ -468,6 +599,11 @@ components:
           type:
             - string
             - "null"
+        idioma:
+          type:
+            - string
+            - "null"
+          description: Código de idioma extraído do prefixo `/{idioma}/croquis*` ou query `?lang=` quando presente (PMA-0055).
     RequisicaoPurgarCacheVitrine:
       type: object
       description: Payload para invalidação seletiva de tags no Workers Cache da vitrine.

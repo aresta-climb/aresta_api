@@ -240,15 +240,29 @@ paths:
           description: Número opcional da versão histórica a inspecionar (`1`, `2`, ...).
           schema:
             type: integer
+        - name: lang
+          in: query
+          required: false
+          description: Código de idioma explícito para a casca do portal de verificação (`pt`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`; PMA-0055).
+          schema:
+            type: string
       responses:
         "200":
-          description: Página HTML5 do laudo (ou tela de verificação em andamento enquanto `em_analise`).
+          description: Página HTML5 do laudo com casca localizada nos 9 idiomas e miolo XHTML assinado preservado intacto.
+          content:
+            text/html:
+              schema:
+                type: string
+        "202":
+          description: Página HTML5 localizada de laudo em análise de segurança (`em_analise`).
           content:
             text/html:
               schema:
                 type: string
         "404":
-          description: Laudo inexistente ou bloqueado por violação de segurança.
+          description: Laudo inexistente.
+        "451":
+          description: Laudo bloqueado ou suspenso por violação de segurança/moderação.
   /v/{id}/midias/{caminho}:
     get:
       operationId: obter_midia_byte_range_fixalog
@@ -287,16 +301,30 @@ paths:
   /v/{id}/pdf:
     get:
       operationId: baixar_pdf_resumo_fixalog
-      summary: Exibe ou gera a versão para impressão (PDF) do relatório.
+      summary: Redireciona para a visualização de impressão (PDF) do relatório preservando versão e idioma ativo (PMA-0055).
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+        - name: v
+          in: query
+          required: false
+          description: Número opcional da versão histórica a imprimir (`1`, `2`, ...).
+          schema:
+            type: integer
+        - name: lang
+          in: query
+          required: false
+          description: Código opcional de idioma preservado no redirecionamento para impressão (`?print=1`).
+          schema:
+            type: string
       responses:
         "200":
           description: Documento ou visualização de impressão do sumário executivo.
+        "302":
+          description: Redirecionamento para `/v/{id}?v={v}&lang={lang}&print=1` preservando versão e idioma.
 components:
   schemas:
     ChaveUsuarioFixalog:
