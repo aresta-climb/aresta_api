@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/identidade_perfil.py — NÃO EDITE MANUALMENTE.
 
-export const URL_CDN_SERVING_PERFIL = "https://serving.arestaclimb.com";
-export const PREFIXO_PASTA_MIDIA_PERFIL = "perfil";
+export const URL_CDN_MIDIA_PERFIL = "https://perfil.arestaclimb.com";
 export const NOME_ARQUIVO_AVATAR_PADRAO = "avatar.webp";
 export const TAMANHO_AVATAR_PX = 512;
 export const QUALIDADE_AVATAR_WEBP = 80;
@@ -59,6 +58,10 @@ const REGEX_SHA256_HEX = /^[0-9a-fA-F]{64}$/;
 const REGEX_IDIOMA_PREFERIDO = /^[a-z]{2}(-[A-Za-z0-9]{2,8})?$/;
 const REGEX_REGIAO_DUAS_LETRAS = /^[A-Za-z]{2}$/;
 const REGEX_ESPACOS_ASCII_BORDAS = /^[ \t\r\n]+|[ \t\r\n]+$/g;
+const REGEX_ESPACOS_HORIZONTAIS_BORDAS = /^[ \t]+|[ \t]+$/g;
+const REGEX_BASE_URL_ORIGEM = /^(https?):\/\/([^/?#@\\\s:]+)(?::(\d{1,5}))?\/?$/i;
+const REGEX_URL_MIDIA_ABSOLUTA = /^(https?):\/\/([^/?#@\\\s:]+)(?::(\d{1,5}))?(\/[^\s\\#]*)$/i;
+const REGEX_CAUDA_MIDIA_PERFIL = /^\/([^/?#]+)\/([^/?#]+)(?:\?v=([^&#]+))?$/;
 
 export interface EnderecoMidiaPerfil {
   autor_id_publico: string;
@@ -97,6 +100,24 @@ export function validarAssinaturaWebp(dados: Uint8Array): boolean {
   );
 }
 
+function normalizarOrigemBaseUrl(baseUrl: string): [string, string, number] {
+  const limpa = baseUrl.replace(REGEX_ESPACOS_HORIZONTAIS_BORDAS, "");
+  const match = REGEX_BASE_URL_ORIGEM.exec(limpa);
+  if (!match) {
+    throw new Error(
+      `base_url inválida (esperado http(s)://host[:porta] sem userinfo/path): ${baseUrl}`,
+    );
+  }
+  const esquema = match[1].toLowerCase();
+  const host = match[2].toLowerCase();
+  const portaStr = match[3];
+  const porta = portaStr !== undefined ? Number(portaStr) : (esquema === "https" ? 443 : 80);
+  if (porta < 1 || porta > 65535) {
+    throw new Error(`base_url com porta fora do intervalo 1..65535: ${baseUrl}`);
+  }
+  return [esquema, host, porta];
+}
+
 export function construirChaveR2MidiaPerfil(
   autorIdPublico: string,
   arquivo: string = NOME_ARQUIVO_AVATAR_PADRAO,
@@ -107,21 +128,21 @@ export function construirChaveR2MidiaPerfil(
   if (!validarNomeArquivoMidiaPerfil(arquivo)) {
     throw new Error(`Nome de arquivo de mídia de perfil inválido: ${arquivo}`);
   }
-  return `${PREFIXO_PASTA_MIDIA_PERFIL}/${autorIdPublico}/${arquivo}`;
+  return `${autorIdPublico}/${arquivo}`;
 }
 
 export function construirPrefixoR2MidiaPerfil(autorIdPublico: string): string {
   if (!validarAutorIdPublico(autorIdPublico)) {
     throw new Error(`autor_id_publico inválido (esperado NanoID 14c): ${autorIdPublico}`);
   }
-  return `${PREFIXO_PASTA_MIDIA_PERFIL}/${autorIdPublico}/`;
+  return `${autorIdPublico}/`;
 }
 
 export function construirUrlPublicaMidiaPerfil(
   autorIdPublico: string,
   sha256Hex: string,
   arquivo: string = NOME_ARQUIVO_AVATAR_PADRAO,
-  baseUrl: string = URL_CDN_SERVING_PERFIL,
+  baseUrl: string = URL_CDN_MIDIA_PERFIL,
 ): string {
   const chave = construirChaveR2MidiaPerfil(autorIdPublico, arquivo);
   if (!validarSha256Hex(sha256Hex)) {
@@ -131,23 +152,34 @@ export function construirUrlPublicaMidiaPerfil(
   return `${baseLimpa}/${chave}?v=${sha256Hex.toLowerCase()}`;
 }
 
-export function extrairEnderecoMidiaPerfilDeUrl(url: string): EnderecoMidiaPerfil | null {
-  const texto = url.trim();
-  if (!texto) return null;
-  let analisada: URL;
-  try {
-    analisada = new URL(texto);
-  } catch {
+export function extrairEnderecoMidiaPerfilDeUrl(
+  url: string,
+  baseUrl: string = URL_CDN_MIDIA_PERFIL,
+): EnderecoMidiaPerfil | null {
+  const [esquemaEsperado, hostEsperado, portaEsperada] = normalizarOrigemBaseUrl(baseUrl);
+  const texto = url.replace(REGEX_ESPACOS_HORIZONTAIS_BORDAS, "");
+  const matchUrl = REGEX_URL_MIDIA_ABSOLUTA.exec(texto);
+  if (!matchUrl) return null;
+  const esquema = matchUrl[1].toLowerCase();
+  const host = matchUrl[2].toLowerCase();
+  const portaStr = matchUrl[3];
+  const porta = portaStr !== undefined ? Number(portaStr) : (esquema === "https" ? 443 : 80);
+  if (
+    porta < 1 ||
+    porta > 65535 ||
+    esquema !== esquemaEsperado ||
+    host !== hostEsperado ||
+    porta !== portaEsperada
+  ) {
     return null;
   }
-  const partes = analisada.pathname.split("/").filter((p) => p.length > 0);
-  if (partes.length !== 3 || partes[0] !== PREFIXO_PASTA_MIDIA_PERFIL) return null;
-  const [autorId, arquivo] = [partes[1], partes[2]];
+  const matchCauda = REGEX_CAUDA_MIDIA_PERFIL.exec(matchUrl[4]);
+  if (!matchCauda) return null;
+  const [, autorId, arquivo, versao] = matchCauda;
   if (!validarAutorIdPublico(autorId) || !validarNomeArquivoMidiaPerfil(arquivo)) {
     return null;
   }
-  const versao = analisada.searchParams.get("v");
-  if (versao === null) {
+  if (versao === undefined) {
     return { autor_id_publico: autorId, arquivo, sha256: null };
   }
   if (!validarSha256Hex(versao)) return null;

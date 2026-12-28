@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MPL-2.0
 // ARQUIVO GERADO AUTOMATICAMENTE POR aresta_api/src/gerador_openapi.py — NÃO EDITE MANUALMENTE.
 
-const String urlServidorPadraoMidiaPerfil = 'https://serving.arestaclimb.com';
+const String urlServidorPadraoMidiaPerfil = 'https://perfil.arestaclimb.com';
 const String rotaEnviarAvatarMidiaPerfil = '/api/v1/perfil/midia/avatar.webp';
 const String rotaRemoverMidiaPerfil = '/api/v1/perfil/midia';
-const String rotaObterArquivoMidiaPerfil = '/perfil/{autor_id_publico}/{arquivo}';
+const String rotaObterArquivoMidiaPerfil = '/{autor_id_publico}/{arquivo}';
 
 class RespostaUploadMidiaPerfil {
   final String autorIdPublico;
