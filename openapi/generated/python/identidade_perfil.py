@@ -6,10 +6,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from urllib.parse import parse_qs, urlparse
 
-URL_CDN_SERVING_PERFIL: str = "https://serving.arestaclimb.com"
-PREFIXO_PASTA_MIDIA_PERFIL: str = "perfil"
+URL_CDN_MIDIA_PERFIL: str = "https://perfil.arestaclimb.com"
 NOME_ARQUIVO_AVATAR_PADRAO: str = "avatar.webp"
 TAMANHO_AVATAR_PX: int = 512
 QUALIDADE_AVATAR_WEBP: int = 80
@@ -64,6 +62,15 @@ _REGEX_NOME_ARQUIVO_WEBP = re.compile(r"^[a-z0-9][a-z0-9._-]*\.webp$")
 _REGEX_SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
 _REGEX_IDIOMA_PREFERIDO = re.compile(r"^[a-z]{2}(-[A-Za-z0-9]{2,8})?$")
 _REGEX_REGIAO_DUAS_LETRAS = re.compile(r"^[A-Za-z]{2}$")
+_REGEX_BASE_URL_ORIGEM = re.compile(
+    r"^(https?)://([^/?#@\\\s:]+)(?::(\d{1,5}))?/?$",
+    re.IGNORECASE,
+)
+_REGEX_URL_MIDIA_ABSOLUTA = re.compile(
+    r"^(https?)://([^/?#@\\\s:]+)(?::(\d{1,5}))?(/[^\s\\#]*)$",
+    re.IGNORECASE,
+)
+_REGEX_CAUDA_MIDIA_PERFIL = re.compile(r"^/([^/?#]+)/([^/?#]+)(?:\?v=([^&#]+))?$")
 
 
 @dataclass(frozen=True)
@@ -96,6 +103,22 @@ def validar_assinatura_webp(dados: bytes | bytearray | memoryview) -> bool:
     return len(mv) >= 12 and bytes(mv[0:4]) == b"RIFF" and bytes(mv[8:12]) == b"WEBP"
 
 
+def _normalizar_origem_base_url(base_url: str) -> tuple[str, str, int]:
+    limpa = base_url.strip(" \t")
+    match = _REGEX_BASE_URL_ORIGEM.fullmatch(limpa)
+    if match is None:
+        raise ValueError(
+            f"base_url inválida (esperado http(s)://host[:porta] sem userinfo/path): {base_url!r}"
+        )
+    esquema = match.group(1).lower()
+    host = match.group(2).lower()
+    porta_str = match.group(3)
+    porta = int(porta_str) if porta_str is not None else (443 if esquema == "https" else 80)
+    if porta < 1 or porta > 65535:
+        raise ValueError(f"base_url com porta fora do intervalo 1..65535: {base_url!r}")
+    return (esquema, host, porta)
+
+
 def construir_chave_r2_midia_perfil(
     autor_id_publico: str,
     arquivo: str = NOME_ARQUIVO_AVATAR_PADRAO,
@@ -104,20 +127,20 @@ def construir_chave_r2_midia_perfil(
         raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {autor_id_publico!r}")
     if not validar_nome_arquivo_midia_perfil(arquivo):
         raise ValueError(f"Nome de arquivo de mídia de perfil inválido: {arquivo!r}")
-    return f"{PREFIXO_PASTA_MIDIA_PERFIL}/{autor_id_publico}/{arquivo}"
+    return f"{autor_id_publico}/{arquivo}"
 
 
 def construir_prefixo_r2_midia_perfil(autor_id_publico: str) -> str:
     if not validar_autor_id_publico(autor_id_publico):
         raise ValueError(f"autor_id_publico inválido (esperado NanoID 14c): {autor_id_publico!r}")
-    return f"{PREFIXO_PASTA_MIDIA_PERFIL}/{autor_id_publico}/"
+    return f"{autor_id_publico}/"
 
 
 def construir_url_publica_midia_perfil(
     autor_id_publico: str,
     sha256_hex: str,
     arquivo: str = NOME_ARQUIVO_AVATAR_PADRAO,
-    base_url: str = URL_CDN_SERVING_PERFIL,
+    base_url: str = URL_CDN_MIDIA_PERFIL,
 ) -> str:
     chave = construir_chave_r2_midia_perfil(autor_id_publico, arquivo)
     if not validar_sha256_hex(sha256_hex):
@@ -126,21 +149,30 @@ def construir_url_publica_midia_perfil(
     return f"{base_limpa}/{chave}?v={sha256_hex.lower()}"
 
 
-def extrair_endereco_midia_perfil_de_url(url: str) -> EnderecoMidiaPerfil | None:
-    texto = url.strip()
-    if not texto:
+def extrair_endereco_midia_perfil_de_url(
+    url: str,
+    base_url: str = URL_CDN_MIDIA_PERFIL,
+) -> EnderecoMidiaPerfil | None:
+    origem_esperada = _normalizar_origem_base_url(base_url)
+    texto = url.strip(" \t")
+    match_url = _REGEX_URL_MIDIA_ABSOLUTA.fullmatch(texto)
+    if match_url is None:
         return None
-    analisada = urlparse(texto)
-    partes = [p for p in analisada.path.split("/") if p]
-    if len(partes) != 3 or partes[0] != PREFIXO_PASTA_MIDIA_PERFIL:
+    esquema = match_url.group(1).lower()
+    host = match_url.group(2).lower()
+    porta_str = match_url.group(3)
+    porta = int(porta_str) if porta_str is not None else (443 if esquema == "https" else 80)
+    if porta < 1 or porta > 65535 or (esquema, host, porta) != origem_esperada:
         return None
-    autor_id, arquivo = partes[1], partes[2]
+    cauda = match_url.group(4)
+    match_cauda = _REGEX_CAUDA_MIDIA_PERFIL.fullmatch(cauda)
+    if match_cauda is None:
+        return None
+    autor_id, arquivo, versao = match_cauda.group(1), match_cauda.group(2), match_cauda.group(3)
     if not validar_autor_id_publico(autor_id) or not validar_nome_arquivo_midia_perfil(arquivo):
         return None
-    valores_v = parse_qs(analisada.query).get("v")
-    if not valores_v:
+    if versao is None:
         return EnderecoMidiaPerfil(autor_id_publico=autor_id, arquivo=arquivo, sha256=None)
-    versao = valores_v[0]
     if not validar_sha256_hex(versao):
         return None
     return EnderecoMidiaPerfil(

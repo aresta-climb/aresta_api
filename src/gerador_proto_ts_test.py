@@ -1387,7 +1387,7 @@ const bytesComunidade = codificarComunidadePico({{
           uid: "11111111-1111-4111-8111-111111111111",
           autor_id_publico: "autorAlpha1234",
           autor_nome_publico: "Renato",
-          autor_avatar_url: "https://serving.arestaclimb.com/perfil/autorAlpha1234/avatar.webp?v=1",
+          autor_avatar_url: "https://perfil.arestaclimb.com/autorAlpha1234/avatar.webp?v=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           tipo_ascensao: TipoAscensaoComunidade_Enum.A_VISTA,
           texto: "Crux protegido com grampo novo.",
           criado_em: "2026-12-24T03:00:00Z",

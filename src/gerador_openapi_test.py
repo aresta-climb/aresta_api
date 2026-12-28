@@ -661,7 +661,7 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
         "cemaden_proxy": "https://cemaden-proxy.arestaclimb.com",
         "perfil": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "perfil_admin": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
-        "midia_perfil": "https://serving.arestaclimb.com",
+        "midia_perfil": "https://perfil.arestaclimb.com",
         "caderneta": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "interacoes_comunidade": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "painel": "https://painel.arestaclimb.com",
@@ -703,13 +703,25 @@ def test_contrato_perfil_e_midia_perfil_serializam_nulos_e_banem_storage_legado(
     rotas_midia = {(r.metodo, r.caminho) for r in spec_midia.rotas}
     assert ("PUT", "/api/v1/perfil/midia/avatar.webp") in rotas_midia
     assert ("DELETE", "/api/v1/perfil/midia") in rotas_midia
-    assert ("GET", "/perfil/{autor_id_publico}/{arquivo}") in rotas_midia
+    assert ("GET", "/{autor_id_publico}/{arquivo}") in rotas_midia
+    assert ("GET", "/perfil/{autor_id_publico}/{arquivo}") not in rotas_midia
     nomes_schemas_midia = {s.nome for s in spec_midia.schemas}
     assert {
         "RespostaUploadMidiaPerfil",
         "RespostaRemocaoMidiaPerfil",
         "ErroMidiaPerfil",
     }.issubset(nomes_schemas_midia)
+
+    dir_gerados = dir_openapi / "generated"
+    assert (dir_gerados / "python" / "midia_perfil.py").read_text(
+        encoding="utf-8"
+    ) == gerar_codigo_python_openapi(spec_midia)
+    assert (dir_gerados / "dart" / "midia_perfil.dart").read_text(
+        encoding="utf-8"
+    ) == gerar_codigo_dart_openapi(spec_midia)
+    assert (dir_gerados / "ts" / "midia_perfil.ts").read_text(
+        encoding="utf-8"
+    ) == gerar_codigo_ts_openapi(spec_midia)
 
 
 def _carregar_contrato_clima() -> tuple[EspecificacaoOpenApi, dict[str, Any]]:
@@ -1652,7 +1664,8 @@ def test_contrato_midia_perfil_pea_0036_bloqueia_403_sem_expor_rotas_admin() -> 
     assert isinstance(dados_brutos, dict)
 
     spec = inspecionar_especificacao_openapi(conteudo, nome_modulo="midia_perfil")
-    assert spec.versao == "1.1.0"
+    assert spec.versao == "2.0.0"
+    assert spec.url_servidor_padrao == "https://perfil.arestaclimb.com"
 
     rotas = {(r.metodo, r.caminho, r.operation_id) for r in spec.rotas}
     assert all("/admin/" not in caminho for _, caminho, _ in rotas)

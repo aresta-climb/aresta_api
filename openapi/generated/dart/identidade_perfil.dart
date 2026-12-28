@@ -4,8 +4,7 @@
 
 import 'dart:typed_data';
 
-const String urlCdnServingPerfil = 'https://serving.arestaclimb.com';
-const String prefixoPastaMidiaPerfil = 'perfil';
+const String urlCdnMidiaPerfil = 'https://perfil.arestaclimb.com';
 const String nomeArquivoAvatarPadrao = 'avatar.webp';
 const int tamanhoAvatarPx = 512;
 const int qualidadeAvatarWebp = 80;
@@ -61,6 +60,16 @@ final RegExp _regexSha256Hex = RegExp(r'^[0-9a-fA-F]{64}$');
 final RegExp _regexIdiomaPreferido = RegExp(r'^[a-z]{2}(-[A-Za-z0-9]{2,8})?$');
 final RegExp _regexRegiaoDuasLetras = RegExp(r'^[A-Za-z]{2}$');
 final RegExp _regexEspacosAsciiBordas = RegExp(r'^[ \t\r\n]+|[ \t\r\n]+$');
+final RegExp _regexEspacosHorizontaisBordas = RegExp(r'^[ \t]+|[ \t]+$');
+final RegExp _regexBaseUrlOrigem = RegExp(
+  r'^(https?)://([^/?#@\\\s:]+)(?::(\d{1,5}))?/?$',
+  caseSensitive: false,
+);
+final RegExp _regexUrlMidiaAbsoluta = RegExp(
+  r'^(https?)://([^/?#@\\\s:]+)(?::(\d{1,5}))?(/[^\s\\#]*)$',
+  caseSensitive: false,
+);
+final RegExp _regexCaudaMidiaPerfil = RegExp(r'^/([^/?#]+)/([^/?#]+)(?:\?v=([^&#]+))?$');
 
 class EnderecoMidiaPerfil {
   final String autorIdPublico;
@@ -95,6 +104,30 @@ bool validarAssinaturaWebp(Uint8List dados) =>
     dados[10] == 0x42 &&
     dados[11] == 0x50;
 
+(String, String, int) _normalizarOrigemBaseUrl(String baseUrl) {
+  final limpa = baseUrl.replaceAll(_regexEspacosHorizontaisBordas, '');
+  final match = _regexBaseUrlOrigem.firstMatch(limpa);
+  if (match == null) {
+    throw ArgumentError.value(
+      baseUrl,
+      'baseUrl',
+      'base_url inválida (esperado http(s)://host[:porta] sem userinfo/path).',
+    );
+  }
+  final esquema = match.group(1)!.toLowerCase();
+  final host = match.group(2)!.toLowerCase();
+  final portaStr = match.group(3);
+  final porta = portaStr != null ? int.parse(portaStr) : (esquema == 'https' ? 443 : 80);
+  if (porta < 1 || porta > 65535) {
+    throw ArgumentError.value(
+      baseUrl,
+      'baseUrl',
+      'base_url com porta fora do intervalo 1..65535.',
+    );
+  }
+  return (esquema, host, porta);
+}
+
 String construirChaveR2MidiaPerfil(
   String autorIdPublico, [
   String arquivo = nomeArquivoAvatarPadrao,
@@ -105,21 +138,21 @@ String construirChaveR2MidiaPerfil(
   if (!validarNomeArquivoMidiaPerfil(arquivo)) {
     throw ArgumentError.value(arquivo, 'arquivo', 'Nome de arquivo WebP inválido.');
   }
-  return '$prefixoPastaMidiaPerfil/$autorIdPublico/$arquivo';
+  return '$autorIdPublico/$arquivo';
 }
 
 String construirPrefixoR2MidiaPerfil(String autorIdPublico) {
   if (!validarAutorIdPublico(autorIdPublico)) {
     throw ArgumentError.value(autorIdPublico, 'autorIdPublico', 'Esperado NanoID Base62 de 14 caracteres.');
   }
-  return '$prefixoPastaMidiaPerfil/$autorIdPublico/';
+  return '$autorIdPublico/';
 }
 
 String construirUrlPublicaMidiaPerfil(
   String autorIdPublico,
   String sha256Hex, {
   String arquivo = nomeArquivoAvatarPadrao,
-  String baseUrl = urlCdnServingPerfil,
+  String baseUrl = urlCdnMidiaPerfil,
 }) {
   final chave = construirChaveR2MidiaPerfil(autorIdPublico, arquivo);
   if (!validarSha256Hex(sha256Hex)) {
@@ -129,19 +162,30 @@ String construirUrlPublicaMidiaPerfil(
   return '$baseLimpa/$chave?v=${sha256Hex.toLowerCase()}';
 }
 
-EnderecoMidiaPerfil? extrairEnderecoMidiaPerfilDeUrl(String url) {
-  final texto = url.trim();
-  if (texto.isEmpty) return null;
-  final uri = Uri.tryParse(texto);
-  if (uri == null) return null;
-  final partes = uri.pathSegments.where((p) => p.isNotEmpty).toList();
-  if (partes.length != 3 || partes[0] != prefixoPastaMidiaPerfil) return null;
-  final autorId = partes[1];
-  final arquivo = partes[2];
+EnderecoMidiaPerfil? extrairEnderecoMidiaPerfilDeUrl(
+  String url, {
+  String baseUrl = urlCdnMidiaPerfil,
+}) {
+  final origemEsperada = _normalizarOrigemBaseUrl(baseUrl);
+  final texto = url.replaceAll(_regexEspacosHorizontaisBordas, '');
+  final matchUrl = _regexUrlMidiaAbsoluta.firstMatch(texto);
+  if (matchUrl == null) return null;
+  final esquema = matchUrl.group(1)!.toLowerCase();
+  final host = matchUrl.group(2)!.toLowerCase();
+  final portaStr = matchUrl.group(3);
+  final porta = portaStr != null ? int.parse(portaStr) : (esquema == 'https' ? 443 : 80);
+  if (porta < 1 || porta > 65535 || (esquema, host, porta) != origemEsperada) {
+    return null;
+  }
+  final cauda = matchUrl.group(4)!;
+  final matchCauda = _regexCaudaMidiaPerfil.firstMatch(cauda);
+  if (matchCauda == null) return null;
+  final autorId = matchCauda.group(1)!;
+  final arquivo = matchCauda.group(2)!;
+  final versao = matchCauda.group(3);
   if (!validarAutorIdPublico(autorId) || !validarNomeArquivoMidiaPerfil(arquivo)) {
     return null;
   }
-  final versao = uri.queryParameters['v'];
   if (versao == null) {
     return EnderecoMidiaPerfil(autorIdPublico: autorId, arquivo: arquivo);
   }

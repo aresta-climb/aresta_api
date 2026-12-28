@@ -216,6 +216,49 @@ components:
     build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=True)
 
 
+def test_compilar_contratos_sql_e_openapi_invalida_cache_ao_alterar_gerador_em_src(
+    tmp_path: Path,
+) -> None:
+    dir_sql = tmp_path / "sql"
+    dir_openapi = tmp_path / "openapi"
+    dir_src = tmp_path / "src"
+    dir_sql.mkdir()
+    dir_openapi.mkdir()
+    dir_src.mkdir()
+
+    (dir_sql / "vazio.sql").write_text("CREATE TABLE t (id TEXT PRIMARY KEY);", encoding="utf-8")
+    (dir_openapi / "simples.yaml").write_text(
+        """
+openapi: 3.1.0
+info:
+  title: Simples
+  version: 1.0.0
+servers:
+  - url: https://perfil.arestaclimb.com
+paths: {}
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+""",
+        encoding="utf-8",
+    )
+    arq_gerador = dir_src / "identidade_perfil.py"
+    arq_gerador.write_text("# versao 1\n", encoding="utf-8")
+
+    build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=False)
+    hash_v1 = (dir_openapi / "generated" / ".openapi_hash").read_text(encoding="utf-8").strip()
+
+    # Alterar o gerador em src/ sem alterar YAML deve invalidar .openapi_hash
+    arq_gerador.write_text("# versao 2\n", encoding="utf-8")
+    build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=False)
+    hash_v2 = (dir_openapi / "generated" / ".openapi_hash").read_text(encoding="utf-8").strip()
+    assert hash_v2 != hash_v1
+
+
 def test_compilar_contratos_sql_e_openapi_falha_quando_paridade_diverge(tmp_path: Path) -> None:
     dir_sql = tmp_path / "sql"
     dir_openapi = tmp_path / "openapi"

@@ -236,11 +236,21 @@ def compilar_contratos_sql_e_openapi(
         compilar_arquivos_sql(dir_sql, dir_sql_gerados)
         arq_hash_sql.write_text(hash_sql_atual, encoding="utf-8")
 
-    # Compilação OpenAPI com cache de hash
+    # Compilação OpenAPI com cache de hash (inclui YAMLs e módulos geradores em src/)
     dir_openapi_gerados = dir_openapi / "generated"
     dir_openapi_gerados.mkdir(parents=True, exist_ok=True)
     arq_hash_openapi = dir_openapi_gerados / ".openapi_hash"
-    hash_openapi_atual = get_protos_hash([str(p) for p in arquivos_yaml])
+    geradores_openapi = [
+        p
+        for nome in (
+            "gerador_openapi.py",
+            "identidade_perfil.py",
+            "idiomas_oficiais.py",
+            "ufs_brasil.py",
+        )
+        if (p := raiz / "src" / nome).exists()
+    ]
+    hash_openapi_atual = get_protos_hash([str(p) for p in [*arquivos_yaml, *geradores_openapi]])
 
     precisa_openapi = (
         forcar

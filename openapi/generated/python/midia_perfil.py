@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from typing import TypedDict
 
-URL_SERVIDOR_PADRAO: str = "https://serving.arestaclimb.com"
+URL_SERVIDOR_PADRAO: str = "https://perfil.arestaclimb.com"
 ROTA_ENVIAR_AVATAR_MIDIA_PERFIL: str = "/api/v1/perfil/midia/avatar.webp"
 ROTA_REMOVER_MIDIA_PERFIL: str = "/api/v1/perfil/midia"
-ROTA_OBTER_ARQUIVO_MIDIA_PERFIL: str = "/perfil/{autor_id_publico}/{arquivo}"
+ROTA_OBTER_ARQUIVO_MIDIA_PERFIL: str = "/{autor_id_publico}/{arquivo}"
 
 
 class RespostaUploadMidiaPerfil(TypedDict):
