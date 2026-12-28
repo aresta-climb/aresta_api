@@ -56,4 +56,5 @@ flowchart TD
 | [PMA-0043](PMA-0043-protecao-schema-auto-merge-e-alertas-editor.md) | Proteção de Versão de Schema, Auto-Merge Seguro de Croquis e Alertas de Release do Editor |
 | [PMA-0044](PMA-0044-painel-observabilidade-e-dados.md) | Painel Unificado de Observabilidade, Métricas de Croquis e Explorador de Dados |
 | [PMA-0049](PMA-0049-internacionalizacao-fixalog-9-idiomas-slang.md) | Internacionalização Global do Fixalog em 9 Idiomas com Motor Unificado (`slang`) |
+| [PMA-0061](PMA-0061-diretorio-centralizado-manutencoes-fixalog-aresta.md) | Diretório Web Centralizado de Manutenções de Vias Integrando Fixalog e Catálogo Aresta |
 | [PMA-0064](PMA-0064-evolucao-pma-leitura-humana.md) | Evolução para PMAs, Camada Técnica Narrativa e Anexo Técnico Obrigatório |
