@@ -7,134 +7,126 @@
 
 ## 1. Resumo
 
-Esta proposta cria um **diretório público e pesquisável na web (`fixalog.app`)**, acessível a partir do portal institucional do Aresta Climb, que reúne em uma única linha do tempo todas as manutenções de vias e ancoragens realizadas na comunidade — combinando os **laudos periciais assinados digitalmente no Fixalog** com as **datas históricas de manutenção já registradas nos croquis do Aresta**, cada um com seu selo claro de origem. Para amarrar um novo laudo a uma via ou setor oficial sem complicar o trabalho na rocha nem embutir bancos pesados no aplicativo de campo, o mantenedor passa a poder **ler o QR Code ou colar o link de compartilhamento da via no Aresta** totalmente sem internet durante o registro no Fixalog, mantendo ambos os aplicativos móveis enxutos e sem novas abas de feed nesta primeira versão.
+Esta proposta cria uma **página pública e pesquisável na internet (`fixalog.app/manutencoes`)**, com atalho direto no site do Aresta Climb, reunindo em um só lugar todas as manutenções de vias e proteções feitas pela comunidade — tanto os **laudos técnicos assinados digitalmente no Fixalog** quanto as **datas históricas de manutenção já anotadas nos croquis do Aresta**, cada um com seu selo claro de origem. Para ligar um laudo novo a uma via oficial sem complicar a vida de quem está trabalhando pendurado na parede nem pesar o aplicativo de campo, o mantenedor passa a poder **ler o QR Code ou colar o link da via no Aresta** totalmente sem internet dentro do Fixalog, mantendo os dois aplicativos de celular simples e sem novas abas nesta primeira etapa.
 
 ## 2. Problema e Motivação
 
-Quem mantém vias de escalada no Brasil — trocando chapeletas oxidadas, revisando paradas duplas ou reequipando setores inteiros em mutirões de clubes e associações — produz um trabalho vital para a segurança de todos, mas que hoje fica espalhado e difícil de consultar.
+Trocar chapeletas enferrujadas, revisar paradas duplas e reequipar setores inteiros é um trabalho silencioso de conquistadores, mantenedores, clubes e associações que mantém a comunidade inteira segura. Apesar da importância, descobrir o que já foi revisado em cada pico hoje é quase um trabalho de detetive.
 
-De um lado, o **Fixalog** já permite que o mantenedor registre a intervenção em campo sem internet, assine criptograficamente o laudo com fotos e materiais utilizados e gere um endereço público individual para aquele relatório. Porém, quem não tem o link direto de um laudo específico não consegue descobrir o que já foi feito em um pico ou região: o aplicativo mostra apenas os laudos criados pela própria pessoa, e o site hoje só abre relatórios individuais quando você já conhece o código deles.
+De um lado, o **Fixalog** já resolve muito bem o registro técnico na rocha: o mantenedor documenta tudo sem internet, tira fotos, anota os lotes de material, assina digitalmente o relatório e ganha um link público daquele serviço. O problema é que **só encontra o laudo quem já tem o link exato dele**. Dentro do celular aparecem apenas os relatórios feitos pela própria pessoa, e no site não existe nenhuma página listando as manutenções publicadas.
 
-Do outro lado, os **croquis do Aresta** já guardam a data da última manutenção conhecida de várias vias históricas — muitas delas revisadas antes mesmo de o Fixalog existir ou documentadas em planilhas antigas de clubes. Só que essas datas vivem isoladas dentro de cada via individual e ainda não conversam com os laudos assinados do Fixalog, apesar de os dois sistemas já compartilharem o mesmo banco de catálogo na nuvem.
+Do outro lado, os **croquis abertos do Aresta** já trazem a data da última manutenção conhecida de várias vias clássicas — muitas revisadas anos atrás ou levantadas em cadernos e planilhas de clubes. Mas essas datas ficam escondidas dentro da ficha individual de cada via e não conversam com os laudos novos do Fixalog.
 
-O resultado prático aparece na demanda levantada pela própria equipe na issue `fixalog#11`: falta **um lugar único e confiável para enxergar tudo o que já foi feito**, cruzando os laudos técnicos assinados com o nome oficial do pico, setor, via e cidade do catálogo Aresta.
+Foi exatamente essa dor que originou a sugestão aberta no repositório do Fixalog (`fixalog#11`): **ter um lugar único na web para puxar todas as manutenções já feitas junto com os dados do Aresta**, permitindo que qualquer escalador, clube ou gestor de parque enxergue o histórico real de cuidado das vias.
 
-Ao desenhar como entregar essa visão centralizada sem inflar os aplicativos móveis, três escolhas deixam a solução muito mais simples e rápida de colocar no ar:
+Ao pensar no jeito mais simples de tirar isso do papel, três decisões encaixaram as peças sem criar peso desnecessário:
 
-1. **Centralizar a consulta na web em `fixalog.app` (com atalho direto em `arestaclimb.com`):** um diretório web rápido funciona tanto no celular quanto no computador de clubes, federações e gestores de parques, sem adicionar novas telas de feed público dentro do aplicativo Aresta nem dentro do aplicativo Fixalog.
-2. **Vincular a via lendo o QR Code ou colando o link curto do Aresta (`aresta.cc`), sem sincronizar o catálogo inteiro dentro do Fixalog:** todo link ou QR Code do Aresta já carrega no próprio endereço o código único de 14 caracteres da via ou setor. Isso permite extrair e assinar esse vínculo na base da falésia 100% offline, sem obrigar o Fixalog a baixar e manter uma cópia do banco de croquis.
-3. **Unir laudos assinados e datas históricas dos croquis na mesma linha do tempo com selos transparentes:** em vez de esconder o histórico antigo dos croquis ou misturá-lo como se fosse laudo pericial, mostramos os dois lado a lado com identificação honesta da origem de cada registro.
+- **Começar por uma página web aberta em `fixalog.app`, ligada ao site do Aresta:** uma página rápida no navegador funciona na hora tanto no celular quanto no computador da diretoria de um clube, sem precisarmos criar telas novas de feed social dentro dos dois aplicativos móveis.
+- **Amarrar a via lendo o QR Code ou colando o link curto do Aresta, sem copiar o banco de croquis para dentro do Fixalog:** todo link de compartilhamento ou placa QR do Aresta já traz no próprio endereço o código único daquela via ou setor. O Fixalog consegue ler esse código na base da pedra sem internet nenhuma e sem precisar baixar megabytes de catálogo.
+- **Mostrar laudos assinados e datas antigas dos croquis na mesma linha do tempo, mas com etiquetas diferentes:** assim não perdemos a memória das manutenções antigas registradas nos guias, nem fazemos uma simples data histórica parecer um laudo técnico assinado.
 
 ## 3. Experiência do Usuário e Operação Offline
 
-### Para o mantenedor na base da via (100% offline no aplicativo Fixalog)
+### Para quem está fazendo a manutenção na rocha (100% offline no Fixalog)
 
-Durante o preenchimento de um registro de manutenção no aplicativo Fixalog, o formulário ganha um campo simples e opcional de **Vínculo com o Aresta**:
+Na hora de registrar uma manutenção no aplicativo Fixalog, o formulário ganha um passo simples e opcional chamado **Vincular via ou setor do Aresta**:
 
-- O mantenedor pode **apontar a câmera para um QR Code do Aresta** (seja da tela do celular de um parceiro de cordada ou de uma placa física instalada no setor) ou **colar o link de compartilhamento** copiado do aplicativo Aresta (`aresta.cc/...` ou `arestaclimb.com/croquis/...`).
-- O Fixalog valida o formato do link instantaneamente **sem precisar de sinal de celular**, extrai o código único da via ou setor e grava esse vínculo dentro do próprio documento assinado digitalmente — garantindo que ninguém possa adulterar depois a qual via aquele laudo pertence.
-- Se a manutenção estiver sendo feita em uma via nova que ainda não entrou no catálogo do Aresta (ou se o mantenedor preferir não vincular na hora), o campo pode ficar em branco normalmente: o laudo continua sendo emitido e publicado com o título e as coordenadas informadas pelo autor.
+- O mantenedor pode **apontar a câmera para um QR Code do Aresta** (seja na tela do celular de um parceiro de escalada que está com o croqui aberto ali do lado, seja em uma placa física do setor) ou **colar o link de compartilhamento** da via.
+- Mesmo sem uma barra sequer de sinal na serra, o Fixalog confere na hora se o link é um endereço válido do Aresta, guarda o código da via e **inclui esse vínculo dentro da assinatura digital do laudo** — garantindo que ninguém consiga trocar depois a qual via aquele relatório pertence.
+- Se for uma via recém-conquistada que ainda não entrou no Aresta (ou se a pessoa preferir não vincular no momento), basta deixar em branco: o laudo continua funcionando normalmente com o título e a localização informados pelo autor. E, se o autor quiser vincular um laudo antigo depois, basta abrir o registro no Fixalog, colar o link da via e enviar uma versão atualizada.
 
-### Para escaladores, clubes e comunidade (Diretório Web em `fixalog.app`)
+### Para escaladores, clubes e parques (Página pública em `fixalog.app/manutencoes`)
 
-Qualquer pessoa pode abrir o novo diretório público de manutenções em `fixalog.app/manutencoes` (também destacado no portal `arestaclimb.com`):
+Qualquer pessoa pode abrir o diretório centralizado pelo endereço `fixalog.app/manutencoes` ou pelo link direto no menu do site `arestaclimb.com`:
 
-- **Busca e filtros práticos:** permite pesquisar por nome da via, setor, pico, cidade/estado ou nome do mantenedor/clube, além de filtrar por tipo de origem (*Todos*, *Apenas Laudos Assinados Fixalog* ou *Registros Históricos do Croqui*).
-- **Linha do tempo unificada com selos claros de origem:**
-  - **Selo "Laudo Assinado Fixalog":** exibe a data da intervenção, o título do trabalho, o nome do mantenedor e clube verificados, e — quando vinculado ao Aresta — o caminho completo do catálogo (*Pico › Setor › Nome da Via e Grau*, com link para a página da via na vitrine do Aresta). Ao clicar no cartão, abre o laudo completo assinado com fotos, materiais rastreados e barra de verificação criptográfica.
-  - **Selo "Registro Histórico do Croqui":** exibe as vias que possuem data de manutenção catalogada nos guias abertos do Aresta mas ainda não têm um laudo correspondente no Fixalog, mostrando *Pico › Setor › Via*, a data registrada pelos autores do croqui e o link direto para a via na vitrine do Aresta.
-- **Sem duplicação visual quando os dois existirem:** quando uma via já possui um laudo assinado ativo no Fixalog para a mesma intervenção (ou mais recente), o diretório prioriza o laudo assinado e agrupa ou indica a data anterior do croqui sem poluir a listagem com linhas repetidas confusas.
-- **Respeito rigoroso à moderação e zero dados inventados:** laudos recém-enviados que ainda estejam na fila automática de verificação de segurança de mídia (ou que tenham sido suspensos/bloqueados) **jamais** aparecem no diretório público. Da mesma forma, se um laudo não tiver vínculo com o Aresta ou se uma data histórica do croqui informar apenas mês e ano, o diretório exibe exatamente o dado real disponível — sem chutar coordenadas, dias fictícios nem vínculos aproximados por proximidade geográfica.
+- **Busca simples e filtros diretos:** dá para procurar pelo nome da via, setor, pico, cidade, estado ou pelo nome do mantenedor e do clube, além de filtrar entre ver tudo junto, apenas laudos completos do Fixalog ou apenas registros históricos dos croquis.
+- **Dois tipos claros de cartão na mesma linha do tempo:**
+  1. **Etiqueta "Laudo Assinado Fixalog":** mostra a data do serviço, o resumo da intervenção, quem assinou (mantenedor e clube) e — quando vinculado ao Aresta — o caminho completo (*Pico › Setor › Nome da Via e Grau*, com atalho para ver o croqui). Clicando no cartão, abre o laudo completo com fotos, materiais utilizados e verificação da assinatura digital.
+  2. **Etiqueta "Registro Histórico do Croqui":** mostra as vias que têm data de manutenção anotada nos guias abertos do Aresta mas ainda não possuem laudo no Fixalog, exibindo *Pico › Setor › Via*, a data informada pelos autores do croqui e o link para abrir a via no portal do Aresta.
+- **Sem repetição confusa:** quando uma via já ganhou um laudo assinado no Fixalog, a página destaca o laudo completo e apenas menciona a data histórica do croqui dentro do mesmo cartão, evitando duas linhas separadas para a mesma via.
+- **Segurança de moderação e zero chute de dados:** laudos recém-enviados que ainda estão passando pela checagem automática de segurança das imagens (ou que tenham sido bloqueados) **nunca** aparecem na listagem pública. Da mesma forma, se um croqui antigo informar apenas o ano da manutenção (como `"2022"`), a página mostra `"2022"` com honestidade — sem inventar dia e mês fictícios e sem tentar adivinhar a via por proximidade de GPS.
 
 ## 4. Fora de Escopo
 
-Para manter esta primeira versão enxuta, segura e fiel ao foco definido, ficam explicitamente fora desta proposta:
-
-- **Novas telas ou abas de listagem pública dentro dos aplicativos móveis (`aresta_app` e `fixalog`):** ambos os aplicativos continuam simples; o `aresta_app` não sofre nenhuma alteração nesta entrega e o `fixalog` recebe apenas a captura offline do link/QR Code no formulário de registro.
-- **Embutir ou sincronizar o banco de croquis (`catalogo.db`) dentro do aplicativo Fixalog:** descartado em favor da leitura direta do link ou QR Code do Aresta, mantendo o aplicativo de campo leve e independente.
-- **Vincular automaticamente laudos antigos por proximidade de GPS:** em falésias onde dezenas de vias ficam a poucos metros umas das outras, adivinhar a via pela coordenada do celular geraria vínculos errados. O vínculo com o catálogo é sempre explícito (ou atualizado pelo próprio autor ao publicar uma nova versão `v2` do seu laudo).
-- **Exibir itens de estoque/materiais avulsos na listagem pública de manutenções:** cadastros internos de lotes de chapeletas, colas e parabolts (`categoria = 'material'`) continuam visíveis apenas quando referenciados dentro de um laudo de manutenção, sem poluir a linha do tempo de vias mantidas.
+- **Criar novas abas ou telas de listagem pública dentro dos aplicativos de celular (`aresta_app` e `fixalog`):** o aplicativo Aresta não muda nada nesta entrega, e o aplicativo Fixalog ganha apenas o leitor de QR Code / link na hora de preencher o relatório.
+- **Baixar o catálogo inteiro de picos e vias para dentro do Fixalog:** descartado para manter o aplicativo de campo leve e sem sincronizações extras na rede móvel.
+- **Tentar adivinhar a via de laudos antigos cruzando coordenadas de GPS:** numa parede vertical cabem dez vias em poucos metros horizontais, muito menos que a margem de erro do GPS do celular encostado na rocha; chutar pela coordenada ligaria laudos à via errada.
+- **Listar cadastros avulsos de estoque de material na página pública:** lotes de chapeletas, parabolts e colas cadastrados pelo mantenedor continuam aparecendo apenas dentro dos laudos de manutenção que usaram aquele material.
 
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
-> **Anexo Técnico (referência para implementação e OpenSpec):** alterações exatas em `sql/catalogo.sql`, `sql/fixalog_d1.sql` e `openapi/fixalog.yaml`, formato de metadados assinados no EPUB, regras de extração offline de UIDs `aresta.cc`, consulta unificada em D1 e observabilidade no Sentry estão detalhados em [anexos/PEA-0061-anexo-tecnico.md](anexos/PEA-0061-anexo-tecnico.md).
+> **Anexo Técnico (referência para implementação e OpenSpec):** colunas exatas adicionadas ao catálogo SQL, rotas e parâmetros da API pública, formato das marcações assinadas dentro do arquivo do laudo e plano coordenado de entregas estão em [anexos/PEA-0061-anexo-tecnico.md](anexos/PEA-0061-anexo-tecnico.md).
 
 ## 5. Impacto em Contratos e Repositórios
 
-- **Contratos aresta_api**: evolução de `sql/catalogo.sql` (adição da coluna opcional `data_manutencao` em `catalogo_aresta` para indexar no D1 as datas históricas compiladas dos croquis), evolução de `sql/fixalog_d1.sql` (índice composto para listagem pública paginada de laudos ativos por data e vínculo com `catalogo_aresta.uid`) e evolução de `openapi/fixalog.yaml` (rotas públicas `GET /manutencoes` e `GET /api/v1/manutencoes`, DTOs da linha do tempo unificada e especificação canônica das metatags assinadas de vínculo Aresta e coordenadas no pacote EPUB), com regeneração automática de bindings em TypeScript, Python e Dart.
+- **Contratos aresta_api**: evolução pontual de `sql/catalogo.sql` (incluindo a data histórica de manutenção das vias no índice rápido do catálogo), `sql/fixalog_d1.sql` (índice para ordenação rápida dos laudos públicos) e `openapi/fixalog.yaml` (documentando a nova página pública, a consulta paginada de manutenções e o vínculo assinado dentro do laudo).
 
-Cinco repositórios participam com responsabilidades estritamente separadas (e o `aresta_app` permanece intocado):
+Cinco repositórios colaboram de forma enxuta, enquanto o aplicativo móvel `aresta_app` permanece intocado:
 
-- **`aresta_api` (fonte única dos contratos):** versiona esta PEA e os esquemas compartilhados de SQLite/D1 e OpenAPI 3.1 consumidos pelo compilador do catálogo, pelo servidor de borda e pelos clientes.
-- **`aresta_db` (compilador do catálogo):** preenche o novo campo `data_manutencao` em `catalogo_aresta` ao compilar `catalogo.db` a partir dos campos `data_manutencao` já existentes nas vias e highlines dos arquivos `.binarypb` (deixando `NULL` quando ausente).
-- **`fixalog` (aplicativo de campo offline-first):** adiciona o leitor offline de QR Code / colagem de link do Aresta no fluxo de manutenção, extraindo o identificador canônico de 14 caracteres, gravando-o no registro local e embutindo-o nas metatags do `OEBPS/relatorio.xhtml` cobertas pela assinatura criptográfica XML-DSig.
-- **`aresta_backend` (Worker Cloudflare `fixalog` e banco D1 `aresta-catalogo`):** aplica a migração D1, passa a extrair e persistir o identificador da entidade Aresta e as coordenadas GPS reais do XHTML assinado no momento do upload (`PUT /api/v1/laudos/{id}`) e serve tanto a API JSON paginada (`GET /api/v1/manutencoes`) quanto a página web pública pesquisável (`GET /manutencoes`) com cache de borda.
-- **`arestaclimb.com` (portal institucional):** adiciona o atalho de navegação para o diretório público de manutenções em `fixalog.app/manutencoes`.
+- **`aresta_api` (contratos compartilhados):** registra esta proposta e a definição única das tabelas e rotas usadas pelo servidor e pelo compilador de croquis.
+- **`aresta_db` (compilador da base de croquis):** passa a copiar a data de manutenção já anotada nas vias dos croquis para dentro do índice de busca do catálogo a cada publicação.
+- **`fixalog` (aplicativo de campo):** adiciona o campo opcional que lê o QR Code ou link oficial do Aresta sem internet e grava o código da via dentro do documento antes de assiná-lo digitalmente.
+- **`aresta_backend` (servidor de borda do Fixalog):** passa a ler o código da via e a coordenada GPS assinados dentro do laudo no momento do envio, salvando-os no banco, e coloca no ar a página pública pesquisável `fixalog.app/manutencoes`.
+- **`arestaclimb.com` (site institucional):** adiciona o link para o diretório de manutenções para facilitar a descoberta pela comunidade.
 
 ## 6. Fluxo de Dados e Arquitetura
 
-A arquitetura tira proveito de uma convergência que já existe na nossa infraestrutura: tanto as tabelas do **Fixalog** quanto as tabelas do **Catálogo Aresta** já residem dentro do **mesmo banco de dados Cloudflare D1 (`aresta-catalogo`)** na borda.
+O desenho fica surpreendentemente simples graças a uma decisão tomada lá atrás na fundação do projeto: **o catálogo de vias do Aresta e o índice de laudos do Fixalog já moram dentro do mesmo banco de dados rápido na nuvem**.
 
-### Passo 1 — Captura offline e assinatura criptográfica do vínculo no Fixalog
+### Passo 1 — Capturar o vínculo na rocha sem internet e selar na assinatura
 
-Todo link oficial de compartilhamento ou placa QR do Aresta (`https://aresta.cc/s/<uid>`, `https://aresta.cc/q/<uid>` ou `https://arestaclimb.com/croquis/<uid>/...`) traz no próprio caminho o identificador imutável de 14 caracteres da entidade (ou uma das 8 rotas legadas fixas das placas físicas de Igarapé).
+Todo link curto ou placa QR do Aresta já traz no próprio texto do endereço o código único de 14 letras e números daquela via ou setor. Quando o mantenedor lê o QR Code ou cola o link no Fixalog:
 
-Quando o mantenedor lê o QR Code ou cola o link em campo sem internet:
+1. O aplicativo confere na mesma hora se o endereço segue o padrão oficial (recusando links estranhos com um aviso claro) e guarda aquele código no rascunho local;
+2. Ao finalizar o serviço, o código da via e a coordenada GPS colhida no formulário entram no cabeçalho interno do documento **antes** da assinatura digital criptográfica;
+3. Com isso, o vínculo entre o laudo e a via ganha a mesma proteção contra adulteração que o restante das fotos e textos periciais.
 
-1. Um analisador puro no Fixalog valida o domínio e extrai o identificador de 14 caracteres em menos de `1 ms`, rejeitando imediatamente links inválidos com aviso claro na tela;
-2. Ao finalizar o laudo, o empacotador grava esse identificador (e as coordenadas GPS colhidas no formulário, quando presentes) em metatags explícitas dentro de `OEBPS/relatorio.xhtml` **antes** de calcular os hashes SHA-256 e a assinatura ECDSA XML-DSig;
-3. Assim, o vínculo com a via ou setor torna-se parte inseparável da cadeia de custódia criptográfica do arquivo `.epub`.
+### Passo 2 — Alimentar o banco compartilhado pelos dois lados
 
-### Passo 2 — Indexação automática no upload e enriquecimento histórico pelo `aresta_db`
+Duas rotinas automáticas mantêm o banco na nuvem pronto para consulta rápida:
 
-Em paralelo, duas pontes alimentam o banco D1 compartilhado `aresta-catalogo`:
+- **Quando um laudo sobe do Fixalog para a nuvem:** depois de conferir a assinatura digital do arquivo, o servidor lê o código da via e o GPS gravados lá dentro e preenche as colunas de vínculo que já existiam na tabela de laudos (e que até hoje ficavam em branco). Se um arquivo adulterado trouxer um código inválido fora do padrão, o servidor recusa o envio na hora.
+- **Quando um croqui é publicado no `aresta_db`:** o robô que monta o catálogo de busca copia a data de manutenção anotada nas vias para a tabela do catálogo, mantendo as datas históricas sempre em dia.
 
-- **No upload de novos laudos (ou novas versões `v2+`) para o `aresta_backend`:** após validar a assinatura XML-DSig do `.epub`, o Worker `fixalog` extrai o identificador Aresta e as coordenadas GPS das metatags assinadas do XHTML e os grava nas colunas já existentes de `laudos_fixalog` (que até hoje ficavam preenchidas com `null`). Se o XHTML trouxer um identificador malformado fora do padrão canônico, o upload falha imediatamente (*HTTP 400*) em vez de gravar lixo silencioso.
-- **Na publicação de croquis pelo `aresta_db`:** o compilador de `catalogo.db` copia o texto de `data_manutencao` de cada via ou highline para a tabela `catalogo_aresta`, mantendo o catálogo D1 sincronizado automaticamente a cada atualização de croqui.
+### Passo 3 — Uma única busca rápida e barata na página web
 
-### Passo 3 — Consulta unificada em milissegundos e diretório web leve em `fixalog.app`
+Como os laudos e o catálogo de vias estão lado a lado no mesmo banco:
 
-Como os dois lados estão indexados no mesmo banco D1 na borda:
+- Ao abrir `fixalog.app/manutencoes` ou pesquisar por um pico, cidade ou mantenedor, o servidor faz uma única consulta leve cruzando os **laudos de manutenção já aprovados na verificação de segurança** com os nomes oficiais de pico, setor, via e estado do catálogo — somando abaixo as vias que só têm data histórica no croqui;
+- Nenhum arquivo pesado de laudo ou de croqui precisa ser aberto no armazenamento de arquivos para montar a lista, e o resultado ainda fica guardado por alguns instantes na memória de borda da Cloudflare para abrir instantaneamente em qualquer celular.
 
-- A rota `GET /api/v1/manutencoes` (e a página renderizada no servidor `GET /manutencoes`) executa uma consulta SQL única e paginada que une:
-  1. Os laudos de manutenção (`categoria = 'manutencao'`) cuja versão vigente possui **`status_moderacao = 'ativo'`**, fazendo `LEFT JOIN` com `catalogo_aresta` e `catalogo_croquis` para hidratar automaticamente nome da via/setor, grau, nome do pico, cidade e UF (resolvendo inclusive vínculos feitos no nível de setor ou pico quando o mantenedor escaneou uma placa de setor);
-  2. As entradas históricas de `catalogo_aresta` com `data_manutencao` preenchida que não sejam sombra redundante de um laudo ativo daquela mesma via.
-- A resposta pública recebe cache curto na borda da Cloudflare (invalidado ou expirado rapidamente após aprovação na moderação), entregando carregamento instantâneo em celulares com 3G/4G e custo zero de leitura no armazenamento R2 (já que nenhum `.epub` precisa ser aberto para montar a listagem).
+### Passo 4 — Falhas visíveis no Sentry e respeito a vínculos pendentes
 
-### Passo 4 — Filosofia *Fail-Fast* e observabilidade obrigatória no Sentry
-
-- Qualquer falha de consulta ao D1, erro de parsing de metatags assinadas, violação de schema nos contratos gerados do `aresta_api` ou exceção no renderizador SSR falha de forma explícita e é reportada imediatamente ao **Sentry** pelo relator oficial de cada repositório (`RelatorSentry` no Worker do `aresta_backend` e `AppLogger` / `SentryFlutter` no `fixalog`) com `StackTrace` completo — sem `catch (_) {}` silenciosos nem respostas vazias mascarando erro de banco.
-- Se um `escalada_uid` assinado em um laudo não for encontrado em `catalogo_aresta` (por exemplo, uma via recém-removida ou ainda em PR aberto no `aresta_db`), o laudo continua listado honestamente com seu título original e um aviso discreto de *"Vínculo de catálogo pendente/não localizado"*, sem omitir o laudo nem fabricar nomes.
+Se acontecer qualquer erro no banco de dados, na leitura do cabeçalho assinado ou na montagem da página, o servidor nunca disfarça o defeito devolvendo uma tela vazia como se "nenhuma manutenção tivesse sido feita": ele registra o alerta completo na hora no **Sentry** e mostra mensagem clara de erro técnico. Já se um laudo vier vinculado ao código de uma via nova que ainda está em aprovação no repositório de croquis, o laudo aparece normalmente na lista com seu título original e uma nota discreta de vínculo aguardando publicação no catálogo.
 
 ```mermaid
 flowchart TD
-    QR["Mantenedor lê QR Code ou cola link aresta.cc (100% offline no Fixalog)"] --> Assinatura["EPUB assinado (XML-DSig inclui UID Aresta + GPS no XHTML)"]
-    Assinatura -->|"Upload quando houver rede"| Worker["Worker fixalog (aresta_backend): valida assinatura + moderação"]
-    Worker -->|"Persiste escalada_uid, lat/lon"| D1Laudos["D1 aresta-catalogo: laudos_fixalog + versoes_laudo_fixalog (ativo)"]
+    Campo["Na rocha (sem internet): mantenedor lê QR Code ou cola link da via no Fixalog"] --> Laudo["Laudo recebe o código da via dentro da assinatura digital"]
+    Laudo -->|"Envio quando voltar o sinal"| Servidor["Servidor Fixalog: confere assinatura e moderação das fotos"]
+    Servidor --> BancoLaudos["Banco na nuvem: guarda laudo aprovado com código da via"]
 
-    Croquis["Croquis abertos (aresta_db: campo data_manutencao)"] --> Compilador["Compilador catalogo.db"]
-    Compilador -->|"Sincroniza catálogo"| D1Cat["D1 aresta-catalogo: catalogo_aresta + catalogo_croquis"]
+    Guias["Base de croquis (aresta_db): datas históricas anotadas nas vias"] --> Indice["Atualização automática do catálogo de vias"]
+    Indice --> BancoCatalogo["Mesmo banco na nuvem: nomes de picos, setores, vias e datas antigas"]
 
-    D1Laudos --> Uniao["Consulta Unificada + Cache de Borda (GET /manutencoes e /api/v1/manutencoes)"]
-    D1Cat --> Uniao
+    BancoLaudos --> Pagina["Página pública pesquisável fixalog.app/manutencoes"]
+    BancoCatalogo --> Pagina
+    SiteAresta["Site arestaclimb.com"] -->|"Link direto"| Pagina
 
-    Uniao --> Web["Diretório Público Pesquisável em fixalog.app (selos: Laudo Assinado vs. Histórico do Croqui)"]
-    Portal["Portal arestaclimb.com"] -->|"Atalho direto"| Web
-    Worker -.->|"Falha D1, contrato ou parsing"| Sentry["Sentry (observabilidade Fail-Fast)"]
+    Servidor -.->|"Erro de banco ou arquivo inválido"| Sentry["Alerta imediato no Sentry"]
 ```
 
 ## 7. Alternativas Descartadas e Riscos
 
 ### Caminhos que consideramos e descartamos
 
-- **Sincronizar o banco `catalogo.db` do Aresta para dentro do aplicativo Fixalog:** exigiria implementar todo o motor de atualização incremental do catálogo dentro de um segundo aplicativo móvel apenas para preencher um campo opcional, aumentando consumo de dados em campo e manutenção duplicada. Ler o QR Code ou colar o link `aresta.cc` resolve o vínculo 100% offline com zero peso extra.
-- **Construir telas nativas de feed público de manutenções dentro do `aresta_app` e do `fixalog` já nesta etapa:** multiplicaria o esforço por três plataformas (dois apps Flutter + web) antes mesmo de termos volume expressivo de laudos vinculados. Uma página web rápida e responsiva em `fixalog.app/manutencoes` atende imediatamente celular e desktop e prepara a API caso desejemos exibir resumos dentro do `aresta_app` em proposta futura.
-- **Consultar os arquivos `.binarypb` ou `.epub` no Cloudflare R2 a cada abertura da listagem:** seria lento e inviabilizaria busca textual por pico, cidade ou mantenedor. Indexar `data_manutencao` em `catalogo_aresta` e extrair os metadados do `.epub` uma única vez no upload mantém toda a busca em SQL puro no D1.
-- **Associar laudos a vias automaticamente pela distância das coordenadas GPS:** paredes verticais concentram dezenas de vias separadas por apenas 1 a 2 metros horizontais (muito abaixo da margem de erro de `5–15 m` do GPS de celular junto à rocha), o que atribuiria manutenções à via errada.
+- **Copiar e atualizar o banco completo de croquis do Aresta dentro do aplicativo Fixalog:** obrigaria o aplicativo de manutenção a baixar atualizações constantes de catálogo só para preencher um campo opcional. Ler o QR Code ou colar o link resolve 100% offline sem adicionar uma grama de peso ao Fixalog.
+- **Criar telas novas de feed de manutenções dentro dos dois aplicativos de celular agora:** triplicaria o trabalho (dois aplicativos móveis mais a web) antes mesmo de acumularmos bastante histórico vinculado. A página web responsiva já abre bem em qualquer celular e deixa a porta pronta caso faça sentido mostrar um resumo dentro da tela da via no futuro.
+- **Abrir cada arquivo de laudo e cada arquivo de croqui na nuvem toda vez que alguém pesquisar:** deixaria a página lenta e cara de escalar. Guardar os dados essenciais de busca direto nas tabelas do banco entrega resposta em milissegundos.
+- **Ligar laudos a vias automaticamente pela distância do GPS:** descartado porque paredes verticais têm várias vias coladas lado a lado dentro da margem de erro natural do GPS de celular, o que geraria informação errada em tema de segurança.
 
 ### Riscos mapeados e como protegemos o projeto
 
-- **Formatos variados nas datas históricas `data_manutencao` já existentes nos croquis (`AAAA-MM-DD`, `MM/AAAA` ou `AAAA`):** o compilador do `aresta_db` normaliza uma chave auxiliar de ordenação ISO (`AAAA-MM-DD`, usando o início do período apenas para ordenação interna) mas preserva e exibe ao leitor **exatamente a precisão original declarada no croqui** (por exemplo, `"2023"` ou `"07/2024"`), sem fingir um dia exato que não foi registrado.
-- **Exposição acidental de mídias ainda não moderadas:** toda consulta da rota pública filtra obrigatoriamente `versoes_laudo_fixalog.status_moderacao = 'ativo'` na versão vigente, coberta por teste de segurança automatizado garantindo que registros `em_analise`, `suspenso` ou `bloqueado` jamais vazem na listagem ou na busca.
-- **Mantenedor escanear a placa QR de um setor inteiro em vez de uma via individual:** como `catalogo_aresta` armazena tanto vias quanto setores, grupos e picos sob o mesmo formato de UID de 14 caracteres, a consulta resolve perfeitamente vínculos em nível de setor ou pico (exibindo *Pico › Setor* no cartão de manutenção em vez de falhar).
+- **Datas antigas nos croquis escritas com precisões diferentes (só o ano `"2021"`, mês/ano `"07/2023"` ou data completa):** usamos uma data interna apenas para posicionar o cartão na ordem cronológica aproximada, mas mostramos na tela **exatamente o texto original escrito pelos autores do croqui**, sem fingir dia exato onde só se sabe o ano.
+- **Risco de aparecer imagem imprópria antes da checagem automática:** a listagem pública exige obrigatoriamente que a versão atual do laudo já tenha passado pela verificação automática de mídia e esteja marcada como aprovada, com testes automatizados garantindo que nada em análise ou bloqueado apareça na busca.
+- **Mantenedor ler a placa QR de um setor inteiro em vez de uma via específica:** como o catálogo do Aresta usa o mesmo formato de código para vias, setores e picos, o diretório reconhece perfeitamente quando a manutenção foi vinculada ao setor como um todo e exibe *Pico › Setor* sem erro.
