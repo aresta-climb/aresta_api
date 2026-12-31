@@ -1,6 +1,6 @@
-# PMA-0000 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
+# PMA-0068 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
 
-> Este documento complementa a [PMA-0000](../PMA-0000-consenso-climatico-onnx-shards-borda.md) reunindo toda a especificação técnica de baixo nível necessária para a geração dos OpenSpecs, revisão adversarial (Swarm) e implementação em TDD nos 5 repositórios impactados (`aresta_api`, `aresta_db`, `aresta_pipelines`, `aresta_backend` e `aresta_app`).
+> Este documento complementa a [PMA-0068](../PMA-0068-consenso-climatico-onnx-shards-borda.md) reunindo toda a especificação técnica de baixo nível necessária para a geração dos OpenSpecs, revisão adversarial (Swarm) e implementação em TDD nos 5 repositórios impactados (`aresta_api`, `aresta_db`, `aresta_pipelines`, `aresta_backend` e `aresta_app`).
 
 ---
 

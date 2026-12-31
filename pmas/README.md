@@ -61,3 +61,4 @@ flowchart TD
 | [PMA-0057](PMA-0057-isolamento-midia-perfil-r2.md) | Isolamento das Fotos de Perfil em Domínio e Armazenamento Dedicados (`perfil.arestaclimb.com`) |
 | [PMA-0058](PMA-0058-backups-automaticos-pqc-google-drive.md) | Backups Diários Automáticos Criptografados (Pós-Quânticos) para o Google Drive |
 | [PMA-0064](PMA-0064-evolucao-pma-leitura-humana.md) | Evolução para PMAs, Camada Técnica Narrativa e Anexo Técnico Obrigatório |
+| [PMA-0068](PMA-0068-consenso-climatico-onnx-shards-borda.md) | Consenso Climático ONNX em Shards na Borda e Escala para Picos Parceiros |
