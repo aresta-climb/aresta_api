@@ -162,6 +162,13 @@ paths:
           description: Perfil do usuário autenticado não encontrado ou já purgado (`PT404`).
 components:
   schemas:
+    DadosOtpEmailAuth:
+      type: object
+      description: Metadados iniciais opcionais gravados em `user_metadata` no primeiro cadastro via código OTP (PMA-0055).
+      properties:
+        idioma_preferido:
+          type: string
+          description: Código base ou tag BCP 47 do idioma ativo na tela do cliente (ex. `pt-BR`, `en`, `ja`, `ar`).
     RequisicaoOtpEmailAuth:
       type: object
       required:
@@ -172,6 +179,8 @@ components:
           type: string
         create_user:
           type: boolean
+        data:
+          $ref: "#/components/schemas/DadosOtpEmailAuth"
     RequisicaoVerificarOtpEmailAuth:
       type: object
       required:
@@ -229,6 +238,11 @@ components:
           type: string
         picture:
           type: string
+        idioma_preferido:
+          type:
+            - string
+            - "null"
+          description: Código base ou tag BCP 47 do idioma inicial gravado em `user_metadata` no cadastro via OTP (PMA-0055).
     RequisicaoAtualizarUsuarioAuth:
       type: object
       required:

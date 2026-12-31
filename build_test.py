@@ -3,111 +3,97 @@
 
 from __future__ import annotations
 
-import importlib.util
-import os
-import sys
-import tempfile
-import unittest
 from pathlib import Path
-from typing import Any
-from unittest.mock import patch
 
 import pytest
 
-_build_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build.py")
-_spec = importlib.util.spec_from_file_location("aresta_api_build", _build_path)
-assert _spec is not None
-assert _spec.loader is not None
-build = importlib.util.module_from_spec(_spec)
-sys.modules["build"] = build
-_spec.loader.exec_module(build)
-try:
-    from aresta_api.src.validador_paridade import ErroParidadeContrato
-except ImportError:
-    from src.validador_paridade import ErroParidadeContrato
+import build
+from aresta_api.src.validador_paridade import ErroParidadeContrato
 
 
-class TestBuild(unittest.TestCase):
-    def setUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.proto_dir = os.path.join(self.temp_dir.name, "proto")
-        self.generated_dir = os.path.join(self.proto_dir, "generated")
-        os.makedirs(self.proto_dir)
+class ExecutorProtocFake:
+    """Fake determinístico para o compilador `protoc` em testes de comportamento."""
 
-        self.dummy_proto = os.path.join(self.proto_dir, "dummy.proto")
-        with open(self.dummy_proto, "w", encoding="utf-8") as f:
-            f.write('syntax = "proto3";\nmessage Dummy { string id = 1; }\n')
+    def __init__(self, codigo_saida: int = 0) -> None:
+        self.codigo_saida = codigo_saida
+        self.chamadas: list[list[str]] = []
 
-    def tearDown(self) -> None:
-        self.temp_dir.cleanup()
+    def __call__(self, argumentos: list[str]) -> int:
+        self.chamadas.append(list(argumentos))
+        return self.codigo_saida
 
-    @patch("build.protoc.main")
-    @patch("build.os.path.abspath")
-    def test_successful_build(self, mock_abspath: Any, mock_protoc: Any) -> None:
-        mock_abspath.return_value = os.path.join(self.temp_dir.name, "build.py")
-        mock_protoc.return_value = 0
 
-        build.generate_protos(argv=[])
+def _criar_proto_minimo(diretorio_raiz: Path) -> tuple[Path, Path]:
+    dir_proto = diretorio_raiz / "proto"
+    dir_proto.mkdir(parents=True, exist_ok=True)
+    arq_proto = dir_proto / "dummy.proto"
+    arq_proto.write_text('syntax = "proto3";\nmessage Dummy { string id = 1; }\n', encoding="utf-8")
+    return dir_proto, arq_proto
 
-        mock_protoc.assert_called_once()
-        args_chamada = mock_protoc.call_args[0][0]
-        assert any(arg.startswith("--mypy_out=") for arg in args_chamada)
-        assert any(arg.startswith("--python_out=") for arg in args_chamada)
-        assert os.path.exists(os.path.join(self.generated_dir, ".protos_hash"))
 
-        with open(os.path.join(self.generated_dir, "dummy_pb2.py"), "w", encoding="utf-8") as f:
-            f.write("# dummy")
-        with open(os.path.join(self.generated_dir, "dummy_pb2.pyi"), "w", encoding="utf-8") as f:
-            f.write("# dummy pyi")
+def test_generate_protos_executa_cache_e_regera_quando_proto_muda(tmp_path: Path) -> None:
+    dir_proto, arq_proto = _criar_proto_minimo(tmp_path)
+    dir_gerados = dir_proto / "generated"
+    executor = ExecutorProtocFake(codigo_saida=0)
 
-        build.generate_protos(argv=[])
-        assert mock_protoc.call_count == 1
+    build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
 
-        with open(self.dummy_proto, "a", encoding="utf-8") as f:
-            f.write("// Edição\n")
+    assert len(executor.chamadas) == 1
+    assert any(arg.startswith("--mypy_out=") for arg in executor.chamadas[0])
+    assert any(arg.startswith("--python_out=") for arg in executor.chamadas[0])
+    assert any(arg.startswith("--dart_out=") for arg in executor.chamadas[0])
+    assert (dir_gerados / ".protos_hash").exists()
+    assert (dir_gerados / "__init__.py").exists()
 
-        build.generate_protos(argv=[])
-        assert mock_protoc.call_count == 2
+    (dir_gerados / "dummy_pb2.py").write_text("# dummy", encoding="utf-8")
+    (dir_gerados / "dummy_pb2.pyi").write_text("# dummy pyi", encoding="utf-8")
 
-    @patch("build.protoc.main")
-    @patch("build.os.path.abspath")
-    def test_force_flag(self, mock_abspath: Any, mock_protoc: Any) -> None:
-        mock_abspath.return_value = os.path.join(self.temp_dir.name, "build.py")
-        mock_protoc.return_value = 0
+    build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 1
 
-        build.generate_protos(argv=[])
-        assert mock_protoc.call_count == 1
+    arq_proto.write_text(
+        arq_proto.read_text(encoding="utf-8") + "// Edição\n",
+        encoding="utf-8",
+    )
+    build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 2
 
-        with open(os.path.join(self.generated_dir, "dummy_pb2.py"), "w", encoding="utf-8") as f:
-            f.write("# dummy")
 
-        build.generate_protos(argv=[])
-        assert mock_protoc.call_count == 1
+def test_generate_protos_flag_forcar_ignora_cache(tmp_path: Path) -> None:
+    dir_proto, _ = _criar_proto_minimo(tmp_path)
+    dir_gerados = dir_proto / "generated"
+    executor = ExecutorProtocFake(codigo_saida=0)
 
-        build.generate_protos(argv=["-f"])
-        assert mock_protoc.call_count == 2
+    build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    (dir_gerados / "dummy_pb2.py").write_text("# dummy", encoding="utf-8")
+    build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 1
 
-        build.generate_protos(argv=["--force"])
-        assert mock_protoc.call_count == 3
+    build.generate_protos(argv=["-f"], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 2
 
-    @patch("build.os.path.abspath")
-    def test_no_proto_files(self, mock_abspath: Any) -> None:
-        mock_abspath.return_value = os.path.join(self.temp_dir.name, "build.py")
-        os.remove(self.dummy_proto)
+    build.generate_protos(argv=["--force"], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 3
 
-        with pytest.raises(SystemExit) as cm:
-            build.generate_protos(argv=[])
-        assert cm.value.code == 1
 
-    @patch("build.protoc.main", return_value=1)
-    @patch("build.os.path.abspath")
-    def test_protoc_failure(self, mock_abspath: Any, mock_protoc: Any) -> None:
-        mock_abspath.return_value = os.path.join(self.temp_dir.name, "build.py")
+def test_generate_protos_encerra_quando_nao_ha_arquivos_proto(tmp_path: Path) -> None:
+    (tmp_path / "proto").mkdir()
+    executor = ExecutorProtocFake(codigo_saida=0)
 
-        with pytest.raises(SystemExit) as cm:
-            build.generate_protos(argv=[])
-        assert cm.value.code == 1
-        assert mock_protoc.call_count == 1
+    with pytest.raises(SystemExit) as cm:
+        build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert cm.value.code == 1
+    assert executor.chamadas == []
+
+
+def test_generate_protos_propaga_erro_do_protoc(tmp_path: Path) -> None:
+    _criar_proto_minimo(tmp_path)
+    executor = ExecutorProtocFake(codigo_saida=1)
+
+    with pytest.raises(SystemExit) as cm:
+        build.generate_protos(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert cm.value.code == 1
+    assert len(executor.chamadas) == 1
 
 
 def test_compilar_contratos_sql_e_openapi_com_paridade_e_cache(tmp_path: Path) -> None:
@@ -141,12 +127,11 @@ CREATE TABLE IF NOT EXISTS catalogo_nos_estrada (
     longitude_e7 INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS catalogo_distancias_estrada (
-    croqui_uid TEXT NOT NULL,
+    croqui_uid TEXT PRIMARY KEY,
     no_osm_id INTEGER NOT NULL,
     distancia_metros INTEGER NOT NULL,
-    na_borda INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (croqui_uid, no_osm_id)
-) WITHOUT ROWID;
+    na_borda INTEGER NOT NULL DEFAULT 0
+);
 """,
         encoding="utf-8",
     )
@@ -202,7 +187,7 @@ components:
         encoding="utf-8",
     )
 
-    # 1ª compilação gera artefatos e hashes
+    # 1ª compilação gera artefatos e hashes mesmo sem tmp_path/src
     build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=False)
     assert (dir_sql / "generated" / "python" / "catalogo_sql.py").exists()
     assert (dir_openapi / "generated" / "python" / "catalogo.py").exists()
@@ -214,6 +199,44 @@ components:
 
     # 3ª compilação com forcar=True regera tudo
     build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=True)
+
+
+def test_compilar_contratos_invalida_cache_openapi_quando_gerador_em_src_muda(
+    tmp_path: Path,
+) -> None:
+    dir_sql = tmp_path / "sql"
+    dir_openapi = tmp_path / "openapi"
+    dir_src = tmp_path / "src"
+    dir_sql.mkdir()
+    dir_openapi.mkdir()
+    dir_src.mkdir()
+
+    (dir_openapi / "exemplo.yaml").write_text(
+        """
+openapi: 3.1.0
+info:
+  title: Exemplo
+  version: 1.0.0
+servers:
+  - url: https://arestaclimb.com
+paths: {}
+components:
+  schemas: {}
+""",
+        encoding="utf-8",
+    )
+    arq_idiomas_local = dir_src / "idiomas_oficiais.py"
+    arq_idiomas_local.write_text("# versao 1\n", encoding="utf-8")
+
+    build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=False)
+    arq_hash = dir_openapi / "generated" / ".openapi_hash"
+    hash_v1 = arq_hash.read_text(encoding="utf-8").strip()
+
+    # Alterar idiomas_oficiais.py sem tocar em nenhum .yaml invalida .openapi_hash
+    arq_idiomas_local.write_text("# versao 2\n", encoding="utf-8")
+    build.compilar_contratos_sql_e_openapi(diretorio_raiz=tmp_path, forcar=False)
+    hash_v2 = arq_hash.read_text(encoding="utf-8").strip()
+    assert hash_v2 != hash_v1
 
 
 def test_compilar_contratos_sql_e_openapi_falha_quando_paridade_diverge(tmp_path: Path) -> None:
@@ -278,15 +301,12 @@ def test_compilar_contratos_sql_e_openapi_com_fixalog_real(tmp_path: Path) -> No
 
 
 def test_compilar_contratos_proto_ts_com_cache_e_diretorio_ausente(tmp_path: Path) -> None:
-    # Sem diretório proto: retorna sem erro
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
 
-    # Com diretório proto vazio: retorna sem erro
     dir_proto = tmp_path / "proto"
     dir_proto.mkdir()
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
 
-    # Com arquivo .proto válido: gera artefatos TS e cache .protos_ts_hash
     (dir_proto / "exemplo.proto").write_text(
         'syntax = "proto3";\nmessage Exemplo { string uid = 1; }\n',
         encoding="utf-8",
@@ -298,7 +318,6 @@ def test_compilar_contratos_proto_ts_com_cache_e_diretorio_ausente(tmp_path: Pat
     assert (dir_ts / "exemplo.ts").exists()
     assert (dir_ts / ".protos_ts_hash").exists()
 
-    # 2ª chamada reutiliza cache; remover escritor_wire.ts invalida cache; 4ª com forcar=True regera
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
     (dir_ts / "escritor_wire.ts").unlink()
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=False)
@@ -306,24 +325,38 @@ def test_compilar_contratos_proto_ts_com_cache_e_diretorio_ausente(tmp_path: Pat
     build.compilar_contratos_proto_ts(diretorio_raiz=tmp_path, forcar=True)
 
 
-@patch("build.compilar_contratos_sql_e_openapi")
-@patch("build.compilar_contratos_proto_ts")
-@patch("build.generate_protos")
-def test_main_orquestra_geradores_e_repassa_flag_forcar(
-    mock_protos: Any,
-    mock_proto_ts: Any,
-    mock_sql_openapi: Any,
-) -> None:
-    build.main(argv=[])
-    mock_protos.assert_called_once_with([])
-    mock_proto_ts.assert_called_once_with(forcar=False)
-    mock_sql_openapi.assert_called_once_with(forcar=False)
+def test_main_orquestra_todos_geradores_em_diretorio_temporario_real(tmp_path: Path) -> None:
+    dir_proto, _ = _criar_proto_minimo(tmp_path)
+    dir_sql = tmp_path / "sql"
+    dir_openapi = tmp_path / "openapi"
+    dir_sql.mkdir()
+    dir_openapi.mkdir()
+    (dir_sql / "amostra.sql").write_text(
+        "CREATE TABLE amostra (id TEXT PRIMARY KEY);",
+        encoding="utf-8",
+    )
+    (dir_openapi / "amostra.yaml").write_text(
+        """
+openapi: 3.1.0
+info:
+  title: Amostra
+  version: 1.0.0
+servers:
+  - url: https://arestaclimb.com
+paths: {}
+components:
+  schemas: {}
+""",
+        encoding="utf-8",
+    )
 
-    mock_protos.reset_mock()
-    mock_proto_ts.reset_mock()
-    mock_sql_openapi.reset_mock()
+    executor = ExecutorProtocFake(codigo_saida=0)
+    build.main(argv=[], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 1
+    assert (dir_proto / "generated" / "ts" / "dummy.ts").exists()
+    assert (dir_sql / "generated" / "python" / "amostra_sql.py").exists()
+    assert (dir_openapi / "generated" / "python" / "amostra.py").exists()
 
-    build.main(argv=["-f"])
-    mock_protos.assert_called_once_with(["-f"])
-    mock_proto_ts.assert_called_once_with(forcar=True)
-    mock_sql_openapi.assert_called_once_with(forcar=True)
+    (dir_proto / "generated" / "dummy_pb2.py").write_text("# dummy", encoding="utf-8")
+    build.main(argv=["-f"], diretorio_raiz=tmp_path, executar_protoc=executor)
+    assert len(executor.chamadas) == 2

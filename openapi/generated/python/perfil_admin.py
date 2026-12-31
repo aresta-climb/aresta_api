@@ -11,6 +11,8 @@ ROTA_OBTER_USUARIO_ADMIN_AUTH: str = "/auth/v1/admin/users/{user_id}"
 ROTA_OBTER_SCHEMA_OPENAPI_POSTGREST: str = "/rest/v1/"
 ROTA_PURGAR_CONTA_AGENDADA: str = "/rest/v1/rpc/purgar_conta_agendada"
 ROTA_PROCESSAR_EXCLUSOES_AGENDADAS: str = "/functions/v1/processar-exclusoes-agendadas"
+ROTA_VERIFICAR_SAUDE_ENVIAR_EMAIL_AUTH: str = "/functions/v1/enviar-email-auth"
+ROTA_ENVIAR_EMAIL_AUTH_HOOK: str = "/functions/v1/enviar-email-auth"
 
 
 class UsuarioAdminAuth(TypedDict):
@@ -50,3 +52,60 @@ class ErroProcessarExclusoesAgendadas(TypedDict):
 
     erro: str
     mensagem: str
+
+
+class MetadadosUsuarioHookAuth(TypedDict):
+    """Schema OpenAPI `MetadadosUsuarioHookAuth`."""
+
+    idioma_preferido: NotRequired[str | None]
+
+
+class UsuarioHookEnviarEmailAuth(TypedDict):
+    """Schema OpenAPI `UsuarioHookEnviarEmailAuth`."""
+
+    id: str
+    email: NotRequired[str | None]
+    new_email: NotRequired[str | None]
+    user_metadata: NotRequired[MetadadosUsuarioHookAuth | None]
+
+
+class DadosEmailHookEnviarEmailAuth(TypedDict):
+    """Schema OpenAPI `DadosEmailHookEnviarEmailAuth`."""
+
+    email_action_type: str
+    token: NotRequired[str | None]
+    token_hash: NotRequired[str | None]
+    token_new: NotRequired[str | None]
+    token_hash_new: NotRequired[str | None]
+    redirect_to: NotRequired[str | None]
+    site_url: NotRequired[str | None]
+    old_email: NotRequired[str | None]
+
+
+class EventoHookEnviarEmailAuth(TypedDict):
+    """Schema OpenAPI `EventoHookEnviarEmailAuth`."""
+
+    user: UsuarioHookEnviarEmailAuth
+    email_data: DadosEmailHookEnviarEmailAuth
+
+
+class RespostaHookEnviarEmailAuth(TypedDict):
+    """Schema OpenAPI `RespostaHookEnviarEmailAuth`."""
+
+    enviado: NotRequired[bool]
+
+
+class RespostaSaudeEnviarEmailAuth(TypedDict):
+    """Schema OpenAPI `RespostaSaudeEnviarEmailAuth`."""
+
+    modo: Literal["saude"]
+    verificado_em: str
+    resend_configurado: bool
+    hook_secret_configurado: bool
+
+
+class ErroEnviarEmailAuth(TypedDict):
+    """Schema OpenAPI `ErroEnviarEmailAuth`."""
+
+    erro: str
+    codigo: NotRequired[str | None]
