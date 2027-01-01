@@ -29,6 +29,13 @@ paths:
     post:
       operationId: solicitar_otp_auth
       summary: Solicita envio de código OTP numérico de 6 a 8 dígitos por e-mail sem senha.
+      parameters:
+        - name: redirect_to
+          in: query
+          required: false
+          description: URL canônica autorizada na allowlist do Supabase usada para distinguir a origem do cliente (`URL_REDIRECT_OTP_APP` ou `URL_REDIRECT_OTP_EDITOR`) no Send Email Hook.
+          schema:
+            type: string
       requestBody:
         required: true
         content:

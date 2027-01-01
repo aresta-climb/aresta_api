@@ -25,10 +25,16 @@ from .identidade_perfil import (
     NOME_ARQUIVO_AVATAR_PADRAO,
     OPCAO_NAO_ASSOCIADO,
     OPCAO_OUTRO_CLUBE,
+    ORIGEM_EMAIL_AUTH_APP,
+    ORIGEM_EMAIL_AUTH_EDITOR,
+    ORIGEM_EMAIL_AUTH_GENERICO,
     QUALIDADE_AVATAR_WEBP,
     TAMANHO_AVATAR_PX,
     URL_CDN_SERVING_PERFIL,
+    URL_REDIRECT_OTP_APP,
+    URL_REDIRECT_OTP_EDITOR,
     EnderecoMidiaPerfil,
+    classificar_origem_email_auth,
     construir_chave_r2_midia_perfil,
     construir_prefixo_r2_midia_perfil,
     construir_url_publica_midia_perfil,
@@ -69,6 +75,33 @@ def test_constantes_canonicas_midia_e_catalogo_clubes_brasil() -> None:
     assert AUTOR_ID_SISTEMA_DESVINCULADO == "00000000000000"
     assert AUTOR_NOME_SISTEMA_DESVINCULADO == "Sistema"
     assert validar_autor_id_publico(AUTOR_ID_SISTEMA_DESVINCULADO) is True
+    assert URL_REDIRECT_OTP_APP == "aresta://app.arestaclimb.com/auth-callback"
+    assert URL_REDIRECT_OTP_EDITOR == "http://127.0.0.1:54321/callback"
+    assert ORIGEM_EMAIL_AUTH_APP == "app"
+    assert ORIGEM_EMAIL_AUTH_EDITOR == "editor"
+    assert ORIGEM_EMAIL_AUTH_GENERICO == "generico"
+
+
+def test_classificar_origem_email_auth_separa_app_editor_e_generico() -> None:
+    assert classificar_origem_email_auth(URL_REDIRECT_OTP_APP) == ORIGEM_EMAIL_AUTH_APP
+    assert (
+        classificar_origem_email_auth("  ARESTA://app.arestaclimb.com/auth-callback/  ")
+        == ORIGEM_EMAIL_AUTH_APP
+    )
+    assert classificar_origem_email_auth(URL_REDIRECT_OTP_EDITOR) == ORIGEM_EMAIL_AUTH_EDITOR
+    assert (
+        classificar_origem_email_auth("http://127.0.0.1:8765/callback") == ORIGEM_EMAIL_AUTH_EDITOR
+    )
+    assert (
+        classificar_origem_email_auth("http://localhost:3000/callback/") == ORIGEM_EMAIL_AUTH_EDITOR
+    )
+    assert classificar_origem_email_auth("http://localhost:3000") == ORIGEM_EMAIL_AUTH_GENERICO
+    assert (
+        classificar_origem_email_auth("https://arestaclimb.com/app") == ORIGEM_EMAIL_AUTH_GENERICO
+    )
+    assert classificar_origem_email_auth(None) == ORIGEM_EMAIL_AUTH_GENERICO
+    assert classificar_origem_email_auth("   ") == ORIGEM_EMAIL_AUTH_GENERICO
+    assert classificar_origem_email_auth("http://[invalido") == ORIGEM_EMAIL_AUTH_GENERICO
 
 
 def test_validacao_autor_id_publico_arquivo_sha256_e_magic_bytes_webp() -> None:
@@ -276,6 +309,15 @@ def test_emissao_e_execucao_real_python_dart_e_typescript(tmp_path: Path) -> Non
     assert ns_py["CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA"] == "CONTA_EXCLUSAO_AGENDADA"
     assert ns_py["AUTOR_ID_SISTEMA_DESVINCULADO"] == "00000000000000"
     assert ns_py["AUTOR_NOME_SISTEMA_DESVINCULADO"] == "Sistema"
+    assert ns_py["URL_REDIRECT_OTP_APP"] == URL_REDIRECT_OTP_APP
+    assert ns_py["URL_REDIRECT_OTP_EDITOR"] == URL_REDIRECT_OTP_EDITOR
+    fn_origem_py = ns_py["classificar_origem_email_auth"]
+    assert callable(fn_origem_py)
+    assert fn_origem_py(URL_REDIRECT_OTP_APP) == "app"
+    assert fn_origem_py(URL_REDIRECT_OTP_EDITOR) == "editor"
+    assert fn_origem_py("http://localhost:3000") == "generico"
+    assert fn_origem_py("http://[invalido") == "generico"
+    assert fn_origem_py(None) == "generico"
 
     # 2. Executa o módulo Dart gerado na VM do Dart (Fail-Fast se Dart ausente)
     binario_dart = shutil.which("dart")
@@ -336,6 +378,13 @@ void main() {{
   exigirErro(() => normalizarIdiomaPreferido('\\x1cpt'), 'ctrl');
   exigirErro(() => normalizarIdiomaPreferido(''), 'vazio');
   exigirErro(() => normalizarIdiomaPreferido('   '), 'espacos');
+  if (urlRedirectOtpApp != 'aresta://app.arestaclimb.com/auth-callback') throw StateError('urlRedirectOtpApp');
+  if (urlRedirectOtpEditor != 'http://127.0.0.1:54321/callback') throw StateError('urlRedirectOtpEditor');
+  if (classificarOrigemEmailAuth(urlRedirectOtpApp) != origemEmailAuthApp) throw StateError('origem app');
+  if (classificarOrigemEmailAuth(urlRedirectOtpEditor) != origemEmailAuthEditor) throw StateError('origem editor');
+  if (classificarOrigemEmailAuth('http://localhost:8080/callback/') != origemEmailAuthEditor) throw StateError('origem editor localhost');
+  if (classificarOrigemEmailAuth('http://localhost:3000') != origemEmailAuthGenerico) throw StateError('origem generico');
+  if (classificarOrigemEmailAuth(null) != origemEmailAuthGenerico) throw StateError('origem null');
 }}
 """,
         encoding="utf-8",
@@ -360,6 +409,12 @@ import {{
   CATALOGO_CLUBES_ASSOCIACOES_BRASIL,
   CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA,
   OPCAO_NAO_ASSOCIADO,
+  ORIGEM_EMAIL_AUTH_APP,
+  ORIGEM_EMAIL_AUTH_EDITOR,
+  ORIGEM_EMAIL_AUTH_GENERICO,
+  URL_REDIRECT_OTP_APP,
+  URL_REDIRECT_OTP_EDITOR,
+  classificarOrigemEmailAuth,
   construirChaveR2MidiaPerfil,
   construirPrefixoR2MidiaPerfil,
   construirUrlPublicaMidiaPerfil,
@@ -425,6 +480,14 @@ exigirErro(() => normalizarIdiomaPreferido("\\u00a0pt"), "nbsp");
 exigirErro(() => normalizarIdiomaPreferido("\\x1cpt"), "ctrl");
 exigirErro(() => normalizarIdiomaPreferido(""), "vazio");
 exigirErro(() => normalizarIdiomaPreferido("   "), "espacos");
+if (URL_REDIRECT_OTP_APP !== "aresta://app.arestaclimb.com/auth-callback") throw new Error("URL_REDIRECT_OTP_APP");
+if (URL_REDIRECT_OTP_EDITOR !== "http://127.0.0.1:54321/callback") throw new Error("URL_REDIRECT_OTP_EDITOR");
+if (classificarOrigemEmailAuth(URL_REDIRECT_OTP_APP) !== ORIGEM_EMAIL_AUTH_APP) throw new Error("origem app");
+if (classificarOrigemEmailAuth(URL_REDIRECT_OTP_EDITOR) !== ORIGEM_EMAIL_AUTH_EDITOR) throw new Error("origem editor");
+if (classificarOrigemEmailAuth("http://localhost:8080/callback/") !== ORIGEM_EMAIL_AUTH_EDITOR) throw new Error("origem editor localhost");
+if (classificarOrigemEmailAuth("http://localhost:3000") !== ORIGEM_EMAIL_AUTH_GENERICO) throw new Error("origem generico");
+if (classificarOrigemEmailAuth("nao-e-url") !== ORIGEM_EMAIL_AUTH_GENERICO) throw new Error("origem url invalida");
+if (classificarOrigemEmailAuth(null) !== ORIGEM_EMAIL_AUTH_GENERICO) throw new Error("origem null");
 """,
         encoding="utf-8",
     )
