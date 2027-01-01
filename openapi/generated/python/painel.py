@@ -384,6 +384,8 @@ class RespostaAnalyticsPanorama(TypedDict):
     fonte_ga4_indisponivel: str | None
     umami_web: ResumoUmamiWebPainel | None
     umami_erro: str | None
+    umami_aresta_cc: ResumoUmamiWebPainel | None
+    umami_aresta_cc_erro: str | None
     escaladores_ativos: ScorecardMetricaPainel
     tempo_sessao_segundos: ScorecardMetricaPainel
     eventos_por_sessao: ScorecardMetricaPainel

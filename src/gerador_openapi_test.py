@@ -2429,6 +2429,17 @@ def test_contrato_painel_expoe_rotas_schemas_query_params_e_enums_canonicos_pea_
     assert schemas["DiaEpochsClima"]["camada"].valores_enum == ("atual", "hot", "cold")
     assert schemas["IssueAbertaSentry"]["servico"].anulavel is True
 
+    # Panorama deve expor telemetria independente dos dois sites Umami (arestaclimb.com e aresta.cc)
+    panorama = schemas["RespostaAnalyticsPanorama"]
+    assert panorama["umami_web"].ref_schema == "ResumoUmamiWebPainel"
+    assert panorama["umami_web"].anulavel is True
+    assert panorama["umami_erro"].anulavel is True
+    assert panorama["umami_aresta_cc"].ref_schema == "ResumoUmamiWebPainel"
+    assert panorama["umami_aresta_cc"].anulavel is True
+    assert panorama["umami_aresta_cc"].obrigatoria is True
+    assert panorama["umami_aresta_cc_erro"].anulavel is True
+    assert panorama["umami_aresta_cc_erro"].obrigatoria is True
+
     # Artefatos gerados commitados devem coincidir exatamente com o gerador (anti-drift no CI)
     raiz_api = Path(__file__).resolve().parent.parent
     assert (raiz_api / "openapi" / "generated" / "ts" / "painel.ts").read_text(
@@ -2574,6 +2585,8 @@ const panorama: RespostaAnalyticsPanorama = {
   fonte_ga4_indisponivel: null,
   umami_web: null,
   umami_erro: "timeout",
+  umami_aresta_cc: null,
+  umami_aresta_cc_erro: null,
   escaladores_ativos: { valor_atual: 120, valor_anterior: 100, variacao_pct: 20 },
   tempo_sessao_segundos: { valor_atual: 185.5, valor_anterior: 170.0, variacao_pct: 9.1 },
   eventos_por_sessao: { valor_atual: 6.4, valor_anterior: 6.0, variacao_pct: 6.7 },
