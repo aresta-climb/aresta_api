@@ -707,7 +707,7 @@ components:
     ContaPainel:
       type: object
       required:
-        [id, email_normalizado, user_id, papel, ativo, croquis_permitidos, criado_em, atualizado_em]
+        [id, email_normalizado, user_id, papel, ativo, protegido, croquis_permitidos, criado_em, atualizado_em]
       properties:
         id:
           type: string
@@ -720,6 +720,9 @@ components:
           enum: [admin, dev, autor_croqui]
         ativo:
           type: boolean
+        protegido:
+          type: boolean
+          description: Indica conta administradora protegida contra remoção, desativação ou rebaixamento de papel.
         croquis_permitidos:
           type: array
           items:

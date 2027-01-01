@@ -308,6 +308,7 @@ class ContaPainel {
   final String? userId;
   final String papel;
   final bool ativo;
+  final bool protegido;
   final List<String> croquisPermitidos;
   final String criadoEm;
   final String atualizadoEm;
@@ -318,6 +319,7 @@ class ContaPainel {
     this.userId,
     required this.papel,
     required this.ativo,
+    required this.protegido,
     required this.croquisPermitidos,
     required this.criadoEm,
     required this.atualizadoEm,
@@ -330,6 +332,7 @@ class ContaPainel {
       userId: json['user_id'] as String?,
       papel: json['papel'] as String,
       ativo: json['ativo'] as bool,
+      protegido: json['protegido'] as bool,
       croquisPermitidos: (json['croquis_permitidos'] as List<dynamic>).map((e) => e as String).toList(),
       criadoEm: json['criado_em'] as String,
       atualizadoEm: json['atualizado_em'] as String,
@@ -343,6 +346,7 @@ class ContaPainel {
       'user_id': userId,
       'papel': papel,
       'ativo': ativo,
+      'protegido': protegido,
       'croquis_permitidos': croquisPermitidos,
       'criado_em': criadoEm,
       'atualizado_em': atualizadoEm,

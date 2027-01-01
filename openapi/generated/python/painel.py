@@ -114,6 +114,7 @@ class ContaPainel(TypedDict):
     user_id: str | None
     papel: Literal["admin", "dev", "autor_croqui"]
     ativo: bool
+    protegido: bool
     croquis_permitidos: list[str]
     criado_em: str
     atualizado_em: str
