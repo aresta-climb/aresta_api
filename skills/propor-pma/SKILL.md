@@ -44,9 +44,9 @@ O público-alvo principal de uma PMA são **seres humanos** (escaladores, manten
 ### 2.2 Regras Práticas de Redação e Ritmo
 
 1. **Resumo executivo no topo (`## 1. Resumo`)**: 1 parágrafo simples e completo (~30 segundos), sem siglas obscuras, nomes de colunas ou caminhos de arquivo.
-2. **Arco lógico em ambas as camadas ("uma coisa leva à outra")**:
-   - Camada 1: dor real → o que descobrimos → experiência prática (incluindo offline) → limites de escopo.
-   - Camada 2: **como funciona por baixo dos panos** (explicação leve de lousa em 2–4 minutos, citando tecnologias e técnicas sem sopa de código) → **decisões, alternativas e riscos** → **repositórios e contratos**.
+2. **Arco lógico honesto em ambas as camadas ("uma coisa leva à outra", sem viés persuasivo)**:
+   - Camada 1: dor real → o que descobrimos (incluindo limitações e resultados negativos relevantes) → experiência prática (incluindo offline) → limites de escopo.
+   - Camada 2: **como funciona por baixo dos panos** (explicação leve de lousa em 2–4 minutos, citando tecnologias e técnicas sem sopa de código) → **decisões, alternativas e riscos** (dando destaque honesto a trade-offs negativos, contraevidências e fragilidades conhecidas, jamais ocultando-os para fazer a proposta parecer mais forte) → **repositórios e contratos**.
 3. **Orçamento de simplicidade**: parágrafos curtos (2–4 linhas) confortáveis no celular e **quase zero crases** na prosa narrativa da Camada 2 (use crases apenas para nomes de bibliotecas/ferramentas quando ajudar na leitura e na linha `- **Contratos aresta_api**:` da Seção 7).
 4. **Sem repetir o `AGENTS.md` em piloto automático**: não cole parágrafos protocolares repetindo regras globais (*"orçamento de meio frame de 4 a 8 ms"*, *"Fail-Fast sem engolir exceções"*, *"observabilidade no Sentry"*). Mencione falhas, Sentry ou performance na PMA principal **apenas** quando houver uma decisão arquitetural específica daquela proposta (detalhes operacionais vão no Anexo Técnico).
 
