@@ -90,17 +90,14 @@ def test_classificar_origem_email_auth_separa_app_editor_e_generico() -> None:
     )
     assert classificar_origem_email_auth(URL_REDIRECT_OTP_EDITOR) == ORIGEM_EMAIL_AUTH_EDITOR
     assert (
-        classificar_origem_email_auth("http://127.0.0.1:8765/callback")
-        == ORIGEM_EMAIL_AUTH_EDITOR
+        classificar_origem_email_auth("http://127.0.0.1:8765/callback") == ORIGEM_EMAIL_AUTH_EDITOR
     )
     assert (
-        classificar_origem_email_auth("http://localhost:3000/callback/")
-        == ORIGEM_EMAIL_AUTH_EDITOR
+        classificar_origem_email_auth("http://localhost:3000/callback/") == ORIGEM_EMAIL_AUTH_EDITOR
     )
     assert classificar_origem_email_auth("http://localhost:3000") == ORIGEM_EMAIL_AUTH_GENERICO
     assert (
-        classificar_origem_email_auth("https://arestaclimb.com/app")
-        == ORIGEM_EMAIL_AUTH_GENERICO
+        classificar_origem_email_auth("https://arestaclimb.com/app") == ORIGEM_EMAIL_AUTH_GENERICO
     )
     assert classificar_origem_email_auth(None) == ORIGEM_EMAIL_AUTH_GENERICO
     assert classificar_origem_email_auth("   ") == ORIGEM_EMAIL_AUTH_GENERICO
