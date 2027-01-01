@@ -31,6 +31,13 @@ CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = "CONTA_EXCLUSAO_AGENDADA"
 # Marcador neutro usado exclusivamente ao desvincular eventos técnicos alerta_ativo=false após purga (PEA-0036).
 AUTOR_ID_SISTEMA_DESVINCULADO: str = "00000000000000"
 AUTOR_NOME_SISTEMA_DESVINCULADO: str = "Sistema"
+# URLs canônicas de `redirect_to` em `POST /auth/v1/otp` usadas para distinguir
+# a origem da solicitação (App móvel vs Aresta Editor) no Send Email Hook.
+URL_REDIRECT_OTP_APP: str = "aresta://app.arestaclimb.com/auth-callback"
+URL_REDIRECT_OTP_EDITOR: str = "http://127.0.0.1:54321/callback"
+ORIGEM_EMAIL_AUTH_APP: str = "app"
+ORIGEM_EMAIL_AUTH_EDITOR: str = "editor"
+ORIGEM_EMAIL_AUTH_GENERICO: str = "generico"
 
 CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
     "CBME — Confederação Brasileira de Montanhismo e Escalada",
@@ -228,6 +235,30 @@ def normalizar_idioma_preferido(valor: str | None) -> str | None:
     return candidato
 
 
+def classificar_origem_email_auth(redirect_to: str | None) -> str:
+    """
+    Classifica a origem da solicitação de autenticação a partir de `email_data.redirect_to`:
+    - `"app"` para o aplicativo móvel Aresta Climb (`aresta://app.arestaclimb.com/auth-callback`);
+    - `"editor"` para o Aresta Editor Desktop (`http://127.0.0.1:<porta>/callback` ou `http://localhost:<porta>/callback`);
+    - `"generico"` quando `redirect_to` estiver ausente, inválido ou pertencer a outra origem.
+    """
+    limpo = (redirect_to or "").strip()
+    if not limpo:
+        return ORIGEM_EMAIL_AUTH_GENERICO
+    try:
+        analisada = urlparse(limpo)
+        esquema = (analisada.scheme or "").lower()
+        host = (analisada.hostname or "").lower()
+        caminho = analisada.path.rstrip("/")
+    except ValueError:
+        return ORIGEM_EMAIL_AUTH_GENERICO
+    if esquema == "aresta" and host == "app.arestaclimb.com" and caminho == "/auth-callback":
+        return ORIGEM_EMAIL_AUTH_APP
+    if esquema == "http" and host in ("127.0.0.1", "localhost") and caminho == "/callback":
+        return ORIGEM_EMAIL_AUTH_EDITOR
+    return ORIGEM_EMAIL_AUTH_GENERICO
+
+
 def _gerar_python_identidade_perfil() -> str:
     itens_py = ",\n".join(
         f"    {json.dumps(item, ensure_ascii=False)}" for item in CATALOGO_CLUBES_ASSOCIACOES_BRASIL
@@ -255,6 +286,11 @@ OPCAO_OUTRO_CLUBE: str = {json.dumps(OPCAO_OUTRO_CLUBE, ensure_ascii=False)}
 CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = {json.dumps(CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA)}
 AUTOR_ID_SISTEMA_DESVINCULADO: str = {json.dumps(AUTOR_ID_SISTEMA_DESVINCULADO)}
 AUTOR_NOME_SISTEMA_DESVINCULADO: str = {json.dumps(AUTOR_NOME_SISTEMA_DESVINCULADO)}
+URL_REDIRECT_OTP_APP: str = {json.dumps(URL_REDIRECT_OTP_APP)}
+URL_REDIRECT_OTP_EDITOR: str = {json.dumps(URL_REDIRECT_OTP_EDITOR)}
+ORIGEM_EMAIL_AUTH_APP: str = {json.dumps(ORIGEM_EMAIL_AUTH_APP)}
+ORIGEM_EMAIL_AUTH_EDITOR: str = {json.dumps(ORIGEM_EMAIL_AUTH_EDITOR)}
+ORIGEM_EMAIL_AUTH_GENERICO: str = {json.dumps(ORIGEM_EMAIL_AUTH_GENERICO)}
 
 CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
 {itens_py},
@@ -401,6 +437,24 @@ def normalizar_idioma_preferido(valor: str | None) -> str | None:
             f"idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): {{valor!r}}"
         )
     return candidato
+
+
+def classificar_origem_email_auth(redirect_to: str | None) -> str:
+    limpo = (redirect_to or "").strip()
+    if not limpo:
+        return ORIGEM_EMAIL_AUTH_GENERICO
+    try:
+        analisada = urlparse(limpo)
+        esquema = (analisada.scheme or "").lower()
+        host = (analisada.hostname or "").lower()
+        caminho = analisada.path.rstrip("/")
+    except ValueError:
+        return ORIGEM_EMAIL_AUTH_GENERICO
+    if esquema == "aresta" and host == "app.arestaclimb.com" and caminho == "/auth-callback":
+        return ORIGEM_EMAIL_AUTH_APP
+    if esquema == "http" and host in ("127.0.0.1", "localhost") and caminho == "/callback":
+        return ORIGEM_EMAIL_AUTH_EDITOR
+    return ORIGEM_EMAIL_AUTH_GENERICO
 '''
 
 
@@ -425,6 +479,11 @@ const String opcaoOutroClube = '{OPCAO_OUTRO_CLUBE}';
 const String codigoErroContaExclusaoAgendada = '{CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA}';
 const String autorIdSistemaDesvinculado = '{AUTOR_ID_SISTEMA_DESVINCULADO}';
 const String autorNomeSistemaDesvinculado = '{AUTOR_NOME_SISTEMA_DESVINCULADO}';
+const String urlRedirectOtpApp = '{URL_REDIRECT_OTP_APP}';
+const String urlRedirectOtpEditor = '{URL_REDIRECT_OTP_EDITOR}';
+const String origemEmailAuthApp = '{ORIGEM_EMAIL_AUTH_APP}';
+const String origemEmailAuthEditor = '{ORIGEM_EMAIL_AUTH_EDITOR}';
+const String origemEmailAuthGenerico = '{ORIGEM_EMAIL_AUTH_GENERICO}';
 
 const List<String> catalogoClubesAssociacoesBrasil = <String>[
 {itens_dart},
@@ -587,6 +646,27 @@ String? normalizarIdiomaPreferido(String? valor) {{
   }}
   return candidato;
 }}
+
+String classificarOrigemEmailAuth(String? redirectTo) {{
+  final limpo = (redirectTo ?? '').trim();
+  if (limpo.isEmpty) return origemEmailAuthGenerico;
+  final analisada = Uri.tryParse(limpo);
+  if (analisada == null) return origemEmailAuthGenerico;
+  final esquema = analisada.scheme.toLowerCase();
+  final host = analisada.host.toLowerCase();
+  final caminho = analisada.path.replaceAll(RegExp(r'/+$'), '');
+  if (esquema == 'aresta' &&
+      host == 'app.arestaclimb.com' &&
+      caminho == '/auth-callback') {{
+    return origemEmailAuthApp;
+  }}
+  if (esquema == 'http' &&
+      (host == '127.0.0.1' || host == 'localhost') &&
+      caminho == '/callback') {{
+    return origemEmailAuthEditor;
+  }}
+  return origemEmailAuthGenerico;
+}}
 """
 
 
@@ -611,6 +691,16 @@ export const OPCAO_OUTRO_CLUBE = {json.dumps(OPCAO_OUTRO_CLUBE, ensure_ascii=Fal
 export const CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA = {json.dumps(CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA)};
 export const AUTOR_ID_SISTEMA_DESVINCULADO = {json.dumps(AUTOR_ID_SISTEMA_DESVINCULADO)};
 export const AUTOR_NOME_SISTEMA_DESVINCULADO = {json.dumps(AUTOR_NOME_SISTEMA_DESVINCULADO)};
+export const URL_REDIRECT_OTP_APP = {json.dumps(URL_REDIRECT_OTP_APP)};
+export const URL_REDIRECT_OTP_EDITOR = {json.dumps(URL_REDIRECT_OTP_EDITOR)};
+export const ORIGEM_EMAIL_AUTH_APP = {json.dumps(ORIGEM_EMAIL_AUTH_APP)} as const;
+export const ORIGEM_EMAIL_AUTH_EDITOR = {json.dumps(ORIGEM_EMAIL_AUTH_EDITOR)} as const;
+export const ORIGEM_EMAIL_AUTH_GENERICO = {json.dumps(ORIGEM_EMAIL_AUTH_GENERICO)} as const;
+
+export type OrigemEmailAuth =
+  | typeof ORIGEM_EMAIL_AUTH_APP
+  | typeof ORIGEM_EMAIL_AUTH_EDITOR
+  | typeof ORIGEM_EMAIL_AUTH_GENERICO;
 
 export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
 {itens_ts},
@@ -775,6 +865,37 @@ export function normalizarIdiomaPreferido(valor: string | null | undefined): str
     );
   }}
   return candidato;
+}}
+
+export function classificarOrigemEmailAuth(
+  redirectTo: string | null | undefined,
+): OrigemEmailAuth {{
+  const limpo = (redirectTo ?? "").trim();
+  if (!limpo) return ORIGEM_EMAIL_AUTH_GENERICO;
+  let analisada: URL;
+  try {{
+    analisada = new URL(limpo);
+  }} catch {{
+    return ORIGEM_EMAIL_AUTH_GENERICO;
+  }}
+  const esquema = analisada.protocol.toLowerCase();
+  const host = analisada.hostname.toLowerCase();
+  const caminho = analisada.pathname.replace(/\\/+$/, "");
+  if (
+    esquema === "aresta:" &&
+    host === "app.arestaclimb.com" &&
+    caminho === "/auth-callback"
+  ) {{
+    return ORIGEM_EMAIL_AUTH_APP;
+  }}
+  if (
+    esquema === "http:" &&
+    (host === "127.0.0.1" || host === "localhost") &&
+    caminho === "/callback"
+  ) {{
+    return ORIGEM_EMAIL_AUTH_EDITOR;
+  }}
+  return ORIGEM_EMAIL_AUTH_GENERICO;
 }}
 """
 

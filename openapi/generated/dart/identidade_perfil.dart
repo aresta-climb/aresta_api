@@ -17,6 +17,11 @@ const String opcaoOutroClube = 'Outro';
 const String codigoErroContaExclusaoAgendada = 'CONTA_EXCLUSAO_AGENDADA';
 const String autorIdSistemaDesvinculado = '00000000000000';
 const String autorNomeSistemaDesvinculado = 'Sistema';
+const String urlRedirectOtpApp = 'aresta://app.arestaclimb.com/auth-callback';
+const String urlRedirectOtpEditor = 'http://127.0.0.1:54321/callback';
+const String origemEmailAuthApp = 'app';
+const String origemEmailAuthEditor = 'editor';
+const String origemEmailAuthGenerico = 'generico';
 
 const List<String> catalogoClubesAssociacoesBrasil = <String>[
   'CBME — Confederação Brasileira de Montanhismo e Escalada',
@@ -211,4 +216,25 @@ String? normalizarIdiomaPreferido(String? valor) {
     );
   }
   return candidato;
+}
+
+String classificarOrigemEmailAuth(String? redirectTo) {
+  final limpo = (redirectTo ?? '').trim();
+  if (limpo.isEmpty) return origemEmailAuthGenerico;
+  final analisada = Uri.tryParse(limpo);
+  if (analisada == null) return origemEmailAuthGenerico;
+  final esquema = analisada.scheme.toLowerCase();
+  final host = analisada.host.toLowerCase();
+  final caminho = analisada.path.replaceAll(RegExp(r'/+$'), '');
+  if (esquema == 'aresta' &&
+      host == 'app.arestaclimb.com' &&
+      caminho == '/auth-callback') {
+    return origemEmailAuthApp;
+  }
+  if (esquema == 'http' &&
+      (host == '127.0.0.1' || host == 'localhost') &&
+      caminho == '/callback') {
+    return origemEmailAuthEditor;
+  }
+  return origemEmailAuthGenerico;
 }
