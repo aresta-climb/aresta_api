@@ -300,29 +300,31 @@ final $typed_data.Uint8List saudeFonteDinamicaDescriptor = $convert.base64Decode
     'FsaWRhX2VtGAQgASgJUhR1bHRpbWFDb2xldGFWYWxpZGFFbRIYCgdkZXRhbGhlGAUgASgJUgdk'
     'ZXRhbGhl');
 
-@$core.Deprecated('Use resumoDiaPrevisaoDescriptor instead')
-const ResumoDiaPrevisao$json = {
-  '1': 'ResumoDiaPrevisao',
+@$core.Deprecated('Use seloProvenienciaChuvaPassadaDescriptor instead')
+const SeloProvenienciaChuvaPassada$json = {
+  '1': 'SeloProvenienciaChuvaPassada',
+  '4': [SeloProvenienciaChuvaPassada_Enum$json],
+};
+
+@$core.Deprecated('Use seloProvenienciaChuvaPassadaDescriptor instead')
+const SeloProvenienciaChuvaPassada_Enum$json = {
+  '1': 'Enum',
   '2': [
-    {'1': 'data_local', '3': 1, '4': 1, '5': 9, '10': 'dataLocal'},
-    {'1': 'modelos_com_chuva', '3': 2, '4': 1, '5': 5, '10': 'modelosComChuva'},
-    {'1': 'total_modelos', '3': 3, '4': 1, '5': 5, '10': 'totalModelos'},
-    {'1': 'chuva_min_mm', '3': 4, '4': 1, '5': 2, '10': 'chuvaMinMm'},
-    {'1': 'chuva_mediana_mm', '3': 5, '4': 1, '5': 2, '10': 'chuvaMedianaMm'},
-    {'1': 'chuva_max_mm', '3': 6, '4': 1, '5': 2, '10': 'chuvaMaxMm'},
-    {'1': 'temp_min_c', '3': 7, '4': 1, '5': 2, '10': 'tempMinC'},
-    {'1': 'temp_max_c', '3': 8, '4': 1, '5': 2, '10': 'tempMaxC'},
+    {'1': 'INDEFINIDO', '2': 0},
+    {'1': 'HIBRIDO_CEMADEN', '2': 1},
+    {'1': 'SATELITE_COMPLETO', '2': 2},
+    {'1': 'SATELITE_MERGE_PARDIG', '2': 3},
+    {'1': 'SATELITE_MERGE_RECENTE', '2': 4},
+    {'1': 'INDISPONIVEL', '2': 5},
   ],
 };
 
-/// Descriptor for `ResumoDiaPrevisao`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List resumoDiaPrevisaoDescriptor = $convert.base64Decode(
-    'ChFSZXN1bW9EaWFQcmV2aXNhbxIdCgpkYXRhX2xvY2FsGAEgASgJUglkYXRhTG9jYWwSKgoRbW'
-    '9kZWxvc19jb21fY2h1dmEYAiABKAVSD21vZGVsb3NDb21DaHV2YRIjCg10b3RhbF9tb2RlbG9z'
-    'GAMgASgFUgx0b3RhbE1vZGVsb3MSIAoMY2h1dmFfbWluX21tGAQgASgCUgpjaHV2YU1pbk1tEi'
-    'gKEGNodXZhX21lZGlhbmFfbW0YBSABKAJSDmNodXZhTWVkaWFuYU1tEiAKDGNodXZhX21heF9t'
-    'bRgGIAEoAlIKY2h1dmFNYXhNbRIcCgp0ZW1wX21pbl9jGAcgASgCUgh0ZW1wTWluQxIcCgp0ZW'
-    '1wX21heF9jGAggASgCUgh0ZW1wTWF4Qw==');
+/// Descriptor for `SeloProvenienciaChuvaPassada`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List seloProvenienciaChuvaPassadaDescriptor = $convert.base64Decode(
+    'ChxTZWxvUHJvdmVuaWVuY2lhQ2h1dmFQYXNzYWRhIosBCgRFbnVtEg4KCklOREVGSU5JRE8QAB'
+    'ITCg9ISUJSSURPX0NFTUFERU4QARIVChFTQVRFTElURV9DT01QTEVUTxACEhkKFVNBVEVMSVRF'
+    'X01FUkdFX1BBUkRJRxADEhoKFlNBVEVMSVRFX01FUkdFX1JFQ0VOVEUQBBIQCgxJTkRJU1BPTk'
+    'lWRUwQBQ==');
 
 @$core.Deprecated('Use tipoArtefatoDinamicoDescriptor instead')
 const TipoArtefatoDinamico$json = {
@@ -335,15 +337,18 @@ const TipoArtefatoDinamico_Enum$json = {
   '1': 'Enum',
   '2': [
     {'1': 'INDEFINIDO', '2': 0},
-    {'1': 'PREVISAO', '2': 1},
     {'1': 'COMUNIDADE', '2': 2},
   ],
+  '4': [
+    {'1': 1, '2': 1},
+  ],
+  '5': ['PREVISAO'],
 };
 
 /// Descriptor for `TipoArtefatoDinamico`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List tipoArtefatoDinamicoDescriptor = $convert.base64Decode(
-    'ChRUaXBvQXJ0ZWZhdG9EaW5hbWljbyI0CgRFbnVtEg4KCklOREVGSU5JRE8QABIMCghQUkVWSV'
-    'NBTxABEg4KCkNPTVVOSURBREUQAg==');
+    'ChRUaXBvQXJ0ZWZhdG9EaW5hbWljbyI2CgRFbnVtEg4KCklOREVGSU5JRE8QABIOCgpDT01VTk'
+    'lEQURFEAIiBAgBEAEqCFBSRVZJU0FP');
 
 @$core.Deprecated('Use tipoAscensaoComunidadeDescriptor instead')
 const TipoAscensaoComunidade$json = {
@@ -416,6 +421,35 @@ final $typed_data.Uint8List artefatoDinamicoPicoDescriptor = $convert.base64Deco
     'F0b0RpbmFtaWNvLkVudW1SBHRpcG8SKQoQY2FtaW5ob19yZWxhdGl2bxgCIAEoCVIPY2FtaW5o'
     'b1JlbGF0aXZvEicKD2NoZWNrc3VtX3NoYTI1NhgDIAEoCVIOY2hlY2tzdW1TaGEyNTY=');
 
+@$core.Deprecated('Use alertaOficialInmetDescriptor instead')
+const AlertaOficialInmet$json = {
+  '1': 'AlertaOficialInmet',
+  '2': [
+    {'1': 'id_aviso', '3': 1, '4': 1, '5': 9, '10': 'idAviso'},
+    {
+      '1': 'nivel',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.NivelAlertaInmet.Enum',
+      '10': 'nivel'
+    },
+    {'1': 'evento', '3': 3, '4': 1, '5': 9, '10': 'evento'},
+    {'1': 'inicio_utc', '3': 4, '4': 1, '5': 9, '10': 'inicioUtc'},
+    {'1': 'fim_utc', '3': 5, '4': 1, '5': 9, '10': 'fimUtc'},
+    {'1': 'descricao', '3': 6, '4': 1, '5': 9, '10': 'descricao'},
+    {'1': 'riscos', '3': 7, '4': 3, '5': 9, '10': 'riscos'},
+  ],
+};
+
+/// Descriptor for `AlertaOficialInmet`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List alertaOficialInmetDescriptor = $convert.base64Decode(
+    'ChJBbGVydGFPZmljaWFsSW5tZXQSGQoIaWRfYXZpc28YASABKAlSB2lkQXZpc28SMwoFbml2ZW'
+    'wYAiABKA4yHS5hcmVzdGEuTml2ZWxBbGVydGFJbm1ldC5FbnVtUgVuaXZlbBIWCgZldmVudG8Y'
+    'AyABKAlSBmV2ZW50bxIdCgppbmljaW9fdXRjGAQgASgJUglpbmljaW9VdGMSFwoHZmltX3V0Yx'
+    'gFIAEoCVIGZmltVXRjEhwKCWRlc2NyaWNhbxgGIAEoCVIJZGVzY3JpY2FvEhYKBnJpc2NvcxgH'
+    'IAMoCVIGcmlzY29z');
+
 @$core.Deprecated('Use resumoDinamicoPicoDescriptor instead')
 const ResumoDinamicoPico$json = {
   '1': 'ResumoDinamicoPico',
@@ -431,14 +465,6 @@ const ResumoDinamicoPico$json = {
       '10': 'alertaInmetMaximo'
     },
     {
-      '1': 'dias_previsao',
-      '3': 5,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.ResumoDiaPrevisao',
-      '10': 'diasPrevisao'
-    },
-    {
       '1': 'arquivos',
       '3': 6,
       '4': 3,
@@ -446,21 +472,489 @@ const ResumoDinamicoPico$json = {
       '6': '.aresta.ArtefatoDinamicoPico',
       '10': 'arquivos'
     },
+    {
+      '1': 'alertas_inmet',
+      '3': 7,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.AlertaOficialInmet',
+      '10': 'alertasInmet'
+    },
   ],
   '9': [
     {'1': 2, '2': 3},
+    {'1': 5, '2': 6},
   ],
-  '10': ['checksum_sha256_previsao'],
+  '10': ['checksum_sha256_previsao', 'dias_previsao'],
 };
 
 /// Descriptor for `ResumoDinamicoPico`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List resumoDinamicoPicoDescriptor = $convert.base64Decode(
     'ChJSZXN1bW9EaW5hbWljb1BpY28SFwoHcGljb19pZBgBIAEoCVIGcGljb0lkEiMKDWF0dWFsaX'
     'phZG9fZW0YAyABKAlSDGF0dWFsaXphZG9FbRJNChNhbGVydGFfaW5tZXRfbWF4aW1vGAQgASgO'
-    'Mh0uYXJlc3RhLk5pdmVsQWxlcnRhSW5tZXQuRW51bVIRYWxlcnRhSW5tZXRNYXhpbW8SPgoNZG'
-    'lhc19wcmV2aXNhbxgFIAMoCzIZLmFyZXN0YS5SZXN1bW9EaWFQcmV2aXNhb1IMZGlhc1ByZXZp'
-    'c2FvEjgKCGFycXVpdm9zGAYgAygLMhwuYXJlc3RhLkFydGVmYXRvRGluYW1pY29QaWNvUghhcn'
-    'F1aXZvc0oECAIQA1IYY2hlY2tzdW1fc2hhMjU2X3ByZXZpc2Fv');
+    'Mh0uYXJlc3RhLk5pdmVsQWxlcnRhSW5tZXQuRW51bVIRYWxlcnRhSW5tZXRNYXhpbW8SOAoIYX'
+    'JxdWl2b3MYBiADKAsyHC5hcmVzdGEuQXJ0ZWZhdG9EaW5hbWljb1BpY29SCGFycXVpdm9zEj8K'
+    'DWFsZXJ0YXNfaW5tZXQYByADKAsyGi5hcmVzdGEuQWxlcnRhT2ZpY2lhbElubWV0UgxhbGVydG'
+    'FzSW5tZXRKBAgCEANKBAgFEAZSGGNoZWNrc3VtX3NoYTI1Nl9wcmV2aXNhb1INZGlhc19wcmV2'
+    'aXNhbw==');
+
+@$core.Deprecated('Use metadadoShardConsensoDescriptor instead')
+const MetadadoShardConsenso$json = {
+  '1': 'MetadadoShardConsenso',
+  '2': [
+    {'1': 'shard_id', '3': 1, '4': 1, '5': 13, '10': 'shardId'},
+    {
+      '1': 'caminho_relativo_versionado',
+      '3': 2,
+      '4': 1,
+      '5': 9,
+      '10': 'caminhoRelativoVersionado'
+    },
+  ],
+};
+
+/// Descriptor for `MetadadoShardConsenso`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List metadadoShardConsensoDescriptor = $convert.base64Decode(
+    'ChVNZXRhZGFkb1NoYXJkQ29uc2Vuc28SGQoIc2hhcmRfaWQYASABKA1SB3NoYXJkSWQSPgobY2'
+    'FtaW5ob19yZWxhdGl2b192ZXJzaW9uYWRvGAIgASgJUhljYW1pbmhvUmVsYXRpdm9WZXJzaW9u'
+    'YWRv');
+
+@$core.Deprecated('Use blocoChuvaObservada6hDescriptor instead')
+const BlocoChuvaObservada6h$json = {
+  '1': 'BlocoChuvaObservada6h',
+  '2': [
+    {'1': 'inicio_utc_s', '3': 1, '4': 1, '5': 3, '10': 'inicioUtcS'},
+    {'1': 'mm', '3': 2, '4': 1, '5': 2, '10': 'mm'},
+    {'1': 'prob_0p2mm', '3': 3, '4': 1, '5': 2, '10': 'prob0p2mm'},
+    {'1': 'prob_2mm', '3': 4, '4': 1, '5': 2, '10': 'prob2mm'},
+    {'1': 'prob_10mm', '3': 5, '4': 1, '5': 2, '10': 'prob10mm'},
+    {
+      '1': 'proveniencia',
+      '3': 6,
+      '4': 1,
+      '5': 14,
+      '6': '.aresta.SeloProvenienciaChuvaPassada.Enum',
+      '10': 'proveniencia'
+    },
+  ],
+};
+
+/// Descriptor for `BlocoChuvaObservada6h`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List blocoChuvaObservada6hDescriptor = $convert.base64Decode(
+    'ChVCbG9jb0NodXZhT2JzZXJ2YWRhNmgSIAoMaW5pY2lvX3V0Y19zGAEgASgDUgppbmljaW9VdG'
+    'NTEg4KAm1tGAIgASgCUgJtbRIdCgpwcm9iXzBwMm1tGAMgASgCUglwcm9iMHAybW0SGQoIcHJv'
+    'Yl8ybW0YBCABKAJSB3Byb2IybW0SGwoJcHJvYl8xMG1tGAUgASgCUghwcm9iMTBtbRJNCgxwcm'
+    '92ZW5pZW5jaWEYBiABKA4yKS5hcmVzdGEuU2Vsb1Byb3ZlbmllbmNpYUNodXZhUGFzc2FkYS5F'
+    'bnVtUgxwcm92ZW5pZW5jaWE=');
+
+@$core.Deprecated('Use blocoChuvaConsenso6hDescriptor instead')
+const BlocoChuvaConsenso6h$json = {
+  '1': 'BlocoChuvaConsenso6h',
+  '2': [
+    {'1': 'inicio_utc_s', '3': 1, '4': 1, '5': 3, '10': 'inicioUtcS'},
+    {'1': 'mm_esperado', '3': 2, '4': 1, '5': 2, '10': 'mmEsperado'},
+    {'1': 'mm_p90', '3': 3, '4': 1, '5': 2, '10': 'mmP90'},
+    {'1': 'prob_0p2mm', '3': 4, '4': 1, '5': 2, '10': 'prob0p2mm'},
+    {'1': 'prob_2mm', '3': 5, '4': 1, '5': 2, '10': 'prob2mm'},
+    {'1': 'prob_10mm', '3': 6, '4': 1, '5': 2, '10': 'prob10mm'},
+  ],
+};
+
+/// Descriptor for `BlocoChuvaConsenso6h`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List blocoChuvaConsenso6hDescriptor = $convert.base64Decode(
+    'ChRCbG9jb0NodXZhQ29uc2Vuc282aBIgCgxpbmljaW9fdXRjX3MYASABKANSCmluaWNpb1V0Y1'
+    'MSHwoLbW1fZXNwZXJhZG8YAiABKAJSCm1tRXNwZXJhZG8SFQoGbW1fcDkwGAMgASgCUgVtbVA5'
+    'MBIdCgpwcm9iXzBwMm1tGAQgASgCUglwcm9iMHAybW0SGQoIcHJvYl8ybW0YBSABKAJSB3Byb2'
+    'IybW0SGwoJcHJvYl8xMG1tGAYgASgCUghwcm9iMTBtbQ==');
+
+@$core.Deprecated('Use diaChuvaConsenso24hDescriptor instead')
+const DiaChuvaConsenso24h$json = {
+  '1': 'DiaChuvaConsenso24h',
+  '2': [
+    {'1': 'data_local', '3': 1, '4': 1, '5': 9, '10': 'dataLocal'},
+    {'1': 'mm_esperado', '3': 2, '4': 1, '5': 2, '10': 'mmEsperado'},
+    {'1': 'mm_p90', '3': 3, '4': 1, '5': 2, '10': 'mmP90'},
+    {'1': 'prob_0p2mm', '3': 4, '4': 1, '5': 2, '10': 'prob0p2mm'},
+    {'1': 'prob_2mm', '3': 5, '4': 1, '5': 2, '10': 'prob2mm'},
+    {'1': 'prob_10mm', '3': 6, '4': 1, '5': 2, '10': 'prob10mm'},
+  ],
+};
+
+/// Descriptor for `DiaChuvaConsenso24h`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diaChuvaConsenso24hDescriptor = $convert.base64Decode(
+    'ChNEaWFDaHV2YUNvbnNlbnNvMjRoEh0KCmRhdGFfbG9jYWwYASABKAlSCWRhdGFMb2NhbBIfCg'
+    'ttbV9lc3BlcmFkbxgCIAEoAlIKbW1Fc3BlcmFkbxIVCgZtbV9wOTAYAyABKAJSBW1tUDkwEh0K'
+    'CnByb2JfMHAybW0YBCABKAJSCXByb2IwcDJtbRIZCghwcm9iXzJtbRgFIAEoAlIHcHJvYjJtbR'
+    'IbCglwcm9iXzEwbW0YBiABKAJSCHByb2IxMG1t');
+
+@$core.Deprecated('Use serieAtmosferaSecagemDescriptor instead')
+const SerieAtmosferaSecagem$json = {
+  '1': 'SerieAtmosferaSecagem',
+  '2': [
+    {'1': 'timestamp_utc_s', '3': 1, '4': 3, '5': 3, '10': 'timestampUtcS'},
+    {'1': 'temp_c', '3': 2, '4': 3, '5': 2, '10': 'tempC'},
+    {'1': 'ponto_orvalho_c', '3': 3, '4': 3, '5': 2, '10': 'pontoOrvalhoC'},
+    {'1': 'umidade_pct', '3': 4, '4': 3, '5': 2, '10': 'umidadePct'},
+    {'1': 'vpd_kpa', '3': 5, '4': 3, '5': 2, '10': 'vpdKpa'},
+    {'1': 'vento_kmh', '3': 6, '4': 3, '5': 2, '10': 'ventoKmh'},
+    {
+      '1': 'direcao_vento_graus',
+      '3': 7,
+      '4': 3,
+      '5': 2,
+      '10': 'direcaoVentoGraus'
+    },
+    {
+      '1': 'radiacao_solar_wm2',
+      '3': 8,
+      '4': 3,
+      '5': 2,
+      '10': 'radiacaoSolarWm2'
+    },
+    {
+      '1': 'transmissividade_solar',
+      '3': 9,
+      '4': 3,
+      '5': 2,
+      '10': 'transmissividadeSolar'
+    },
+    {
+      '1': 'evaporacao_potencial_mm_h',
+      '3': 10,
+      '4': 3,
+      '5': 2,
+      '10': 'evaporacaoPotencialMmH'
+    },
+  ],
+};
+
+/// Descriptor for `SerieAtmosferaSecagem`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serieAtmosferaSecagemDescriptor = $convert.base64Decode(
+    'ChVTZXJpZUF0bW9zZmVyYVNlY2FnZW0SJgoPdGltZXN0YW1wX3V0Y19zGAEgAygDUg10aW1lc3'
+    'RhbXBVdGNTEhUKBnRlbXBfYxgCIAMoAlIFdGVtcEMSJgoPcG9udG9fb3J2YWxob19jGAMgAygC'
+    'Ug1wb250b09ydmFsaG9DEh8KC3VtaWRhZGVfcGN0GAQgAygCUgp1bWlkYWRlUGN0EhcKB3ZwZF'
+    '9rcGEYBSADKAJSBnZwZEtwYRIbCgl2ZW50b19rbWgYBiADKAJSCHZlbnRvS21oEi4KE2RpcmVj'
+    'YW9fdmVudG9fZ3JhdXMYByADKAJSEWRpcmVjYW9WZW50b0dyYXVzEiwKEnJhZGlhY2FvX3NvbG'
+    'FyX3dtMhgIIAMoAlIQcmFkaWFjYW9Tb2xhcldtMhI1ChZ0cmFuc21pc3NpdmlkYWRlX3NvbGFy'
+    'GAkgAygCUhV0cmFuc21pc3NpdmlkYWRlU29sYXISOQoZZXZhcG9yYWNhb19wb3RlbmNpYWxfbW'
+    '1faBgKIAMoAlIWZXZhcG9yYWNhb1BvdGVuY2lhbE1tSA==');
+
+@$core.Deprecated('Use blocoRaiosConsenso6hDescriptor instead')
+const BlocoRaiosConsenso6h$json = {
+  '1': 'BlocoRaiosConsenso6h',
+  '2': [
+    {'1': 'inicio_utc_s', '3': 1, '4': 1, '5': 3, '10': 'inicioUtcS'},
+    {'1': 'prob_raio_25km_n2', '3': 2, '4': 1, '5': 2, '10': 'probRaio25kmN2'},
+    {'1': 'prob_raio_15km_n2', '3': 3, '4': 1, '5': 2, '10': 'probRaio15kmN2'},
+    {
+      '1': 'prob_tempestade_25km_n10',
+      '3': 4,
+      '4': 1,
+      '5': 2,
+      '10': 'probTempestade25kmN10'
+    },
+  ],
+};
+
+/// Descriptor for `BlocoRaiosConsenso6h`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List blocoRaiosConsenso6hDescriptor = $convert.base64Decode(
+    'ChRCbG9jb1JhaW9zQ29uc2Vuc282aBIgCgxpbmljaW9fdXRjX3MYASABKANSCmluaWNpb1V0Y1'
+    'MSKQoRcHJvYl9yYWlvXzI1a21fbjIYAiABKAJSDnByb2JSYWlvMjVrbU4yEikKEXByb2JfcmFp'
+    'b18xNWttX24yGAMgASgCUg5wcm9iUmFpbzE1a21OMhI3Chhwcm9iX3RlbXBlc3RhZGVfMjVrbV'
+    '9uMTAYBCABKAJSFXByb2JUZW1wZXN0YWRlMjVrbU4xMA==');
+
+@$core.Deprecated('Use resumoRaiosDiurnoDescriptor instead')
+const ResumoRaiosDiurno$json = {
+  '1': 'ResumoRaiosDiurno',
+  '2': [
+    {'1': 'data_local', '3': 1, '4': 1, '5': 9, '10': 'dataLocal'},
+    {'1': 'prob_raio_25km_n2', '3': 2, '4': 1, '5': 2, '10': 'probRaio25kmN2'},
+    {'1': 'prob_raio_15km_n2', '3': 3, '4': 1, '5': 2, '10': 'probRaio15kmN2'},
+    {
+      '1': 'prob_tempestade_25km_n10',
+      '3': 4,
+      '4': 1,
+      '5': 2,
+      '10': 'probTempestade25kmN10'
+    },
+  ],
+};
+
+/// Descriptor for `ResumoRaiosDiurno`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resumoRaiosDiurnoDescriptor = $convert.base64Decode(
+    'ChFSZXN1bW9SYWlvc0RpdXJubxIdCgpkYXRhX2xvY2FsGAEgASgJUglkYXRhTG9jYWwSKQoRcH'
+    'JvYl9yYWlvXzI1a21fbjIYAiABKAJSDnByb2JSYWlvMjVrbU4yEikKEXByb2JfcmFpb18xNWtt'
+    'X24yGAMgASgCUg5wcm9iUmFpbzE1a21OMhI3Chhwcm9iX3RlbXBlc3RhZGVfMjVrbV9uMTAYBC'
+    'ABKAJSFXByb2JUZW1wZXN0YWRlMjVrbU4xMA==');
+
+@$core.Deprecated('Use consensoClimaPicoDescriptor instead')
+const ConsensoClimaPico$json = {
+  '1': 'ConsensoClimaPico',
+  '2': [
+    {'1': 'croqui_uid', '3': 1, '4': 1, '5': 9, '10': 'croquiUid'},
+    {'1': 'gerado_em', '3': 2, '4': 1, '5': 9, '10': 'geradoEm'},
+    {'1': 'degradado', '3': 3, '4': 1, '5': 8, '10': 'degradado'},
+    {
+      '1': 'chuva_passada_24h_mm',
+      '3': 4,
+      '4': 1,
+      '5': 2,
+      '10': 'chuvaPassada24hMm'
+    },
+    {
+      '1': 'chuva_passada_48h_mm',
+      '3': 5,
+      '4': 1,
+      '5': 2,
+      '10': 'chuvaPassada48hMm'
+    },
+    {
+      '1': 'chuva_passada_72h_mm',
+      '3': 6,
+      '4': 1,
+      '5': 2,
+      '10': 'chuvaPassada72hMm'
+    },
+    {
+      '1': 'chuva_passada_120h_mm',
+      '3': 7,
+      '4': 1,
+      '5': 2,
+      '10': 'chuvaPassada120hMm'
+    },
+    {
+      '1': 'chuva_passada_6h',
+      '3': 8,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.BlocoChuvaObservada6h',
+      '10': 'chuvaPassada6h'
+    },
+    {
+      '1': 'atmosfera_passada_3h',
+      '3': 9,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.SerieAtmosferaSecagem',
+      '10': 'atmosferaPassada3h'
+    },
+    {
+      '1': 'chuva_futura_6h',
+      '3': 10,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.BlocoChuvaConsenso6h',
+      '10': 'chuvaFutura6h'
+    },
+    {
+      '1': 'chuva_futura_24h',
+      '3': 11,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.DiaChuvaConsenso24h',
+      '10': 'chuvaFutura24h'
+    },
+    {
+      '1': 'atmosfera_futura',
+      '3': 12,
+      '4': 1,
+      '5': 11,
+      '6': '.aresta.SerieAtmosferaSecagem',
+      '10': 'atmosferaFutura'
+    },
+    {
+      '1': 'raios_futuros_6h',
+      '3': 13,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.BlocoRaiosConsenso6h',
+      '10': 'raiosFuturos6h'
+    },
+    {
+      '1': 'raios_diurnos',
+      '3': 14,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ResumoRaiosDiurno',
+      '10': 'raiosDiurnos'
+    },
+  ],
+};
+
+/// Descriptor for `ConsensoClimaPico`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List consensoClimaPicoDescriptor = $convert.base64Decode(
+    'ChFDb25zZW5zb0NsaW1hUGljbxIdCgpjcm9xdWlfdWlkGAEgASgJUgljcm9xdWlVaWQSGwoJZ2'
+    'VyYWRvX2VtGAIgASgJUghnZXJhZG9FbRIcCglkZWdyYWRhZG8YAyABKAhSCWRlZ3JhZGFkbxIv'
+    'ChRjaHV2YV9wYXNzYWRhXzI0aF9tbRgEIAEoAlIRY2h1dmFQYXNzYWRhMjRoTW0SLwoUY2h1dm'
+    'FfcGFzc2FkYV80OGhfbW0YBSABKAJSEWNodXZhUGFzc2FkYTQ4aE1tEi8KFGNodXZhX3Bhc3Nh'
+    'ZGFfNzJoX21tGAYgASgCUhFjaHV2YVBhc3NhZGE3MmhNbRIxChVjaHV2YV9wYXNzYWRhXzEyMG'
+    'hfbW0YByABKAJSEmNodXZhUGFzc2FkYTEyMGhNbRJHChBjaHV2YV9wYXNzYWRhXzZoGAggAygL'
+    'Mh0uYXJlc3RhLkJsb2NvQ2h1dmFPYnNlcnZhZGE2aFIOY2h1dmFQYXNzYWRhNmgSTwoUYXRtb3'
+    'NmZXJhX3Bhc3NhZGFfM2gYCSABKAsyHS5hcmVzdGEuU2VyaWVBdG1vc2ZlcmFTZWNhZ2VtUhJh'
+    'dG1vc2ZlcmFQYXNzYWRhM2gSRAoPY2h1dmFfZnV0dXJhXzZoGAogAygLMhwuYXJlc3RhLkJsb2'
+    'NvQ2h1dmFDb25zZW5zbzZoUg1jaHV2YUZ1dHVyYTZoEkUKEGNodXZhX2Z1dHVyYV8yNGgYCyAD'
+    'KAsyGy5hcmVzdGEuRGlhQ2h1dmFDb25zZW5zbzI0aFIOY2h1dmFGdXR1cmEyNGgSSAoQYXRtb3'
+    'NmZXJhX2Z1dHVyYRgMIAEoCzIdLmFyZXN0YS5TZXJpZUF0bW9zZmVyYVNlY2FnZW1SD2F0bW9z'
+    'ZmVyYUZ1dHVyYRJGChByYWlvc19mdXR1cm9zXzZoGA0gAygLMhwuYXJlc3RhLkJsb2NvUmFpb3'
+    'NDb25zZW5zbzZoUg5yYWlvc0Z1dHVyb3M2aBI+Cg1yYWlvc19kaXVybm9zGA4gAygLMhkuYXJl'
+    'c3RhLlJlc3Vtb1JhaW9zRGl1cm5vUgxyYWlvc0RpdXJub3M=');
+
+@$core.Deprecated('Use shardConsensoClimaDescriptor instead')
+const ShardConsensoClima$json = {
+  '1': 'ShardConsensoClima',
+  '2': [
+    {'1': 'shard_id', '3': 1, '4': 1, '5': 13, '10': 'shardId'},
+    {'1': 'gerado_em', '3': 2, '4': 1, '5': 9, '10': 'geradoEm'},
+    {
+      '1': 'inclui_weathernext_3',
+      '3': 3,
+      '4': 1,
+      '5': 8,
+      '10': 'incluiWeathernext3'
+    },
+    {'1': 'versao_modelos', '3': 4, '4': 1, '5': 9, '10': 'versaoModelos'},
+    {
+      '1': 'picos',
+      '3': 5,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ConsensoClimaPico',
+      '10': 'picos'
+    },
+  ],
+};
+
+/// Descriptor for `ShardConsensoClima`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List shardConsensoClimaDescriptor = $convert.base64Decode(
+    'ChJTaGFyZENvbnNlbnNvQ2xpbWESGQoIc2hhcmRfaWQYASABKA1SB3NoYXJkSWQSGwoJZ2VyYW'
+    'RvX2VtGAIgASgJUghnZXJhZG9FbRIwChRpbmNsdWlfd2VhdGhlcm5leHRfMxgDIAEoCFISaW5j'
+    'bHVpV2VhdGhlcm5leHQzEiUKDnZlcnNhb19tb2RlbG9zGAQgASgJUg12ZXJzYW9Nb2RlbG9zEi'
+    '8KBXBpY29zGAUgAygLMhkuYXJlc3RhLkNvbnNlbnNvQ2xpbWFQaWNvUgVwaWNvcw==');
+
+@$core.Deprecated('Use resumoDiaConsensoMapaDescriptor instead')
+const ResumoDiaConsensoMapa$json = {
+  '1': 'ResumoDiaConsensoMapa',
+  '2': [
+    {'1': 'prob_chuva_2mm', '3': 1, '4': 1, '5': 2, '10': 'probChuva2mm'},
+    {'1': 'chuva_mm', '3': 2, '4': 1, '5': 2, '10': 'chuvaMm'},
+    {'1': 'prob_raio_25km_n2', '3': 3, '4': 1, '5': 2, '10': 'probRaio25kmN2'},
+    {'1': 'temp_min_c', '3': 4, '4': 1, '5': 2, '10': 'tempMinC'},
+    {'1': 'temp_max_c', '3': 5, '4': 1, '5': 2, '10': 'tempMaxC'},
+  ],
+};
+
+/// Descriptor for `ResumoDiaConsensoMapa`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resumoDiaConsensoMapaDescriptor = $convert.base64Decode(
+    'ChVSZXN1bW9EaWFDb25zZW5zb01hcGESJAoOcHJvYl9jaHV2YV8ybW0YASABKAJSDHByb2JDaH'
+    'V2YTJtbRIZCghjaHV2YV9tbRgCIAEoAlIHY2h1dmFNbRIpChFwcm9iX3JhaW9fMjVrbV9uMhgD'
+    'IAEoAlIOcHJvYlJhaW8yNWttTjISHAoKdGVtcF9taW5fYxgEIAEoAlIIdGVtcE1pbkMSHAoKdG'
+    'VtcF9tYXhfYxgFIAEoAlIIdGVtcE1heEM=');
+
+@$core.Deprecated('Use resumoConsensoPicoMapaDescriptor instead')
+const ResumoConsensoPicoMapa$json = {
+  '1': 'ResumoConsensoPicoMapa',
+  '2': [
+    {'1': 'croqui_uid', '3': 1, '4': 1, '5': 9, '10': 'croquiUid'},
+    {'1': 'shard_id', '3': 2, '4': 1, '5': 13, '10': 'shardId'},
+    {
+      '1': 'chuva_passada_24h_mm',
+      '3': 3,
+      '4': 1,
+      '5': 2,
+      '10': 'chuvaPassada24hMm'
+    },
+    {
+      '1': 'chuva_passada_72h_mm',
+      '3': 4,
+      '4': 1,
+      '5': 2,
+      '10': 'chuvaPassada72hMm'
+    },
+    {
+      '1': 'dias',
+      '3': 5,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ResumoDiaConsensoMapa',
+      '10': 'dias'
+    },
+  ],
+};
+
+/// Descriptor for `ResumoConsensoPicoMapa`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resumoConsensoPicoMapaDescriptor = $convert.base64Decode(
+    'ChZSZXN1bW9Db25zZW5zb1BpY29NYXBhEh0KCmNyb3F1aV91aWQYASABKAlSCWNyb3F1aVVpZB'
+    'IZCghzaGFyZF9pZBgCIAEoDVIHc2hhcmRJZBIvChRjaHV2YV9wYXNzYWRhXzI0aF9tbRgDIAEo'
+    'AlIRY2h1dmFQYXNzYWRhMjRoTW0SLwoUY2h1dmFfcGFzc2FkYV83MmhfbW0YBCABKAJSEWNodX'
+    'ZhUGFzc2FkYTcyaE1tEjEKBGRpYXMYBSADKAsyHS5hcmVzdGEuUmVzdW1vRGlhQ29uc2Vuc29N'
+    'YXBhUgRkaWFz');
+
+@$core.Deprecated('Use estadoConsensoClimaDescriptor instead')
+const EstadoConsensoClima$json = {
+  '1': 'EstadoConsensoClima',
+  '2': [
+    {'1': 'gerado_em', '3': 1, '4': 1, '5': 9, '10': 'geradoEm'},
+    {
+      '1': 'data_inicial_local',
+      '3': 2,
+      '4': 1,
+      '5': 9,
+      '10': 'dataInicialLocal'
+    },
+    {
+      '1': 'inclui_weathernext_3',
+      '3': 3,
+      '4': 1,
+      '5': 8,
+      '10': 'incluiWeathernext3'
+    },
+    {'1': 'degradado', '3': 4, '4': 1, '5': 8, '10': 'degradado'},
+    {
+      '1': 'total_pilares_ativos',
+      '3': 5,
+      '4': 1,
+      '5': 5,
+      '10': 'totalPilaresAtivos'
+    },
+    {'1': 'fontes_ausentes', '3': 6, '4': 3, '5': 9, '10': 'fontesAusentes'},
+    {
+      '1': 'saude_fontes',
+      '3': 7,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.SaudeFonteDinamica',
+      '10': 'saudeFontes'
+    },
+    {
+      '1': 'shards',
+      '3': 8,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.MetadadoShardConsenso',
+      '10': 'shards'
+    },
+    {
+      '1': 'resumos_picos',
+      '3': 9,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ResumoConsensoPicoMapa',
+      '10': 'resumosPicos'
+    },
+  ],
+};
+
+/// Descriptor for `EstadoConsensoClima`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List estadoConsensoClimaDescriptor = $convert.base64Decode(
+    'ChNFc3RhZG9Db25zZW5zb0NsaW1hEhsKCWdlcmFkb19lbRgBIAEoCVIIZ2VyYWRvRW0SLAoSZG'
+    'F0YV9pbmljaWFsX2xvY2FsGAIgASgJUhBkYXRhSW5pY2lhbExvY2FsEjAKFGluY2x1aV93ZWF0'
+    'aGVybmV4dF8zGAMgASgIUhJpbmNsdWlXZWF0aGVybmV4dDMSHAoJZGVncmFkYWRvGAQgASgIUg'
+    'lkZWdyYWRhZG8SMAoUdG90YWxfcGlsYXJlc19hdGl2b3MYBSABKAVSEnRvdGFsUGlsYXJlc0F0'
+    'aXZvcxInCg9mb250ZXNfYXVzZW50ZXMYBiADKAlSDmZvbnRlc0F1c2VudGVzEj0KDHNhdWRlX2'
+    'ZvbnRlcxgHIAMoCzIaLmFyZXN0YS5TYXVkZUZvbnRlRGluYW1pY2FSC3NhdWRlRm9udGVzEjUK'
+    'BnNoYXJkcxgIIAMoCzIdLmFyZXN0YS5NZXRhZGFkb1NoYXJkQ29uc2Vuc29SBnNoYXJkcxJDCg'
+    '1yZXN1bW9zX3BpY29zGAkgAygLMh4uYXJlc3RhLlJlc3Vtb0NvbnNlbnNvUGljb01hcGFSDHJl'
+    'c3Vtb3NQaWNvcw==');
 
 @$core.Deprecated('Use indiceDinamicoDescriptor instead')
 const IndiceDinamico$json = {
@@ -508,6 +1002,43 @@ const IndiceDinamico$json = {
       '6': '.aresta.ResumoDinamicoPico',
       '10': 'resumosPicos'
     },
+    {
+      '1': 'consenso_gerado_em',
+      '3': 8,
+      '4': 1,
+      '5': 9,
+      '10': 'consensoGeradoEm'
+    },
+    {
+      '1': 'consenso_data_inicial_local',
+      '3': 9,
+      '4': 1,
+      '5': 9,
+      '10': 'consensoDataInicialLocal'
+    },
+    {
+      '1': 'consenso_degradado',
+      '3': 10,
+      '4': 1,
+      '5': 8,
+      '10': 'consensoDegradado'
+    },
+    {
+      '1': 'shards_consenso',
+      '3': 11,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.MetadadoShardConsenso',
+      '10': 'shardsConsenso'
+    },
+    {
+      '1': 'consensos_picos',
+      '3': 12,
+      '4': 3,
+      '5': 11,
+      '6': '.aresta.ResumoConsensoPicoMapa',
+      '10': 'consensosPicos'
+    },
   ],
 };
 
@@ -520,131 +1051,13 @@ final $typed_data.Uint8List indiceDinamicoDescriptor = $convert.base64Decode(
     'YTI0aFBpY29EaW5hbWljb1IPY2h1dmEyNGhQb3JQaWNvEiYKD3BpY29zX3NvYl9yYWRhchgFIA'
     'MoCVINcGljb3NTb2JSYWRhchI9CgxzYXVkZV9mb250ZXMYBiADKAsyGi5hcmVzdGEuU2F1ZGVG'
     'b250ZURpbmFtaWNhUgtzYXVkZUZvbnRlcxI/Cg1yZXN1bW9zX3BpY29zGAcgAygLMhouYXJlc3'
-    'RhLlJlc3Vtb0RpbmFtaWNvUGljb1IMcmVzdW1vc1BpY29z');
-
-@$core.Deprecated('Use alertaOficialInmetDescriptor instead')
-const AlertaOficialInmet$json = {
-  '1': 'AlertaOficialInmet',
-  '2': [
-    {'1': 'id_aviso', '3': 1, '4': 1, '5': 9, '10': 'idAviso'},
-    {
-      '1': 'nivel',
-      '3': 2,
-      '4': 1,
-      '5': 14,
-      '6': '.aresta.NivelAlertaInmet.Enum',
-      '10': 'nivel'
-    },
-    {'1': 'evento', '3': 3, '4': 1, '5': 9, '10': 'evento'},
-    {'1': 'inicio_utc', '3': 4, '4': 1, '5': 9, '10': 'inicioUtc'},
-    {'1': 'fim_utc', '3': 5, '4': 1, '5': 9, '10': 'fimUtc'},
-    {'1': 'descricao', '3': 6, '4': 1, '5': 9, '10': 'descricao'},
-    {'1': 'riscos', '3': 7, '4': 3, '5': 9, '10': 'riscos'},
-  ],
-};
-
-/// Descriptor for `AlertaOficialInmet`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List alertaOficialInmetDescriptor = $convert.base64Decode(
-    'ChJBbGVydGFPZmljaWFsSW5tZXQSGQoIaWRfYXZpc28YASABKAlSB2lkQXZpc28SMwoFbml2ZW'
-    'wYAiABKA4yHS5hcmVzdGEuTml2ZWxBbGVydGFJbm1ldC5FbnVtUgVuaXZlbBIWCgZldmVudG8Y'
-    'AyABKAlSBmV2ZW50bxIdCgppbmljaW9fdXRjGAQgASgJUglpbmljaW9VdGMSFwoHZmltX3V0Yx'
-    'gFIAEoCVIGZmltVXRjEhwKCWRlc2NyaWNhbxgGIAEoCVIJZGVzY3JpY2FvEhYKBnJpc2NvcxgH'
-    'IAMoCVIGcmlzY29z');
-
-@$core.Deprecated('Use seriePrevisaoFonteDescriptor instead')
-const SeriePrevisaoFonte$json = {
-  '1': 'SeriePrevisaoFonte',
-  '2': [
-    {'1': 'fonte_id', '3': 1, '4': 1, '5': 9, '10': 'fonteId'},
-    {'1': 'nome_fonte', '3': 2, '4': 1, '5': 9, '10': 'nomeFonte'},
-    {'1': 'coletado_em', '3': 3, '4': 1, '5': 9, '10': 'coletadoEm'},
-    {'1': 'rodada_modelo_utc', '3': 4, '4': 1, '5': 9, '10': 'rodadaModeloUtc'},
-    {'1': 'inicio_utc', '3': 5, '4': 1, '5': 9, '10': 'inicioUtc'},
-    {'1': 'passo_horas', '3': 6, '4': 1, '5': 5, '10': 'passoHoras'},
-    {'1': 'horizonte_horas', '3': 7, '4': 1, '5': 5, '10': 'horizonteHoras'},
-    {
-      '1': 'resolucao_nativa_horas',
-      '3': 8,
-      '4': 1,
-      '5': 5,
-      '10': 'resolucaoNativaHoras'
-    },
-    {'1': 'temp_c', '3': 9, '4': 3, '5': 2, '10': 'tempC'},
-    {'1': 'ponto_orvalho_c', '3': 10, '4': 3, '5': 2, '10': 'pontoOrvalhoC'},
-    {'1': 'umidade_pct', '3': 11, '4': 3, '5': 2, '10': 'umidadePct'},
-    {'1': 'chuva_mm', '3': 12, '4': 3, '5': 2, '10': 'chuvaMm'},
-    {'1': 'prob_chuva_pct', '3': 13, '4': 3, '5': 2, '10': 'probChuvaPct'},
-    {'1': 'vento_kmh', '3': 14, '4': 3, '5': 2, '10': 'ventoKmh'},
-    {'1': 'rajada_kmh', '3': 15, '4': 3, '5': 2, '10': 'rajadaKmh'},
-    {'1': 'vento_dir_graus', '3': 16, '4': 3, '5': 2, '10': 'ventoDirGraus'},
-    {
-      '1': 'radiacao_solar_wm2',
-      '3': 17,
-      '4': 3,
-      '5': 2,
-      '10': 'radiacaoSolarWm2'
-    },
-    {'1': 'codigo_wmo', '3': 18, '4': 3, '5': 17, '10': 'codigoWmo'},
-    {'1': 'indice_uv', '3': 19, '4': 3, '5': 2, '10': 'indiceUv'},
-    {
-      '1': 'indice_uv_ceu_limpo',
-      '3': 20,
-      '4': 3,
-      '5': 2,
-      '10': 'indiceUvCeuLimpo'
-    },
-    {'1': 'neblina_pct', '3': 21, '4': 3, '5': 2, '10': 'neblinaPct'},
-  ],
-};
-
-/// Descriptor for `SeriePrevisaoFonte`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List seriePrevisaoFonteDescriptor = $convert.base64Decode(
-    'ChJTZXJpZVByZXZpc2FvRm9udGUSGQoIZm9udGVfaWQYASABKAlSB2ZvbnRlSWQSHQoKbm9tZV'
-    '9mb250ZRgCIAEoCVIJbm9tZUZvbnRlEh8KC2NvbGV0YWRvX2VtGAMgASgJUgpjb2xldGFkb0Vt'
-    'EioKEXJvZGFkYV9tb2RlbG9fdXRjGAQgASgJUg9yb2RhZGFNb2RlbG9VdGMSHQoKaW5pY2lvX3'
-    'V0YxgFIAEoCVIJaW5pY2lvVXRjEh8KC3Bhc3NvX2hvcmFzGAYgASgFUgpwYXNzb0hvcmFzEicK'
-    'D2hvcml6b250ZV9ob3JhcxgHIAEoBVIOaG9yaXpvbnRlSG9yYXMSNAoWcmVzb2x1Y2FvX25hdG'
-    'l2YV9ob3JhcxgIIAEoBVIUcmVzb2x1Y2FvTmF0aXZhSG9yYXMSFQoGdGVtcF9jGAkgAygCUgV0'
-    'ZW1wQxImCg9wb250b19vcnZhbGhvX2MYCiADKAJSDXBvbnRvT3J2YWxob0MSHwoLdW1pZGFkZV'
-    '9wY3QYCyADKAJSCnVtaWRhZGVQY3QSGQoIY2h1dmFfbW0YDCADKAJSB2NodXZhTW0SJAoOcHJv'
-    'Yl9jaHV2YV9wY3QYDSADKAJSDHByb2JDaHV2YVBjdBIbCgl2ZW50b19rbWgYDiADKAJSCHZlbn'
-    'RvS21oEh0KCnJhamFkYV9rbWgYDyADKAJSCXJhamFkYUttaBImCg92ZW50b19kaXJfZ3JhdXMY'
-    'ECADKAJSDXZlbnRvRGlyR3JhdXMSLAoScmFkaWFjYW9fc29sYXJfd20yGBEgAygCUhByYWRpYW'
-    'Nhb1NvbGFyV20yEh0KCmNvZGlnb193bW8YEiADKBFSCWNvZGlnb1dtbxIbCglpbmRpY2VfdXYY'
-    'EyADKAJSCGluZGljZVV2Ei0KE2luZGljZV91dl9jZXVfbGltcG8YFCADKAJSEGluZGljZVV2Q2'
-    'V1TGltcG8SHwoLbmVibGluYV9wY3QYFSADKAJSCm5lYmxpbmFQY3Q=');
-
-@$core.Deprecated('Use previsaoPicoDetalhadaDescriptor instead')
-const PrevisaoPicoDetalhada$json = {
-  '1': 'PrevisaoPicoDetalhada',
-  '2': [
-    {'1': 'pico_id', '3': 1, '4': 1, '5': 9, '10': 'picoId'},
-    {'1': 'gerado_em', '3': 2, '4': 1, '5': 9, '10': 'geradoEm'},
-    {
-      '1': 'alertas_inmet',
-      '3': 3,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.AlertaOficialInmet',
-      '10': 'alertasInmet'
-    },
-    {
-      '1': 'series',
-      '3': 4,
-      '4': 3,
-      '5': 11,
-      '6': '.aresta.SeriePrevisaoFonte',
-      '10': 'series'
-    },
-  ],
-};
-
-/// Descriptor for `PrevisaoPicoDetalhada`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List previsaoPicoDetalhadaDescriptor = $convert.base64Decode(
-    'ChVQcmV2aXNhb1BpY29EZXRhbGhhZGESFwoHcGljb19pZBgBIAEoCVIGcGljb0lkEhsKCWdlcm'
-    'Fkb19lbRgCIAEoCVIIZ2VyYWRvRW0SPwoNYWxlcnRhc19pbm1ldBgDIAMoCzIaLmFyZXN0YS5B'
-    'bGVydGFPZmljaWFsSW5tZXRSDGFsZXJ0YXNJbm1ldBIyCgZzZXJpZXMYBCADKAsyGi5hcmVzdG'
-    'EuU2VyaWVQcmV2aXNhb0ZvbnRlUgZzZXJpZXM=');
+    'RhLlJlc3Vtb0RpbmFtaWNvUGljb1IMcmVzdW1vc1BpY29zEiwKEmNvbnNlbnNvX2dlcmFkb19l'
+    'bRgIIAEoCVIQY29uc2Vuc29HZXJhZG9FbRI9Chtjb25zZW5zb19kYXRhX2luaWNpYWxfbG9jYW'
+    'wYCSABKAlSGGNvbnNlbnNvRGF0YUluaWNpYWxMb2NhbBItChJjb25zZW5zb19kZWdyYWRhZG8Y'
+    'CiABKAhSEWNvbnNlbnNvRGVncmFkYWRvEkYKD3NoYXJkc19jb25zZW5zbxgLIAMoCzIdLmFyZX'
+    'N0YS5NZXRhZGFkb1NoYXJkQ29uc2Vuc29SDnNoYXJkc0NvbnNlbnNvEkcKD2NvbnNlbnNvc19w'
+    'aWNvcxgMIAMoCzIeLmFyZXN0YS5SZXN1bW9Db25zZW5zb1BpY29NYXBhUg5jb25zZW5zb3NQaW'
+    'Nvcw==');
 
 @$core.Deprecated('Use votoGrauComunidadeDescriptor instead')
 const VotoGrauComunidade$json = {

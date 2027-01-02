@@ -3,11 +3,13 @@
 
 openapi: 3.1.0
 info:
-  title: API de Dados Dinâmicos em Borda (Clima e Comunidade ODbL 1.0) e Data Lake Histórico v2 (PEA-0017 / PEA-0035 / PEA-0037 / PEA-0040)
-  version: 2.0.0
+  title: API de Dados Dinâmicos em Borda (Consenso ONNX, Comunidade ODbL 1.0) e Data Lake Histórico v2 (PEA-0017 / PEA-0035 / PEA-0037 / PEA-0040 / PMA-0068)
+  version: 3.0.0
   description: |
-    Contratos canônicos da entrega em borda de dados dinâmicos por pico (`https://dinamico.arestaclimb.com`)
-    e dos micro-arquivos históricos imutáveis (`versao_schema: 2`, PEA-0040) armazenados no bucket privado
+    Contratos canônicos da entrega em borda de dados dinâmicos (`https://dinamico.arestaclimb.com`) —
+    consenso climático calibrado ONNX em shards espaciais equilibrados (`v2/consenso/*`, PMA-0068),
+    índice global em tempo real (`v1/indice.binarypb`) e pacotes comunitários abertos ODbL 1.0 — além
+    dos micro-arquivos históricos imutáveis (`versao_schema: 2`, PEA-0040) armazenados no bucket privado
     Cloudflare R2 (`aresta-clima-historico`, janela quente de 14 dias) e arquivados na camada fria no
     Google Drive com mini-índice `IndiceTarArquivoFrio` para validação científica (*hindcast*), calibração
     de pesos por pico e consulta sob demanda via HTTP `Range` (PEA-0044).
@@ -26,10 +28,12 @@ info:
        disponibilizados sob licença aberta **ODbL 1.0** (`https://opendatacommons.org/licenses/odbl/1-0/`),
        com atribuição requerida (*"Contém dados comunitários do Aresta Climb (arestaclimb.com), disponibilizados
        sob licença ODbL 1.0."*) e remoção nas republicações periódicas após exclusão de conta (`PEA-0036`).
-    2. **Dados Meteorológicos e Índice Global (`v1/picos/{pico_id}/previsao.*` e `v1/indice.*`)**:
+    2. **Dados Meteorológicos, Consenso ONNX e Índice Global (`v2/consenso/*`, `v1/indice.binarypb` e `v1/sem_wn3/indice.binarypb`)**:
        **não** cobertos por ODbL 1.0; seguem integralmente as licenças e atribuições das fontes meteorológicas
-       originais (ECMWF/Open-Meteo, MET Norway CC BY 4.0, CEMADEN, INMET, RainViewer, NASA FIRMS/INPE e
-       Google DeepMind PARDIG).
+       originais que alimentam o consenso derivado: ECMWF IFS/AIFS (via Open-Meteo), NOAA/NCEP (GFS, AIGFS,
+       GEFS, HGEFS), DWD (ICON, AICON), UKMO Global 10 km, MET Norway (CC BY 4.0), Google DeepMind WeatherNext 3,
+       Google DeepMind PARDIG-NRT, CPTEC/INPE MERGE, NASA GPM IMERG, NOAA GOES-19 GLM, CEMADEN, INMET,
+       RainViewer e NASA FIRMS/INPE.
 servers:
   - url: https://dinamico.arestaclimb.com
     description: Servidor canônico CDN/R2 público para dados dinâmicos do ecossistema Aresta Climb.
@@ -40,7 +44,7 @@ paths:
       summary: Obtém o documento público oficial de licenciamento bipartido do domínio `dinamico.arestaclimb.com`.
       responses:
         "200":
-          description: Texto oficial em UTF-8 delimitando ODbL 1.0 para `comunidade.*` e licenças das fontes meteorológicas originais para `previsao.*` e `indice.*`.
+          description: Texto oficial em UTF-8 delimitando ODbL 1.0 para `comunidade.*` e licenças das fontes meteorológicas originais para `v2/consenso/*` e `v1/indice.binarypb`.
           content:
             text/plain; charset=utf-8:
               schema:
@@ -66,29 +70,95 @@ paths:
                 format: binary
         "304":
           description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
-  /v1/picos/{pico_id}/previsao.binarypb:
+  /v1/sem_wn3/indice.binarypb:
     get:
-      operationId: obter_previsao_pico
-      summary: Obtém a previsão multimodelo detalhada em Protobuf (`PrevisaoPicoDetalhada`) de um pico.
+      operationId: obter_indice_dinamico_sem_wn3
+      summary: Obtém o espelho territorial sem WeatherNext 3 do índice dinâmico global (`IndiceDinamico`).
       parameters:
-        - name: pico_id
-          in: path
-          required: true
-          description: Identificador canônico do pico (`ResumoCroqui.id` / `id_slug`) publicado no catálogo.
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 128
-            pattern: "^[A-Za-z0-9_-]{1,128}$"
         - name: If-None-Match
           in: header
           required: false
-          description: ETag do último arquivo local para validação condicional (`HTTP 304`).
+          description: ETag do último snapshot local para validação condicional (`HTTP 304`).
           schema:
             type: string
       responses:
         "200":
-          description: Payload binário `PrevisaoPicoDetalhada` (`proto/dinamico.proto`).
+          description: Payload binário `IndiceDinamico` gerado sem WeatherNext 3 (redirecionado via Transform Rule para países restritos).
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+  /v2/consenso/indice.json:
+    get:
+      operationId: obter_indice_consenso_json
+      summary: Obtém o índice JSON enxuto de consenso ONNX com tabela de shards versionados e resumo de mapa dos picos públicos.
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último índice local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Índice JSON `IndiceConsensoClimaJson` servido diretamente do R2 via CDN (`CORS *`).
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: "#/components/schemas/IndiceConsensoClimaJson"
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+  /v2/consenso/sem_wn3/indice.json:
+    get:
+      operationId: obter_indice_consenso_sem_wn3_json
+      summary: Obtém o espelho territorial sem WeatherNext 3 do índice JSON de consenso ONNX.
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último índice local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Índice JSON `IndiceConsensoClimaJson` sem WeatherNext 3 (`inclui_weathernext_3 = false`).
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: "#/components/schemas/IndiceConsensoClimaJson"
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+  /v2/consenso/shards/{shard_id}.binarypb:
+    get:
+      operationId: obter_shard_consenso_binarypb
+      summary: Obtém um shard espacial equilibrado de consenso ONNX em Protobuf (`ShardConsensoClima`).
+      parameters:
+        - name: shard_id
+          in: path
+          required: true
+          description: "Identificador físico do shard no formato `sXX` (ex.: `s00`, `s39`, `s100`)."
+          schema:
+            type: string
+            pattern: "^s[0-9]{2,}$"
+        - name: v
+          in: query
+          required: false
+          description: Assinatura SHA-256 hexadecimal (64 chars) para validação de integridade e cache-bust determinístico na CDN.
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último shard local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `ShardConsensoClima` (`proto/dinamico.proto`).
           content:
             application/x-protobuf:
               schema:
@@ -97,7 +167,158 @@ paths:
         "304":
           description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
         "404":
-          description: Pico sem previsão publicada no bucket dinâmico.
+          description: Shard inexistente no bucket dinâmico.
+  /v2/consenso/sem_wn3/shards/{shard_id}.binarypb:
+    get:
+      operationId: obter_shard_consenso_sem_wn3_binarypb
+      summary: Obtém o espelho territorial sem WeatherNext 3 de um shard de consenso ONNX em Protobuf.
+      parameters:
+        - name: shard_id
+          in: path
+          required: true
+          description: "Identificador físico do shard no formato `sXX` (ex.: `s00`, `s39`, `s100`)."
+          schema:
+            type: string
+            pattern: "^s[0-9]{2,}$"
+        - name: v
+          in: query
+          required: false
+          description: Assinatura SHA-256 hexadecimal (64 chars) para integridade e cache-bust na CDN.
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último shard local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `ShardConsensoClima` gerado sem WeatherNext 3.
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Shard inexistente no bucket dinâmico.
+  /v2/consenso/shards/{shard_id}.json:
+    get:
+      operationId: obter_shard_consenso_json
+      summary: Obtém um shard espacial equilibrado de consenso ONNX em JSON (`ShardConsensoClimaJson`).
+      parameters:
+        - name: shard_id
+          in: path
+          required: true
+          description: "Identificador físico do shard no formato `sXX` (ex.: `s00`, `s39`, `s100`)."
+          schema:
+            type: string
+            pattern: "^s[0-9]{2,}$"
+        - name: v
+          in: query
+          required: false
+          description: Assinatura SHA-256 hexadecimal (64 chars) para integridade e cache-bust na CDN.
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último shard local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload JSON `ShardConsensoClimaJson` (convenção `NaN -> null`).
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: "#/components/schemas/ShardConsensoClimaJson"
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Shard inexistente no bucket dinâmico.
+  /v2/consenso/sem_wn3/shards/{shard_id}.json:
+    get:
+      operationId: obter_shard_consenso_sem_wn3_json
+      summary: Obtém o espelho territorial sem WeatherNext 3 de um shard de consenso ONNX em JSON.
+      parameters:
+        - name: shard_id
+          in: path
+          required: true
+          description: "Identificador físico do shard no formato `sXX` (ex.: `s00`, `s39`, `s100`)."
+          schema:
+            type: string
+            pattern: "^s[0-9]{2,}$"
+        - name: v
+          in: query
+          required: false
+          description: Assinatura SHA-256 hexadecimal (64 chars) para integridade e cache-bust na CDN.
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último shard local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload JSON `ShardConsensoClimaJson` gerado sem WeatherNext 3.
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: "#/components/schemas/ShardConsensoClimaJson"
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Shard inexistente no bucket dinâmico.
+  /v2/meta/estado_consenso.binarypb:
+    get:
+      operationId: obter_estado_consenso_meta
+      summary: Manifesto operacional Single-Writer (`EstadoConsensoClima`) lido pelo backend, worker de failover e monitor de saúde.
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último manifesto conhecido para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Payload binário `EstadoConsensoClima` (`proto/dinamico.proto`, `Cache-Control: no-store`)."
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado.
+  /v2/meta/estado_consenso_sem_wn3.binarypb:
+    get:
+      operationId: obter_estado_consenso_sem_wn3_meta
+      summary: Espelho sem WeatherNext 3 do manifesto operacional `EstadoConsensoClima`.
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último manifesto conhecido para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Payload binário `EstadoConsensoClima` sem WeatherNext 3 (`Cache-Control: no-store`)."
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado.
   /v1/picos/{pico_id}/comunidade.binarypb:
     get:
       operationId: obter_comunidade_pico
@@ -1281,3 +1502,333 @@ components:
           description: "Mapa indexado pelo ano civil em texto (ex.: \"2026\") para o último estado conhecido do arquivo anual do INMET."
           additionalProperties:
             $ref: "#/components/schemas/EstadoSincronizacaoInmetAnoR2"
+    MetadadoShardConsensoJson:
+      type: object
+      description: Referência de download versionada (`?v=<sha256>`) de um shard JSON de consenso ONNX (sem campo `sha256` redundante).
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: "URL HTTPS completa do shard já versionada com `?v=<sha256_64hex>`."
+    ResumoDiaConsensoMapaJson:
+      type: object
+      description: Resumo diário compacto para mapa no índice JSON (`NaN -> null`).
+      required:
+        - p_chuva_2mm
+        - chuva_mm
+        - p_raio_25km
+        - t_min_c
+        - t_max_c
+      properties:
+        p_chuva_2mm:
+          type: [number, "null"]
+        chuva_mm:
+          type: [number, "null"]
+        p_raio_25km:
+          type: [number, "null"]
+        t_min_c:
+          type: [number, "null"]
+        t_max_c:
+          type: [number, "null"]
+    ResumoConsensoPicoMapaJson:
+      type: object
+      description: Entrada por pico no mapa `picos` de `v2/consenso/indice.json` (chave é o `croqui_uid` NanoID 14c; `NaN -> null`).
+      required:
+        - shard_id
+        - chuva_passada_24h_mm
+        - chuva_passada_72h_mm
+        - dias
+      properties:
+        shard_id:
+          type: integer
+        chuva_passada_24h_mm:
+          type: [number, "null"]
+        chuva_passada_72h_mm:
+          type: [number, "null"]
+        dias:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumoDiaConsensoMapaJson"
+    IndiceConsensoClimaJson:
+      type: object
+      description: Índice público enxuto (`v2/consenso/indice.json` e espelho `sem_wn3`) para parceiros web (PMA-0068).
+      required:
+        - versao_schema
+        - gerado_em
+        - data_inicial_local
+        - inclui_weathernext_3
+        - degradado
+        - licenca_url
+        - shards
+        - picos
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        gerado_em:
+          type: string
+        data_inicial_local:
+          type: string
+        inclui_weathernext_3:
+          type: boolean
+        degradado:
+          type: boolean
+        licenca_url:
+          type: string
+        shards:
+          type: object
+          description: "Mapa de `String(shard_id)` (ex.: `\"0\"`) para a URL versionada do shard JSON."
+          additionalProperties:
+            $ref: "#/components/schemas/MetadadoShardConsensoJson"
+        picos:
+          type: object
+          description: Mapa indexado por `croqui_uid` (NanoID 14c) para o resumo leve de mapa e `shard_id`.
+          additionalProperties:
+            $ref: "#/components/schemas/ResumoConsensoPicoMapaJson"
+    BlocoChuvaObservada6hJson:
+      type: object
+      description: Bloco de 6 h de chuva observada calibrada (Golden Set v2 / combinado_hibrido_v2; `NaN -> null`).
+      required:
+        - inicio_utc_s
+        - mm
+        - prob_0p2mm
+        - prob_2mm
+        - prob_10mm
+        - proveniencia
+      properties:
+        inicio_utc_s:
+          type: integer
+        mm:
+          type: [number, "null"]
+        prob_0p2mm:
+          type: [number, "null"]
+        prob_2mm:
+          type: [number, "null"]
+        prob_10mm:
+          type: [number, "null"]
+        proveniencia:
+          type: string
+          description: "Origem predominante da chuva observada; o emissor DEVE falhar (Fail-Fast) se receber `INDEFINIDO` do Protobuf, pois apenas os 5 valores semânticos abaixo são válidos no JSON público."
+          enum:
+            - hibrido_cemaden
+            - satelite_completo
+            - satelite_merge_pardig
+            - satelite_merge_recente
+            - indisponivel
+    BlocoChuvaConsenso6hJson:
+      type: object
+      description: Bloco de 6 h de previsão calibrada de chuva ONNX (`NaN -> null`).
+      required:
+        - inicio_utc_s
+        - mm_esperado
+        - mm_p90
+        - prob_0p2mm
+        - prob_2mm
+        - prob_10mm
+      properties:
+        inicio_utc_s:
+          type: integer
+        mm_esperado:
+          type: [number, "null"]
+        mm_p90:
+          type: [number, "null"]
+        prob_0p2mm:
+          type: [number, "null"]
+        prob_2mm:
+          type: [number, "null"]
+        prob_10mm:
+          type: [number, "null"]
+    DiaChuvaConsenso24hJson:
+      type: object
+      description: Bloco diário (24 h BRT) de previsão calibrada de chuva ONNX (`NaN -> null`).
+      required:
+        - data_local
+        - mm_esperado
+        - mm_p90
+        - prob_0p2mm
+        - prob_2mm
+        - prob_10mm
+      properties:
+        data_local:
+          type: string
+        mm_esperado:
+          type: [number, "null"]
+        mm_p90:
+          type: [number, "null"]
+        prob_0p2mm:
+          type: [number, "null"]
+        prob_2mm:
+          type: [number, "null"]
+        prob_10mm:
+          type: [number, "null"]
+    SerieAtmosferaSecagemJson:
+      type: object
+      description: Série colunar de variáveis físicas calibradas de secagem/atmosfera com timestamps explícitos (`NaN -> null`).
+      required:
+        - timestamp_utc_s
+        - temp_c
+        - ponto_orvalho_c
+        - umidade_pct
+        - vpd_kpa
+        - vento_kmh
+        - direcao_vento_graus
+        - radiacao_solar_wm2
+        - transmissividade_solar
+        - evaporacao_potencial_mm_h
+      properties:
+        timestamp_utc_s:
+          type: array
+          items:
+            type: integer
+        temp_c:
+          type: array
+          items:
+            type: [number, "null"]
+        ponto_orvalho_c:
+          type: array
+          items:
+            type: [number, "null"]
+        umidade_pct:
+          type: array
+          items:
+            type: [number, "null"]
+        vpd_kpa:
+          type: array
+          items:
+            type: [number, "null"]
+        vento_kmh:
+          type: array
+          items:
+            type: [number, "null"]
+        direcao_vento_graus:
+          type: array
+          items:
+            type: [number, "null"]
+        radiacao_solar_wm2:
+          type: array
+          items:
+            type: [number, "null"]
+        transmissividade_solar:
+          type: array
+          items:
+            type: [number, "null"]
+        evaporacao_potencial_mm_h:
+          type: array
+          items:
+            type: [number, "null"]
+    BlocoRaiosConsenso6hJson:
+      type: object
+      description: Bloco de 6 h de probabilidade calibrada de raios ONNX (`NaN -> null`).
+      required:
+        - inicio_utc_s
+        - prob_raio_25km_n2
+        - prob_raio_15km_n2
+        - prob_tempestade_25km_n10
+      properties:
+        inicio_utc_s:
+          type: integer
+        prob_raio_25km_n2:
+          type: [number, "null"]
+        prob_raio_15km_n2:
+          type: [number, "null"]
+        prob_tempestade_25km_n10:
+          type: [number, "null"]
+    ResumoRaiosDiurnoJson:
+      type: object
+      description: "Resumo diurno (`06:00–18:00 BRT`) de probabilidade calibrada de raios (`NaN -> null`)."
+      required:
+        - data_local
+        - prob_raio_25km_n2
+        - prob_raio_15km_n2
+        - prob_tempestade_25km_n10
+      properties:
+        data_local:
+          type: string
+        prob_raio_25km_n2:
+          type: [number, "null"]
+        prob_raio_15km_n2:
+          type: [number, "null"]
+        prob_tempestade_25km_n10:
+          type: [number, "null"]
+    ConsensoClimaPicoJson:
+      type: object
+      description: Consenso climático completo (120 h passadas + 168 h futuras) de um pico em JSON (`NaN -> null`).
+      required:
+        - gerado_em
+        - degradado
+        - chuva_passada_24h_mm
+        - chuva_passada_48h_mm
+        - chuva_passada_72h_mm
+        - chuva_passada_120h_mm
+        - chuva_passada_6h
+        - atmosfera_passada_3h
+        - chuva_futura_6h
+        - chuva_futura_24h
+        - atmosfera_futura
+        - raios_futuros_6h
+        - raios_diurnos
+      properties:
+        gerado_em:
+          type: string
+        degradado:
+          type: boolean
+        chuva_passada_24h_mm:
+          type: [number, "null"]
+        chuva_passada_48h_mm:
+          type: [number, "null"]
+        chuva_passada_72h_mm:
+          type: [number, "null"]
+        chuva_passada_120h_mm:
+          type: [number, "null"]
+        chuva_passada_6h:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlocoChuvaObservada6hJson"
+        atmosfera_passada_3h:
+          $ref: "#/components/schemas/SerieAtmosferaSecagemJson"
+        chuva_futura_6h:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlocoChuvaConsenso6hJson"
+        chuva_futura_24h:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiaChuvaConsenso24hJson"
+        atmosfera_futura:
+          $ref: "#/components/schemas/SerieAtmosferaSecagemJson"
+        raios_futuros_6h:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlocoRaiosConsenso6hJson"
+        raios_diurnos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumoRaiosDiurnoJson"
+    ShardConsensoClimaJson:
+      type: object
+      description: Pacote regional equilibrado em JSON (`v2/consenso/shards/sXX.json` e espelho `sem_wn3`, `NaN -> null`).
+      required:
+        - versao_schema
+        - shard_id
+        - gerado_em
+        - inclui_weathernext_3
+        - versao_modelos
+        - picos
+      properties:
+        versao_schema:
+          type: integer
+          const: 2
+        shard_id:
+          type: integer
+        gerado_em:
+          type: string
+        inclui_weathernext_3:
+          type: boolean
+        versao_modelos:
+          type: string
+        picos:
+          type: object
+          description: Mapa indexado por `croqui_uid` (NanoID 14c) para o consenso completo de cada pico do shard.
+          additionalProperties:
+            $ref: "#/components/schemas/ConsensoClimaPicoJson"

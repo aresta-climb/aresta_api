@@ -9,7 +9,15 @@ from typing import Literal, NotRequired, TypedDict
 URL_SERVIDOR_PADRAO: str = "https://dinamico.arestaclimb.com"
 ROTA_OBTER_LICENCA_DINAMICO: str = "/LICENCA.txt"
 ROTA_OBTER_INDICE_DINAMICO: str = "/v1/indice.binarypb"
-ROTA_OBTER_PREVISAO_PICO: str = "/v1/picos/{pico_id}/previsao.binarypb"
+ROTA_OBTER_INDICE_DINAMICO_SEM_WN3: str = "/v1/sem_wn3/indice.binarypb"
+ROTA_OBTER_INDICE_CONSENSO_JSON: str = "/v2/consenso/indice.json"
+ROTA_OBTER_INDICE_CONSENSO_SEM_WN3_JSON: str = "/v2/consenso/sem_wn3/indice.json"
+ROTA_OBTER_SHARD_CONSENSO_BINARYPB: str = "/v2/consenso/shards/{shard_id}.binarypb"
+ROTA_OBTER_SHARD_CONSENSO_SEM_WN3_BINARYPB: str = "/v2/consenso/sem_wn3/shards/{shard_id}.binarypb"
+ROTA_OBTER_SHARD_CONSENSO_JSON: str = "/v2/consenso/shards/{shard_id}.json"
+ROTA_OBTER_SHARD_CONSENSO_SEM_WN3_JSON: str = "/v2/consenso/sem_wn3/shards/{shard_id}.json"
+ROTA_OBTER_ESTADO_CONSENSO_META: str = "/v2/meta/estado_consenso.binarypb"
+ROTA_OBTER_ESTADO_CONSENSO_SEM_WN3_META: str = "/v2/meta/estado_consenso_sem_wn3.binarypb"
 ROTA_OBTER_COMUNIDADE_PICO: str = "/v1/picos/{pico_id}/comunidade.binarypb"
 ROTA_OBTER_COMUNIDADE_PICO_YAML: str = "/v1/picos/{pico_id}/comunidade.yaml"
 
@@ -389,3 +397,136 @@ class EstadoArquivamentoFrioR2(TypedDict):
     ultima_data_arquivada_drive_utc: str | None
     datas_arquivadas_drive: NotRequired[list[str]]
     inmet_por_ano: dict[str, EstadoSincronizacaoInmetAnoR2]
+
+
+class MetadadoShardConsensoJson(TypedDict):
+    """Schema OpenAPI `MetadadoShardConsensoJson`."""
+
+    url: str
+
+
+class ResumoDiaConsensoMapaJson(TypedDict):
+    """Schema OpenAPI `ResumoDiaConsensoMapaJson`."""
+
+    p_chuva_2mm: float | None
+    chuva_mm: float | None
+    p_raio_25km: float | None
+    t_min_c: float | None
+    t_max_c: float | None
+
+
+class ResumoConsensoPicoMapaJson(TypedDict):
+    """Schema OpenAPI `ResumoConsensoPicoMapaJson`."""
+
+    shard_id: int
+    chuva_passada_24h_mm: float | None
+    chuva_passada_72h_mm: float | None
+    dias: list[ResumoDiaConsensoMapaJson]
+
+
+class IndiceConsensoClimaJson(TypedDict):
+    """Schema OpenAPI `IndiceConsensoClimaJson`."""
+
+    versao_schema: int
+    gerado_em: str
+    data_inicial_local: str
+    inclui_weathernext_3: bool
+    degradado: bool
+    licenca_url: str
+    shards: dict[str, MetadadoShardConsensoJson]
+    picos: dict[str, ResumoConsensoPicoMapaJson]
+
+
+class BlocoChuvaObservada6hJson(TypedDict):
+    """Schema OpenAPI `BlocoChuvaObservada6hJson`."""
+
+    inicio_utc_s: int
+    mm: float | None
+    prob_0p2mm: float | None
+    prob_2mm: float | None
+    prob_10mm: float | None
+    proveniencia: Literal["hibrido_cemaden", "satelite_completo", "satelite_merge_pardig", "satelite_merge_recente", "indisponivel"]
+
+
+class BlocoChuvaConsenso6hJson(TypedDict):
+    """Schema OpenAPI `BlocoChuvaConsenso6hJson`."""
+
+    inicio_utc_s: int
+    mm_esperado: float | None
+    mm_p90: float | None
+    prob_0p2mm: float | None
+    prob_2mm: float | None
+    prob_10mm: float | None
+
+
+class DiaChuvaConsenso24hJson(TypedDict):
+    """Schema OpenAPI `DiaChuvaConsenso24hJson`."""
+
+    data_local: str
+    mm_esperado: float | None
+    mm_p90: float | None
+    prob_0p2mm: float | None
+    prob_2mm: float | None
+    prob_10mm: float | None
+
+
+class SerieAtmosferaSecagemJson(TypedDict):
+    """Schema OpenAPI `SerieAtmosferaSecagemJson`."""
+
+    timestamp_utc_s: list[int]
+    temp_c: list[float | None]
+    ponto_orvalho_c: list[float | None]
+    umidade_pct: list[float | None]
+    vpd_kpa: list[float | None]
+    vento_kmh: list[float | None]
+    direcao_vento_graus: list[float | None]
+    radiacao_solar_wm2: list[float | None]
+    transmissividade_solar: list[float | None]
+    evaporacao_potencial_mm_h: list[float | None]
+
+
+class BlocoRaiosConsenso6hJson(TypedDict):
+    """Schema OpenAPI `BlocoRaiosConsenso6hJson`."""
+
+    inicio_utc_s: int
+    prob_raio_25km_n2: float | None
+    prob_raio_15km_n2: float | None
+    prob_tempestade_25km_n10: float | None
+
+
+class ResumoRaiosDiurnoJson(TypedDict):
+    """Schema OpenAPI `ResumoRaiosDiurnoJson`."""
+
+    data_local: str
+    prob_raio_25km_n2: float | None
+    prob_raio_15km_n2: float | None
+    prob_tempestade_25km_n10: float | None
+
+
+class ConsensoClimaPicoJson(TypedDict):
+    """Schema OpenAPI `ConsensoClimaPicoJson`."""
+
+    gerado_em: str
+    degradado: bool
+    chuva_passada_24h_mm: float | None
+    chuva_passada_48h_mm: float | None
+    chuva_passada_72h_mm: float | None
+    chuva_passada_120h_mm: float | None
+    chuva_passada_6h: list[BlocoChuvaObservada6hJson]
+    atmosfera_passada_3h: SerieAtmosferaSecagemJson
+    chuva_futura_6h: list[BlocoChuvaConsenso6hJson]
+    chuva_futura_24h: list[DiaChuvaConsenso24hJson]
+    atmosfera_futura: SerieAtmosferaSecagemJson
+    raios_futuros_6h: list[BlocoRaiosConsenso6hJson]
+    raios_diurnos: list[ResumoRaiosDiurnoJson]
+
+
+class ShardConsensoClimaJson(TypedDict):
+    """Schema OpenAPI `ShardConsensoClimaJson`."""
+
+    versao_schema: int
+    shard_id: int
+    gerado_em: str
+    inclui_weathernext_3: bool
+    versao_modelos: str
+    picos: dict[str, ConsensoClimaPicoJson]

@@ -12,6 +12,7 @@
 
 import 'dart:core' as $core;
 
+import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
 import 'dinamico.pbenum.dart';
@@ -844,148 +845,52 @@ class SaudeFonteDinamica extends $pb.GeneratedMessage {
   void clearDetalhe() => $_clearField(5);
 }
 
-/// Resumo diário pré-calculado de consenso multimodelo para um pico (limiar >= 1,0 mm/dia).
-/// Campos contínuos usam NaN IEEE-754 quando `total_modelos == 0` ou a variável está indisponível.
-class ResumoDiaPrevisao extends $pb.GeneratedMessage {
-  factory ResumoDiaPrevisao({
-    $core.String? dataLocal,
-    $core.int? modelosComChuva,
-    $core.int? totalModelos,
-    $core.double? chuvaMinMm,
-    $core.double? chuvaMedianaMm,
-    $core.double? chuvaMaxMm,
-    $core.double? tempMinC,
-    $core.double? tempMaxC,
-  }) {
-    final result = ResumoDiaPrevisao._();
-    if (dataLocal != null) result.dataLocal = dataLocal;
-    if (modelosComChuva != null) result.modelosComChuva = modelosComChuva;
-    if (totalModelos != null) result.totalModelos = totalModelos;
-    if (chuvaMinMm != null) result.chuvaMinMm = chuvaMinMm;
-    if (chuvaMedianaMm != null) result.chuvaMedianaMm = chuvaMedianaMm;
-    if (chuvaMaxMm != null) result.chuvaMaxMm = chuvaMaxMm;
-    if (tempMinC != null) result.tempMinC = tempMinC;
-    if (tempMaxC != null) result.tempMaxC = tempMaxC;
-    return result;
-  }
+/// Origem predominante da estimativa observacional de chuva passada de 6 h (PMA-0068).
+class SeloProvenienciaChuvaPassada extends $pb.GeneratedMessage {
+  factory SeloProvenienciaChuvaPassada() => SeloProvenienciaChuvaPassada._();
 
-  ResumoDiaPrevisao._();
+  SeloProvenienciaChuvaPassada._();
 
-  factory ResumoDiaPrevisao.fromBuffer($core.List<$core.int> data,
+  factory SeloProvenienciaChuvaPassada.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      ResumoDiaPrevisao()..mergeFromBuffer(data, registry);
-  factory ResumoDiaPrevisao.fromJson($core.String json,
+      SeloProvenienciaChuvaPassada()..mergeFromBuffer(data, registry);
+  factory SeloProvenienciaChuvaPassada.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      ResumoDiaPrevisao()..mergeFromJson(json, registry);
+      SeloProvenienciaChuvaPassada()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'ResumoDiaPrevisao',
+      _omitMessageNames ? '' : 'SeloProvenienciaChuvaPassada',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: ResumoDiaPrevisao.$_createMessage)
-    ..aOS(1, _omitFieldNames ? '' : 'dataLocal')
-    ..aI(2, _omitFieldNames ? '' : 'modelosComChuva')
-    ..aI(3, _omitFieldNames ? '' : 'totalModelos')
-    ..aD(4, _omitFieldNames ? '' : 'chuvaMinMm', fieldType: $pb.PbFieldType.OF)
-    ..aD(5, _omitFieldNames ? '' : 'chuvaMedianaMm',
-        fieldType: $pb.PbFieldType.OF)
-    ..aD(6, _omitFieldNames ? '' : 'chuvaMaxMm', fieldType: $pb.PbFieldType.OF)
-    ..aD(7, _omitFieldNames ? '' : 'tempMinC', fieldType: $pb.PbFieldType.OF)
-    ..aD(8, _omitFieldNames ? '' : 'tempMaxC', fieldType: $pb.PbFieldType.OF)
+      createEmptyInstance: SeloProvenienciaChuvaPassada.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ResumoDiaPrevisao clone() => deepCopy();
+  SeloProvenienciaChuvaPassada clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ResumoDiaPrevisao copyWith(void Function(ResumoDiaPrevisao) updates) =>
-      super.copyWith((message) => updates(message as ResumoDiaPrevisao))
-          as ResumoDiaPrevisao;
+  SeloProvenienciaChuvaPassada copyWith(
+          void Function(SeloProvenienciaChuvaPassada) updates) =>
+      super.copyWith(
+              (message) => updates(message as SeloProvenienciaChuvaPassada))
+          as SeloProvenienciaChuvaPassada;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use ResumoDiaPrevisao() / ResumoDiaPrevisao.new instead')
-  static ResumoDiaPrevisao create() => ResumoDiaPrevisao._();
-  static $pb.GeneratedMessage $_createMessage() => ResumoDiaPrevisao._();
+  @$core.Deprecated(
+      'Use SeloProvenienciaChuvaPassada() / SeloProvenienciaChuvaPassada.new instead')
+  static SeloProvenienciaChuvaPassada create() =>
+      SeloProvenienciaChuvaPassada._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      SeloProvenienciaChuvaPassada._();
   @$core.override
-  ResumoDiaPrevisao createEmptyInstance() => ResumoDiaPrevisao._();
+  SeloProvenienciaChuvaPassada createEmptyInstance() =>
+      SeloProvenienciaChuvaPassada._();
   @$core.pragma('dart2js:noInline')
-  static ResumoDiaPrevisao getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ResumoDiaPrevisao>(
-          ResumoDiaPrevisao.$_createMessage);
-  static ResumoDiaPrevisao? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get dataLocal => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set dataLocal($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasDataLocal() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearDataLocal() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.int get modelosComChuva => $_getIZ(1);
-  @$pb.TagNumber(2)
-  set modelosComChuva($core.int value) => $_setSignedInt32(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasModelosComChuva() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearModelosComChuva() => $_clearField(2);
-
-  @$pb.TagNumber(3)
-  $core.int get totalModelos => $_getIZ(2);
-  @$pb.TagNumber(3)
-  set totalModelos($core.int value) => $_setSignedInt32(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasTotalModelos() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearTotalModelos() => $_clearField(3);
-
-  @$pb.TagNumber(4)
-  $core.double get chuvaMinMm => $_getN(3);
-  @$pb.TagNumber(4)
-  set chuvaMinMm($core.double value) => $_setFloat(3, value);
-  @$pb.TagNumber(4)
-  $core.bool hasChuvaMinMm() => $_has(3);
-  @$pb.TagNumber(4)
-  void clearChuvaMinMm() => $_clearField(4);
-
-  @$pb.TagNumber(5)
-  $core.double get chuvaMedianaMm => $_getN(4);
-  @$pb.TagNumber(5)
-  set chuvaMedianaMm($core.double value) => $_setFloat(4, value);
-  @$pb.TagNumber(5)
-  $core.bool hasChuvaMedianaMm() => $_has(4);
-  @$pb.TagNumber(5)
-  void clearChuvaMedianaMm() => $_clearField(5);
-
-  @$pb.TagNumber(6)
-  $core.double get chuvaMaxMm => $_getN(5);
-  @$pb.TagNumber(6)
-  set chuvaMaxMm($core.double value) => $_setFloat(5, value);
-  @$pb.TagNumber(6)
-  $core.bool hasChuvaMaxMm() => $_has(5);
-  @$pb.TagNumber(6)
-  void clearChuvaMaxMm() => $_clearField(6);
-
-  @$pb.TagNumber(7)
-  $core.double get tempMinC => $_getN(6);
-  @$pb.TagNumber(7)
-  set tempMinC($core.double value) => $_setFloat(6, value);
-  @$pb.TagNumber(7)
-  $core.bool hasTempMinC() => $_has(6);
-  @$pb.TagNumber(7)
-  void clearTempMinC() => $_clearField(7);
-
-  @$pb.TagNumber(8)
-  $core.double get tempMaxC => $_getN(7);
-  @$pb.TagNumber(8)
-  set tempMaxC($core.double value) => $_setFloat(7, value);
-  @$pb.TagNumber(8)
-  $core.bool hasTempMaxC() => $_has(7);
-  @$pb.TagNumber(8)
-  void clearTempMaxC() => $_clearField(8);
+  static SeloProvenienciaChuvaPassada getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SeloProvenienciaChuvaPassada>(
+          SeloProvenienciaChuvaPassada.$_createMessage);
+  static SeloProvenienciaChuvaPassada? _defaultInstance;
 }
 
 /// Tipo semântico de um sub-arquivo dinâmico versionado publicado por pico em `dinamico.arestaclimb.com`.
@@ -1188,7 +1093,7 @@ class ArtefatoDinamicoPico extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearTipo() => $_clearField(1);
 
-  /// Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/previsao.binarypb").
+  /// Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/comunidade.binarypb").
   @$pb.TagNumber(2)
   $core.String get caminhoRelativo => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -1207,204 +1112,6 @@ class ArtefatoDinamicoPico extends $pb.GeneratedMessage {
   $core.bool hasChecksumSha256() => $_has(2);
   @$pb.TagNumber(3)
   void clearChecksumSha256() => $_clearField(3);
-}
-
-/// Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`).
-class ResumoDinamicoPico extends $pb.GeneratedMessage {
-  factory ResumoDinamicoPico({
-    $core.String? picoId,
-    $core.String? atualizadoEm,
-    NivelAlertaInmet_Enum? alertaInmetMaximo,
-    $core.Iterable<ResumoDiaPrevisao>? diasPrevisao,
-    $core.Iterable<ArtefatoDinamicoPico>? arquivos,
-  }) {
-    final result = ResumoDinamicoPico._();
-    if (picoId != null) result.picoId = picoId;
-    if (atualizadoEm != null) result.atualizadoEm = atualizadoEm;
-    if (alertaInmetMaximo != null) result.alertaInmetMaximo = alertaInmetMaximo;
-    if (diasPrevisao != null) result.diasPrevisao.addAll(diasPrevisao);
-    if (arquivos != null) result.arquivos.addAll(arquivos);
-    return result;
-  }
-
-  ResumoDinamicoPico._();
-
-  factory ResumoDinamicoPico.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      ResumoDinamicoPico()..mergeFromBuffer(data, registry);
-  factory ResumoDinamicoPico.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      ResumoDinamicoPico()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'ResumoDinamicoPico',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: ResumoDinamicoPico.$_createMessage)
-    ..aOS(1, _omitFieldNames ? '' : 'picoId')
-    ..aOS(3, _omitFieldNames ? '' : 'atualizadoEm')
-    ..aE<NivelAlertaInmet_Enum>(4, _omitFieldNames ? '' : 'alertaInmetMaximo',
-        enumValues: NivelAlertaInmet_Enum.values)
-    ..pPM<ResumoDiaPrevisao>(5, _omitFieldNames ? '' : 'diasPrevisao',
-        subBuilder: ResumoDiaPrevisao.$_createMessage)
-    ..pPM<ArtefatoDinamicoPico>(6, _omitFieldNames ? '' : 'arquivos',
-        subBuilder: ArtefatoDinamicoPico.$_createMessage)
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ResumoDinamicoPico clone() => deepCopy();
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ResumoDinamicoPico copyWith(void Function(ResumoDinamicoPico) updates) =>
-      super.copyWith((message) => updates(message as ResumoDinamicoPico))
-          as ResumoDinamicoPico;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use ResumoDinamicoPico() / ResumoDinamicoPico.new instead')
-  static ResumoDinamicoPico create() => ResumoDinamicoPico._();
-  static $pb.GeneratedMessage $_createMessage() => ResumoDinamicoPico._();
-  @$core.override
-  ResumoDinamicoPico createEmptyInstance() => ResumoDinamicoPico._();
-  @$core.pragma('dart2js:noInline')
-  static ResumoDinamicoPico getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ResumoDinamicoPico>(
-          ResumoDinamicoPico.$_createMessage);
-  static ResumoDinamicoPico? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get picoId => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set picoId($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasPicoId() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearPicoId() => $_clearField(1);
-
-  @$pb.TagNumber(3)
-  $core.String get atualizadoEm => $_getSZ(1);
-  @$pb.TagNumber(3)
-  set atualizadoEm($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(3)
-  $core.bool hasAtualizadoEm() => $_has(1);
-  @$pb.TagNumber(3)
-  void clearAtualizadoEm() => $_clearField(3);
-
-  @$pb.TagNumber(4)
-  NivelAlertaInmet_Enum get alertaInmetMaximo => $_getN(2);
-  @$pb.TagNumber(4)
-  set alertaInmetMaximo(NivelAlertaInmet_Enum value) => $_setField(4, value);
-  @$pb.TagNumber(4)
-  $core.bool hasAlertaInmetMaximo() => $_has(2);
-  @$pb.TagNumber(4)
-  void clearAlertaInmetMaximo() => $_clearField(4);
-
-  @$pb.TagNumber(5)
-  $pb.PbList<ResumoDiaPrevisao> get diasPrevisao => $_getList(3);
-
-  /// Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (espelhando `arquivos_externos`).
-  @$pb.TagNumber(6)
-  $pb.PbList<ArtefatoDinamicoPico> get arquivos => $_getList(4);
-}
-
-/// Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`).
-class IndiceDinamico extends $pb.GeneratedMessage {
-  factory IndiceDinamico({
-    $core.String? geradoEm,
-    $core.Iterable<BolhaChuvaDinamica>? bolhasChuva,
-    $core.Iterable<BolhaIncendioDinamica>? bolhasIncendio,
-    $core.Iterable<Chuva24hPicoDinamico>? chuva24hPorPico,
-    $core.Iterable<$core.String>? picosSobRadar,
-    $core.Iterable<SaudeFonteDinamica>? saudeFontes,
-    $core.Iterable<ResumoDinamicoPico>? resumosPicos,
-  }) {
-    final result = IndiceDinamico._();
-    if (geradoEm != null) result.geradoEm = geradoEm;
-    if (bolhasChuva != null) result.bolhasChuva.addAll(bolhasChuva);
-    if (bolhasIncendio != null) result.bolhasIncendio.addAll(bolhasIncendio);
-    if (chuva24hPorPico != null) result.chuva24hPorPico.addAll(chuva24hPorPico);
-    if (picosSobRadar != null) result.picosSobRadar.addAll(picosSobRadar);
-    if (saudeFontes != null) result.saudeFontes.addAll(saudeFontes);
-    if (resumosPicos != null) result.resumosPicos.addAll(resumosPicos);
-    return result;
-  }
-
-  IndiceDinamico._();
-
-  factory IndiceDinamico.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      IndiceDinamico()..mergeFromBuffer(data, registry);
-  factory IndiceDinamico.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      IndiceDinamico()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'IndiceDinamico',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: IndiceDinamico.$_createMessage)
-    ..aOS(1, _omitFieldNames ? '' : 'geradoEm')
-    ..pPM<BolhaChuvaDinamica>(2, _omitFieldNames ? '' : 'bolhasChuva',
-        subBuilder: BolhaChuvaDinamica.$_createMessage)
-    ..pPM<BolhaIncendioDinamica>(3, _omitFieldNames ? '' : 'bolhasIncendio',
-        subBuilder: BolhaIncendioDinamica.$_createMessage)
-    ..pPM<Chuva24hPicoDinamico>(4, _omitFieldNames ? '' : 'chuva24hPorPico',
-        protoName: 'chuva_24h_por_pico',
-        subBuilder: Chuva24hPicoDinamico.$_createMessage)
-    ..pPS(5, _omitFieldNames ? '' : 'picosSobRadar')
-    ..pPM<SaudeFonteDinamica>(6, _omitFieldNames ? '' : 'saudeFontes',
-        subBuilder: SaudeFonteDinamica.$_createMessage)
-    ..pPM<ResumoDinamicoPico>(7, _omitFieldNames ? '' : 'resumosPicos',
-        subBuilder: ResumoDinamicoPico.$_createMessage)
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  IndiceDinamico clone() => deepCopy();
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  IndiceDinamico copyWith(void Function(IndiceDinamico) updates) =>
-      super.copyWith((message) => updates(message as IndiceDinamico))
-          as IndiceDinamico;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use IndiceDinamico() / IndiceDinamico.new instead')
-  static IndiceDinamico create() => IndiceDinamico._();
-  static $pb.GeneratedMessage $_createMessage() => IndiceDinamico._();
-  @$core.override
-  IndiceDinamico createEmptyInstance() => IndiceDinamico._();
-  @$core.pragma('dart2js:noInline')
-  static IndiceDinamico getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<IndiceDinamico>(
-          IndiceDinamico.$_createMessage);
-  static IndiceDinamico? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get geradoEm => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set geradoEm($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasGeradoEm() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearGeradoEm() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $pb.PbList<BolhaChuvaDinamica> get bolhasChuva => $_getList(1);
-
-  @$pb.TagNumber(3)
-  $pb.PbList<BolhaIncendioDinamica> get bolhasIncendio => $_getList(2);
-
-  @$pb.TagNumber(4)
-  $pb.PbList<Chuva24hPicoDinamico> get chuva24hPorPico => $_getList(3);
-
-  @$pb.TagNumber(5)
-  $pb.PbList<$core.String> get picosSobRadar => $_getList(4);
-
-  @$pb.TagNumber(6)
-  $pb.PbList<SaudeFonteDinamica> get saudeFontes => $_getList(5);
-
-  @$pb.TagNumber(7)
-  $pb.PbList<ResumoDinamicoPico> get resumosPicos => $_getList(6);
 }
 
 /// Aviso meteorológico oficial ativo do INMET cujo polígono intersecta o pico.
@@ -1532,301 +1239,69 @@ class AlertaOficialInmet extends $pb.GeneratedMessage {
   $pb.PbList<$core.String> get riscos => $_getList(6);
 }
 
-/// Série horária colunar bruta em UTC de uma única fonte/modelo meteorológico.
-/// Vetores vazios indicam que a fonte não fornece a variável (proibido fabricar zeros).
-/// Ausências pontuais dentro de uma série usam NaN IEEE-754 em `float` e `-1` em `codigo_wmo`
-/// (códigos WMO válidos pertencem estritamente ao intervalo 0..99).
-class SeriePrevisaoFonte extends $pb.GeneratedMessage {
-  factory SeriePrevisaoFonte({
-    $core.String? fonteId,
-    $core.String? nomeFonte,
-    $core.String? coletadoEm,
-    $core.String? rodadaModeloUtc,
-    $core.String? inicioUtc,
-    $core.int? passoHoras,
-    $core.int? horizonteHoras,
-    $core.int? resolucaoNativaHoras,
-    $core.Iterable<$core.double>? tempC,
-    $core.Iterable<$core.double>? pontoOrvalhoC,
-    $core.Iterable<$core.double>? umidadePct,
-    $core.Iterable<$core.double>? chuvaMm,
-    $core.Iterable<$core.double>? probChuvaPct,
-    $core.Iterable<$core.double>? ventoKmh,
-    $core.Iterable<$core.double>? rajadaKmh,
-    $core.Iterable<$core.double>? ventoDirGraus,
-    $core.Iterable<$core.double>? radiacaoSolarWm2,
-    $core.Iterable<$core.int>? codigoWmo,
-    $core.Iterable<$core.double>? indiceUv,
-    $core.Iterable<$core.double>? indiceUvCeuLimpo,
-    $core.Iterable<$core.double>? neblinaPct,
-  }) {
-    final result = SeriePrevisaoFonte._();
-    if (fonteId != null) result.fonteId = fonteId;
-    if (nomeFonte != null) result.nomeFonte = nomeFonte;
-    if (coletadoEm != null) result.coletadoEm = coletadoEm;
-    if (rodadaModeloUtc != null) result.rodadaModeloUtc = rodadaModeloUtc;
-    if (inicioUtc != null) result.inicioUtc = inicioUtc;
-    if (passoHoras != null) result.passoHoras = passoHoras;
-    if (horizonteHoras != null) result.horizonteHoras = horizonteHoras;
-    if (resolucaoNativaHoras != null)
-      result.resolucaoNativaHoras = resolucaoNativaHoras;
-    if (tempC != null) result.tempC.addAll(tempC);
-    if (pontoOrvalhoC != null) result.pontoOrvalhoC.addAll(pontoOrvalhoC);
-    if (umidadePct != null) result.umidadePct.addAll(umidadePct);
-    if (chuvaMm != null) result.chuvaMm.addAll(chuvaMm);
-    if (probChuvaPct != null) result.probChuvaPct.addAll(probChuvaPct);
-    if (ventoKmh != null) result.ventoKmh.addAll(ventoKmh);
-    if (rajadaKmh != null) result.rajadaKmh.addAll(rajadaKmh);
-    if (ventoDirGraus != null) result.ventoDirGraus.addAll(ventoDirGraus);
-    if (radiacaoSolarWm2 != null)
-      result.radiacaoSolarWm2.addAll(radiacaoSolarWm2);
-    if (codigoWmo != null) result.codigoWmo.addAll(codigoWmo);
-    if (indiceUv != null) result.indiceUv.addAll(indiceUv);
-    if (indiceUvCeuLimpo != null)
-      result.indiceUvCeuLimpo.addAll(indiceUvCeuLimpo);
-    if (neblinaPct != null) result.neblinaPct.addAll(neblinaPct);
-    return result;
-  }
-
-  SeriePrevisaoFonte._();
-
-  factory SeriePrevisaoFonte.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      SeriePrevisaoFonte()..mergeFromBuffer(data, registry);
-  factory SeriePrevisaoFonte.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      SeriePrevisaoFonte()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'SeriePrevisaoFonte',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: SeriePrevisaoFonte.$_createMessage)
-    ..aOS(1, _omitFieldNames ? '' : 'fonteId')
-    ..aOS(2, _omitFieldNames ? '' : 'nomeFonte')
-    ..aOS(3, _omitFieldNames ? '' : 'coletadoEm')
-    ..aOS(4, _omitFieldNames ? '' : 'rodadaModeloUtc')
-    ..aOS(5, _omitFieldNames ? '' : 'inicioUtc')
-    ..aI(6, _omitFieldNames ? '' : 'passoHoras')
-    ..aI(7, _omitFieldNames ? '' : 'horizonteHoras')
-    ..aI(8, _omitFieldNames ? '' : 'resolucaoNativaHoras')
-    ..p<$core.double>(9, _omitFieldNames ? '' : 'tempC', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        10, _omitFieldNames ? '' : 'pontoOrvalhoC', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        11, _omitFieldNames ? '' : 'umidadePct', $pb.PbFieldType.KF)
-    ..p<$core.double>(12, _omitFieldNames ? '' : 'chuvaMm', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        13, _omitFieldNames ? '' : 'probChuvaPct', $pb.PbFieldType.KF)
-    ..p<$core.double>(14, _omitFieldNames ? '' : 'ventoKmh', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        15, _omitFieldNames ? '' : 'rajadaKmh', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        16, _omitFieldNames ? '' : 'ventoDirGraus', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        17, _omitFieldNames ? '' : 'radiacaoSolarWm2', $pb.PbFieldType.KF)
-    ..p<$core.int>(18, _omitFieldNames ? '' : 'codigoWmo', $pb.PbFieldType.KS3)
-    ..p<$core.double>(19, _omitFieldNames ? '' : 'indiceUv', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        20, _omitFieldNames ? '' : 'indiceUvCeuLimpo', $pb.PbFieldType.KF)
-    ..p<$core.double>(
-        21, _omitFieldNames ? '' : 'neblinaPct', $pb.PbFieldType.KF)
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SeriePrevisaoFonte clone() => deepCopy();
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SeriePrevisaoFonte copyWith(void Function(SeriePrevisaoFonte) updates) =>
-      super.copyWith((message) => updates(message as SeriePrevisaoFonte))
-          as SeriePrevisaoFonte;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  @$core.Deprecated('Use SeriePrevisaoFonte() / SeriePrevisaoFonte.new instead')
-  static SeriePrevisaoFonte create() => SeriePrevisaoFonte._();
-  static $pb.GeneratedMessage $_createMessage() => SeriePrevisaoFonte._();
-  @$core.override
-  SeriePrevisaoFonte createEmptyInstance() => SeriePrevisaoFonte._();
-  @$core.pragma('dart2js:noInline')
-  static SeriePrevisaoFonte getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SeriePrevisaoFonte>(
-          SeriePrevisaoFonte.$_createMessage);
-  static SeriePrevisaoFonte? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get fonteId => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set fonteId($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasFonteId() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearFonteId() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.String get nomeFonte => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set nomeFonte($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasNomeFonte() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearNomeFonte() => $_clearField(2);
-
-  @$pb.TagNumber(3)
-  $core.String get coletadoEm => $_getSZ(2);
-  @$pb.TagNumber(3)
-  set coletadoEm($core.String value) => $_setString(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasColetadoEm() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearColetadoEm() => $_clearField(3);
-
-  @$pb.TagNumber(4)
-  $core.String get rodadaModeloUtc => $_getSZ(3);
-  @$pb.TagNumber(4)
-  set rodadaModeloUtc($core.String value) => $_setString(3, value);
-  @$pb.TagNumber(4)
-  $core.bool hasRodadaModeloUtc() => $_has(3);
-  @$pb.TagNumber(4)
-  void clearRodadaModeloUtc() => $_clearField(4);
-
-  @$pb.TagNumber(5)
-  $core.String get inicioUtc => $_getSZ(4);
-  @$pb.TagNumber(5)
-  set inicioUtc($core.String value) => $_setString(4, value);
-  @$pb.TagNumber(5)
-  $core.bool hasInicioUtc() => $_has(4);
-  @$pb.TagNumber(5)
-  void clearInicioUtc() => $_clearField(5);
-
-  @$pb.TagNumber(6)
-  $core.int get passoHoras => $_getIZ(5);
-  @$pb.TagNumber(6)
-  set passoHoras($core.int value) => $_setSignedInt32(5, value);
-  @$pb.TagNumber(6)
-  $core.bool hasPassoHoras() => $_has(5);
-  @$pb.TagNumber(6)
-  void clearPassoHoras() => $_clearField(6);
-
-  @$pb.TagNumber(7)
-  $core.int get horizonteHoras => $_getIZ(6);
-  @$pb.TagNumber(7)
-  set horizonteHoras($core.int value) => $_setSignedInt32(6, value);
-  @$pb.TagNumber(7)
-  $core.bool hasHorizonteHoras() => $_has(6);
-  @$pb.TagNumber(7)
-  void clearHorizonteHoras() => $_clearField(7);
-
-  @$pb.TagNumber(8)
-  $core.int get resolucaoNativaHoras => $_getIZ(7);
-  @$pb.TagNumber(8)
-  set resolucaoNativaHoras($core.int value) => $_setSignedInt32(7, value);
-  @$pb.TagNumber(8)
-  $core.bool hasResolucaoNativaHoras() => $_has(7);
-  @$pb.TagNumber(8)
-  void clearResolucaoNativaHoras() => $_clearField(8);
-
-  @$pb.TagNumber(9)
-  $pb.PbList<$core.double> get tempC => $_getList(8);
-
-  @$pb.TagNumber(10)
-  $pb.PbList<$core.double> get pontoOrvalhoC => $_getList(9);
-
-  @$pb.TagNumber(11)
-  $pb.PbList<$core.double> get umidadePct => $_getList(10);
-
-  @$pb.TagNumber(12)
-  $pb.PbList<$core.double> get chuvaMm => $_getList(11);
-
-  @$pb.TagNumber(13)
-  $pb.PbList<$core.double> get probChuvaPct => $_getList(12);
-
-  @$pb.TagNumber(14)
-  $pb.PbList<$core.double> get ventoKmh => $_getList(13);
-
-  @$pb.TagNumber(15)
-  $pb.PbList<$core.double> get rajadaKmh => $_getList(14);
-
-  @$pb.TagNumber(16)
-  $pb.PbList<$core.double> get ventoDirGraus => $_getList(15);
-
-  @$pb.TagNumber(17)
-  $pb.PbList<$core.double> get radiacaoSolarWm2 => $_getList(16);
-
-  @$pb.TagNumber(18)
-  $pb.PbList<$core.int> get codigoWmo => $_getList(17);
-
-  @$pb.TagNumber(19)
-  $pb.PbList<$core.double> get indiceUv => $_getList(18);
-
-  @$pb.TagNumber(20)
-  $pb.PbList<$core.double> get indiceUvCeuLimpo => $_getList(19);
-
-  @$pb.TagNumber(21)
-  $pb.PbList<$core.double> get neblinaPct => $_getList(20);
-}
-
-/// Previsão multimodelo detalhada por pico (`https://dinamico.arestaclimb.com/v1/picos/{pico_id}/previsao.binarypb`).
-/// Não contém consenso horário pré-calculado para permitir ocultação dinâmica de modelos na UI.
-class PrevisaoPicoDetalhada extends $pb.GeneratedMessage {
-  factory PrevisaoPicoDetalhada({
+/// Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`),
+/// mantendo camada comunitária ODbL 1.0 e avisos oficiais INMET em cadência de 10 min.
+class ResumoDinamicoPico extends $pb.GeneratedMessage {
+  factory ResumoDinamicoPico({
     $core.String? picoId,
-    $core.String? geradoEm,
+    $core.String? atualizadoEm,
+    NivelAlertaInmet_Enum? alertaInmetMaximo,
+    $core.Iterable<ArtefatoDinamicoPico>? arquivos,
     $core.Iterable<AlertaOficialInmet>? alertasInmet,
-    $core.Iterable<SeriePrevisaoFonte>? series,
   }) {
-    final result = PrevisaoPicoDetalhada._();
+    final result = ResumoDinamicoPico._();
     if (picoId != null) result.picoId = picoId;
-    if (geradoEm != null) result.geradoEm = geradoEm;
+    if (atualizadoEm != null) result.atualizadoEm = atualizadoEm;
+    if (alertaInmetMaximo != null) result.alertaInmetMaximo = alertaInmetMaximo;
+    if (arquivos != null) result.arquivos.addAll(arquivos);
     if (alertasInmet != null) result.alertasInmet.addAll(alertasInmet);
-    if (series != null) result.series.addAll(series);
     return result;
   }
 
-  PrevisaoPicoDetalhada._();
+  ResumoDinamicoPico._();
 
-  factory PrevisaoPicoDetalhada.fromBuffer($core.List<$core.int> data,
+  factory ResumoDinamicoPico.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      PrevisaoPicoDetalhada()..mergeFromBuffer(data, registry);
-  factory PrevisaoPicoDetalhada.fromJson($core.String json,
+      ResumoDinamicoPico()..mergeFromBuffer(data, registry);
+  factory ResumoDinamicoPico.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      PrevisaoPicoDetalhada()..mergeFromJson(json, registry);
+      ResumoDinamicoPico()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'PrevisaoPicoDetalhada',
+      _omitMessageNames ? '' : 'ResumoDinamicoPico',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
-      createEmptyInstance: PrevisaoPicoDetalhada.$_createMessage)
+      createEmptyInstance: ResumoDinamicoPico.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'picoId')
-    ..aOS(2, _omitFieldNames ? '' : 'geradoEm')
-    ..pPM<AlertaOficialInmet>(3, _omitFieldNames ? '' : 'alertasInmet',
+    ..aOS(3, _omitFieldNames ? '' : 'atualizadoEm')
+    ..aE<NivelAlertaInmet_Enum>(4, _omitFieldNames ? '' : 'alertaInmetMaximo',
+        enumValues: NivelAlertaInmet_Enum.values)
+    ..pPM<ArtefatoDinamicoPico>(6, _omitFieldNames ? '' : 'arquivos',
+        subBuilder: ArtefatoDinamicoPico.$_createMessage)
+    ..pPM<AlertaOficialInmet>(7, _omitFieldNames ? '' : 'alertasInmet',
         subBuilder: AlertaOficialInmet.$_createMessage)
-    ..pPM<SeriePrevisaoFonte>(4, _omitFieldNames ? '' : 'series',
-        subBuilder: SeriePrevisaoFonte.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PrevisaoPicoDetalhada clone() => deepCopy();
+  ResumoDinamicoPico clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PrevisaoPicoDetalhada copyWith(
-          void Function(PrevisaoPicoDetalhada) updates) =>
-      super.copyWith((message) => updates(message as PrevisaoPicoDetalhada))
-          as PrevisaoPicoDetalhada;
+  ResumoDinamicoPico copyWith(void Function(ResumoDinamicoPico) updates) =>
+      super.copyWith((message) => updates(message as ResumoDinamicoPico))
+          as ResumoDinamicoPico;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  @$core.Deprecated(
-      'Use PrevisaoPicoDetalhada() / PrevisaoPicoDetalhada.new instead')
-  static PrevisaoPicoDetalhada create() => PrevisaoPicoDetalhada._();
-  static $pb.GeneratedMessage $_createMessage() => PrevisaoPicoDetalhada._();
+  @$core.Deprecated('Use ResumoDinamicoPico() / ResumoDinamicoPico.new instead')
+  static ResumoDinamicoPico create() => ResumoDinamicoPico._();
+  static $pb.GeneratedMessage $_createMessage() => ResumoDinamicoPico._();
   @$core.override
-  PrevisaoPicoDetalhada createEmptyInstance() => PrevisaoPicoDetalhada._();
+  ResumoDinamicoPico createEmptyInstance() => ResumoDinamicoPico._();
   @$core.pragma('dart2js:noInline')
-  static PrevisaoPicoDetalhada getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<PrevisaoPicoDetalhada>(
-          PrevisaoPicoDetalhada.$_createMessage);
-  static PrevisaoPicoDetalhada? _defaultInstance;
+  static ResumoDinamicoPico getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ResumoDinamicoPico>(
+          ResumoDinamicoPico.$_createMessage);
+  static ResumoDinamicoPico? _defaultInstance;
 
   @$pb.TagNumber(1)
   $core.String get picoId => $_getSZ(0);
@@ -1836,6 +1311,910 @@ class PrevisaoPicoDetalhada extends $pb.GeneratedMessage {
   $core.bool hasPicoId() => $_has(0);
   @$pb.TagNumber(1)
   void clearPicoId() => $_clearField(1);
+
+  @$pb.TagNumber(3)
+  $core.String get atualizadoEm => $_getSZ(1);
+  @$pb.TagNumber(3)
+  set atualizadoEm($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAtualizadoEm() => $_has(1);
+  @$pb.TagNumber(3)
+  void clearAtualizadoEm() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  NivelAlertaInmet_Enum get alertaInmetMaximo => $_getN(2);
+  @$pb.TagNumber(4)
+  set alertaInmetMaximo(NivelAlertaInmet_Enum value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAlertaInmetMaximo() => $_has(2);
+  @$pb.TagNumber(4)
+  void clearAlertaInmetMaximo() => $_clearField(4);
+
+  /// Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (ex.: `COMUNIDADE`).
+  @$pb.TagNumber(6)
+  $pb.PbList<ArtefatoDinamicoPico> get arquivos => $_getList(3);
+
+  /// Avisos meteorológicos oficiais ativos do INMET intersectando o pico (cadência 10 min).
+  @$pb.TagNumber(7)
+  $pb.PbList<AlertaOficialInmet> get alertasInmet => $_getList(4);
+}
+
+/// Ponteiro versionado para um shard espacial equilibrado de consenso ONNX (PMA-0068).
+/// `caminho_relativo_versionado` já inclui `?v=<sha256_64hex>` para integridade e cache-bust na CDN.
+class MetadadoShardConsenso extends $pb.GeneratedMessage {
+  factory MetadadoShardConsenso({
+    $core.int? shardId,
+    $core.String? caminhoRelativoVersionado,
+  }) {
+    final result = MetadadoShardConsenso._();
+    if (shardId != null) result.shardId = shardId;
+    if (caminhoRelativoVersionado != null)
+      result.caminhoRelativoVersionado = caminhoRelativoVersionado;
+    return result;
+  }
+
+  MetadadoShardConsenso._();
+
+  factory MetadadoShardConsenso.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MetadadoShardConsenso()..mergeFromBuffer(data, registry);
+  factory MetadadoShardConsenso.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MetadadoShardConsenso()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'MetadadoShardConsenso',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: MetadadoShardConsenso.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'shardId', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(2, _omitFieldNames ? '' : 'caminhoRelativoVersionado')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MetadadoShardConsenso clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MetadadoShardConsenso copyWith(
+          void Function(MetadadoShardConsenso) updates) =>
+      super.copyWith((message) => updates(message as MetadadoShardConsenso))
+          as MetadadoShardConsenso;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use MetadadoShardConsenso() / MetadadoShardConsenso.new instead')
+  static MetadadoShardConsenso create() => MetadadoShardConsenso._();
+  static $pb.GeneratedMessage $_createMessage() => MetadadoShardConsenso._();
+  @$core.override
+  MetadadoShardConsenso createEmptyInstance() => MetadadoShardConsenso._();
+  @$core.pragma('dart2js:noInline')
+  static MetadadoShardConsenso getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MetadadoShardConsenso>(
+          MetadadoShardConsenso.$_createMessage);
+  static MetadadoShardConsenso? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get shardId => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set shardId($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasShardId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearShardId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get caminhoRelativoVersionado => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set caminhoRelativoVersionado($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCaminhoRelativoVersionado() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCaminhoRelativoVersionado() => $_clearField(2);
+}
+
+/// Bloco de 6 h de chuva observada calibrada (Golden Set v2 / combinado_hibrido_v2).
+/// Ausências reais utilizam NaN IEEE-754 em `float` (nunca valores fabricados).
+class BlocoChuvaObservada6h extends $pb.GeneratedMessage {
+  factory BlocoChuvaObservada6h({
+    $fixnum.Int64? inicioUtcS,
+    $core.double? mm,
+    $core.double? prob0p2mm,
+    $core.double? prob2mm,
+    $core.double? prob10mm,
+    SeloProvenienciaChuvaPassada_Enum? proveniencia,
+  }) {
+    final result = BlocoChuvaObservada6h._();
+    if (inicioUtcS != null) result.inicioUtcS = inicioUtcS;
+    if (mm != null) result.mm = mm;
+    if (prob0p2mm != null) result.prob0p2mm = prob0p2mm;
+    if (prob2mm != null) result.prob2mm = prob2mm;
+    if (prob10mm != null) result.prob10mm = prob10mm;
+    if (proveniencia != null) result.proveniencia = proveniencia;
+    return result;
+  }
+
+  BlocoChuvaObservada6h._();
+
+  factory BlocoChuvaObservada6h.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BlocoChuvaObservada6h()..mergeFromBuffer(data, registry);
+  factory BlocoChuvaObservada6h.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BlocoChuvaObservada6h()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'BlocoChuvaObservada6h',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: BlocoChuvaObservada6h.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'inicioUtcS')
+    ..aD(2, _omitFieldNames ? '' : 'mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'prob0p2mm',
+        protoName: 'prob_0p2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'prob2mm',
+        protoName: 'prob_2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(5, _omitFieldNames ? '' : 'prob10mm',
+        protoName: 'prob_10mm', fieldType: $pb.PbFieldType.OF)
+    ..aE<SeloProvenienciaChuvaPassada_Enum>(
+        6, _omitFieldNames ? '' : 'proveniencia',
+        enumValues: SeloProvenienciaChuvaPassada_Enum.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BlocoChuvaObservada6h clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BlocoChuvaObservada6h copyWith(
+          void Function(BlocoChuvaObservada6h) updates) =>
+      super.copyWith((message) => updates(message as BlocoChuvaObservada6h))
+          as BlocoChuvaObservada6h;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use BlocoChuvaObservada6h() / BlocoChuvaObservada6h.new instead')
+  static BlocoChuvaObservada6h create() => BlocoChuvaObservada6h._();
+  static $pb.GeneratedMessage $_createMessage() => BlocoChuvaObservada6h._();
+  @$core.override
+  BlocoChuvaObservada6h createEmptyInstance() => BlocoChuvaObservada6h._();
+  @$core.pragma('dart2js:noInline')
+  static BlocoChuvaObservada6h getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<BlocoChuvaObservada6h>(
+          BlocoChuvaObservada6h.$_createMessage);
+  static BlocoChuvaObservada6h? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get inicioUtcS => $_getI64(0);
+  @$pb.TagNumber(1)
+  set inicioUtcS($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasInicioUtcS() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearInicioUtcS() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get mm => $_getN(1);
+  @$pb.TagNumber(2)
+  set mm($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMm() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMm() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get prob0p2mm => $_getN(2);
+  @$pb.TagNumber(3)
+  set prob0p2mm($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasProb0p2mm() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearProb0p2mm() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get prob2mm => $_getN(3);
+  @$pb.TagNumber(4)
+  set prob2mm($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasProb2mm() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProb2mm() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.double get prob10mm => $_getN(4);
+  @$pb.TagNumber(5)
+  set prob10mm($core.double value) => $_setFloat(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasProb10mm() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearProb10mm() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  SeloProvenienciaChuvaPassada_Enum get proveniencia => $_getN(5);
+  @$pb.TagNumber(6)
+  set proveniencia(SeloProvenienciaChuvaPassada_Enum value) =>
+      $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasProveniencia() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearProveniencia() => $_clearField(6);
+}
+
+/// Bloco de 6 h de previsão calibrada de chuva (consenso ONNX).
+class BlocoChuvaConsenso6h extends $pb.GeneratedMessage {
+  factory BlocoChuvaConsenso6h({
+    $fixnum.Int64? inicioUtcS,
+    $core.double? mmEsperado,
+    $core.double? mmP90,
+    $core.double? prob0p2mm,
+    $core.double? prob2mm,
+    $core.double? prob10mm,
+  }) {
+    final result = BlocoChuvaConsenso6h._();
+    if (inicioUtcS != null) result.inicioUtcS = inicioUtcS;
+    if (mmEsperado != null) result.mmEsperado = mmEsperado;
+    if (mmP90 != null) result.mmP90 = mmP90;
+    if (prob0p2mm != null) result.prob0p2mm = prob0p2mm;
+    if (prob2mm != null) result.prob2mm = prob2mm;
+    if (prob10mm != null) result.prob10mm = prob10mm;
+    return result;
+  }
+
+  BlocoChuvaConsenso6h._();
+
+  factory BlocoChuvaConsenso6h.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BlocoChuvaConsenso6h()..mergeFromBuffer(data, registry);
+  factory BlocoChuvaConsenso6h.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BlocoChuvaConsenso6h()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'BlocoChuvaConsenso6h',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: BlocoChuvaConsenso6h.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'inicioUtcS')
+    ..aD(2, _omitFieldNames ? '' : 'mmEsperado', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'mmP90', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'prob0p2mm',
+        protoName: 'prob_0p2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(5, _omitFieldNames ? '' : 'prob2mm',
+        protoName: 'prob_2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(6, _omitFieldNames ? '' : 'prob10mm',
+        protoName: 'prob_10mm', fieldType: $pb.PbFieldType.OF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BlocoChuvaConsenso6h clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BlocoChuvaConsenso6h copyWith(void Function(BlocoChuvaConsenso6h) updates) =>
+      super.copyWith((message) => updates(message as BlocoChuvaConsenso6h))
+          as BlocoChuvaConsenso6h;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use BlocoChuvaConsenso6h() / BlocoChuvaConsenso6h.new instead')
+  static BlocoChuvaConsenso6h create() => BlocoChuvaConsenso6h._();
+  static $pb.GeneratedMessage $_createMessage() => BlocoChuvaConsenso6h._();
+  @$core.override
+  BlocoChuvaConsenso6h createEmptyInstance() => BlocoChuvaConsenso6h._();
+  @$core.pragma('dart2js:noInline')
+  static BlocoChuvaConsenso6h getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<BlocoChuvaConsenso6h>(
+          BlocoChuvaConsenso6h.$_createMessage);
+  static BlocoChuvaConsenso6h? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get inicioUtcS => $_getI64(0);
+  @$pb.TagNumber(1)
+  set inicioUtcS($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasInicioUtcS() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearInicioUtcS() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get mmEsperado => $_getN(1);
+  @$pb.TagNumber(2)
+  set mmEsperado($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMmEsperado() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMmEsperado() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get mmP90 => $_getN(2);
+  @$pb.TagNumber(3)
+  set mmP90($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasMmP90() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMmP90() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get prob0p2mm => $_getN(3);
+  @$pb.TagNumber(4)
+  set prob0p2mm($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasProb0p2mm() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProb0p2mm() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.double get prob2mm => $_getN(4);
+  @$pb.TagNumber(5)
+  set prob2mm($core.double value) => $_setFloat(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasProb2mm() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearProb2mm() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.double get prob10mm => $_getN(5);
+  @$pb.TagNumber(6)
+  set prob10mm($core.double value) => $_setFloat(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasProb10mm() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearProb10mm() => $_clearField(6);
+}
+
+/// Bloco diário (24 h BRT) de previsão calibrada de chuva (consenso ONNX).
+class DiaChuvaConsenso24h extends $pb.GeneratedMessage {
+  factory DiaChuvaConsenso24h({
+    $core.String? dataLocal,
+    $core.double? mmEsperado,
+    $core.double? mmP90,
+    $core.double? prob0p2mm,
+    $core.double? prob2mm,
+    $core.double? prob10mm,
+  }) {
+    final result = DiaChuvaConsenso24h._();
+    if (dataLocal != null) result.dataLocal = dataLocal;
+    if (mmEsperado != null) result.mmEsperado = mmEsperado;
+    if (mmP90 != null) result.mmP90 = mmP90;
+    if (prob0p2mm != null) result.prob0p2mm = prob0p2mm;
+    if (prob2mm != null) result.prob2mm = prob2mm;
+    if (prob10mm != null) result.prob10mm = prob10mm;
+    return result;
+  }
+
+  DiaChuvaConsenso24h._();
+
+  factory DiaChuvaConsenso24h.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DiaChuvaConsenso24h()..mergeFromBuffer(data, registry);
+  factory DiaChuvaConsenso24h.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DiaChuvaConsenso24h()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiaChuvaConsenso24h',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: DiaChuvaConsenso24h.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'dataLocal')
+    ..aD(2, _omitFieldNames ? '' : 'mmEsperado', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'mmP90', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'prob0p2mm',
+        protoName: 'prob_0p2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(5, _omitFieldNames ? '' : 'prob2mm',
+        protoName: 'prob_2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(6, _omitFieldNames ? '' : 'prob10mm',
+        protoName: 'prob_10mm', fieldType: $pb.PbFieldType.OF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiaChuvaConsenso24h clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiaChuvaConsenso24h copyWith(void Function(DiaChuvaConsenso24h) updates) =>
+      super.copyWith((message) => updates(message as DiaChuvaConsenso24h))
+          as DiaChuvaConsenso24h;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use DiaChuvaConsenso24h() / DiaChuvaConsenso24h.new instead')
+  static DiaChuvaConsenso24h create() => DiaChuvaConsenso24h._();
+  static $pb.GeneratedMessage $_createMessage() => DiaChuvaConsenso24h._();
+  @$core.override
+  DiaChuvaConsenso24h createEmptyInstance() => DiaChuvaConsenso24h._();
+  @$core.pragma('dart2js:noInline')
+  static DiaChuvaConsenso24h getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiaChuvaConsenso24h>(
+          DiaChuvaConsenso24h.$_createMessage);
+  static DiaChuvaConsenso24h? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get dataLocal => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set dataLocal($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasDataLocal() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearDataLocal() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get mmEsperado => $_getN(1);
+  @$pb.TagNumber(2)
+  set mmEsperado($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMmEsperado() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMmEsperado() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get mmP90 => $_getN(2);
+  @$pb.TagNumber(3)
+  set mmP90($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasMmP90() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMmP90() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get prob0p2mm => $_getN(3);
+  @$pb.TagNumber(4)
+  set prob0p2mm($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasProb0p2mm() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProb0p2mm() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.double get prob2mm => $_getN(4);
+  @$pb.TagNumber(5)
+  set prob2mm($core.double value) => $_setFloat(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasProb2mm() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearProb2mm() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.double get prob10mm => $_getN(5);
+  @$pb.TagNumber(6)
+  set prob10mm($core.double value) => $_setFloat(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasProb10mm() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearProb10mm() => $_clearField(6);
+}
+
+/// Série colunar de variáveis físicas calibradas de secagem/atmosfera com timestamps explícitos.
+/// Usada tanto no passado (`40 × 3 h` = `120 h`) quanto no futuro (`48 × 1 h` + `40 × 3 h` = `168 h`).
+/// Ausências reais utilizam NaN IEEE-754 em `float` (ex.: `transmissividade_solar` à noite).
+class SerieAtmosferaSecagem extends $pb.GeneratedMessage {
+  factory SerieAtmosferaSecagem({
+    $core.Iterable<$fixnum.Int64>? timestampUtcS,
+    $core.Iterable<$core.double>? tempC,
+    $core.Iterable<$core.double>? pontoOrvalhoC,
+    $core.Iterable<$core.double>? umidadePct,
+    $core.Iterable<$core.double>? vpdKpa,
+    $core.Iterable<$core.double>? ventoKmh,
+    $core.Iterable<$core.double>? direcaoVentoGraus,
+    $core.Iterable<$core.double>? radiacaoSolarWm2,
+    $core.Iterable<$core.double>? transmissividadeSolar,
+    $core.Iterable<$core.double>? evaporacaoPotencialMmH,
+  }) {
+    final result = SerieAtmosferaSecagem._();
+    if (timestampUtcS != null) result.timestampUtcS.addAll(timestampUtcS);
+    if (tempC != null) result.tempC.addAll(tempC);
+    if (pontoOrvalhoC != null) result.pontoOrvalhoC.addAll(pontoOrvalhoC);
+    if (umidadePct != null) result.umidadePct.addAll(umidadePct);
+    if (vpdKpa != null) result.vpdKpa.addAll(vpdKpa);
+    if (ventoKmh != null) result.ventoKmh.addAll(ventoKmh);
+    if (direcaoVentoGraus != null)
+      result.direcaoVentoGraus.addAll(direcaoVentoGraus);
+    if (radiacaoSolarWm2 != null)
+      result.radiacaoSolarWm2.addAll(radiacaoSolarWm2);
+    if (transmissividadeSolar != null)
+      result.transmissividadeSolar.addAll(transmissividadeSolar);
+    if (evaporacaoPotencialMmH != null)
+      result.evaporacaoPotencialMmH.addAll(evaporacaoPotencialMmH);
+    return result;
+  }
+
+  SerieAtmosferaSecagem._();
+
+  factory SerieAtmosferaSecagem.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SerieAtmosferaSecagem()..mergeFromBuffer(data, registry);
+  factory SerieAtmosferaSecagem.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SerieAtmosferaSecagem()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SerieAtmosferaSecagem',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: SerieAtmosferaSecagem.$_createMessage)
+    ..p<$fixnum.Int64>(
+        1, _omitFieldNames ? '' : 'timestampUtcS', $pb.PbFieldType.K6)
+    ..p<$core.double>(2, _omitFieldNames ? '' : 'tempC', $pb.PbFieldType.KF)
+    ..p<$core.double>(
+        3, _omitFieldNames ? '' : 'pontoOrvalhoC', $pb.PbFieldType.KF)
+    ..p<$core.double>(
+        4, _omitFieldNames ? '' : 'umidadePct', $pb.PbFieldType.KF)
+    ..p<$core.double>(5, _omitFieldNames ? '' : 'vpdKpa', $pb.PbFieldType.KF)
+    ..p<$core.double>(6, _omitFieldNames ? '' : 'ventoKmh', $pb.PbFieldType.KF)
+    ..p<$core.double>(
+        7, _omitFieldNames ? '' : 'direcaoVentoGraus', $pb.PbFieldType.KF)
+    ..p<$core.double>(
+        8, _omitFieldNames ? '' : 'radiacaoSolarWm2', $pb.PbFieldType.KF)
+    ..p<$core.double>(
+        9, _omitFieldNames ? '' : 'transmissividadeSolar', $pb.PbFieldType.KF)
+    ..p<$core.double>(
+        10, _omitFieldNames ? '' : 'evaporacaoPotencialMmH', $pb.PbFieldType.KF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SerieAtmosferaSecagem clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SerieAtmosferaSecagem copyWith(
+          void Function(SerieAtmosferaSecagem) updates) =>
+      super.copyWith((message) => updates(message as SerieAtmosferaSecagem))
+          as SerieAtmosferaSecagem;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SerieAtmosferaSecagem() / SerieAtmosferaSecagem.new instead')
+  static SerieAtmosferaSecagem create() => SerieAtmosferaSecagem._();
+  static $pb.GeneratedMessage $_createMessage() => SerieAtmosferaSecagem._();
+  @$core.override
+  SerieAtmosferaSecagem createEmptyInstance() => SerieAtmosferaSecagem._();
+  @$core.pragma('dart2js:noInline')
+  static SerieAtmosferaSecagem getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SerieAtmosferaSecagem>(
+          SerieAtmosferaSecagem.$_createMessage);
+  static SerieAtmosferaSecagem? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$fixnum.Int64> get timestampUtcS => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<$core.double> get tempC => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<$core.double> get pontoOrvalhoC => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<$core.double> get umidadePct => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<$core.double> get vpdKpa => $_getList(4);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<$core.double> get ventoKmh => $_getList(5);
+
+  @$pb.TagNumber(7)
+  $pb.PbList<$core.double> get direcaoVentoGraus => $_getList(6);
+
+  @$pb.TagNumber(8)
+  $pb.PbList<$core.double> get radiacaoSolarWm2 => $_getList(7);
+
+  @$pb.TagNumber(9)
+  $pb.PbList<$core.double> get transmissividadeSolar => $_getList(8);
+
+  @$pb.TagNumber(10)
+  $pb.PbList<$core.double> get evaporacaoPotencialMmH => $_getList(9);
+}
+
+/// Bloco de 6 h de probabilidade calibrada de raios (previsão ONNX).
+class BlocoRaiosConsenso6h extends $pb.GeneratedMessage {
+  factory BlocoRaiosConsenso6h({
+    $fixnum.Int64? inicioUtcS,
+    $core.double? probRaio25kmN2,
+    $core.double? probRaio15kmN2,
+    $core.double? probTempestade25kmN10,
+  }) {
+    final result = BlocoRaiosConsenso6h._();
+    if (inicioUtcS != null) result.inicioUtcS = inicioUtcS;
+    if (probRaio25kmN2 != null) result.probRaio25kmN2 = probRaio25kmN2;
+    if (probRaio15kmN2 != null) result.probRaio15kmN2 = probRaio15kmN2;
+    if (probTempestade25kmN10 != null)
+      result.probTempestade25kmN10 = probTempestade25kmN10;
+    return result;
+  }
+
+  BlocoRaiosConsenso6h._();
+
+  factory BlocoRaiosConsenso6h.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BlocoRaiosConsenso6h()..mergeFromBuffer(data, registry);
+  factory BlocoRaiosConsenso6h.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      BlocoRaiosConsenso6h()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'BlocoRaiosConsenso6h',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: BlocoRaiosConsenso6h.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'inicioUtcS')
+    ..aD(2, _omitFieldNames ? '' : 'probRaio25kmN2',
+        protoName: 'prob_raio_25km_n2', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'probRaio15kmN2',
+        protoName: 'prob_raio_15km_n2', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'probTempestade25kmN10',
+        protoName: 'prob_tempestade_25km_n10', fieldType: $pb.PbFieldType.OF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BlocoRaiosConsenso6h clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  BlocoRaiosConsenso6h copyWith(void Function(BlocoRaiosConsenso6h) updates) =>
+      super.copyWith((message) => updates(message as BlocoRaiosConsenso6h))
+          as BlocoRaiosConsenso6h;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use BlocoRaiosConsenso6h() / BlocoRaiosConsenso6h.new instead')
+  static BlocoRaiosConsenso6h create() => BlocoRaiosConsenso6h._();
+  static $pb.GeneratedMessage $_createMessage() => BlocoRaiosConsenso6h._();
+  @$core.override
+  BlocoRaiosConsenso6h createEmptyInstance() => BlocoRaiosConsenso6h._();
+  @$core.pragma('dart2js:noInline')
+  static BlocoRaiosConsenso6h getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<BlocoRaiosConsenso6h>(
+          BlocoRaiosConsenso6h.$_createMessage);
+  static BlocoRaiosConsenso6h? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get inicioUtcS => $_getI64(0);
+  @$pb.TagNumber(1)
+  set inicioUtcS($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasInicioUtcS() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearInicioUtcS() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get probRaio25kmN2 => $_getN(1);
+  @$pb.TagNumber(2)
+  set probRaio25kmN2($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasProbRaio25kmN2() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearProbRaio25kmN2() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get probRaio15kmN2 => $_getN(2);
+  @$pb.TagNumber(3)
+  set probRaio15kmN2($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasProbRaio15kmN2() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearProbRaio15kmN2() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get probTempestade25kmN10 => $_getN(3);
+  @$pb.TagNumber(4)
+  set probTempestade25kmN10($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasProbTempestade25kmN10() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProbTempestade25kmN10() => $_clearField(4);
+}
+
+/// Resumo diurno (`06:00–18:00 BRT`) de probabilidade calibrada de raios.
+class ResumoRaiosDiurno extends $pb.GeneratedMessage {
+  factory ResumoRaiosDiurno({
+    $core.String? dataLocal,
+    $core.double? probRaio25kmN2,
+    $core.double? probRaio15kmN2,
+    $core.double? probTempestade25kmN10,
+  }) {
+    final result = ResumoRaiosDiurno._();
+    if (dataLocal != null) result.dataLocal = dataLocal;
+    if (probRaio25kmN2 != null) result.probRaio25kmN2 = probRaio25kmN2;
+    if (probRaio15kmN2 != null) result.probRaio15kmN2 = probRaio15kmN2;
+    if (probTempestade25kmN10 != null)
+      result.probTempestade25kmN10 = probTempestade25kmN10;
+    return result;
+  }
+
+  ResumoRaiosDiurno._();
+
+  factory ResumoRaiosDiurno.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResumoRaiosDiurno()..mergeFromBuffer(data, registry);
+  factory ResumoRaiosDiurno.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResumoRaiosDiurno()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ResumoRaiosDiurno',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ResumoRaiosDiurno.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'dataLocal')
+    ..aD(2, _omitFieldNames ? '' : 'probRaio25kmN2',
+        protoName: 'prob_raio_25km_n2', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'probRaio15kmN2',
+        protoName: 'prob_raio_15km_n2', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'probTempestade25kmN10',
+        protoName: 'prob_tempestade_25km_n10', fieldType: $pb.PbFieldType.OF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResumoRaiosDiurno clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResumoRaiosDiurno copyWith(void Function(ResumoRaiosDiurno) updates) =>
+      super.copyWith((message) => updates(message as ResumoRaiosDiurno))
+          as ResumoRaiosDiurno;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ResumoRaiosDiurno() / ResumoRaiosDiurno.new instead')
+  static ResumoRaiosDiurno create() => ResumoRaiosDiurno._();
+  static $pb.GeneratedMessage $_createMessage() => ResumoRaiosDiurno._();
+  @$core.override
+  ResumoRaiosDiurno createEmptyInstance() => ResumoRaiosDiurno._();
+  @$core.pragma('dart2js:noInline')
+  static ResumoRaiosDiurno getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ResumoRaiosDiurno>(
+          ResumoRaiosDiurno.$_createMessage);
+  static ResumoRaiosDiurno? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get dataLocal => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set dataLocal($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasDataLocal() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearDataLocal() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get probRaio25kmN2 => $_getN(1);
+  @$pb.TagNumber(2)
+  set probRaio25kmN2($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasProbRaio25kmN2() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearProbRaio25kmN2() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get probRaio15kmN2 => $_getN(2);
+  @$pb.TagNumber(3)
+  set probRaio15kmN2($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasProbRaio15kmN2() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearProbRaio15kmN2() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get probTempestade25kmN10 => $_getN(3);
+  @$pb.TagNumber(4)
+  set probTempestade25kmN10($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasProbTempestade25kmN10() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProbTempestade25kmN10() => $_clearField(4);
+}
+
+/// Consenso climático unificado (5 dias passados + 7 dias futuros) de um pico identificado por `croqui_uid`.
+class ConsensoClimaPico extends $pb.GeneratedMessage {
+  factory ConsensoClimaPico({
+    $core.String? croquiUid,
+    $core.String? geradoEm,
+    $core.bool? degradado,
+    $core.double? chuvaPassada24hMm,
+    $core.double? chuvaPassada48hMm,
+    $core.double? chuvaPassada72hMm,
+    $core.double? chuvaPassada120hMm,
+    $core.Iterable<BlocoChuvaObservada6h>? chuvaPassada6h,
+    SerieAtmosferaSecagem? atmosferaPassada3h,
+    $core.Iterable<BlocoChuvaConsenso6h>? chuvaFutura6h,
+    $core.Iterable<DiaChuvaConsenso24h>? chuvaFutura24h,
+    SerieAtmosferaSecagem? atmosferaFutura,
+    $core.Iterable<BlocoRaiosConsenso6h>? raiosFuturos6h,
+    $core.Iterable<ResumoRaiosDiurno>? raiosDiurnos,
+  }) {
+    final result = ConsensoClimaPico._();
+    if (croquiUid != null) result.croquiUid = croquiUid;
+    if (geradoEm != null) result.geradoEm = geradoEm;
+    if (degradado != null) result.degradado = degradado;
+    if (chuvaPassada24hMm != null) result.chuvaPassada24hMm = chuvaPassada24hMm;
+    if (chuvaPassada48hMm != null) result.chuvaPassada48hMm = chuvaPassada48hMm;
+    if (chuvaPassada72hMm != null) result.chuvaPassada72hMm = chuvaPassada72hMm;
+    if (chuvaPassada120hMm != null)
+      result.chuvaPassada120hMm = chuvaPassada120hMm;
+    if (chuvaPassada6h != null) result.chuvaPassada6h.addAll(chuvaPassada6h);
+    if (atmosferaPassada3h != null)
+      result.atmosferaPassada3h = atmosferaPassada3h;
+    if (chuvaFutura6h != null) result.chuvaFutura6h.addAll(chuvaFutura6h);
+    if (chuvaFutura24h != null) result.chuvaFutura24h.addAll(chuvaFutura24h);
+    if (atmosferaFutura != null) result.atmosferaFutura = atmosferaFutura;
+    if (raiosFuturos6h != null) result.raiosFuturos6h.addAll(raiosFuturos6h);
+    if (raiosDiurnos != null) result.raiosDiurnos.addAll(raiosDiurnos);
+    return result;
+  }
+
+  ConsensoClimaPico._();
+
+  factory ConsensoClimaPico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ConsensoClimaPico()..mergeFromBuffer(data, registry);
+  factory ConsensoClimaPico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ConsensoClimaPico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ConsensoClimaPico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ConsensoClimaPico.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'croquiUid')
+    ..aOS(2, _omitFieldNames ? '' : 'geradoEm')
+    ..aOB(3, _omitFieldNames ? '' : 'degradado')
+    ..aD(4, _omitFieldNames ? '' : 'chuvaPassada24hMm',
+        protoName: 'chuva_passada_24h_mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(5, _omitFieldNames ? '' : 'chuvaPassada48hMm',
+        protoName: 'chuva_passada_48h_mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(6, _omitFieldNames ? '' : 'chuvaPassada72hMm',
+        protoName: 'chuva_passada_72h_mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(7, _omitFieldNames ? '' : 'chuvaPassada120hMm',
+        protoName: 'chuva_passada_120h_mm', fieldType: $pb.PbFieldType.OF)
+    ..pPM<BlocoChuvaObservada6h>(8, _omitFieldNames ? '' : 'chuvaPassada6h',
+        protoName: 'chuva_passada_6h',
+        subBuilder: BlocoChuvaObservada6h.$_createMessage)
+    ..aOM<SerieAtmosferaSecagem>(9, _omitFieldNames ? '' : 'atmosferaPassada3h',
+        protoName: 'atmosfera_passada_3h',
+        subBuilder: SerieAtmosferaSecagem.$_createMessage)
+    ..pPM<BlocoChuvaConsenso6h>(10, _omitFieldNames ? '' : 'chuvaFutura6h',
+        protoName: 'chuva_futura_6h',
+        subBuilder: BlocoChuvaConsenso6h.$_createMessage)
+    ..pPM<DiaChuvaConsenso24h>(11, _omitFieldNames ? '' : 'chuvaFutura24h',
+        protoName: 'chuva_futura_24h',
+        subBuilder: DiaChuvaConsenso24h.$_createMessage)
+    ..aOM<SerieAtmosferaSecagem>(12, _omitFieldNames ? '' : 'atmosferaFutura',
+        subBuilder: SerieAtmosferaSecagem.$_createMessage)
+    ..pPM<BlocoRaiosConsenso6h>(13, _omitFieldNames ? '' : 'raiosFuturos6h',
+        protoName: 'raios_futuros_6h',
+        subBuilder: BlocoRaiosConsenso6h.$_createMessage)
+    ..pPM<ResumoRaiosDiurno>(14, _omitFieldNames ? '' : 'raiosDiurnos',
+        subBuilder: ResumoRaiosDiurno.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConsensoClimaPico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConsensoClimaPico copyWith(void Function(ConsensoClimaPico) updates) =>
+      super.copyWith((message) => updates(message as ConsensoClimaPico))
+          as ConsensoClimaPico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ConsensoClimaPico() / ConsensoClimaPico.new instead')
+  static ConsensoClimaPico create() => ConsensoClimaPico._();
+  static $pb.GeneratedMessage $_createMessage() => ConsensoClimaPico._();
+  @$core.override
+  ConsensoClimaPico createEmptyInstance() => ConsensoClimaPico._();
+  @$core.pragma('dart2js:noInline')
+  static ConsensoClimaPico getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConsensoClimaPico>(
+          ConsensoClimaPico.$_createMessage);
+  static ConsensoClimaPico? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get croquiUid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set croquiUid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCroquiUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCroquiUid() => $_clearField(1);
 
   @$pb.TagNumber(2)
   $core.String get geradoEm => $_getSZ(1);
@@ -1847,10 +2226,695 @@ class PrevisaoPicoDetalhada extends $pb.GeneratedMessage {
   void clearGeradoEm() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  $pb.PbList<AlertaOficialInmet> get alertasInmet => $_getList(2);
+  $core.bool get degradado => $_getBF(2);
+  @$pb.TagNumber(3)
+  set degradado($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDegradado() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDegradado() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $pb.PbList<SeriePrevisaoFonte> get series => $_getList(3);
+  $core.double get chuvaPassada24hMm => $_getN(3);
+  @$pb.TagNumber(4)
+  set chuvaPassada24hMm($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasChuvaPassada24hMm() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearChuvaPassada24hMm() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.double get chuvaPassada48hMm => $_getN(4);
+  @$pb.TagNumber(5)
+  set chuvaPassada48hMm($core.double value) => $_setFloat(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasChuvaPassada48hMm() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearChuvaPassada48hMm() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.double get chuvaPassada72hMm => $_getN(5);
+  @$pb.TagNumber(6)
+  set chuvaPassada72hMm($core.double value) => $_setFloat(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasChuvaPassada72hMm() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearChuvaPassada72hMm() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.double get chuvaPassada120hMm => $_getN(6);
+  @$pb.TagNumber(7)
+  set chuvaPassada120hMm($core.double value) => $_setFloat(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasChuvaPassada120hMm() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearChuvaPassada120hMm() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $pb.PbList<BlocoChuvaObservada6h> get chuvaPassada6h => $_getList(7);
+
+  @$pb.TagNumber(9)
+  SerieAtmosferaSecagem get atmosferaPassada3h => $_getN(8);
+  @$pb.TagNumber(9)
+  set atmosferaPassada3h(SerieAtmosferaSecagem value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasAtmosferaPassada3h() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearAtmosferaPassada3h() => $_clearField(9);
+  @$pb.TagNumber(9)
+  SerieAtmosferaSecagem ensureAtmosferaPassada3h() => $_ensure(8);
+
+  @$pb.TagNumber(10)
+  $pb.PbList<BlocoChuvaConsenso6h> get chuvaFutura6h => $_getList(9);
+
+  @$pb.TagNumber(11)
+  $pb.PbList<DiaChuvaConsenso24h> get chuvaFutura24h => $_getList(10);
+
+  @$pb.TagNumber(12)
+  SerieAtmosferaSecagem get atmosferaFutura => $_getN(11);
+  @$pb.TagNumber(12)
+  set atmosferaFutura(SerieAtmosferaSecagem value) => $_setField(12, value);
+  @$pb.TagNumber(12)
+  $core.bool hasAtmosferaFutura() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearAtmosferaFutura() => $_clearField(12);
+  @$pb.TagNumber(12)
+  SerieAtmosferaSecagem ensureAtmosferaFutura() => $_ensure(11);
+
+  @$pb.TagNumber(13)
+  $pb.PbList<BlocoRaiosConsenso6h> get raiosFuturos6h => $_getList(12);
+
+  @$pb.TagNumber(14)
+  $pb.PbList<ResumoRaiosDiurno> get raiosDiurnos => $_getList(13);
+}
+
+/// Pacote regional equilibrado (`<= 50` picos ordenados por `croqui_uid`) servido na borda R2
+/// (`v2/consenso/shards/sXX.binarypb` e espelho `v2/consenso/sem_wn3/shards/sXX.binarypb`).
+class ShardConsensoClima extends $pb.GeneratedMessage {
+  factory ShardConsensoClima({
+    $core.int? shardId,
+    $core.String? geradoEm,
+    $core.bool? incluiWeathernext3,
+    $core.String? versaoModelos,
+    $core.Iterable<ConsensoClimaPico>? picos,
+  }) {
+    final result = ShardConsensoClima._();
+    if (shardId != null) result.shardId = shardId;
+    if (geradoEm != null) result.geradoEm = geradoEm;
+    if (incluiWeathernext3 != null)
+      result.incluiWeathernext3 = incluiWeathernext3;
+    if (versaoModelos != null) result.versaoModelos = versaoModelos;
+    if (picos != null) result.picos.addAll(picos);
+    return result;
+  }
+
+  ShardConsensoClima._();
+
+  factory ShardConsensoClima.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ShardConsensoClima()..mergeFromBuffer(data, registry);
+  factory ShardConsensoClima.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ShardConsensoClima()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ShardConsensoClima',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ShardConsensoClima.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'shardId', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(2, _omitFieldNames ? '' : 'geradoEm')
+    ..aOB(3, _omitFieldNames ? '' : 'incluiWeathernext3',
+        protoName: 'inclui_weathernext_3')
+    ..aOS(4, _omitFieldNames ? '' : 'versaoModelos')
+    ..pPM<ConsensoClimaPico>(5, _omitFieldNames ? '' : 'picos',
+        subBuilder: ConsensoClimaPico.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ShardConsensoClima clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ShardConsensoClima copyWith(void Function(ShardConsensoClima) updates) =>
+      super.copyWith((message) => updates(message as ShardConsensoClima))
+          as ShardConsensoClima;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ShardConsensoClima() / ShardConsensoClima.new instead')
+  static ShardConsensoClima create() => ShardConsensoClima._();
+  static $pb.GeneratedMessage $_createMessage() => ShardConsensoClima._();
+  @$core.override
+  ShardConsensoClima createEmptyInstance() => ShardConsensoClima._();
+  @$core.pragma('dart2js:noInline')
+  static ShardConsensoClima getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ShardConsensoClima>(
+          ShardConsensoClima.$_createMessage);
+  static ShardConsensoClima? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get shardId => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set shardId($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasShardId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearShardId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get geradoEm => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set geradoEm($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasGeradoEm() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearGeradoEm() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get incluiWeathernext3 => $_getBF(2);
+  @$pb.TagNumber(3)
+  set incluiWeathernext3($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasIncluiWeathernext3() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearIncluiWeathernext3() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get versaoModelos => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set versaoModelos($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasVersaoModelos() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearVersaoModelos() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<ConsensoClimaPico> get picos => $_getList(4);
+}
+
+/// Resumo diário compacto para visualização de mapa, indexado a partir de `data_inicial_local` na raiz.
+class ResumoDiaConsensoMapa extends $pb.GeneratedMessage {
+  factory ResumoDiaConsensoMapa({
+    $core.double? probChuva2mm,
+    $core.double? chuvaMm,
+    $core.double? probRaio25kmN2,
+    $core.double? tempMinC,
+    $core.double? tempMaxC,
+  }) {
+    final result = ResumoDiaConsensoMapa._();
+    if (probChuva2mm != null) result.probChuva2mm = probChuva2mm;
+    if (chuvaMm != null) result.chuvaMm = chuvaMm;
+    if (probRaio25kmN2 != null) result.probRaio25kmN2 = probRaio25kmN2;
+    if (tempMinC != null) result.tempMinC = tempMinC;
+    if (tempMaxC != null) result.tempMaxC = tempMaxC;
+    return result;
+  }
+
+  ResumoDiaConsensoMapa._();
+
+  factory ResumoDiaConsensoMapa.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResumoDiaConsensoMapa()..mergeFromBuffer(data, registry);
+  factory ResumoDiaConsensoMapa.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResumoDiaConsensoMapa()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ResumoDiaConsensoMapa',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ResumoDiaConsensoMapa.$_createMessage)
+    ..aD(1, _omitFieldNames ? '' : 'probChuva2mm',
+        protoName: 'prob_chuva_2mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(2, _omitFieldNames ? '' : 'chuvaMm', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'probRaio25kmN2',
+        protoName: 'prob_raio_25km_n2', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'tempMinC', fieldType: $pb.PbFieldType.OF)
+    ..aD(5, _omitFieldNames ? '' : 'tempMaxC', fieldType: $pb.PbFieldType.OF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResumoDiaConsensoMapa clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResumoDiaConsensoMapa copyWith(
+          void Function(ResumoDiaConsensoMapa) updates) =>
+      super.copyWith((message) => updates(message as ResumoDiaConsensoMapa))
+          as ResumoDiaConsensoMapa;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ResumoDiaConsensoMapa() / ResumoDiaConsensoMapa.new instead')
+  static ResumoDiaConsensoMapa create() => ResumoDiaConsensoMapa._();
+  static $pb.GeneratedMessage $_createMessage() => ResumoDiaConsensoMapa._();
+  @$core.override
+  ResumoDiaConsensoMapa createEmptyInstance() => ResumoDiaConsensoMapa._();
+  @$core.pragma('dart2js:noInline')
+  static ResumoDiaConsensoMapa getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ResumoDiaConsensoMapa>(
+          ResumoDiaConsensoMapa.$_createMessage);
+  static ResumoDiaConsensoMapa? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.double get probChuva2mm => $_getN(0);
+  @$pb.TagNumber(1)
+  set probChuva2mm($core.double value) => $_setFloat(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasProbChuva2mm() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearProbChuva2mm() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.double get chuvaMm => $_getN(1);
+  @$pb.TagNumber(2)
+  set chuvaMm($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasChuvaMm() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearChuvaMm() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get probRaio25kmN2 => $_getN(2);
+  @$pb.TagNumber(3)
+  set probRaio25kmN2($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasProbRaio25kmN2() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearProbRaio25kmN2() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get tempMinC => $_getN(3);
+  @$pb.TagNumber(4)
+  set tempMinC($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTempMinC() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTempMinC() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.double get tempMaxC => $_getN(4);
+  @$pb.TagNumber(5)
+  set tempMaxC($core.double value) => $_setFloat(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasTempMaxC() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearTempMaxC() => $_clearField(5);
+}
+
+/// Resumo de consenso no mapa para um pico (`croqui_uid` NanoID 14c) e ponteiro `shard_id`.
+class ResumoConsensoPicoMapa extends $pb.GeneratedMessage {
+  factory ResumoConsensoPicoMapa({
+    $core.String? croquiUid,
+    $core.int? shardId,
+    $core.double? chuvaPassada24hMm,
+    $core.double? chuvaPassada72hMm,
+    $core.Iterable<ResumoDiaConsensoMapa>? dias,
+  }) {
+    final result = ResumoConsensoPicoMapa._();
+    if (croquiUid != null) result.croquiUid = croquiUid;
+    if (shardId != null) result.shardId = shardId;
+    if (chuvaPassada24hMm != null) result.chuvaPassada24hMm = chuvaPassada24hMm;
+    if (chuvaPassada72hMm != null) result.chuvaPassada72hMm = chuvaPassada72hMm;
+    if (dias != null) result.dias.addAll(dias);
+    return result;
+  }
+
+  ResumoConsensoPicoMapa._();
+
+  factory ResumoConsensoPicoMapa.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResumoConsensoPicoMapa()..mergeFromBuffer(data, registry);
+  factory ResumoConsensoPicoMapa.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResumoConsensoPicoMapa()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ResumoConsensoPicoMapa',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: ResumoConsensoPicoMapa.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'croquiUid')
+    ..aI(2, _omitFieldNames ? '' : 'shardId', fieldType: $pb.PbFieldType.OU3)
+    ..aD(3, _omitFieldNames ? '' : 'chuvaPassada24hMm',
+        protoName: 'chuva_passada_24h_mm', fieldType: $pb.PbFieldType.OF)
+    ..aD(4, _omitFieldNames ? '' : 'chuvaPassada72hMm',
+        protoName: 'chuva_passada_72h_mm', fieldType: $pb.PbFieldType.OF)
+    ..pPM<ResumoDiaConsensoMapa>(5, _omitFieldNames ? '' : 'dias',
+        subBuilder: ResumoDiaConsensoMapa.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResumoConsensoPicoMapa clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResumoConsensoPicoMapa copyWith(
+          void Function(ResumoConsensoPicoMapa) updates) =>
+      super.copyWith((message) => updates(message as ResumoConsensoPicoMapa))
+          as ResumoConsensoPicoMapa;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ResumoConsensoPicoMapa() / ResumoConsensoPicoMapa.new instead')
+  static ResumoConsensoPicoMapa create() => ResumoConsensoPicoMapa._();
+  static $pb.GeneratedMessage $_createMessage() => ResumoConsensoPicoMapa._();
+  @$core.override
+  ResumoConsensoPicoMapa createEmptyInstance() => ResumoConsensoPicoMapa._();
+  @$core.pragma('dart2js:noInline')
+  static ResumoConsensoPicoMapa getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ResumoConsensoPicoMapa>(
+          ResumoConsensoPicoMapa.$_createMessage);
+  static ResumoConsensoPicoMapa? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get croquiUid => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set croquiUid($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCroquiUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCroquiUid() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get shardId => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set shardId($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasShardId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearShardId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get chuvaPassada24hMm => $_getN(2);
+  @$pb.TagNumber(3)
+  set chuvaPassada24hMm($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasChuvaPassada24hMm() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearChuvaPassada24hMm() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.double get chuvaPassada72hMm => $_getN(3);
+  @$pb.TagNumber(4)
+  set chuvaPassada72hMm($core.double value) => $_setFloat(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasChuvaPassada72hMm() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearChuvaPassada72hMm() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<ResumoDiaConsensoMapa> get dias => $_getList(4);
+}
+
+/// Manifesto interno Single-Writer gravado pelo `aresta_pipelines` em `v2/meta/estado_consenso*.binarypb`
+/// e incorporado pelo `aresta_backend` ao compor `v1/indice.binarypb` e `v1/sem_wn3/indice.binarypb`.
+class EstadoConsensoClima extends $pb.GeneratedMessage {
+  factory EstadoConsensoClima({
+    $core.String? geradoEm,
+    $core.String? dataInicialLocal,
+    $core.bool? incluiWeathernext3,
+    $core.bool? degradado,
+    $core.int? totalPilaresAtivos,
+    $core.Iterable<$core.String>? fontesAusentes,
+    $core.Iterable<SaudeFonteDinamica>? saudeFontes,
+    $core.Iterable<MetadadoShardConsenso>? shards,
+    $core.Iterable<ResumoConsensoPicoMapa>? resumosPicos,
+  }) {
+    final result = EstadoConsensoClima._();
+    if (geradoEm != null) result.geradoEm = geradoEm;
+    if (dataInicialLocal != null) result.dataInicialLocal = dataInicialLocal;
+    if (incluiWeathernext3 != null)
+      result.incluiWeathernext3 = incluiWeathernext3;
+    if (degradado != null) result.degradado = degradado;
+    if (totalPilaresAtivos != null)
+      result.totalPilaresAtivos = totalPilaresAtivos;
+    if (fontesAusentes != null) result.fontesAusentes.addAll(fontesAusentes);
+    if (saudeFontes != null) result.saudeFontes.addAll(saudeFontes);
+    if (shards != null) result.shards.addAll(shards);
+    if (resumosPicos != null) result.resumosPicos.addAll(resumosPicos);
+    return result;
+  }
+
+  EstadoConsensoClima._();
+
+  factory EstadoConsensoClima.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EstadoConsensoClima()..mergeFromBuffer(data, registry);
+  factory EstadoConsensoClima.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EstadoConsensoClima()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'EstadoConsensoClima',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: EstadoConsensoClima.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'geradoEm')
+    ..aOS(2, _omitFieldNames ? '' : 'dataInicialLocal')
+    ..aOB(3, _omitFieldNames ? '' : 'incluiWeathernext3',
+        protoName: 'inclui_weathernext_3')
+    ..aOB(4, _omitFieldNames ? '' : 'degradado')
+    ..aI(5, _omitFieldNames ? '' : 'totalPilaresAtivos')
+    ..pPS(6, _omitFieldNames ? '' : 'fontesAusentes')
+    ..pPM<SaudeFonteDinamica>(7, _omitFieldNames ? '' : 'saudeFontes',
+        subBuilder: SaudeFonteDinamica.$_createMessage)
+    ..pPM<MetadadoShardConsenso>(8, _omitFieldNames ? '' : 'shards',
+        subBuilder: MetadadoShardConsenso.$_createMessage)
+    ..pPM<ResumoConsensoPicoMapa>(9, _omitFieldNames ? '' : 'resumosPicos',
+        subBuilder: ResumoConsensoPicoMapa.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EstadoConsensoClima clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EstadoConsensoClima copyWith(void Function(EstadoConsensoClima) updates) =>
+      super.copyWith((message) => updates(message as EstadoConsensoClima))
+          as EstadoConsensoClima;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use EstadoConsensoClima() / EstadoConsensoClima.new instead')
+  static EstadoConsensoClima create() => EstadoConsensoClima._();
+  static $pb.GeneratedMessage $_createMessage() => EstadoConsensoClima._();
+  @$core.override
+  EstadoConsensoClima createEmptyInstance() => EstadoConsensoClima._();
+  @$core.pragma('dart2js:noInline')
+  static EstadoConsensoClima getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<EstadoConsensoClima>(
+          EstadoConsensoClima.$_createMessage);
+  static EstadoConsensoClima? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get geradoEm => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set geradoEm($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasGeradoEm() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearGeradoEm() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get dataInicialLocal => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set dataInicialLocal($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDataInicialLocal() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDataInicialLocal() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get incluiWeathernext3 => $_getBF(2);
+  @$pb.TagNumber(3)
+  set incluiWeathernext3($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasIncluiWeathernext3() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearIncluiWeathernext3() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get degradado => $_getBF(3);
+  @$pb.TagNumber(4)
+  set degradado($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDegradado() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDegradado() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get totalPilaresAtivos => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set totalPilaresAtivos($core.int value) => $_setSignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasTotalPilaresAtivos() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearTotalPilaresAtivos() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<$core.String> get fontesAusentes => $_getList(5);
+
+  @$pb.TagNumber(7)
+  $pb.PbList<SaudeFonteDinamica> get saudeFontes => $_getList(6);
+
+  @$pb.TagNumber(8)
+  $pb.PbList<MetadadoShardConsenso> get shards => $_getList(7);
+
+  @$pb.TagNumber(9)
+  $pb.PbList<ResumoConsensoPicoMapa> get resumosPicos => $_getList(8);
+}
+
+/// Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`
+/// e espelho territorial `https://dinamico.arestaclimb.com/v1/sem_wn3/indice.binarypb`).
+class IndiceDinamico extends $pb.GeneratedMessage {
+  factory IndiceDinamico({
+    $core.String? geradoEm,
+    $core.Iterable<BolhaChuvaDinamica>? bolhasChuva,
+    $core.Iterable<BolhaIncendioDinamica>? bolhasIncendio,
+    $core.Iterable<Chuva24hPicoDinamico>? chuva24hPorPico,
+    $core.Iterable<$core.String>? picosSobRadar,
+    $core.Iterable<SaudeFonteDinamica>? saudeFontes,
+    $core.Iterable<ResumoDinamicoPico>? resumosPicos,
+    $core.String? consensoGeradoEm,
+    $core.String? consensoDataInicialLocal,
+    $core.bool? consensoDegradado,
+    $core.Iterable<MetadadoShardConsenso>? shardsConsenso,
+    $core.Iterable<ResumoConsensoPicoMapa>? consensosPicos,
+  }) {
+    final result = IndiceDinamico._();
+    if (geradoEm != null) result.geradoEm = geradoEm;
+    if (bolhasChuva != null) result.bolhasChuva.addAll(bolhasChuva);
+    if (bolhasIncendio != null) result.bolhasIncendio.addAll(bolhasIncendio);
+    if (chuva24hPorPico != null) result.chuva24hPorPico.addAll(chuva24hPorPico);
+    if (picosSobRadar != null) result.picosSobRadar.addAll(picosSobRadar);
+    if (saudeFontes != null) result.saudeFontes.addAll(saudeFontes);
+    if (resumosPicos != null) result.resumosPicos.addAll(resumosPicos);
+    if (consensoGeradoEm != null) result.consensoGeradoEm = consensoGeradoEm;
+    if (consensoDataInicialLocal != null)
+      result.consensoDataInicialLocal = consensoDataInicialLocal;
+    if (consensoDegradado != null) result.consensoDegradado = consensoDegradado;
+    if (shardsConsenso != null) result.shardsConsenso.addAll(shardsConsenso);
+    if (consensosPicos != null) result.consensosPicos.addAll(consensosPicos);
+    return result;
+  }
+
+  IndiceDinamico._();
+
+  factory IndiceDinamico.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      IndiceDinamico()..mergeFromBuffer(data, registry);
+  factory IndiceDinamico.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      IndiceDinamico()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'IndiceDinamico',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'aresta'),
+      createEmptyInstance: IndiceDinamico.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'geradoEm')
+    ..pPM<BolhaChuvaDinamica>(2, _omitFieldNames ? '' : 'bolhasChuva',
+        subBuilder: BolhaChuvaDinamica.$_createMessage)
+    ..pPM<BolhaIncendioDinamica>(3, _omitFieldNames ? '' : 'bolhasIncendio',
+        subBuilder: BolhaIncendioDinamica.$_createMessage)
+    ..pPM<Chuva24hPicoDinamico>(4, _omitFieldNames ? '' : 'chuva24hPorPico',
+        protoName: 'chuva_24h_por_pico',
+        subBuilder: Chuva24hPicoDinamico.$_createMessage)
+    ..pPS(5, _omitFieldNames ? '' : 'picosSobRadar')
+    ..pPM<SaudeFonteDinamica>(6, _omitFieldNames ? '' : 'saudeFontes',
+        subBuilder: SaudeFonteDinamica.$_createMessage)
+    ..pPM<ResumoDinamicoPico>(7, _omitFieldNames ? '' : 'resumosPicos',
+        subBuilder: ResumoDinamicoPico.$_createMessage)
+    ..aOS(8, _omitFieldNames ? '' : 'consensoGeradoEm')
+    ..aOS(9, _omitFieldNames ? '' : 'consensoDataInicialLocal')
+    ..aOB(10, _omitFieldNames ? '' : 'consensoDegradado')
+    ..pPM<MetadadoShardConsenso>(11, _omitFieldNames ? '' : 'shardsConsenso',
+        subBuilder: MetadadoShardConsenso.$_createMessage)
+    ..pPM<ResumoConsensoPicoMapa>(12, _omitFieldNames ? '' : 'consensosPicos',
+        subBuilder: ResumoConsensoPicoMapa.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  IndiceDinamico clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  IndiceDinamico copyWith(void Function(IndiceDinamico) updates) =>
+      super.copyWith((message) => updates(message as IndiceDinamico))
+          as IndiceDinamico;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use IndiceDinamico() / IndiceDinamico.new instead')
+  static IndiceDinamico create() => IndiceDinamico._();
+  static $pb.GeneratedMessage $_createMessage() => IndiceDinamico._();
+  @$core.override
+  IndiceDinamico createEmptyInstance() => IndiceDinamico._();
+  @$core.pragma('dart2js:noInline')
+  static IndiceDinamico getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<IndiceDinamico>(
+          IndiceDinamico.$_createMessage);
+  static IndiceDinamico? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get geradoEm => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set geradoEm($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasGeradoEm() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearGeradoEm() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<BolhaChuvaDinamica> get bolhasChuva => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<BolhaIncendioDinamica> get bolhasIncendio => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<Chuva24hPicoDinamico> get chuva24hPorPico => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $pb.PbList<$core.String> get picosSobRadar => $_getList(4);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<SaudeFonteDinamica> get saudeFontes => $_getList(5);
+
+  @$pb.TagNumber(7)
+  $pb.PbList<ResumoDinamicoPico> get resumosPicos => $_getList(6);
+
+  @$pb.TagNumber(8)
+  $core.String get consensoGeradoEm => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set consensoGeradoEm($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasConsensoGeradoEm() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearConsensoGeradoEm() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get consensoDataInicialLocal => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set consensoDataInicialLocal($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasConsensoDataInicialLocal() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearConsensoDataInicialLocal() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.bool get consensoDegradado => $_getBF(9);
+  @$pb.TagNumber(10)
+  set consensoDegradado($core.bool value) => $_setBool(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasConsensoDegradado() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearConsensoDegradado() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $pb.PbList<MetadadoShardConsenso> get shardsConsenso => $_getList(10);
+
+  @$pb.TagNumber(12)
+  $pb.PbList<ResumoConsensoPicoMapa> get consensosPicos => $_getList(11);
 }
 
 /// Voto de percepção de grau de um escalador em uma via (1 entrada mais recente por `autor_id_publico`).

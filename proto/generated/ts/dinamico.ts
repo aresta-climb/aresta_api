@@ -40,9 +40,18 @@ export const NivelAlertaInmet_Enum = {
 } as const;
 export type NivelAlertaInmet_Enum = number;
 
+export const SeloProvenienciaChuvaPassada_Enum = {
+  INDEFINIDO: 0,
+  HIBRIDO_CEMADEN: 1,
+  SATELITE_COMPLETO: 2,
+  SATELITE_MERGE_PARDIG: 3,
+  SATELITE_MERGE_RECENTE: 4,
+  INDISPONIVEL: 5,
+} as const;
+export type SeloProvenienciaChuvaPassada_Enum = number;
+
 export const TipoArtefatoDinamico_Enum = {
   INDEFINIDO: 0,
-  PREVISAO: 1,
   COMUNIDADE: 2,
 } as const;
 export type TipoArtefatoDinamico_Enum = number;
@@ -712,55 +721,16 @@ export function codificarSaudeFonteDinamica(msg: SaudeFonteDinamica): Uint8Array
   return escritor.finalizar();
 }
 
-export interface ResumoDiaPrevisao {
-  data_local: string;
-  modelos_com_chuva: number;
-  total_modelos: number;
-  chuva_min_mm: number;
-  chuva_mediana_mm: number;
-  chuva_max_mm: number;
-  temp_min_c: number;
-  temp_max_c: number;
+export interface SeloProvenienciaChuvaPassada {
+
 }
 
-export function decodificarResumoDiaPrevisaoLeitor(leitor: LeitorWire): ResumoDiaPrevisao {
-  const msg: ResumoDiaPrevisao = {
-    data_local: "",
-    modelos_com_chuva: 0,
-    total_modelos: 0,
-    chuva_min_mm: 0,
-    chuva_mediana_mm: 0,
-    chuva_max_mm: 0,
-    temp_min_c: 0,
-    temp_max_c: 0,
-  };
+export function decodificarSeloProvenienciaChuvaPassadaLeitor(leitor: LeitorWire): SeloProvenienciaChuvaPassada {
+  const msg: SeloProvenienciaChuvaPassada = {};
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
     switch (campo) {
-      case 1:
-        msg.data_local = leitor.lerString();
-        break;
-      case 2:
-        msg.modelos_com_chuva = leitor.lerInt32();
-        break;
-      case 3:
-        msg.total_modelos = leitor.lerInt32();
-        break;
-      case 4:
-        msg.chuva_min_mm = leitor.lerFloat();
-        break;
-      case 5:
-        msg.chuva_mediana_mm = leitor.lerFloat();
-        break;
-      case 6:
-        msg.chuva_max_mm = leitor.lerFloat();
-        break;
-      case 7:
-        msg.temp_min_c = leitor.lerFloat();
-        break;
-      case 8:
-        msg.temp_max_c = leitor.lerFloat();
-        break;
+
       default:
         leitor.pularCampo(wireType);
         break;
@@ -769,51 +739,19 @@ export function decodificarResumoDiaPrevisaoLeitor(leitor: LeitorWire): ResumoDi
   return msg;
 }
 
-export function decodificarResumoDiaPrevisao(bytes: Uint8Array): ResumoDiaPrevisao {
-  return decodificarResumoDiaPrevisaoLeitor(new LeitorWire(bytes));
+export function decodificarSeloProvenienciaChuvaPassada(bytes: Uint8Array): SeloProvenienciaChuvaPassada {
+  return decodificarSeloProvenienciaChuvaPassadaLeitor(new LeitorWire(bytes));
 }
 
-export function codificarResumoDiaPrevisaoEscritor(
-  msg: ResumoDiaPrevisao,
+export function codificarSeloProvenienciaChuvaPassadaEscritor(
+  msg: SeloProvenienciaChuvaPassada,
   escritor: EscritorWire,
 ): void {
-  if (msg.data_local.length > 0) {
-    escritor.escreverTag(1, 2);
-    escritor.escreverString(msg.data_local);
-  }
-  if (msg.modelos_com_chuva !== 0) {
-    escritor.escreverTag(2, 0);
-    escritor.escreverInt32(msg.modelos_com_chuva);
-  }
-  if (msg.total_modelos !== 0) {
-    escritor.escreverTag(3, 0);
-    escritor.escreverInt32(msg.total_modelos);
-  }
-  if (!Object.is(msg.chuva_min_mm, 0)) {
-    escritor.escreverTag(4, 5);
-    escritor.escreverFloat(msg.chuva_min_mm);
-  }
-  if (!Object.is(msg.chuva_mediana_mm, 0)) {
-    escritor.escreverTag(5, 5);
-    escritor.escreverFloat(msg.chuva_mediana_mm);
-  }
-  if (!Object.is(msg.chuva_max_mm, 0)) {
-    escritor.escreverTag(6, 5);
-    escritor.escreverFloat(msg.chuva_max_mm);
-  }
-  if (!Object.is(msg.temp_min_c, 0)) {
-    escritor.escreverTag(7, 5);
-    escritor.escreverFloat(msg.temp_min_c);
-  }
-  if (!Object.is(msg.temp_max_c, 0)) {
-    escritor.escreverTag(8, 5);
-    escritor.escreverFloat(msg.temp_max_c);
-  }
 }
 
-export function codificarResumoDiaPrevisao(msg: ResumoDiaPrevisao): Uint8Array {
+export function codificarSeloProvenienciaChuvaPassada(msg: SeloProvenienciaChuvaPassada): Uint8Array {
   const escritor = new EscritorWire();
-  codificarResumoDiaPrevisaoEscritor(msg, escritor);
+  codificarSeloProvenienciaChuvaPassadaEscritor(msg, escritor);
   return escritor.finalizar();
 }
 
@@ -979,173 +917,6 @@ export function codificarArtefatoDinamicoPico(msg: ArtefatoDinamicoPico): Uint8A
   return escritor.finalizar();
 }
 
-export interface ResumoDinamicoPico {
-  pico_id: string;
-  atualizado_em: string;
-  alerta_inmet_maximo: NivelAlertaInmet_Enum;
-  dias_previsao: ResumoDiaPrevisao[];
-  arquivos: ArtefatoDinamicoPico[];
-}
-
-export function decodificarResumoDinamicoPicoLeitor(leitor: LeitorWire): ResumoDinamicoPico {
-  const msg: ResumoDinamicoPico = {
-    pico_id: "",
-    atualizado_em: "",
-    alerta_inmet_maximo: 0,
-    dias_previsao: [],
-    arquivos: [],
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.pico_id = leitor.lerString();
-        break;
-      case 3:
-        msg.atualizado_em = leitor.lerString();
-        break;
-      case 4:
-        msg.alerta_inmet_maximo = leitor.lerInt32();
-        break;
-      case 5:
-        msg.dias_previsao.push(decodificarResumoDiaPrevisaoLeitor(leitor.criarSubleitor()));
-        break;
-      case 6:
-        msg.arquivos.push(decodificarArtefatoDinamicoPicoLeitor(leitor.criarSubleitor()));
-        break;
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarResumoDinamicoPico(bytes: Uint8Array): ResumoDinamicoPico {
-  return decodificarResumoDinamicoPicoLeitor(new LeitorWire(bytes));
-}
-
-export function codificarResumoDinamicoPicoEscritor(
-  msg: ResumoDinamicoPico,
-  escritor: EscritorWire,
-): void {
-  if (msg.pico_id.length > 0) {
-    escritor.escreverTag(1, 2);
-    escritor.escreverString(msg.pico_id);
-  }
-  if (msg.atualizado_em.length > 0) {
-    escritor.escreverTag(3, 2);
-    escritor.escreverString(msg.atualizado_em);
-  }
-  if (msg.alerta_inmet_maximo !== 0) {
-    escritor.escreverTag(4, 0);
-    escritor.escreverInt32(msg.alerta_inmet_maximo);
-  }
-  for (const item of msg.dias_previsao) {
-    escritor.escreverSubmensagem(5, (sub) => codificarResumoDiaPrevisaoEscritor(item, sub));
-  }
-  for (const item of msg.arquivos) {
-    escritor.escreverSubmensagem(6, (sub) => codificarArtefatoDinamicoPicoEscritor(item, sub));
-  }
-}
-
-export function codificarResumoDinamicoPico(msg: ResumoDinamicoPico): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarResumoDinamicoPicoEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
-export interface IndiceDinamico {
-  gerado_em: string;
-  bolhas_chuva: BolhaChuvaDinamica[];
-  bolhas_incendio: BolhaIncendioDinamica[];
-  chuva_24h_por_pico: Chuva24hPicoDinamico[];
-  picos_sob_radar: string[];
-  saude_fontes: SaudeFonteDinamica[];
-  resumos_picos: ResumoDinamicoPico[];
-}
-
-export function decodificarIndiceDinamicoLeitor(leitor: LeitorWire): IndiceDinamico {
-  const msg: IndiceDinamico = {
-    gerado_em: "",
-    bolhas_chuva: [],
-    bolhas_incendio: [],
-    chuva_24h_por_pico: [],
-    picos_sob_radar: [],
-    saude_fontes: [],
-    resumos_picos: [],
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.gerado_em = leitor.lerString();
-        break;
-      case 2:
-        msg.bolhas_chuva.push(decodificarBolhaChuvaDinamicaLeitor(leitor.criarSubleitor()));
-        break;
-      case 3:
-        msg.bolhas_incendio.push(decodificarBolhaIncendioDinamicaLeitor(leitor.criarSubleitor()));
-        break;
-      case 4:
-        msg.chuva_24h_por_pico.push(decodificarChuva24hPicoDinamicoLeitor(leitor.criarSubleitor()));
-        break;
-      case 5:
-        msg.picos_sob_radar.push(leitor.lerString());
-        break;
-      case 6:
-        msg.saude_fontes.push(decodificarSaudeFonteDinamicaLeitor(leitor.criarSubleitor()));
-        break;
-      case 7:
-        msg.resumos_picos.push(decodificarResumoDinamicoPicoLeitor(leitor.criarSubleitor()));
-        break;
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarIndiceDinamico(bytes: Uint8Array): IndiceDinamico {
-  return decodificarIndiceDinamicoLeitor(new LeitorWire(bytes));
-}
-
-export function codificarIndiceDinamicoEscritor(
-  msg: IndiceDinamico,
-  escritor: EscritorWire,
-): void {
-  if (msg.gerado_em.length > 0) {
-    escritor.escreverTag(1, 2);
-    escritor.escreverString(msg.gerado_em);
-  }
-  for (const item of msg.bolhas_chuva) {
-    escritor.escreverSubmensagem(2, (sub) => codificarBolhaChuvaDinamicaEscritor(item, sub));
-  }
-  for (const item of msg.bolhas_incendio) {
-    escritor.escreverSubmensagem(3, (sub) => codificarBolhaIncendioDinamicaEscritor(item, sub));
-  }
-  for (const item of msg.chuva_24h_por_pico) {
-    escritor.escreverSubmensagem(4, (sub) => codificarChuva24hPicoDinamicoEscritor(item, sub));
-  }
-  for (const item of msg.picos_sob_radar) {
-    escritor.escreverTag(5, 2);
-    escritor.escreverString(item);
-  }
-  for (const item of msg.saude_fontes) {
-    escritor.escreverSubmensagem(6, (sub) => codificarSaudeFonteDinamicaEscritor(item, sub));
-  }
-  for (const item of msg.resumos_picos) {
-    escritor.escreverSubmensagem(7, (sub) => codificarResumoDinamicoPicoEscritor(item, sub));
-  }
-}
-
-export function codificarIndiceDinamico(msg: IndiceDinamico): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarIndiceDinamicoEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
 export interface AlertaOficialInmet {
   id_aviso: string;
   nivel: NivelAlertaInmet_Enum;
@@ -1242,332 +1013,21 @@ export function codificarAlertaOficialInmet(msg: AlertaOficialInmet): Uint8Array
   return escritor.finalizar();
 }
 
-export interface SeriePrevisaoFonte {
-  fonte_id: string;
-  nome_fonte: string;
-  coletado_em: string;
-  rodada_modelo_utc: string;
-  inicio_utc: string;
-  passo_horas: number;
-  horizonte_horas: number;
-  resolucao_nativa_horas: number;
-  temp_c: number[];
-  ponto_orvalho_c: number[];
-  umidade_pct: number[];
-  chuva_mm: number[];
-  prob_chuva_pct: number[];
-  vento_kmh: number[];
-  rajada_kmh: number[];
-  vento_dir_graus: number[];
-  radiacao_solar_wm2: number[];
-  codigo_wmo: number[];
-  indice_uv: number[];
-  indice_uv_ceu_limpo: number[];
-  neblina_pct: number[];
-}
-
-export function decodificarSeriePrevisaoFonteLeitor(leitor: LeitorWire): SeriePrevisaoFonte {
-  const msg: SeriePrevisaoFonte = {
-    fonte_id: "",
-    nome_fonte: "",
-    coletado_em: "",
-    rodada_modelo_utc: "",
-    inicio_utc: "",
-    passo_horas: 0,
-    horizonte_horas: 0,
-    resolucao_nativa_horas: 0,
-    temp_c: [],
-    ponto_orvalho_c: [],
-    umidade_pct: [],
-    chuva_mm: [],
-    prob_chuva_pct: [],
-    vento_kmh: [],
-    rajada_kmh: [],
-    vento_dir_graus: [],
-    radiacao_solar_wm2: [],
-    codigo_wmo: [],
-    indice_uv: [],
-    indice_uv_ceu_limpo: [],
-    neblina_pct: [],
-  };
-  while (leitor.possuiMaisBytes()) {
-    const [campo, wireType] = leitor.lerTag();
-    switch (campo) {
-      case 1:
-        msg.fonte_id = leitor.lerString();
-        break;
-      case 2:
-        msg.nome_fonte = leitor.lerString();
-        break;
-      case 3:
-        msg.coletado_em = leitor.lerString();
-        break;
-      case 4:
-        msg.rodada_modelo_utc = leitor.lerString();
-        break;
-      case 5:
-        msg.inicio_utc = leitor.lerString();
-        break;
-      case 6:
-        msg.passo_horas = leitor.lerInt32();
-        break;
-      case 7:
-        msg.horizonte_horas = leitor.lerInt32();
-        break;
-      case 8:
-        msg.resolucao_nativa_horas = leitor.lerInt32();
-        break;
-      case 9:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.temp_c.push(sub.lerFloat());
-        } else {
-          msg.temp_c.push(leitor.lerFloat());
-        }
-        break;
-      case 10:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.ponto_orvalho_c.push(sub.lerFloat());
-        } else {
-          msg.ponto_orvalho_c.push(leitor.lerFloat());
-        }
-        break;
-      case 11:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.umidade_pct.push(sub.lerFloat());
-        } else {
-          msg.umidade_pct.push(leitor.lerFloat());
-        }
-        break;
-      case 12:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.chuva_mm.push(sub.lerFloat());
-        } else {
-          msg.chuva_mm.push(leitor.lerFloat());
-        }
-        break;
-      case 13:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.prob_chuva_pct.push(sub.lerFloat());
-        } else {
-          msg.prob_chuva_pct.push(leitor.lerFloat());
-        }
-        break;
-      case 14:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.vento_kmh.push(sub.lerFloat());
-        } else {
-          msg.vento_kmh.push(leitor.lerFloat());
-        }
-        break;
-      case 15:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.rajada_kmh.push(sub.lerFloat());
-        } else {
-          msg.rajada_kmh.push(leitor.lerFloat());
-        }
-        break;
-      case 16:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.vento_dir_graus.push(sub.lerFloat());
-        } else {
-          msg.vento_dir_graus.push(leitor.lerFloat());
-        }
-        break;
-      case 17:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.radiacao_solar_wm2.push(sub.lerFloat());
-        } else {
-          msg.radiacao_solar_wm2.push(leitor.lerFloat());
-        }
-        break;
-      case 18:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.codigo_wmo.push(sub.lerSint32());
-        } else {
-          msg.codigo_wmo.push(leitor.lerSint32());
-        }
-        break;
-      case 19:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.indice_uv.push(sub.lerFloat());
-        } else {
-          msg.indice_uv.push(leitor.lerFloat());
-        }
-        break;
-      case 20:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.indice_uv_ceu_limpo.push(sub.lerFloat());
-        } else {
-          msg.indice_uv_ceu_limpo.push(leitor.lerFloat());
-        }
-        break;
-      case 21:
-        if (wireType === 2) {
-          const sub = leitor.criarSubleitor();
-          while (sub.possuiMaisBytes()) msg.neblina_pct.push(sub.lerFloat());
-        } else {
-          msg.neblina_pct.push(leitor.lerFloat());
-        }
-        break;
-      default:
-        leitor.pularCampo(wireType);
-        break;
-    }
-  }
-  return msg;
-}
-
-export function decodificarSeriePrevisaoFonte(bytes: Uint8Array): SeriePrevisaoFonte {
-  return decodificarSeriePrevisaoFonteLeitor(new LeitorWire(bytes));
-}
-
-export function codificarSeriePrevisaoFonteEscritor(
-  msg: SeriePrevisaoFonte,
-  escritor: EscritorWire,
-): void {
-  if (msg.fonte_id.length > 0) {
-    escritor.escreverTag(1, 2);
-    escritor.escreverString(msg.fonte_id);
-  }
-  if (msg.nome_fonte.length > 0) {
-    escritor.escreverTag(2, 2);
-    escritor.escreverString(msg.nome_fonte);
-  }
-  if (msg.coletado_em.length > 0) {
-    escritor.escreverTag(3, 2);
-    escritor.escreverString(msg.coletado_em);
-  }
-  if (msg.rodada_modelo_utc.length > 0) {
-    escritor.escreverTag(4, 2);
-    escritor.escreverString(msg.rodada_modelo_utc);
-  }
-  if (msg.inicio_utc.length > 0) {
-    escritor.escreverTag(5, 2);
-    escritor.escreverString(msg.inicio_utc);
-  }
-  if (msg.passo_horas !== 0) {
-    escritor.escreverTag(6, 0);
-    escritor.escreverInt32(msg.passo_horas);
-  }
-  if (msg.horizonte_horas !== 0) {
-    escritor.escreverTag(7, 0);
-    escritor.escreverInt32(msg.horizonte_horas);
-  }
-  if (msg.resolucao_nativa_horas !== 0) {
-    escritor.escreverTag(8, 0);
-    escritor.escreverInt32(msg.resolucao_nativa_horas);
-  }
-  if (msg.temp_c.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.temp_c) sub.escreverFloat(item);
-    escritor.escreverTag(9, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.ponto_orvalho_c.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.ponto_orvalho_c) sub.escreverFloat(item);
-    escritor.escreverTag(10, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.umidade_pct.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.umidade_pct) sub.escreverFloat(item);
-    escritor.escreverTag(11, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.chuva_mm.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.chuva_mm) sub.escreverFloat(item);
-    escritor.escreverTag(12, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.prob_chuva_pct.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.prob_chuva_pct) sub.escreverFloat(item);
-    escritor.escreverTag(13, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.vento_kmh.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.vento_kmh) sub.escreverFloat(item);
-    escritor.escreverTag(14, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.rajada_kmh.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.rajada_kmh) sub.escreverFloat(item);
-    escritor.escreverTag(15, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.vento_dir_graus.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.vento_dir_graus) sub.escreverFloat(item);
-    escritor.escreverTag(16, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.radiacao_solar_wm2.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.radiacao_solar_wm2) sub.escreverFloat(item);
-    escritor.escreverTag(17, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.codigo_wmo.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.codigo_wmo) sub.escreverSint32(item);
-    escritor.escreverTag(18, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.indice_uv.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.indice_uv) sub.escreverFloat(item);
-    escritor.escreverTag(19, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.indice_uv_ceu_limpo.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.indice_uv_ceu_limpo) sub.escreverFloat(item);
-    escritor.escreverTag(20, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-  if (msg.neblina_pct.length > 0) {
-    const sub = new EscritorWire();
-    for (const item of msg.neblina_pct) sub.escreverFloat(item);
-    escritor.escreverTag(21, 2);
-    escritor.escreverBytes(sub.finalizar());
-  }
-}
-
-export function codificarSeriePrevisaoFonte(msg: SeriePrevisaoFonte): Uint8Array {
-  const escritor = new EscritorWire();
-  codificarSeriePrevisaoFonteEscritor(msg, escritor);
-  return escritor.finalizar();
-}
-
-export interface PrevisaoPicoDetalhada {
+export interface ResumoDinamicoPico {
   pico_id: string;
-  gerado_em: string;
+  atualizado_em: string;
+  alerta_inmet_maximo: NivelAlertaInmet_Enum;
+  arquivos: ArtefatoDinamicoPico[];
   alertas_inmet: AlertaOficialInmet[];
-  series: SeriePrevisaoFonte[];
 }
 
-export function decodificarPrevisaoPicoDetalhadaLeitor(leitor: LeitorWire): PrevisaoPicoDetalhada {
-  const msg: PrevisaoPicoDetalhada = {
+export function decodificarResumoDinamicoPicoLeitor(leitor: LeitorWire): ResumoDinamicoPico {
+  const msg: ResumoDinamicoPico = {
     pico_id: "",
-    gerado_em: "",
+    atualizado_em: "",
+    alerta_inmet_maximo: 0,
+    arquivos: [],
     alertas_inmet: [],
-    series: [],
   };
   while (leitor.possuiMaisBytes()) {
     const [campo, wireType] = leitor.lerTag();
@@ -1575,14 +1035,17 @@ export function decodificarPrevisaoPicoDetalhadaLeitor(leitor: LeitorWire): Prev
       case 1:
         msg.pico_id = leitor.lerString();
         break;
-      case 2:
-        msg.gerado_em = leitor.lerString();
-        break;
       case 3:
-        msg.alertas_inmet.push(decodificarAlertaOficialInmetLeitor(leitor.criarSubleitor()));
+        msg.atualizado_em = leitor.lerString();
         break;
       case 4:
-        msg.series.push(decodificarSeriePrevisaoFonteLeitor(leitor.criarSubleitor()));
+        msg.alerta_inmet_maximo = leitor.lerInt32();
+        break;
+      case 6:
+        msg.arquivos.push(decodificarArtefatoDinamicoPicoLeitor(leitor.criarSubleitor()));
+        break;
+      case 7:
+        msg.alertas_inmet.push(decodificarAlertaOficialInmetLeitor(leitor.criarSubleitor()));
         break;
       default:
         leitor.pularCampo(wireType);
@@ -1592,33 +1055,1309 @@ export function decodificarPrevisaoPicoDetalhadaLeitor(leitor: LeitorWire): Prev
   return msg;
 }
 
-export function decodificarPrevisaoPicoDetalhada(bytes: Uint8Array): PrevisaoPicoDetalhada {
-  return decodificarPrevisaoPicoDetalhadaLeitor(new LeitorWire(bytes));
+export function decodificarResumoDinamicoPico(bytes: Uint8Array): ResumoDinamicoPico {
+  return decodificarResumoDinamicoPicoLeitor(new LeitorWire(bytes));
 }
 
-export function codificarPrevisaoPicoDetalhadaEscritor(
-  msg: PrevisaoPicoDetalhada,
+export function codificarResumoDinamicoPicoEscritor(
+  msg: ResumoDinamicoPico,
   escritor: EscritorWire,
 ): void {
   if (msg.pico_id.length > 0) {
     escritor.escreverTag(1, 2);
     escritor.escreverString(msg.pico_id);
   }
+  if (msg.atualizado_em.length > 0) {
+    escritor.escreverTag(3, 2);
+    escritor.escreverString(msg.atualizado_em);
+  }
+  if (msg.alerta_inmet_maximo !== 0) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverInt32(msg.alerta_inmet_maximo);
+  }
+  for (const item of msg.arquivos) {
+    escritor.escreverSubmensagem(6, (sub) => codificarArtefatoDinamicoPicoEscritor(item, sub));
+  }
+  for (const item of msg.alertas_inmet) {
+    escritor.escreverSubmensagem(7, (sub) => codificarAlertaOficialInmetEscritor(item, sub));
+  }
+}
+
+export function codificarResumoDinamicoPico(msg: ResumoDinamicoPico): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarResumoDinamicoPicoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface MetadadoShardConsenso {
+  shard_id: number;
+  caminho_relativo_versionado: string;
+}
+
+export function decodificarMetadadoShardConsensoLeitor(leitor: LeitorWire): MetadadoShardConsenso {
+  const msg: MetadadoShardConsenso = {
+    shard_id: 0,
+    caminho_relativo_versionado: "",
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.shard_id = leitor.lerUint32();
+        break;
+      case 2:
+        msg.caminho_relativo_versionado = leitor.lerString();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarMetadadoShardConsenso(bytes: Uint8Array): MetadadoShardConsenso {
+  return decodificarMetadadoShardConsensoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarMetadadoShardConsensoEscritor(
+  msg: MetadadoShardConsenso,
+  escritor: EscritorWire,
+): void {
+  if (msg.shard_id !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverUint32(msg.shard_id);
+  }
+  if (msg.caminho_relativo_versionado.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.caminho_relativo_versionado);
+  }
+}
+
+export function codificarMetadadoShardConsenso(msg: MetadadoShardConsenso): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarMetadadoShardConsensoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface BlocoChuvaObservada6h {
+  inicio_utc_s: number;
+  mm: number;
+  prob_0p2mm: number;
+  prob_2mm: number;
+  prob_10mm: number;
+  proveniencia: SeloProvenienciaChuvaPassada_Enum;
+}
+
+export function decodificarBlocoChuvaObservada6hLeitor(leitor: LeitorWire): BlocoChuvaObservada6h {
+  const msg: BlocoChuvaObservada6h = {
+    inicio_utc_s: 0,
+    mm: 0,
+    prob_0p2mm: 0,
+    prob_2mm: 0,
+    prob_10mm: 0,
+    proveniencia: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.inicio_utc_s = leitor.lerInt64();
+        break;
+      case 2:
+        msg.mm = leitor.lerFloat();
+        break;
+      case 3:
+        msg.prob_0p2mm = leitor.lerFloat();
+        break;
+      case 4:
+        msg.prob_2mm = leitor.lerFloat();
+        break;
+      case 5:
+        msg.prob_10mm = leitor.lerFloat();
+        break;
+      case 6:
+        msg.proveniencia = leitor.lerInt32();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarBlocoChuvaObservada6h(bytes: Uint8Array): BlocoChuvaObservada6h {
+  return decodificarBlocoChuvaObservada6hLeitor(new LeitorWire(bytes));
+}
+
+export function codificarBlocoChuvaObservada6hEscritor(
+  msg: BlocoChuvaObservada6h,
+  escritor: EscritorWire,
+): void {
+  if (msg.inicio_utc_s !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt64(msg.inicio_utc_s);
+  }
+  if (!Object.is(msg.mm, 0)) {
+    escritor.escreverTag(2, 5);
+    escritor.escreverFloat(msg.mm);
+  }
+  if (!Object.is(msg.prob_0p2mm, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.prob_0p2mm);
+  }
+  if (!Object.is(msg.prob_2mm, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.prob_2mm);
+  }
+  if (!Object.is(msg.prob_10mm, 0)) {
+    escritor.escreverTag(5, 5);
+    escritor.escreverFloat(msg.prob_10mm);
+  }
+  if (msg.proveniencia !== 0) {
+    escritor.escreverTag(6, 0);
+    escritor.escreverInt32(msg.proveniencia);
+  }
+}
+
+export function codificarBlocoChuvaObservada6h(msg: BlocoChuvaObservada6h): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBlocoChuvaObservada6hEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface BlocoChuvaConsenso6h {
+  inicio_utc_s: number;
+  mm_esperado: number;
+  mm_p90: number;
+  prob_0p2mm: number;
+  prob_2mm: number;
+  prob_10mm: number;
+}
+
+export function decodificarBlocoChuvaConsenso6hLeitor(leitor: LeitorWire): BlocoChuvaConsenso6h {
+  const msg: BlocoChuvaConsenso6h = {
+    inicio_utc_s: 0,
+    mm_esperado: 0,
+    mm_p90: 0,
+    prob_0p2mm: 0,
+    prob_2mm: 0,
+    prob_10mm: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.inicio_utc_s = leitor.lerInt64();
+        break;
+      case 2:
+        msg.mm_esperado = leitor.lerFloat();
+        break;
+      case 3:
+        msg.mm_p90 = leitor.lerFloat();
+        break;
+      case 4:
+        msg.prob_0p2mm = leitor.lerFloat();
+        break;
+      case 5:
+        msg.prob_2mm = leitor.lerFloat();
+        break;
+      case 6:
+        msg.prob_10mm = leitor.lerFloat();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarBlocoChuvaConsenso6h(bytes: Uint8Array): BlocoChuvaConsenso6h {
+  return decodificarBlocoChuvaConsenso6hLeitor(new LeitorWire(bytes));
+}
+
+export function codificarBlocoChuvaConsenso6hEscritor(
+  msg: BlocoChuvaConsenso6h,
+  escritor: EscritorWire,
+): void {
+  if (msg.inicio_utc_s !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt64(msg.inicio_utc_s);
+  }
+  if (!Object.is(msg.mm_esperado, 0)) {
+    escritor.escreverTag(2, 5);
+    escritor.escreverFloat(msg.mm_esperado);
+  }
+  if (!Object.is(msg.mm_p90, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.mm_p90);
+  }
+  if (!Object.is(msg.prob_0p2mm, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.prob_0p2mm);
+  }
+  if (!Object.is(msg.prob_2mm, 0)) {
+    escritor.escreverTag(5, 5);
+    escritor.escreverFloat(msg.prob_2mm);
+  }
+  if (!Object.is(msg.prob_10mm, 0)) {
+    escritor.escreverTag(6, 5);
+    escritor.escreverFloat(msg.prob_10mm);
+  }
+}
+
+export function codificarBlocoChuvaConsenso6h(msg: BlocoChuvaConsenso6h): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBlocoChuvaConsenso6hEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface DiaChuvaConsenso24h {
+  data_local: string;
+  mm_esperado: number;
+  mm_p90: number;
+  prob_0p2mm: number;
+  prob_2mm: number;
+  prob_10mm: number;
+}
+
+export function decodificarDiaChuvaConsenso24hLeitor(leitor: LeitorWire): DiaChuvaConsenso24h {
+  const msg: DiaChuvaConsenso24h = {
+    data_local: "",
+    mm_esperado: 0,
+    mm_p90: 0,
+    prob_0p2mm: 0,
+    prob_2mm: 0,
+    prob_10mm: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.data_local = leitor.lerString();
+        break;
+      case 2:
+        msg.mm_esperado = leitor.lerFloat();
+        break;
+      case 3:
+        msg.mm_p90 = leitor.lerFloat();
+        break;
+      case 4:
+        msg.prob_0p2mm = leitor.lerFloat();
+        break;
+      case 5:
+        msg.prob_2mm = leitor.lerFloat();
+        break;
+      case 6:
+        msg.prob_10mm = leitor.lerFloat();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarDiaChuvaConsenso24h(bytes: Uint8Array): DiaChuvaConsenso24h {
+  return decodificarDiaChuvaConsenso24hLeitor(new LeitorWire(bytes));
+}
+
+export function codificarDiaChuvaConsenso24hEscritor(
+  msg: DiaChuvaConsenso24h,
+  escritor: EscritorWire,
+): void {
+  if (msg.data_local.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.data_local);
+  }
+  if (!Object.is(msg.mm_esperado, 0)) {
+    escritor.escreverTag(2, 5);
+    escritor.escreverFloat(msg.mm_esperado);
+  }
+  if (!Object.is(msg.mm_p90, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.mm_p90);
+  }
+  if (!Object.is(msg.prob_0p2mm, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.prob_0p2mm);
+  }
+  if (!Object.is(msg.prob_2mm, 0)) {
+    escritor.escreverTag(5, 5);
+    escritor.escreverFloat(msg.prob_2mm);
+  }
+  if (!Object.is(msg.prob_10mm, 0)) {
+    escritor.escreverTag(6, 5);
+    escritor.escreverFloat(msg.prob_10mm);
+  }
+}
+
+export function codificarDiaChuvaConsenso24h(msg: DiaChuvaConsenso24h): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarDiaChuvaConsenso24hEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface SerieAtmosferaSecagem {
+  timestamp_utc_s: number[];
+  temp_c: number[];
+  ponto_orvalho_c: number[];
+  umidade_pct: number[];
+  vpd_kpa: number[];
+  vento_kmh: number[];
+  direcao_vento_graus: number[];
+  radiacao_solar_wm2: number[];
+  transmissividade_solar: number[];
+  evaporacao_potencial_mm_h: number[];
+}
+
+export function decodificarSerieAtmosferaSecagemLeitor(leitor: LeitorWire): SerieAtmosferaSecagem {
+  const msg: SerieAtmosferaSecagem = {
+    timestamp_utc_s: [],
+    temp_c: [],
+    ponto_orvalho_c: [],
+    umidade_pct: [],
+    vpd_kpa: [],
+    vento_kmh: [],
+    direcao_vento_graus: [],
+    radiacao_solar_wm2: [],
+    transmissividade_solar: [],
+    evaporacao_potencial_mm_h: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.timestamp_utc_s.push(sub.lerInt64());
+        } else {
+          msg.timestamp_utc_s.push(leitor.lerInt64());
+        }
+        break;
+      case 2:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.temp_c.push(sub.lerFloat());
+        } else {
+          msg.temp_c.push(leitor.lerFloat());
+        }
+        break;
+      case 3:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.ponto_orvalho_c.push(sub.lerFloat());
+        } else {
+          msg.ponto_orvalho_c.push(leitor.lerFloat());
+        }
+        break;
+      case 4:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.umidade_pct.push(sub.lerFloat());
+        } else {
+          msg.umidade_pct.push(leitor.lerFloat());
+        }
+        break;
+      case 5:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.vpd_kpa.push(sub.lerFloat());
+        } else {
+          msg.vpd_kpa.push(leitor.lerFloat());
+        }
+        break;
+      case 6:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.vento_kmh.push(sub.lerFloat());
+        } else {
+          msg.vento_kmh.push(leitor.lerFloat());
+        }
+        break;
+      case 7:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.direcao_vento_graus.push(sub.lerFloat());
+        } else {
+          msg.direcao_vento_graus.push(leitor.lerFloat());
+        }
+        break;
+      case 8:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.radiacao_solar_wm2.push(sub.lerFloat());
+        } else {
+          msg.radiacao_solar_wm2.push(leitor.lerFloat());
+        }
+        break;
+      case 9:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.transmissividade_solar.push(sub.lerFloat());
+        } else {
+          msg.transmissividade_solar.push(leitor.lerFloat());
+        }
+        break;
+      case 10:
+        if (wireType === 2) {
+          const sub = leitor.criarSubleitor();
+          while (sub.possuiMaisBytes()) msg.evaporacao_potencial_mm_h.push(sub.lerFloat());
+        } else {
+          msg.evaporacao_potencial_mm_h.push(leitor.lerFloat());
+        }
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarSerieAtmosferaSecagem(bytes: Uint8Array): SerieAtmosferaSecagem {
+  return decodificarSerieAtmosferaSecagemLeitor(new LeitorWire(bytes));
+}
+
+export function codificarSerieAtmosferaSecagemEscritor(
+  msg: SerieAtmosferaSecagem,
+  escritor: EscritorWire,
+): void {
+  if (msg.timestamp_utc_s.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.timestamp_utc_s) sub.escreverInt64(item);
+    escritor.escreverTag(1, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.temp_c.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.temp_c) sub.escreverFloat(item);
+    escritor.escreverTag(2, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.ponto_orvalho_c.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.ponto_orvalho_c) sub.escreverFloat(item);
+    escritor.escreverTag(3, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.umidade_pct.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.umidade_pct) sub.escreverFloat(item);
+    escritor.escreverTag(4, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.vpd_kpa.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.vpd_kpa) sub.escreverFloat(item);
+    escritor.escreverTag(5, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.vento_kmh.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.vento_kmh) sub.escreverFloat(item);
+    escritor.escreverTag(6, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.direcao_vento_graus.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.direcao_vento_graus) sub.escreverFloat(item);
+    escritor.escreverTag(7, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.radiacao_solar_wm2.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.radiacao_solar_wm2) sub.escreverFloat(item);
+    escritor.escreverTag(8, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.transmissividade_solar.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.transmissividade_solar) sub.escreverFloat(item);
+    escritor.escreverTag(9, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+  if (msg.evaporacao_potencial_mm_h.length > 0) {
+    const sub = new EscritorWire();
+    for (const item of msg.evaporacao_potencial_mm_h) sub.escreverFloat(item);
+    escritor.escreverTag(10, 2);
+    escritor.escreverBytes(sub.finalizar());
+  }
+}
+
+export function codificarSerieAtmosferaSecagem(msg: SerieAtmosferaSecagem): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarSerieAtmosferaSecagemEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface BlocoRaiosConsenso6h {
+  inicio_utc_s: number;
+  prob_raio_25km_n2: number;
+  prob_raio_15km_n2: number;
+  prob_tempestade_25km_n10: number;
+}
+
+export function decodificarBlocoRaiosConsenso6hLeitor(leitor: LeitorWire): BlocoRaiosConsenso6h {
+  const msg: BlocoRaiosConsenso6h = {
+    inicio_utc_s: 0,
+    prob_raio_25km_n2: 0,
+    prob_raio_15km_n2: 0,
+    prob_tempestade_25km_n10: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.inicio_utc_s = leitor.lerInt64();
+        break;
+      case 2:
+        msg.prob_raio_25km_n2 = leitor.lerFloat();
+        break;
+      case 3:
+        msg.prob_raio_15km_n2 = leitor.lerFloat();
+        break;
+      case 4:
+        msg.prob_tempestade_25km_n10 = leitor.lerFloat();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarBlocoRaiosConsenso6h(bytes: Uint8Array): BlocoRaiosConsenso6h {
+  return decodificarBlocoRaiosConsenso6hLeitor(new LeitorWire(bytes));
+}
+
+export function codificarBlocoRaiosConsenso6hEscritor(
+  msg: BlocoRaiosConsenso6h,
+  escritor: EscritorWire,
+): void {
+  if (msg.inicio_utc_s !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverInt64(msg.inicio_utc_s);
+  }
+  if (!Object.is(msg.prob_raio_25km_n2, 0)) {
+    escritor.escreverTag(2, 5);
+    escritor.escreverFloat(msg.prob_raio_25km_n2);
+  }
+  if (!Object.is(msg.prob_raio_15km_n2, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.prob_raio_15km_n2);
+  }
+  if (!Object.is(msg.prob_tempestade_25km_n10, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.prob_tempestade_25km_n10);
+  }
+}
+
+export function codificarBlocoRaiosConsenso6h(msg: BlocoRaiosConsenso6h): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarBlocoRaiosConsenso6hEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ResumoRaiosDiurno {
+  data_local: string;
+  prob_raio_25km_n2: number;
+  prob_raio_15km_n2: number;
+  prob_tempestade_25km_n10: number;
+}
+
+export function decodificarResumoRaiosDiurnoLeitor(leitor: LeitorWire): ResumoRaiosDiurno {
+  const msg: ResumoRaiosDiurno = {
+    data_local: "",
+    prob_raio_25km_n2: 0,
+    prob_raio_15km_n2: 0,
+    prob_tempestade_25km_n10: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.data_local = leitor.lerString();
+        break;
+      case 2:
+        msg.prob_raio_25km_n2 = leitor.lerFloat();
+        break;
+      case 3:
+        msg.prob_raio_15km_n2 = leitor.lerFloat();
+        break;
+      case 4:
+        msg.prob_tempestade_25km_n10 = leitor.lerFloat();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarResumoRaiosDiurno(bytes: Uint8Array): ResumoRaiosDiurno {
+  return decodificarResumoRaiosDiurnoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarResumoRaiosDiurnoEscritor(
+  msg: ResumoRaiosDiurno,
+  escritor: EscritorWire,
+): void {
+  if (msg.data_local.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.data_local);
+  }
+  if (!Object.is(msg.prob_raio_25km_n2, 0)) {
+    escritor.escreverTag(2, 5);
+    escritor.escreverFloat(msg.prob_raio_25km_n2);
+  }
+  if (!Object.is(msg.prob_raio_15km_n2, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.prob_raio_15km_n2);
+  }
+  if (!Object.is(msg.prob_tempestade_25km_n10, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.prob_tempestade_25km_n10);
+  }
+}
+
+export function codificarResumoRaiosDiurno(msg: ResumoRaiosDiurno): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarResumoRaiosDiurnoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ConsensoClimaPico {
+  croqui_uid: string;
+  gerado_em: string;
+  degradado: boolean;
+  chuva_passada_24h_mm: number;
+  chuva_passada_48h_mm: number;
+  chuva_passada_72h_mm: number;
+  chuva_passada_120h_mm: number;
+  chuva_passada_6h: BlocoChuvaObservada6h[];
+  atmosfera_passada_3h?: SerieAtmosferaSecagem;
+  chuva_futura_6h: BlocoChuvaConsenso6h[];
+  chuva_futura_24h: DiaChuvaConsenso24h[];
+  atmosfera_futura?: SerieAtmosferaSecagem;
+  raios_futuros_6h: BlocoRaiosConsenso6h[];
+  raios_diurnos: ResumoRaiosDiurno[];
+}
+
+export function decodificarConsensoClimaPicoLeitor(leitor: LeitorWire): ConsensoClimaPico {
+  const msg: ConsensoClimaPico = {
+    croqui_uid: "",
+    gerado_em: "",
+    degradado: false,
+    chuva_passada_24h_mm: 0,
+    chuva_passada_48h_mm: 0,
+    chuva_passada_72h_mm: 0,
+    chuva_passada_120h_mm: 0,
+    chuva_passada_6h: [],
+    chuva_futura_6h: [],
+    chuva_futura_24h: [],
+    raios_futuros_6h: [],
+    raios_diurnos: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.croqui_uid = leitor.lerString();
+        break;
+      case 2:
+        msg.gerado_em = leitor.lerString();
+        break;
+      case 3:
+        msg.degradado = leitor.lerBool();
+        break;
+      case 4:
+        msg.chuva_passada_24h_mm = leitor.lerFloat();
+        break;
+      case 5:
+        msg.chuva_passada_48h_mm = leitor.lerFloat();
+        break;
+      case 6:
+        msg.chuva_passada_72h_mm = leitor.lerFloat();
+        break;
+      case 7:
+        msg.chuva_passada_120h_mm = leitor.lerFloat();
+        break;
+      case 8:
+        msg.chuva_passada_6h.push(decodificarBlocoChuvaObservada6hLeitor(leitor.criarSubleitor()));
+        break;
+      case 9:
+        msg.atmosfera_passada_3h = decodificarSerieAtmosferaSecagemLeitor(leitor.criarSubleitor());
+        break;
+      case 10:
+        msg.chuva_futura_6h.push(decodificarBlocoChuvaConsenso6hLeitor(leitor.criarSubleitor()));
+        break;
+      case 11:
+        msg.chuva_futura_24h.push(decodificarDiaChuvaConsenso24hLeitor(leitor.criarSubleitor()));
+        break;
+      case 12:
+        msg.atmosfera_futura = decodificarSerieAtmosferaSecagemLeitor(leitor.criarSubleitor());
+        break;
+      case 13:
+        msg.raios_futuros_6h.push(decodificarBlocoRaiosConsenso6hLeitor(leitor.criarSubleitor()));
+        break;
+      case 14:
+        msg.raios_diurnos.push(decodificarResumoRaiosDiurnoLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarConsensoClimaPico(bytes: Uint8Array): ConsensoClimaPico {
+  return decodificarConsensoClimaPicoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarConsensoClimaPicoEscritor(
+  msg: ConsensoClimaPico,
+  escritor: EscritorWire,
+): void {
+  if (msg.croqui_uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.croqui_uid);
+  }
   if (msg.gerado_em.length > 0) {
     escritor.escreverTag(2, 2);
     escritor.escreverString(msg.gerado_em);
   }
-  for (const item of msg.alertas_inmet) {
-    escritor.escreverSubmensagem(3, (sub) => codificarAlertaOficialInmetEscritor(item, sub));
+  if (msg.degradado) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverBool(msg.degradado);
   }
-  for (const item of msg.series) {
-    escritor.escreverSubmensagem(4, (sub) => codificarSeriePrevisaoFonteEscritor(item, sub));
+  if (!Object.is(msg.chuva_passada_24h_mm, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.chuva_passada_24h_mm);
+  }
+  if (!Object.is(msg.chuva_passada_48h_mm, 0)) {
+    escritor.escreverTag(5, 5);
+    escritor.escreverFloat(msg.chuva_passada_48h_mm);
+  }
+  if (!Object.is(msg.chuva_passada_72h_mm, 0)) {
+    escritor.escreverTag(6, 5);
+    escritor.escreverFloat(msg.chuva_passada_72h_mm);
+  }
+  if (!Object.is(msg.chuva_passada_120h_mm, 0)) {
+    escritor.escreverTag(7, 5);
+    escritor.escreverFloat(msg.chuva_passada_120h_mm);
+  }
+  for (const item of msg.chuva_passada_6h) {
+    escritor.escreverSubmensagem(8, (sub) => codificarBlocoChuvaObservada6hEscritor(item, sub));
+  }
+  if (msg.atmosfera_passada_3h !== undefined) {
+    const valor = msg.atmosfera_passada_3h;
+    escritor.escreverSubmensagem(9, (sub) => codificarSerieAtmosferaSecagemEscritor(valor, sub));
+  }
+  for (const item of msg.chuva_futura_6h) {
+    escritor.escreverSubmensagem(10, (sub) => codificarBlocoChuvaConsenso6hEscritor(item, sub));
+  }
+  for (const item of msg.chuva_futura_24h) {
+    escritor.escreverSubmensagem(11, (sub) => codificarDiaChuvaConsenso24hEscritor(item, sub));
+  }
+  if (msg.atmosfera_futura !== undefined) {
+    const valor = msg.atmosfera_futura;
+    escritor.escreverSubmensagem(12, (sub) => codificarSerieAtmosferaSecagemEscritor(valor, sub));
+  }
+  for (const item of msg.raios_futuros_6h) {
+    escritor.escreverSubmensagem(13, (sub) => codificarBlocoRaiosConsenso6hEscritor(item, sub));
+  }
+  for (const item of msg.raios_diurnos) {
+    escritor.escreverSubmensagem(14, (sub) => codificarResumoRaiosDiurnoEscritor(item, sub));
   }
 }
 
-export function codificarPrevisaoPicoDetalhada(msg: PrevisaoPicoDetalhada): Uint8Array {
+export function codificarConsensoClimaPico(msg: ConsensoClimaPico): Uint8Array {
   const escritor = new EscritorWire();
-  codificarPrevisaoPicoDetalhadaEscritor(msg, escritor);
+  codificarConsensoClimaPicoEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ShardConsensoClima {
+  shard_id: number;
+  gerado_em: string;
+  inclui_weathernext_3: boolean;
+  versao_modelos: string;
+  picos: ConsensoClimaPico[];
+}
+
+export function decodificarShardConsensoClimaLeitor(leitor: LeitorWire): ShardConsensoClima {
+  const msg: ShardConsensoClima = {
+    shard_id: 0,
+    gerado_em: "",
+    inclui_weathernext_3: false,
+    versao_modelos: "",
+    picos: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.shard_id = leitor.lerUint32();
+        break;
+      case 2:
+        msg.gerado_em = leitor.lerString();
+        break;
+      case 3:
+        msg.inclui_weathernext_3 = leitor.lerBool();
+        break;
+      case 4:
+        msg.versao_modelos = leitor.lerString();
+        break;
+      case 5:
+        msg.picos.push(decodificarConsensoClimaPicoLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarShardConsensoClima(bytes: Uint8Array): ShardConsensoClima {
+  return decodificarShardConsensoClimaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarShardConsensoClimaEscritor(
+  msg: ShardConsensoClima,
+  escritor: EscritorWire,
+): void {
+  if (msg.shard_id !== 0) {
+    escritor.escreverTag(1, 0);
+    escritor.escreverUint32(msg.shard_id);
+  }
+  if (msg.gerado_em.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.gerado_em);
+  }
+  if (msg.inclui_weathernext_3) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverBool(msg.inclui_weathernext_3);
+  }
+  if (msg.versao_modelos.length > 0) {
+    escritor.escreverTag(4, 2);
+    escritor.escreverString(msg.versao_modelos);
+  }
+  for (const item of msg.picos) {
+    escritor.escreverSubmensagem(5, (sub) => codificarConsensoClimaPicoEscritor(item, sub));
+  }
+}
+
+export function codificarShardConsensoClima(msg: ShardConsensoClima): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarShardConsensoClimaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ResumoDiaConsensoMapa {
+  prob_chuva_2mm: number;
+  chuva_mm: number;
+  prob_raio_25km_n2: number;
+  temp_min_c: number;
+  temp_max_c: number;
+}
+
+export function decodificarResumoDiaConsensoMapaLeitor(leitor: LeitorWire): ResumoDiaConsensoMapa {
+  const msg: ResumoDiaConsensoMapa = {
+    prob_chuva_2mm: 0,
+    chuva_mm: 0,
+    prob_raio_25km_n2: 0,
+    temp_min_c: 0,
+    temp_max_c: 0,
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.prob_chuva_2mm = leitor.lerFloat();
+        break;
+      case 2:
+        msg.chuva_mm = leitor.lerFloat();
+        break;
+      case 3:
+        msg.prob_raio_25km_n2 = leitor.lerFloat();
+        break;
+      case 4:
+        msg.temp_min_c = leitor.lerFloat();
+        break;
+      case 5:
+        msg.temp_max_c = leitor.lerFloat();
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarResumoDiaConsensoMapa(bytes: Uint8Array): ResumoDiaConsensoMapa {
+  return decodificarResumoDiaConsensoMapaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarResumoDiaConsensoMapaEscritor(
+  msg: ResumoDiaConsensoMapa,
+  escritor: EscritorWire,
+): void {
+  if (!Object.is(msg.prob_chuva_2mm, 0)) {
+    escritor.escreverTag(1, 5);
+    escritor.escreverFloat(msg.prob_chuva_2mm);
+  }
+  if (!Object.is(msg.chuva_mm, 0)) {
+    escritor.escreverTag(2, 5);
+    escritor.escreverFloat(msg.chuva_mm);
+  }
+  if (!Object.is(msg.prob_raio_25km_n2, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.prob_raio_25km_n2);
+  }
+  if (!Object.is(msg.temp_min_c, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.temp_min_c);
+  }
+  if (!Object.is(msg.temp_max_c, 0)) {
+    escritor.escreverTag(5, 5);
+    escritor.escreverFloat(msg.temp_max_c);
+  }
+}
+
+export function codificarResumoDiaConsensoMapa(msg: ResumoDiaConsensoMapa): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarResumoDiaConsensoMapaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface ResumoConsensoPicoMapa {
+  croqui_uid: string;
+  shard_id: number;
+  chuva_passada_24h_mm: number;
+  chuva_passada_72h_mm: number;
+  dias: ResumoDiaConsensoMapa[];
+}
+
+export function decodificarResumoConsensoPicoMapaLeitor(leitor: LeitorWire): ResumoConsensoPicoMapa {
+  const msg: ResumoConsensoPicoMapa = {
+    croqui_uid: "",
+    shard_id: 0,
+    chuva_passada_24h_mm: 0,
+    chuva_passada_72h_mm: 0,
+    dias: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.croqui_uid = leitor.lerString();
+        break;
+      case 2:
+        msg.shard_id = leitor.lerUint32();
+        break;
+      case 3:
+        msg.chuva_passada_24h_mm = leitor.lerFloat();
+        break;
+      case 4:
+        msg.chuva_passada_72h_mm = leitor.lerFloat();
+        break;
+      case 5:
+        msg.dias.push(decodificarResumoDiaConsensoMapaLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarResumoConsensoPicoMapa(bytes: Uint8Array): ResumoConsensoPicoMapa {
+  return decodificarResumoConsensoPicoMapaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarResumoConsensoPicoMapaEscritor(
+  msg: ResumoConsensoPicoMapa,
+  escritor: EscritorWire,
+): void {
+  if (msg.croqui_uid.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.croqui_uid);
+  }
+  if (msg.shard_id !== 0) {
+    escritor.escreverTag(2, 0);
+    escritor.escreverUint32(msg.shard_id);
+  }
+  if (!Object.is(msg.chuva_passada_24h_mm, 0)) {
+    escritor.escreverTag(3, 5);
+    escritor.escreverFloat(msg.chuva_passada_24h_mm);
+  }
+  if (!Object.is(msg.chuva_passada_72h_mm, 0)) {
+    escritor.escreverTag(4, 5);
+    escritor.escreverFloat(msg.chuva_passada_72h_mm);
+  }
+  for (const item of msg.dias) {
+    escritor.escreverSubmensagem(5, (sub) => codificarResumoDiaConsensoMapaEscritor(item, sub));
+  }
+}
+
+export function codificarResumoConsensoPicoMapa(msg: ResumoConsensoPicoMapa): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarResumoConsensoPicoMapaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface EstadoConsensoClima {
+  gerado_em: string;
+  data_inicial_local: string;
+  inclui_weathernext_3: boolean;
+  degradado: boolean;
+  total_pilares_ativos: number;
+  fontes_ausentes: string[];
+  saude_fontes: SaudeFonteDinamica[];
+  shards: MetadadoShardConsenso[];
+  resumos_picos: ResumoConsensoPicoMapa[];
+}
+
+export function decodificarEstadoConsensoClimaLeitor(leitor: LeitorWire): EstadoConsensoClima {
+  const msg: EstadoConsensoClima = {
+    gerado_em: "",
+    data_inicial_local: "",
+    inclui_weathernext_3: false,
+    degradado: false,
+    total_pilares_ativos: 0,
+    fontes_ausentes: [],
+    saude_fontes: [],
+    shards: [],
+    resumos_picos: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.gerado_em = leitor.lerString();
+        break;
+      case 2:
+        msg.data_inicial_local = leitor.lerString();
+        break;
+      case 3:
+        msg.inclui_weathernext_3 = leitor.lerBool();
+        break;
+      case 4:
+        msg.degradado = leitor.lerBool();
+        break;
+      case 5:
+        msg.total_pilares_ativos = leitor.lerInt32();
+        break;
+      case 6:
+        msg.fontes_ausentes.push(leitor.lerString());
+        break;
+      case 7:
+        msg.saude_fontes.push(decodificarSaudeFonteDinamicaLeitor(leitor.criarSubleitor()));
+        break;
+      case 8:
+        msg.shards.push(decodificarMetadadoShardConsensoLeitor(leitor.criarSubleitor()));
+        break;
+      case 9:
+        msg.resumos_picos.push(decodificarResumoConsensoPicoMapaLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarEstadoConsensoClima(bytes: Uint8Array): EstadoConsensoClima {
+  return decodificarEstadoConsensoClimaLeitor(new LeitorWire(bytes));
+}
+
+export function codificarEstadoConsensoClimaEscritor(
+  msg: EstadoConsensoClima,
+  escritor: EscritorWire,
+): void {
+  if (msg.gerado_em.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.gerado_em);
+  }
+  if (msg.data_inicial_local.length > 0) {
+    escritor.escreverTag(2, 2);
+    escritor.escreverString(msg.data_inicial_local);
+  }
+  if (msg.inclui_weathernext_3) {
+    escritor.escreverTag(3, 0);
+    escritor.escreverBool(msg.inclui_weathernext_3);
+  }
+  if (msg.degradado) {
+    escritor.escreverTag(4, 0);
+    escritor.escreverBool(msg.degradado);
+  }
+  if (msg.total_pilares_ativos !== 0) {
+    escritor.escreverTag(5, 0);
+    escritor.escreverInt32(msg.total_pilares_ativos);
+  }
+  for (const item of msg.fontes_ausentes) {
+    escritor.escreverTag(6, 2);
+    escritor.escreverString(item);
+  }
+  for (const item of msg.saude_fontes) {
+    escritor.escreverSubmensagem(7, (sub) => codificarSaudeFonteDinamicaEscritor(item, sub));
+  }
+  for (const item of msg.shards) {
+    escritor.escreverSubmensagem(8, (sub) => codificarMetadadoShardConsensoEscritor(item, sub));
+  }
+  for (const item of msg.resumos_picos) {
+    escritor.escreverSubmensagem(9, (sub) => codificarResumoConsensoPicoMapaEscritor(item, sub));
+  }
+}
+
+export function codificarEstadoConsensoClima(msg: EstadoConsensoClima): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarEstadoConsensoClimaEscritor(msg, escritor);
+  return escritor.finalizar();
+}
+
+export interface IndiceDinamico {
+  gerado_em: string;
+  bolhas_chuva: BolhaChuvaDinamica[];
+  bolhas_incendio: BolhaIncendioDinamica[];
+  chuva_24h_por_pico: Chuva24hPicoDinamico[];
+  picos_sob_radar: string[];
+  saude_fontes: SaudeFonteDinamica[];
+  resumos_picos: ResumoDinamicoPico[];
+  consenso_gerado_em: string;
+  consenso_data_inicial_local: string;
+  consenso_degradado: boolean;
+  shards_consenso: MetadadoShardConsenso[];
+  consensos_picos: ResumoConsensoPicoMapa[];
+}
+
+export function decodificarIndiceDinamicoLeitor(leitor: LeitorWire): IndiceDinamico {
+  const msg: IndiceDinamico = {
+    gerado_em: "",
+    bolhas_chuva: [],
+    bolhas_incendio: [],
+    chuva_24h_por_pico: [],
+    picos_sob_radar: [],
+    saude_fontes: [],
+    resumos_picos: [],
+    consenso_gerado_em: "",
+    consenso_data_inicial_local: "",
+    consenso_degradado: false,
+    shards_consenso: [],
+    consensos_picos: [],
+  };
+  while (leitor.possuiMaisBytes()) {
+    const [campo, wireType] = leitor.lerTag();
+    switch (campo) {
+      case 1:
+        msg.gerado_em = leitor.lerString();
+        break;
+      case 2:
+        msg.bolhas_chuva.push(decodificarBolhaChuvaDinamicaLeitor(leitor.criarSubleitor()));
+        break;
+      case 3:
+        msg.bolhas_incendio.push(decodificarBolhaIncendioDinamicaLeitor(leitor.criarSubleitor()));
+        break;
+      case 4:
+        msg.chuva_24h_por_pico.push(decodificarChuva24hPicoDinamicoLeitor(leitor.criarSubleitor()));
+        break;
+      case 5:
+        msg.picos_sob_radar.push(leitor.lerString());
+        break;
+      case 6:
+        msg.saude_fontes.push(decodificarSaudeFonteDinamicaLeitor(leitor.criarSubleitor()));
+        break;
+      case 7:
+        msg.resumos_picos.push(decodificarResumoDinamicoPicoLeitor(leitor.criarSubleitor()));
+        break;
+      case 8:
+        msg.consenso_gerado_em = leitor.lerString();
+        break;
+      case 9:
+        msg.consenso_data_inicial_local = leitor.lerString();
+        break;
+      case 10:
+        msg.consenso_degradado = leitor.lerBool();
+        break;
+      case 11:
+        msg.shards_consenso.push(decodificarMetadadoShardConsensoLeitor(leitor.criarSubleitor()));
+        break;
+      case 12:
+        msg.consensos_picos.push(decodificarResumoConsensoPicoMapaLeitor(leitor.criarSubleitor()));
+        break;
+      default:
+        leitor.pularCampo(wireType);
+        break;
+    }
+  }
+  return msg;
+}
+
+export function decodificarIndiceDinamico(bytes: Uint8Array): IndiceDinamico {
+  return decodificarIndiceDinamicoLeitor(new LeitorWire(bytes));
+}
+
+export function codificarIndiceDinamicoEscritor(
+  msg: IndiceDinamico,
+  escritor: EscritorWire,
+): void {
+  if (msg.gerado_em.length > 0) {
+    escritor.escreverTag(1, 2);
+    escritor.escreverString(msg.gerado_em);
+  }
+  for (const item of msg.bolhas_chuva) {
+    escritor.escreverSubmensagem(2, (sub) => codificarBolhaChuvaDinamicaEscritor(item, sub));
+  }
+  for (const item of msg.bolhas_incendio) {
+    escritor.escreverSubmensagem(3, (sub) => codificarBolhaIncendioDinamicaEscritor(item, sub));
+  }
+  for (const item of msg.chuva_24h_por_pico) {
+    escritor.escreverSubmensagem(4, (sub) => codificarChuva24hPicoDinamicoEscritor(item, sub));
+  }
+  for (const item of msg.picos_sob_radar) {
+    escritor.escreverTag(5, 2);
+    escritor.escreverString(item);
+  }
+  for (const item of msg.saude_fontes) {
+    escritor.escreverSubmensagem(6, (sub) => codificarSaudeFonteDinamicaEscritor(item, sub));
+  }
+  for (const item of msg.resumos_picos) {
+    escritor.escreverSubmensagem(7, (sub) => codificarResumoDinamicoPicoEscritor(item, sub));
+  }
+  if (msg.consenso_gerado_em.length > 0) {
+    escritor.escreverTag(8, 2);
+    escritor.escreverString(msg.consenso_gerado_em);
+  }
+  if (msg.consenso_data_inicial_local.length > 0) {
+    escritor.escreverTag(9, 2);
+    escritor.escreverString(msg.consenso_data_inicial_local);
+  }
+  if (msg.consenso_degradado) {
+    escritor.escreverTag(10, 0);
+    escritor.escreverBool(msg.consenso_degradado);
+  }
+  for (const item of msg.shards_consenso) {
+    escritor.escreverSubmensagem(11, (sub) => codificarMetadadoShardConsensoEscritor(item, sub));
+  }
+  for (const item of msg.consensos_picos) {
+    escritor.escreverSubmensagem(12, (sub) => codificarResumoConsensoPicoMapaEscritor(item, sub));
+  }
+}
+
+export function codificarIndiceDinamico(msg: IndiceDinamico): Uint8Array {
+  const escritor = new EscritorWire();
+  codificarIndiceDinamicoEscritor(msg, escritor);
   return escritor.finalizar();
 }
 

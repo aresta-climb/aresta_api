@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+// SPDX-License-Identifier: MPL-2.0
+
+edition = "2023";
+
+option features.field_presence = IMPLICIT;
+
+package aresta;
+
+// Ponto público de escalada cadastrado por parceiro (fora de `database/`),
+// identificado permanentemente por NanoID de 14 caracteres (`uid`).
+message PicoParceiro {
+  string uid = 1;
+  string nome = 2;
+  string cidade = 3;
+  string estado = 4;
+  string pais_iso2 = 5;
+  double latitude = 6;
+  double longitude = 7;
+  float altitude_m = 8;
+  string origem = 9;
+}
+
+// Catálogo compilado de picos parceiros publicado em
+// `https://serving.arestaclimb.com/{versao_serving}/picos_parceiros.binarypb` (PMA-0068).
+message CatalogoPicosParceiros {
+  string gerado_em = 1;
+  repeated PicoParceiro picos = 2;
+}

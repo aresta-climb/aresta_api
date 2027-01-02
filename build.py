@@ -55,6 +55,7 @@ _GERADORES_AUXILIARES_OPENAPI: tuple[str, ...] = (
     "identidade_perfil.py",
     "idiomas_oficiais.py",
     "ufs_brasil.py",
+    "versao_serving.py",
 )
 
 

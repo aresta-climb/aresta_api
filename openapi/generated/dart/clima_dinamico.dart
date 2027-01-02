@@ -5,7 +5,15 @@
 const String urlServidorPadraoClimaDinamico = 'https://dinamico.arestaclimb.com';
 const String rotaObterLicencaDinamico = '/LICENCA.txt';
 const String rotaObterIndiceDinamico = '/v1/indice.binarypb';
-const String rotaObterPrevisaoPico = '/v1/picos/{pico_id}/previsao.binarypb';
+const String rotaObterIndiceDinamicoSemWn3 = '/v1/sem_wn3/indice.binarypb';
+const String rotaObterIndiceConsensoJson = '/v2/consenso/indice.json';
+const String rotaObterIndiceConsensoSemWn3Json = '/v2/consenso/sem_wn3/indice.json';
+const String rotaObterShardConsensoBinarypb = '/v2/consenso/shards/{shard_id}.binarypb';
+const String rotaObterShardConsensoSemWn3Binarypb = '/v2/consenso/sem_wn3/shards/{shard_id}.binarypb';
+const String rotaObterShardConsensoJson = '/v2/consenso/shards/{shard_id}.json';
+const String rotaObterShardConsensoSemWn3Json = '/v2/consenso/sem_wn3/shards/{shard_id}.json';
+const String rotaObterEstadoConsensoMeta = '/v2/meta/estado_consenso.binarypb';
+const String rotaObterEstadoConsensoSemWn3Meta = '/v2/meta/estado_consenso_sem_wn3.binarypb';
 const String rotaObterComunidadePico = '/v1/picos/{pico_id}/comunidade.binarypb';
 const String rotaObterComunidadePicoYaml = '/v1/picos/{pico_id}/comunidade.yaml';
 
@@ -1401,6 +1409,490 @@ class EstadoArquivamentoFrioR2 {
       'ultima_data_arquivada_drive_utc': ultimaDataArquivadaDriveUtc,
       if (datasArquivadasDrive != null) 'datas_arquivadas_drive': datasArquivadasDrive,
       'inmet_por_ano': inmetPorAno.map((k, v) => MapEntry(k, v.toJson())),
+    };
+  }
+}
+
+class MetadadoShardConsensoJson {
+  final String url;
+
+  const MetadadoShardConsensoJson({
+    required this.url,
+  });
+
+  factory MetadadoShardConsensoJson.fromJson(Map<String, dynamic> json) {
+    return MetadadoShardConsensoJson(
+      url: json['url'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'url': url,
+    };
+  }
+}
+
+class ResumoDiaConsensoMapaJson {
+  final double? pChuva2mm;
+  final double? chuvaMm;
+  final double? pRaio25km;
+  final double? tMinC;
+  final double? tMaxC;
+
+  const ResumoDiaConsensoMapaJson({
+    this.pChuva2mm,
+    this.chuvaMm,
+    this.pRaio25km,
+    this.tMinC,
+    this.tMaxC,
+  });
+
+  factory ResumoDiaConsensoMapaJson.fromJson(Map<String, dynamic> json) {
+    return ResumoDiaConsensoMapaJson(
+      pChuva2mm: (json['p_chuva_2mm'] as num?)?.toDouble(),
+      chuvaMm: (json['chuva_mm'] as num?)?.toDouble(),
+      pRaio25km: (json['p_raio_25km'] as num?)?.toDouble(),
+      tMinC: (json['t_min_c'] as num?)?.toDouble(),
+      tMaxC: (json['t_max_c'] as num?)?.toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'p_chuva_2mm': pChuva2mm,
+      'chuva_mm': chuvaMm,
+      'p_raio_25km': pRaio25km,
+      't_min_c': tMinC,
+      't_max_c': tMaxC,
+    };
+  }
+}
+
+class ResumoConsensoPicoMapaJson {
+  final int shardId;
+  final double? chuvaPassada24hMm;
+  final double? chuvaPassada72hMm;
+  final List<ResumoDiaConsensoMapaJson> dias;
+
+  const ResumoConsensoPicoMapaJson({
+    required this.shardId,
+    this.chuvaPassada24hMm,
+    this.chuvaPassada72hMm,
+    required this.dias,
+  });
+
+  factory ResumoConsensoPicoMapaJson.fromJson(Map<String, dynamic> json) {
+    return ResumoConsensoPicoMapaJson(
+      shardId: json['shard_id'] as int,
+      chuvaPassada24hMm: (json['chuva_passada_24h_mm'] as num?)?.toDouble(),
+      chuvaPassada72hMm: (json['chuva_passada_72h_mm'] as num?)?.toDouble(),
+      dias: (json['dias'] as List<dynamic>).map((e) => ResumoDiaConsensoMapaJson.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'shard_id': shardId,
+      'chuva_passada_24h_mm': chuvaPassada24hMm,
+      'chuva_passada_72h_mm': chuvaPassada72hMm,
+      'dias': dias.map((e) => e.toJson()).toList(),
+    };
+  }
+}
+
+class IndiceConsensoClimaJson {
+  final int versaoSchema;
+  final String geradoEm;
+  final String dataInicialLocal;
+  final bool incluiWeathernext3;
+  final bool degradado;
+  final String licencaUrl;
+  final Map<String, MetadadoShardConsensoJson> shards;
+  final Map<String, ResumoConsensoPicoMapaJson> picos;
+
+  const IndiceConsensoClimaJson({
+    required this.versaoSchema,
+    required this.geradoEm,
+    required this.dataInicialLocal,
+    required this.incluiWeathernext3,
+    required this.degradado,
+    required this.licencaUrl,
+    required this.shards,
+    required this.picos,
+  });
+
+  factory IndiceConsensoClimaJson.fromJson(Map<String, dynamic> json) {
+    return IndiceConsensoClimaJson(
+      versaoSchema: json['versao_schema'] as int,
+      geradoEm: json['gerado_em'] as String,
+      dataInicialLocal: json['data_inicial_local'] as String,
+      incluiWeathernext3: json['inclui_weathernext_3'] as bool,
+      degradado: json['degradado'] as bool,
+      licencaUrl: json['licenca_url'] as String,
+      shards: (json['shards'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, MetadadoShardConsensoJson.fromJson(v as Map<String, dynamic>))),
+      picos: (json['picos'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, ResumoConsensoPicoMapaJson.fromJson(v as Map<String, dynamic>))),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'versao_schema': versaoSchema,
+      'gerado_em': geradoEm,
+      'data_inicial_local': dataInicialLocal,
+      'inclui_weathernext_3': incluiWeathernext3,
+      'degradado': degradado,
+      'licenca_url': licencaUrl,
+      'shards': shards.map((k, v) => MapEntry(k, v.toJson())),
+      'picos': picos.map((k, v) => MapEntry(k, v.toJson())),
+    };
+  }
+}
+
+class BlocoChuvaObservada6hJson {
+  final int inicioUtcS;
+  final double? mm;
+  final double? prob0p2mm;
+  final double? prob2mm;
+  final double? prob10mm;
+  final String proveniencia;
+
+  const BlocoChuvaObservada6hJson({
+    required this.inicioUtcS,
+    this.mm,
+    this.prob0p2mm,
+    this.prob2mm,
+    this.prob10mm,
+    required this.proveniencia,
+  });
+
+  factory BlocoChuvaObservada6hJson.fromJson(Map<String, dynamic> json) {
+    return BlocoChuvaObservada6hJson(
+      inicioUtcS: json['inicio_utc_s'] as int,
+      mm: (json['mm'] as num?)?.toDouble(),
+      prob0p2mm: (json['prob_0p2mm'] as num?)?.toDouble(),
+      prob2mm: (json['prob_2mm'] as num?)?.toDouble(),
+      prob10mm: (json['prob_10mm'] as num?)?.toDouble(),
+      proveniencia: json['proveniencia'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'inicio_utc_s': inicioUtcS,
+      'mm': mm,
+      'prob_0p2mm': prob0p2mm,
+      'prob_2mm': prob2mm,
+      'prob_10mm': prob10mm,
+      'proveniencia': proveniencia,
+    };
+  }
+}
+
+class BlocoChuvaConsenso6hJson {
+  final int inicioUtcS;
+  final double? mmEsperado;
+  final double? mmP90;
+  final double? prob0p2mm;
+  final double? prob2mm;
+  final double? prob10mm;
+
+  const BlocoChuvaConsenso6hJson({
+    required this.inicioUtcS,
+    this.mmEsperado,
+    this.mmP90,
+    this.prob0p2mm,
+    this.prob2mm,
+    this.prob10mm,
+  });
+
+  factory BlocoChuvaConsenso6hJson.fromJson(Map<String, dynamic> json) {
+    return BlocoChuvaConsenso6hJson(
+      inicioUtcS: json['inicio_utc_s'] as int,
+      mmEsperado: (json['mm_esperado'] as num?)?.toDouble(),
+      mmP90: (json['mm_p90'] as num?)?.toDouble(),
+      prob0p2mm: (json['prob_0p2mm'] as num?)?.toDouble(),
+      prob2mm: (json['prob_2mm'] as num?)?.toDouble(),
+      prob10mm: (json['prob_10mm'] as num?)?.toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'inicio_utc_s': inicioUtcS,
+      'mm_esperado': mmEsperado,
+      'mm_p90': mmP90,
+      'prob_0p2mm': prob0p2mm,
+      'prob_2mm': prob2mm,
+      'prob_10mm': prob10mm,
+    };
+  }
+}
+
+class DiaChuvaConsenso24hJson {
+  final String dataLocal;
+  final double? mmEsperado;
+  final double? mmP90;
+  final double? prob0p2mm;
+  final double? prob2mm;
+  final double? prob10mm;
+
+  const DiaChuvaConsenso24hJson({
+    required this.dataLocal,
+    this.mmEsperado,
+    this.mmP90,
+    this.prob0p2mm,
+    this.prob2mm,
+    this.prob10mm,
+  });
+
+  factory DiaChuvaConsenso24hJson.fromJson(Map<String, dynamic> json) {
+    return DiaChuvaConsenso24hJson(
+      dataLocal: json['data_local'] as String,
+      mmEsperado: (json['mm_esperado'] as num?)?.toDouble(),
+      mmP90: (json['mm_p90'] as num?)?.toDouble(),
+      prob0p2mm: (json['prob_0p2mm'] as num?)?.toDouble(),
+      prob2mm: (json['prob_2mm'] as num?)?.toDouble(),
+      prob10mm: (json['prob_10mm'] as num?)?.toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'data_local': dataLocal,
+      'mm_esperado': mmEsperado,
+      'mm_p90': mmP90,
+      'prob_0p2mm': prob0p2mm,
+      'prob_2mm': prob2mm,
+      'prob_10mm': prob10mm,
+    };
+  }
+}
+
+class SerieAtmosferaSecagemJson {
+  final List<int> timestampUtcS;
+  final List<double?> tempC;
+  final List<double?> pontoOrvalhoC;
+  final List<double?> umidadePct;
+  final List<double?> vpdKpa;
+  final List<double?> ventoKmh;
+  final List<double?> direcaoVentoGraus;
+  final List<double?> radiacaoSolarWm2;
+  final List<double?> transmissividadeSolar;
+  final List<double?> evaporacaoPotencialMmH;
+
+  const SerieAtmosferaSecagemJson({
+    required this.timestampUtcS,
+    required this.tempC,
+    required this.pontoOrvalhoC,
+    required this.umidadePct,
+    required this.vpdKpa,
+    required this.ventoKmh,
+    required this.direcaoVentoGraus,
+    required this.radiacaoSolarWm2,
+    required this.transmissividadeSolar,
+    required this.evaporacaoPotencialMmH,
+  });
+
+  factory SerieAtmosferaSecagemJson.fromJson(Map<String, dynamic> json) {
+    return SerieAtmosferaSecagemJson(
+      timestampUtcS: (json['timestamp_utc_s'] as List<dynamic>).map((e) => e as int).toList(),
+      tempC: (json['temp_c'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      pontoOrvalhoC: (json['ponto_orvalho_c'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      umidadePct: (json['umidade_pct'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      vpdKpa: (json['vpd_kpa'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      ventoKmh: (json['vento_kmh'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      direcaoVentoGraus: (json['direcao_vento_graus'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      radiacaoSolarWm2: (json['radiacao_solar_wm2'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      transmissividadeSolar: (json['transmissividade_solar'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+      evaporacaoPotencialMmH: (json['evaporacao_potencial_mm_h'] as List<dynamic>).map((e) => (e as num?)?.toDouble()).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'timestamp_utc_s': timestampUtcS,
+      'temp_c': tempC,
+      'ponto_orvalho_c': pontoOrvalhoC,
+      'umidade_pct': umidadePct,
+      'vpd_kpa': vpdKpa,
+      'vento_kmh': ventoKmh,
+      'direcao_vento_graus': direcaoVentoGraus,
+      'radiacao_solar_wm2': radiacaoSolarWm2,
+      'transmissividade_solar': transmissividadeSolar,
+      'evaporacao_potencial_mm_h': evaporacaoPotencialMmH,
+    };
+  }
+}
+
+class BlocoRaiosConsenso6hJson {
+  final int inicioUtcS;
+  final double? probRaio25kmN2;
+  final double? probRaio15kmN2;
+  final double? probTempestade25kmN10;
+
+  const BlocoRaiosConsenso6hJson({
+    required this.inicioUtcS,
+    this.probRaio25kmN2,
+    this.probRaio15kmN2,
+    this.probTempestade25kmN10,
+  });
+
+  factory BlocoRaiosConsenso6hJson.fromJson(Map<String, dynamic> json) {
+    return BlocoRaiosConsenso6hJson(
+      inicioUtcS: json['inicio_utc_s'] as int,
+      probRaio25kmN2: (json['prob_raio_25km_n2'] as num?)?.toDouble(),
+      probRaio15kmN2: (json['prob_raio_15km_n2'] as num?)?.toDouble(),
+      probTempestade25kmN10: (json['prob_tempestade_25km_n10'] as num?)?.toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'inicio_utc_s': inicioUtcS,
+      'prob_raio_25km_n2': probRaio25kmN2,
+      'prob_raio_15km_n2': probRaio15kmN2,
+      'prob_tempestade_25km_n10': probTempestade25kmN10,
+    };
+  }
+}
+
+class ResumoRaiosDiurnoJson {
+  final String dataLocal;
+  final double? probRaio25kmN2;
+  final double? probRaio15kmN2;
+  final double? probTempestade25kmN10;
+
+  const ResumoRaiosDiurnoJson({
+    required this.dataLocal,
+    this.probRaio25kmN2,
+    this.probRaio15kmN2,
+    this.probTempestade25kmN10,
+  });
+
+  factory ResumoRaiosDiurnoJson.fromJson(Map<String, dynamic> json) {
+    return ResumoRaiosDiurnoJson(
+      dataLocal: json['data_local'] as String,
+      probRaio25kmN2: (json['prob_raio_25km_n2'] as num?)?.toDouble(),
+      probRaio15kmN2: (json['prob_raio_15km_n2'] as num?)?.toDouble(),
+      probTempestade25kmN10: (json['prob_tempestade_25km_n10'] as num?)?.toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'data_local': dataLocal,
+      'prob_raio_25km_n2': probRaio25kmN2,
+      'prob_raio_15km_n2': probRaio15kmN2,
+      'prob_tempestade_25km_n10': probTempestade25kmN10,
+    };
+  }
+}
+
+class ConsensoClimaPicoJson {
+  final String geradoEm;
+  final bool degradado;
+  final double? chuvaPassada24hMm;
+  final double? chuvaPassada48hMm;
+  final double? chuvaPassada72hMm;
+  final double? chuvaPassada120hMm;
+  final List<BlocoChuvaObservada6hJson> chuvaPassada6h;
+  final SerieAtmosferaSecagemJson atmosferaPassada3h;
+  final List<BlocoChuvaConsenso6hJson> chuvaFutura6h;
+  final List<DiaChuvaConsenso24hJson> chuvaFutura24h;
+  final SerieAtmosferaSecagemJson atmosferaFutura;
+  final List<BlocoRaiosConsenso6hJson> raiosFuturos6h;
+  final List<ResumoRaiosDiurnoJson> raiosDiurnos;
+
+  const ConsensoClimaPicoJson({
+    required this.geradoEm,
+    required this.degradado,
+    this.chuvaPassada24hMm,
+    this.chuvaPassada48hMm,
+    this.chuvaPassada72hMm,
+    this.chuvaPassada120hMm,
+    required this.chuvaPassada6h,
+    required this.atmosferaPassada3h,
+    required this.chuvaFutura6h,
+    required this.chuvaFutura24h,
+    required this.atmosferaFutura,
+    required this.raiosFuturos6h,
+    required this.raiosDiurnos,
+  });
+
+  factory ConsensoClimaPicoJson.fromJson(Map<String, dynamic> json) {
+    return ConsensoClimaPicoJson(
+      geradoEm: json['gerado_em'] as String,
+      degradado: json['degradado'] as bool,
+      chuvaPassada24hMm: (json['chuva_passada_24h_mm'] as num?)?.toDouble(),
+      chuvaPassada48hMm: (json['chuva_passada_48h_mm'] as num?)?.toDouble(),
+      chuvaPassada72hMm: (json['chuva_passada_72h_mm'] as num?)?.toDouble(),
+      chuvaPassada120hMm: (json['chuva_passada_120h_mm'] as num?)?.toDouble(),
+      chuvaPassada6h: (json['chuva_passada_6h'] as List<dynamic>).map((e) => BlocoChuvaObservada6hJson.fromJson(e as Map<String, dynamic>)).toList(),
+      atmosferaPassada3h: SerieAtmosferaSecagemJson.fromJson(json['atmosfera_passada_3h'] as Map<String, dynamic>),
+      chuvaFutura6h: (json['chuva_futura_6h'] as List<dynamic>).map((e) => BlocoChuvaConsenso6hJson.fromJson(e as Map<String, dynamic>)).toList(),
+      chuvaFutura24h: (json['chuva_futura_24h'] as List<dynamic>).map((e) => DiaChuvaConsenso24hJson.fromJson(e as Map<String, dynamic>)).toList(),
+      atmosferaFutura: SerieAtmosferaSecagemJson.fromJson(json['atmosfera_futura'] as Map<String, dynamic>),
+      raiosFuturos6h: (json['raios_futuros_6h'] as List<dynamic>).map((e) => BlocoRaiosConsenso6hJson.fromJson(e as Map<String, dynamic>)).toList(),
+      raiosDiurnos: (json['raios_diurnos'] as List<dynamic>).map((e) => ResumoRaiosDiurnoJson.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'gerado_em': geradoEm,
+      'degradado': degradado,
+      'chuva_passada_24h_mm': chuvaPassada24hMm,
+      'chuva_passada_48h_mm': chuvaPassada48hMm,
+      'chuva_passada_72h_mm': chuvaPassada72hMm,
+      'chuva_passada_120h_mm': chuvaPassada120hMm,
+      'chuva_passada_6h': chuvaPassada6h.map((e) => e.toJson()).toList(),
+      'atmosfera_passada_3h': atmosferaPassada3h.toJson(),
+      'chuva_futura_6h': chuvaFutura6h.map((e) => e.toJson()).toList(),
+      'chuva_futura_24h': chuvaFutura24h.map((e) => e.toJson()).toList(),
+      'atmosfera_futura': atmosferaFutura.toJson(),
+      'raios_futuros_6h': raiosFuturos6h.map((e) => e.toJson()).toList(),
+      'raios_diurnos': raiosDiurnos.map((e) => e.toJson()).toList(),
+    };
+  }
+}
+
+class ShardConsensoClimaJson {
+  final int versaoSchema;
+  final int shardId;
+  final String geradoEm;
+  final bool incluiWeathernext3;
+  final String versaoModelos;
+  final Map<String, ConsensoClimaPicoJson> picos;
+
+  const ShardConsensoClimaJson({
+    required this.versaoSchema,
+    required this.shardId,
+    required this.geradoEm,
+    required this.incluiWeathernext3,
+    required this.versaoModelos,
+    required this.picos,
+  });
+
+  factory ShardConsensoClimaJson.fromJson(Map<String, dynamic> json) {
+    return ShardConsensoClimaJson(
+      versaoSchema: json['versao_schema'] as int,
+      shardId: json['shard_id'] as int,
+      geradoEm: json['gerado_em'] as String,
+      incluiWeathernext3: json['inclui_weathernext_3'] as bool,
+      versaoModelos: json['versao_modelos'] as String,
+      picos: (json['picos'] as Map<dynamic, dynamic>).map((k, v) => MapEntry(k as String, ConsensoClimaPicoJson.fromJson(v as Map<String, dynamic>))),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'versao_schema': versaoSchema,
+      'shard_id': shardId,
+      'gerado_em': geradoEm,
+      'inclui_weathernext_3': incluiWeathernext3,
+      'versao_modelos': versaoModelos,
+      'picos': picos.map((k, v) => MapEntry(k, v.toJson())),
     };
   }
 }

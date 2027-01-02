@@ -644,7 +644,10 @@ def test_compilar_arquivos_openapi_em_diretorio_temporario(tmp_path: Path) -> No
     assert (dir_saida / "python" / "ufs_brasil.py").exists()
     assert (dir_saida / "dart" / "ufs_brasil.dart").exists()
     assert (dir_saida / "ts" / "ufs_brasil.ts").exists()
-    assert len(arquivos_gerados) == 13
+    assert (dir_saida / "python" / "versao_serving.py").exists()
+    assert (dir_saida / "dart" / "versao_serving.dart").exists()
+    assert (dir_saida / "ts" / "versao_serving.ts").exists()
+    assert len(arquivos_gerados) == 16
 
 
 def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonicos() -> None:
@@ -1201,7 +1204,9 @@ def test_contrato_clima_dinamico_define_rotas_binarias_e_schemas_datalake_r2() -
     assert spec.url_servidor_padrao == "https://dinamico.arestaclimb.com"
     rotas = {(r.metodo, r.caminho) for r in spec.rotas}
     assert ("GET", "/v1/indice.binarypb") in rotas
-    assert ("GET", "/v1/picos/{pico_id}/previsao.binarypb") in rotas
+    assert ("GET", "/v1/picos/{pico_id}/previsao.binarypb") not in rotas
+    assert ("GET", "/v2/consenso/indice.json") in rotas
+    assert ("GET", "/v2/consenso/shards/{shard_id}.binarypb") in rotas
 
     schemas = {s.nome: s for s in spec.schemas}
     assert {
@@ -1756,8 +1761,8 @@ def test_contrato_clima_dinamico_expoe_comunidade_yaml_e_licenca_bipartida() -> 
     assert ("GET", "obter_licenca_dinamico", "/LICENCA.txt") in rotas
 
     doc_bruto = yaml.safe_load(conteudo)
+    assert "/v1/picos/{pico_id}/previsao.binarypb" not in doc_bruto["paths"]
     for rota in (
-        "/v1/picos/{pico_id}/previsao.binarypb",
         "/v1/picos/{pico_id}/comunidade.binarypb",
         "/v1/picos/{pico_id}/comunidade.yaml",
     ):
@@ -1772,6 +1777,24 @@ def test_contrato_clima_dinamico_expoe_comunidade_yaml_e_licenca_bipartida() -> 
     assert "ODbL 1.0" in descricao
     assert "LICENCA.txt" in descricao
     assert "fontes meteorológicas" in descricao.lower()
+    assert "previsao.*" not in descricao
+    for fonte in (
+        "ECMWF",
+        "NOAA/NCEP",
+        "DWD",
+        "UKMO",
+        "MET Norway",
+        "WeatherNext 3",
+        "PARDIG",
+        "MERGE",
+        "IMERG",
+        "GOES-19 GLM",
+        "CEMADEN",
+        "INMET",
+        "RainViewer",
+        "FIRMS",
+    ):
+        assert fonte in descricao, f"Fonte ausente na delimitação de licença: {fonte}"
 
 
 def test_contrato_clima_dinamico_pea_0040_define_todos_os_schemas_v2_e_preserva_v1() -> None:
@@ -1781,18 +1804,27 @@ def test_contrato_clima_dinamico_pea_0040_define_todos_os_schemas_v2_e_preserva_
     doc_bruto = yaml.safe_load(conteudo)
     assert isinstance(doc_bruto, dict)
 
-    assert spec.versao == "2.0.0"
+    assert spec.versao == "3.0.0"
     assert "PEA-0040" in spec.titulo
+    assert "PMA-0068" in spec.titulo
     assert "v2/calibracao/previsoes/" in doc_bruto["info"]["description"]
 
-    # Rotas públicas permanecem intactas
+    # Rotas públicas (corte limpo de previsao.binarypb + rotas de consenso ONNX v2)
     rotas = {(r.metodo, r.caminho) for r in spec.rotas}
     assert rotas == {
         ("GET", "/LICENCA.txt"),
         ("GET", "/v1/indice.binarypb"),
-        ("GET", "/v1/picos/{pico_id}/previsao.binarypb"),
+        ("GET", "/v1/sem_wn3/indice.binarypb"),
         ("GET", "/v1/picos/{pico_id}/comunidade.binarypb"),
         ("GET", "/v1/picos/{pico_id}/comunidade.yaml"),
+        ("GET", "/v2/consenso/indice.json"),
+        ("GET", "/v2/consenso/sem_wn3/indice.json"),
+        ("GET", "/v2/consenso/shards/{shard_id}.binarypb"),
+        ("GET", "/v2/consenso/sem_wn3/shards/{shard_id}.binarypb"),
+        ("GET", "/v2/consenso/shards/{shard_id}.json"),
+        ("GET", "/v2/consenso/sem_wn3/shards/{shard_id}.json"),
+        ("GET", "/v2/meta/estado_consenso.binarypb"),
+        ("GET", "/v2/meta/estado_consenso_sem_wn3.binarypb"),
     }
 
     schemas_brutos = doc_bruto["components"]["schemas"]
@@ -2975,6 +3007,383 @@ if (
         [binario_deno, "run", "--check", str(arq_ts)], capture_output=True, text=True
     )
     assert res_deno.returncode == 0, f"Erro Deno PMA-0055: {res_deno.stderr}\n{res_deno.stdout}"
+
+
+def test_contrato_serving_yaml_parametriza_versao_serving_com_pattern_estrito() -> None:
+    """Valida servidor, rotas e padrão `^v[1-9][0-9]*$` de `openapi/serving.yaml`."""
+    import re
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo_serving = (raiz_api / "openapi" / "serving.yaml").read_text(encoding="utf-8")
+    spec_serving = inspecionar_especificacao_openapi(conteudo_serving, nome_modulo="serving")
+    assert spec_serving.url_servidor_padrao == "https://serving.arestaclimb.com"
+    rotas_serving = {(r.metodo, r.operation_id, r.caminho) for r in spec_serving.rotas}
+    assert rotas_serving == {
+        ("GET", "obter_indice_serving", "/{versao_serving}/indice.binarypb"),
+        ("GET", "obter_catalogo_picos_parceiros", "/{versao_serving}/picos_parceiros.binarypb"),
+    }
+    doc_serving = yaml.safe_load(conteudo_serving)
+    for rota_srv in (
+        "/{versao_serving}/indice.binarypb",
+        "/{versao_serving}/picos_parceiros.binarypb",
+    ):
+        param_v = next(
+            p
+            for p in doc_serving["paths"][rota_srv]["get"]["parameters"]
+            if p["name"] == "versao_serving"
+        )
+        padrao_v = re.compile(param_v["schema"]["pattern"])
+        assert padrao_v.match("v4")
+        assert padrao_v.match("v12")
+        assert not padrao_v.match("4")
+        assert not padrao_v.match("v0")
+        assert not padrao_v.match("../x")
+        assert "304" in doc_serving["paths"][rota_srv]["get"]["responses"]
+
+
+def test_contrato_clima_dinamico_valida_patterns_de_shard_id_e_query_sha256() -> None:
+    """Valida regex `^s[0-9]{2,}$` em `{shard_id}`, `^[0-9a-f]{64}$` em `?v=` e `If-None-Match`."""
+    import re
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    doc_din = yaml.safe_load(
+        (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    )
+    for rota_shard in (
+        "/v2/consenso/shards/{shard_id}.binarypb",
+        "/v2/consenso/sem_wn3/shards/{shard_id}.binarypb",
+        "/v2/consenso/shards/{shard_id}.json",
+        "/v2/consenso/sem_wn3/shards/{shard_id}.json",
+    ):
+        params = {p["name"]: p for p in doc_din["paths"][rota_shard]["get"]["parameters"]}
+        padrao_shard = re.compile(params["shard_id"]["schema"]["pattern"])
+        assert padrao_shard.match("s00")
+        assert padrao_shard.match("s39")
+        assert padrao_shard.match("s100")
+        assert not padrao_shard.match("0")
+        assert not padrao_shard.match("s0")
+        assert not padrao_shard.match("../x")
+
+        padrao_hash = re.compile(params["v"]["schema"]["pattern"])
+        assert padrao_hash.match("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08")
+        assert not padrao_hash.match("abc123")
+        assert not padrao_hash.match("ZZZZ" * 16)
+        assert "If-None-Match" in params
+        assert "304" in doc_din["paths"][rota_shard]["get"]["responses"]
+
+
+def test_contrato_indice_consenso_json_valida_payload_literal_com_jsonschema() -> None:
+    """
+    Valida via `jsonschema` (Draft 2020-12) o payload literal do Anexo Técnico §3.2 da PMA-0068
+    contra `IndiceConsensoClimaJson`, incluindo `NaN -> null` e ausência de `sha256` duplicado.
+    """
+    import jsonschema  # type: ignore[import-untyped]
+    from referencing import Registry
+    from referencing.jsonschema import DRAFT202012
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    conteudo_din = (raiz_api / "openapi" / "clima_dinamico.yaml").read_text(encoding="utf-8")
+    doc_din = yaml.safe_load(conteudo_din)
+    spec_din = inspecionar_especificacao_openapi(conteudo_din, nome_modulo="clima_dinamico")
+
+    schemas_din = {s.nome: {p.nome: p for p in s.propriedades} for s in spec_din.schemas}
+    assert set(schemas_din["MetadadoShardConsensoJson"].keys()) == {"url"}
+    assert "croqui_uid" not in schemas_din["ResumoConsensoPicoMapaJson"]
+    assert set(schemas_din["ResumoDiaConsensoMapaJson"].keys()) == {
+        "p_chuva_2mm",
+        "chuva_mm",
+        "p_raio_25km",
+        "t_min_c",
+        "t_max_c",
+    }
+
+    recurso_raiz = DRAFT202012.create_resource(doc_din)
+    registro = Registry().with_resource("urn:aresta:clima_dinamico", recurso_raiz)
+    validador = jsonschema.Draft202012Validator(
+        {"$ref": "urn:aresta:clima_dinamico#/components/schemas/IndiceConsensoClimaJson"},
+        registry=registro,
+    )
+    payload_valido = {
+        "versao_schema": 2,
+        "gerado_em": "2026-12-31T14:08:12Z",
+        "data_inicial_local": "2026-12-31",
+        "inclui_weathernext_3": True,
+        "degradado": False,
+        "licenca_url": "https://dinamico.arestaclimb.com/LICENCA.txt",
+        "shards": {
+            "0": {
+                "url": "https://dinamico.arestaclimb.com/v2/consenso/shards/s00.json?v=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+            }
+        },
+        "picos": {
+            "V1StGXR8_Z5jdH": {
+                "shard_id": 0,
+                "chuva_passada_24h_mm": None,
+                "chuva_passada_72h_mm": 12.8,
+                "dias": [
+                    {
+                        "p_chuva_2mm": 0.12,
+                        "chuva_mm": None,
+                        "p_raio_25km": 0.08,
+                        "t_min_c": 16.2,
+                        "t_max_c": 27.5,
+                    }
+                ],
+            }
+        },
+    }
+    validador.validate(payload_valido)
+
+    # Garante que `proveniencia: "indefinido"` é rejeitado no ShardConsensoClimaJson
+    validador_bloco = jsonschema.Draft202012Validator(
+        {"$ref": "urn:aresta:clima_dinamico#/components/schemas/BlocoChuvaObservada6hJson"},
+        registry=registro,
+    )
+    with pytest.raises(jsonschema.ValidationError):
+        validador_bloco.validate(
+            {
+                "inicio_utc_s": 1798704000,
+                "mm": None,
+                "prob_0p2mm": None,
+                "prob_2mm": None,
+                "prob_10mm": None,
+                "proveniencia": "indefinido",
+            }
+        )
+
+
+def test_contrato_pma_0068_consenso_json_nulos_compila_e_executa_em_ts_deno(
+    tmp_path: Path,
+) -> None:
+    """Valida tipagem e execução real em TypeScript (Deno) dos contratos JSON e `serving.ts` com `null`."""
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_gen = tmp_path / "gen"
+    compilar_arquivos_openapi(raiz_api / "openapi", dir_gen)
+    sha = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    arq_ts = tmp_path / "validar_consenso_json.ts"
+    arq_ts.write_text(
+        f"""
+import {{
+  IndiceConsensoClimaJson,
+  ROTA_OBTER_INDICE_CONSENSO_JSON,
+  ROTA_OBTER_SHARD_CONSENSO_BINARYPB,
+  ShardConsensoClimaJson,
+}} from "./gen/ts/clima_dinamico.ts";
+import {{
+  ROTA_OBTER_CATALOGO_PICOS_PARCEIROS,
+  ROTA_OBTER_INDICE_SERVING,
+  URL_SERVIDOR_PADRAO as URL_SERVING,
+}} from "./gen/ts/serving.ts";
+
+const indice: IndiceConsensoClimaJson = {{
+  versao_schema: 2,
+  gerado_em: "2026-12-31T14:08:12Z",
+  data_inicial_local: "2026-12-31",
+  inclui_weathernext_3: true,
+  degradado: false,
+  licenca_url: "https://dinamico.arestaclimb.com/LICENCA.txt",
+  shards: {{
+    "0": {{ url: "https://dinamico.arestaclimb.com/v2/consenso/shards/s00.json?v={sha}" }},
+  }},
+  picos: {{
+    V1StGXR8_Z5jdH: {{
+      shard_id: 0,
+      chuva_passada_24h_mm: null,
+      chuva_passada_72h_mm: 12.8,
+      dias: [{{ p_chuva_2mm: 0.12, chuva_mm: null, p_raio_25km: 0.08, t_min_c: 16.2, t_max_c: 27.5 }}],
+    }},
+  }},
+}};
+
+const shard: ShardConsensoClimaJson = {{
+  versao_schema: 2,
+  shard_id: 0,
+  gerado_em: "2026-12-31T14:08:12Z",
+  inclui_weathernext_3: true,
+  versao_modelos: "a1b2c3d4",
+  picos: {{
+    V1StGXR8_Z5jdH: {{
+      gerado_em: "2026-12-31T14:08:12Z",
+      degradado: false,
+      chuva_passada_24h_mm: 1.4,
+      chuva_passada_48h_mm: null,
+      chuva_passada_72h_mm: 12.8,
+      chuva_passada_120h_mm: null,
+      chuva_passada_6h: [
+        {{ inicio_utc_s: 1798704000, mm: null, prob_0p2mm: null, prob_2mm: null, prob_10mm: null, proveniencia: "indisponivel" }},
+      ],
+      atmosfera_passada_3h: {{
+        timestamp_utc_s: [1798704000],
+        temp_c: [null],
+        ponto_orvalho_c: [null],
+        umidade_pct: [null],
+        vpd_kpa: [null],
+        vento_kmh: [null],
+        direcao_vento_graus: [null],
+        radiacao_solar_wm2: [0.0],
+        transmissividade_solar: [null],
+        evaporacao_potencial_mm_h: [null],
+      }},
+      chuva_futura_6h: [
+        {{ inicio_utc_s: 1798725600, mm_esperado: 0.3, mm_p90: 2.1, prob_0p2mm: 0.32, prob_2mm: 0.12, prob_10mm: 0.01 }},
+      ],
+      chuva_futura_24h: [
+        {{ data_local: "2026-12-31", mm_esperado: 0.8, mm_p90: 4.5, prob_0p2mm: 0.41, prob_2mm: 0.15, prob_10mm: 0.02 }},
+      ],
+      atmosfera_futura: {{
+        timestamp_utc_s: [1798725600],
+        temp_c: [25.0],
+        ponto_orvalho_c: [14.0],
+        umidade_pct: [50.5],
+        vpd_kpa: [1.56],
+        vento_kmh: [12.0],
+        direcao_vento_graus: [90.0],
+        radiacao_solar_wm2: [710.0],
+        transmissividade_solar: [0.74],
+        evaporacao_potencial_mm_h: [0.55],
+      }},
+      raios_futuros_6h: [
+        {{ inicio_utc_s: 1798725600, prob_raio_25km_n2: 0.18, prob_raio_15km_n2: 0.09, prob_tempestade_25km_n10: 0.05 }},
+      ],
+      raios_diurnos: [
+        {{ data_local: "2026-12-31", prob_raio_25km_n2: 0.22, prob_raio_15km_n2: 0.11, prob_tempestade_25km_n10: 0.06 }},
+      ],
+    }},
+  }},
+}};
+
+if (
+  URL_SERVING !== "https://serving.arestaclimb.com" ||
+  ROTA_OBTER_INDICE_SERVING !== "/{{versao_serving}}/indice.binarypb" ||
+  ROTA_OBTER_CATALOGO_PICOS_PARCEIROS !== "/{{versao_serving}}/picos_parceiros.binarypb" ||
+  ROTA_OBTER_INDICE_CONSENSO_JSON !== "/v2/consenso/indice.json" ||
+  ROTA_OBTER_SHARD_CONSENSO_BINARYPB !== "/v2/consenso/shards/{{shard_id}}.binarypb" ||
+  indice.picos.V1StGXR8_Z5jdH.chuva_passada_24h_mm !== null ||
+  shard.picos.V1StGXR8_Z5jdH.atmosfera_passada_3h.temp_c[0] !== null
+) {{
+  throw new Error("Contrato TS PMA-0068 divergente");
+}}
+""",
+        encoding="utf-8",
+    )
+    binario_deno = shutil.which("deno")
+    assert binario_deno is not None
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_ts)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_deno.returncode == 0, f"Erro Deno PMA-0068: {res_deno.stderr}\n{res_deno.stdout}"
+
+
+def test_contrato_pma_0068_consenso_json_nulos_desserializa_em_dart(tmp_path: Path) -> None:
+    """Valida desserialização real em Dart de `IndiceConsensoClimaJson` e `ShardConsensoClimaJson` com `null`."""
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_gen = tmp_path / "gen"
+    compilar_arquivos_openapi(raiz_api / "openapi", dir_gen)
+    sha = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    arq_dart = tmp_path / "validar_consenso_json.dart"
+    arq_dart.write_text(
+        f"""
+import 'gen/dart/clima_dinamico.dart';
+import 'gen/dart/serving.dart';
+
+void main() {{
+  final ind = IndiceConsensoClimaJson.fromJson(<String, dynamic>{{
+    'versao_schema': 2,
+    'gerado_em': '2026-12-31T14:08:12Z',
+    'data_inicial_local': '2026-12-31',
+    'inclui_weathernext_3': true,
+    'degradado': false,
+    'licenca_url': 'https://dinamico.arestaclimb.com/LICENCA.txt',
+    'shards': <String, dynamic>{{
+      '0': <String, dynamic>{{'url': 'https://dinamico.arestaclimb.com/v2/consenso/shards/s00.json?v={sha}'}},
+    }},
+    'picos': <String, dynamic>{{
+      'V1StGXR8_Z5jdH': <String, dynamic>{{
+        'shard_id': 0,
+        'chuva_passada_24h_mm': null,
+        'chuva_passada_72h_mm': 12.8,
+        'dias': <dynamic>[
+          <String, dynamic>{{'p_chuva_2mm': 0.12, 'chuva_mm': null, 'p_raio_25km': 0.08, 't_min_c': 16.2, 't_max_c': 27.5}},
+        ],
+      }},
+    }},
+  }});
+  final shard = ShardConsensoClimaJson.fromJson(<String, dynamic>{{
+    'versao_schema': 2,
+    'shard_id': 0,
+    'gerado_em': '2026-12-31T14:08:12Z',
+    'inclui_weathernext_3': true,
+    'versao_modelos': 'a1b2c3d4',
+    'picos': <String, dynamic>{{
+      'V1StGXR8_Z5jdH': <String, dynamic>{{
+        'gerado_em': '2026-12-31T14:08:12Z',
+        'degradado': false,
+        'chuva_passada_24h_mm': 1.4,
+        'chuva_passada_48h_mm': null,
+        'chuva_passada_72h_mm': 12.8,
+        'chuva_passada_120h_mm': null,
+        'chuva_passada_6h': <dynamic>[
+          <String, dynamic>{{'inicio_utc_s': 1798704000, 'mm': null, 'prob_0p2mm': null, 'prob_2mm': null, 'prob_10mm': null, 'proveniencia': 'indisponivel'}},
+        ],
+        'atmosfera_passada_3h': <String, dynamic>{{
+          'timestamp_utc_s': <dynamic>[1798704000],
+          'temp_c': <dynamic>[null],
+          'ponto_orvalho_c': <dynamic>[null],
+          'umidade_pct': <dynamic>[null],
+          'vpd_kpa': <dynamic>[null],
+          'vento_kmh': <dynamic>[null],
+          'direcao_vento_graus': <dynamic>[null],
+          'radiacao_solar_wm2': <dynamic>[0.0],
+          'transmissividade_solar': <dynamic>[null],
+          'evaporacao_potencial_mm_h': <dynamic>[null],
+        }},
+        'chuva_futura_6h': <dynamic>[],
+        'chuva_futura_24h': <dynamic>[],
+        'atmosfera_futura': <String, dynamic>{{
+          'timestamp_utc_s': <dynamic>[1798725600],
+          'temp_c': <dynamic>[25.0],
+          'ponto_orvalho_c': <dynamic>[14.0],
+          'umidade_pct': <dynamic>[50.5],
+          'vpd_kpa': <dynamic>[1.56],
+          'vento_kmh': <dynamic>[12.0],
+          'direcao_vento_graus': <dynamic>[90.0],
+          'radiacao_solar_wm2': <dynamic>[710.0],
+          'transmissividade_solar': <dynamic>[0.74],
+          'evaporacao_potencial_mm_h': <dynamic>[0.55],
+        }},
+        'raios_futuros_6h': <dynamic>[],
+        'raios_diurnos': <dynamic>[],
+      }},
+    }},
+  }});
+  if (rotaObterCatalogoPicosParceiros != '/{{versao_serving}}/picos_parceiros.binarypb' ||
+      ind.picos['V1StGXR8_Z5jdH']!.chuvaPassada24hMm != null ||
+      ind.picos['V1StGXR8_Z5jdH']!.dias.first.chuvaMm != null ||
+      shard.picos['V1StGXR8_Z5jdH']!.atmosferaPassada3h.tempC.first != null) {{
+    throw StateError('Contrato Dart PMA-0068 divergente');
+  }}
+}}
+""",
+        encoding="utf-8",
+    )
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None
+    res_dart = subprocess.run(
+        [binario_dart, "run", str(arq_dart)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_dart.returncode == 0, f"Erro Dart PMA-0068: {res_dart.stderr}\n{res_dart.stdout}"
 
 
 def test_todos_artefatos_openapi_versionados_sincronizados_com_gerador(tmp_path: Path) -> None:

@@ -6,6 +6,7 @@ from aresta_api.proto.generated import (
     croqui_pb2,
     dinamico_pb2,
     indice_pb2,
+    picos_parceiros_pb2,
     traducao_croqui_pb2,
 )
 
@@ -876,89 +877,270 @@ def test_no_trajeto_e_marcador_compilado_possuem_cor_opcional_com_presenca_expli
     assert marc_rec.cor == "#FF1744"
 
 
-def test_dinamico_proto_encapsula_enums_e_serializa_indice_e_previsao() -> None:
-    """
-    Valida que `dinamico.proto` segue o Princípio IX (enums encapsulados com `INDEFINIDO = 0`)
-    e realiza round-trip fiel de `IndiceDinamico` e `PrevisaoPicoDetalhada` incluindo `NaN` e `-1`.
-    """
-    import math
+def test_dinamico_proto_remove_mensagens_legadas_de_previsao_individual() -> None:
+    """Valida o corte limpo de `PrevisaoPicoDetalhada`, `SeriePrevisaoFonte` e `ResumoDiaPrevisao`."""
+    mensagens = dinamico_pb2.DESCRIPTOR.message_types_by_name
+    assert "PrevisaoPicoDetalhada" not in mensagens
+    assert "SeriePrevisaoFonte" not in mensagens
+    assert "ResumoDiaPrevisao" not in mensagens
 
+
+def test_dinamico_proto_encapsula_enums_consenso_com_indefinido_zero() -> None:
+    """Valida Princípio IX nos enums de `dinamico.proto`, incluindo `SeloProvenienciaChuvaPassada`."""
     for cls_enum in (
         dinamico_pb2.FonteDeslocamentoChuva,
         dinamico_pb2.StatusMedicaoChuvaDinamico,
         dinamico_pb2.StatusSaudeFonteDinamica,
         dinamico_pb2.NivelAlertaInmet,
         dinamico_pb2.TipoArtefatoDinamico,
+        dinamico_pb2.SeloProvenienciaChuvaPassada,
     ):
         assert hasattr(cls_enum, "Enum")
         assert cls_enum.INDEFINIDO == 0
-    assert dinamico_pb2.TipoArtefatoDinamico.PREVISAO == 1
 
-    desc_resumo_din = dinamico_pb2.ResumoDinamicoPico.DESCRIPTOR
-    assert "checksum_sha256_previsao" not in desc_resumo_din.fields_by_name
-    assert 2 not in desc_resumo_din.fields_by_number
-    assert "arquivos" in desc_resumo_din.fields_by_name
-    assert desc_resumo_din.fields_by_name["arquivos"].number == 6
+    assert "PREVISAO" not in dinamico_pb2.TipoArtefatoDinamico.Enum.DESCRIPTOR.values_by_name
+    assert dinamico_pb2.TipoArtefatoDinamico.COMUNIDADE == 2
+    assert dinamico_pb2.SeloProvenienciaChuvaPassada.HIBRIDO_CEMADEN == 1
+    assert dinamico_pb2.SeloProvenienciaChuvaPassada.SATELITE_COMPLETO == 2
+    assert dinamico_pb2.SeloProvenienciaChuvaPassada.SATELITE_MERGE_PARDIG == 3
+    assert dinamico_pb2.SeloProvenienciaChuvaPassada.SATELITE_MERGE_RECENTE == 4
+    assert dinamico_pb2.SeloProvenienciaChuvaPassada.INDISPONIVEL == 5
 
-    previsao = dinamico_pb2.PrevisaoPicoDetalhada(
-        pico_id="br_mg_lapinha",
-        gerado_em="2026-12-19T12:00:00Z",
+
+def test_dinamico_proto_preserva_leitura_wire_de_tags_e_enum_legados_reservados() -> None:
+    """
+    Garante que payloads legados com as tags reservadas (2 e 5) de `ResumoDinamicoPico`
+    caem em campos desconhecidos sem corromper os campos ativos, e que o enum aberto de
+    Edition 2023 em `TipoArtefatoDinamico` preserva o valor numérico legado `1`.
+    """
+
+    def _campo_str(tag: int, texto: str) -> bytes:
+        dados = texto.encode("utf-8")
+        return bytes([(tag << 3) | 2, len(dados)]) + dados
+
+    payload_resumo_legado = (
+        _campo_str(1, "br_mg_lapinha")
+        + _campo_str(2, "sha_legado")
+        + _campo_str(3, "2026-12-31T12:00:00Z")
+        + bytes([(4 << 3) | 0, 3])
+        + _campo_str(5, "dias_previsao_legado")
     )
-    alerta = previsao.alertas_inmet.add(
+    resumo_legado = dinamico_pb2.ResumoDinamicoPico()
+    resumo_legado.ParseFromString(payload_resumo_legado)
+    tamanho_com_desconhecidos = len(resumo_legado.SerializeToString())
+    resumo_legado.DiscardUnknownFields()
+    assert len(resumo_legado.SerializeToString()) < tamanho_com_desconhecidos
+    assert resumo_legado.pico_id == "br_mg_lapinha"
+    assert resumo_legado.atualizado_em == "2026-12-31T12:00:00Z"
+    assert resumo_legado.alerta_inmet_maximo == dinamico_pb2.NivelAlertaInmet.PERIGO
+
+    # Enum aberto (Edition 2023): valor numérico legado `1` (antigo PREVISAO) sobrevive no wire
+    payload_artefato_legado = bytes([(1 << 3) | 0, 1]) + _campo_str(
+        2, "v1/picos/x/previsao.binarypb"
+    )
+    artefato_legado = dinamico_pb2.ArtefatoDinamicoPico()
+    artefato_legado.ParseFromString(payload_artefato_legado)
+    assert artefato_legado.tipo == 1
+    assert artefato_legado.caminho_relativo == "v1/picos/x/previsao.binarypb"
+
+
+def test_shard_consenso_clima_round_trip_preserva_nan_e_proveniencia() -> None:
+    """Valida round-trip completo de `ShardConsensoClima` e `ConsensoClimaPico` com `math.nan`."""
+    import math
+
+    shard = dinamico_pb2.ShardConsensoClima(
+        shard_id=0,
+        gerado_em="2026-12-31T14:08:12Z",
+        inclui_weathernext_3=True,
+        versao_modelos="a1b2c3d4",
+    )
+    pico = shard.picos.add(
+        croqui_uid="V1StGXR8_Z5jdH",
+        gerado_em="2026-12-31T14:08:12Z",
+        degradado=False,
+        chuva_passada_24h_mm=1.4,
+        chuva_passada_48h_mm=5.2,
+        chuva_passada_72h_mm=12.8,
+        chuva_passada_120h_mm=math.nan,
+    )
+    pico.chuva_passada_6h.add(
+        inicio_utc_s=1798704000,
+        mm=1.4,
+        prob_0p2mm=0.82,
+        prob_2mm=0.35,
+        prob_10mm=0.04,
+        proveniencia=dinamico_pb2.SeloProvenienciaChuvaPassada.HIBRIDO_CEMADEN,
+    )
+    pico.atmosfera_passada_3h.timestamp_utc_s.extend([1798704000, 1798714800])
+    pico.atmosfera_passada_3h.temp_c.extend([21.5, math.nan])
+    pico.atmosfera_passada_3h.ponto_orvalho_c.extend([15.2, math.nan])
+    pico.atmosfera_passada_3h.umidade_pct.extend([67.0, math.nan])
+    pico.atmosfera_passada_3h.vpd_kpa.extend([0.85, math.nan])
+    pico.atmosfera_passada_3h.vento_kmh.extend([9.5, math.nan])
+    pico.atmosfera_passada_3h.direcao_vento_graus.extend([135.0, math.nan])
+    pico.atmosfera_passada_3h.radiacao_solar_wm2.extend([420.0, 0.0])
+    pico.atmosfera_passada_3h.transmissividade_solar.extend([0.62, math.nan])
+    pico.atmosfera_passada_3h.evaporacao_potencial_mm_h.extend([0.38, 0.04])
+
+    pico.chuva_futura_6h.add(
+        inicio_utc_s=1798725600,
+        mm_esperado=0.3,
+        mm_p90=2.1,
+        prob_0p2mm=0.32,
+        prob_2mm=0.12,
+        prob_10mm=0.01,
+    )
+    pico.chuva_futura_24h.add(
+        data_local="2026-12-31",
+        mm_esperado=0.8,
+        mm_p90=4.5,
+        prob_0p2mm=0.41,
+        prob_2mm=0.15,
+        prob_10mm=0.02,
+    )
+    pico.atmosfera_futura.timestamp_utc_s.extend([1798725600, 1798729200])
+    pico.atmosfera_futura.temp_c.extend([25.0, 26.2])
+    pico.atmosfera_futura.ponto_orvalho_c.extend([14.0, 13.8])
+    pico.atmosfera_futura.umidade_pct.extend([50.5, 46.2])
+    pico.atmosfera_futura.vpd_kpa.extend([1.56, 1.82])
+    pico.atmosfera_futura.vento_kmh.extend([12.0, 14.5])
+    pico.atmosfera_futura.direcao_vento_graus.extend([90.0, 95.0])
+    pico.atmosfera_futura.radiacao_solar_wm2.extend([710.0, 830.0])
+    pico.atmosfera_futura.transmissividade_solar.extend([0.74, 0.79])
+    pico.atmosfera_futura.evaporacao_potencial_mm_h.extend([0.55, 0.64])
+    pico.raios_futuros_6h.add(
+        inicio_utc_s=1798725600,
+        prob_raio_25km_n2=0.18,
+        prob_raio_15km_n2=0.09,
+        prob_tempestade_25km_n10=0.05,
+    )
+    pico.raios_diurnos.add(
+        data_local="2026-12-31",
+        prob_raio_25km_n2=0.22,
+        prob_raio_15km_n2=0.11,
+        prob_tempestade_25km_n10=0.06,
+    )
+
+    shard_rec = dinamico_pb2.ShardConsensoClima()
+    shard_rec.ParseFromString(shard.SerializeToString())
+    assert shard_rec.shard_id == 0
+    assert shard_rec.inclui_weathernext_3 is True
+    assert shard_rec.versao_modelos == "a1b2c3d4"
+    assert shard_rec.picos[0].croqui_uid == "V1StGXR8_Z5jdH"
+    assert math.isnan(shard_rec.picos[0].chuva_passada_120h_mm)
+    assert math.isnan(shard_rec.picos[0].atmosfera_passada_3h.temp_c[1])
+    assert (
+        shard_rec.picos[0].chuva_passada_6h[0].proveniencia
+        == dinamico_pb2.SeloProvenienciaChuvaPassada.HIBRIDO_CEMADEN
+    )
+
+
+def test_estado_consenso_clima_round_trip_preserva_metadados_e_shards() -> None:
+    """Valida round-trip completo do manifesto Single-Writer `EstadoConsensoClima`."""
+    sha_exemplo = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    estado = dinamico_pb2.EstadoConsensoClima(
+        gerado_em="2026-12-31T14:08:12Z",
+        data_inicial_local="2026-12-31",
+        inclui_weathernext_3=True,
+        degradado=True,
+        total_pilares_ativos=11,
+        fontes_ausentes=["ukmo_global_deterministic_10km"],
+    )
+    estado.shards.add(
+        shard_id=0,
+        caminho_relativo_versionado=f"v2/consenso/shards/s00.binarypb?v={sha_exemplo}",
+    )
+    resumo_mapa = estado.resumos_picos.add(
+        croqui_uid="V1StGXR8_Z5jdH",
+        shard_id=0,
+        chuva_passada_24h_mm=1.4,
+        chuva_passada_72h_mm=12.8,
+    )
+    resumo_mapa.dias.add(
+        prob_chuva_2mm=0.12,
+        chuva_mm=0.3,
+        prob_raio_25km_n2=0.08,
+        temp_min_c=16.2,
+        temp_max_c=27.5,
+    )
+    estado_rec = dinamico_pb2.EstadoConsensoClima()
+    estado_rec.ParseFromString(estado.SerializeToString())
+    assert estado_rec == estado
+
+
+def test_indice_dinamico_incorpora_consensos_shards_e_alertas_inmet() -> None:
+    """Valida round-trip de `IndiceDinamico` com `shards_consenso`, `consensos_picos` e `alertas_inmet`."""
+    sha_exemplo = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    indice = dinamico_pb2.IndiceDinamico(
+        gerado_em="2026-12-31T14:10:00Z",
+        consenso_gerado_em="2026-12-31T14:08:12Z",
+        consenso_data_inicial_local="2026-12-31",
+        consenso_degradado=False,
+    )
+    indice.shards_consenso.add(
+        shard_id=0,
+        caminho_relativo_versionado=f"v2/consenso/shards/s00.binarypb?v={sha_exemplo}",
+    )
+    pico_mapa = indice.consensos_picos.add(
+        croqui_uid="V1StGXR8_Z5jdH",
+        shard_id=0,
+        chuva_passada_24h_mm=1.4,
+        chuva_passada_72h_mm=12.8,
+    )
+    pico_mapa.dias.add(
+        prob_chuva_2mm=0.12,
+        chuva_mm=0.3,
+        prob_raio_25km_n2=0.08,
+        temp_min_c=16.2,
+        temp_max_c=27.5,
+    )
+    resumo_din = indice.resumos_picos.add(
+        pico_id="br_mg_lapinha",
+        atualizado_em="2026-12-31T14:10:00Z",
+        alerta_inmet_maximo=dinamico_pb2.NivelAlertaInmet.PERIGO,
+    )
+    resumo_din.arquivos.add(
+        tipo=dinamico_pb2.TipoArtefatoDinamico.COMUNIDADE,
+        caminho_relativo="v1/picos/br_mg_lapinha/comunidade.binarypb",
+        checksum_sha256=sha_exemplo,
+    )
+    alerta = resumo_din.alertas_inmet.add(
         id_aviso="AV-1",
         nivel=dinamico_pb2.NivelAlertaInmet.PERIGO,
         evento="Tempestade",
-        inicio_utc="2026-12-19T15:00:00Z",
-        fim_utc="2026-12-20T00:00:00Z",
+        inicio_utc="2026-12-31T15:00:00Z",
+        fim_utc="2027-01-01T00:00:00Z",
         descricao="Chuva intensa e rajadas.",
     )
     alerta.riscos.append("Queda de galhos")
 
-    serie = previsao.series.add(
-        fonte_id="met_norway",
-        nome_fonte="MET Norway",
-        coletado_em="2026-12-19T12:03:00Z",
-        rodada_modelo_utc="2026-12-19T06:00:00Z",
-        inicio_utc="2026-12-19T12:00:00Z",
-        passo_horas=1,
-        horizonte_horas=2,
-        resolucao_nativa_horas=1,
-    )
-    serie.temp_c.extend([22.0, math.nan])
-    serie.codigo_wmo.extend([0, -1])
-
-    prev_rec = dinamico_pb2.PrevisaoPicoDetalhada()
-    prev_rec.ParseFromString(previsao.SerializeToString())
-    assert prev_rec.pico_id == "br_mg_lapinha"
-    assert prev_rec.alertas_inmet[0].nivel == dinamico_pb2.NivelAlertaInmet.PERIGO
-    assert math.isnan(prev_rec.series[0].temp_c[1])
-    assert list(prev_rec.series[0].codigo_wmo) == [0, -1]
-    assert len(prev_rec.series[0].indice_uv) == 0
-
-    indice = dinamico_pb2.IndiceDinamico(gerado_em="2026-12-19T12:03:00Z")
-    resumo = indice.resumos_picos.add(
-        pico_id="br_mg_lapinha",
-        atualizado_em="2026-12-19T12:03:00Z",
-        alerta_inmet_maximo=dinamico_pb2.NivelAlertaInmet.PERIGO,
-    )
-    resumo.arquivos.add(
-        tipo=dinamico_pb2.TipoArtefatoDinamico.PREVISAO,
-        caminho_relativo="v1/picos/br_mg_lapinha/previsao.binarypb",
-        checksum_sha256="abc123",
-    )
-    resumo.dias_previsao.add(
-        data_local="2026-12-19",
-        modelos_com_chuva=5,
-        total_modelos=7,
-        chuva_min_mm=0.0,
-        chuva_mediana_mm=4.2,
-        chuva_max_mm=12.5,
-        temp_min_c=15.5,
-        temp_max_c=27.0,
-    )
     ind_rec = dinamico_pb2.IndiceDinamico()
     ind_rec.ParseFromString(indice.SerializeToString())
     assert ind_rec == indice
+    assert ind_rec.resumos_picos[0].alertas_inmet[0].id_aviso == "AV-1"
+    assert ind_rec.shards_consenso[0].caminho_relativo_versionado.endswith(f"?v={sha_exemplo}")
+
+
+def test_picos_parceiros_proto_serializa_catalogo_com_nanoid_e_srtm() -> None:
+    """Valida round-trip completo de `CatalogoPicosParceiros` em `proto/picos_parceiros.proto`."""
+    catalogo = picos_parceiros_pb2.CatalogoPicosParceiros(gerado_em="2026-12-31T14:00:00Z")
+    catalogo.picos.add(
+        uid="PrcUid12345678",
+        nome="Pedra do Baú",
+        cidade="São Bento do Sapucaí",
+        estado="SP",
+        pais_iso2="BR",
+        latitude=-22.6889,
+        longitude=-45.6594,
+        altitude_m=1950.5,
+        origem="dapraescalar",
+    )
+    recuperado = picos_parceiros_pb2.CatalogoPicosParceiros()
+    recuperado.ParseFromString(catalogo.SerializeToString())
+    assert recuperado == catalogo
+    assert recuperado.picos[0].uid == "PrcUid12345678"
+    assert recuperado.picos[0].pais_iso2 == "BR"
+    assert recuperado.picos[0].origem == "dapraescalar"
 
 
 def test_croqui_idioma_original_e_uids_traducao_entidades() -> None:

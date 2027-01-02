@@ -374,48 +374,42 @@ class SaudeFonteDinamica(_message.Message):
 Global___SaudeFonteDinamica: _TypeAlias = SaudeFonteDinamica  # noqa: Y015
 
 @_typing.final
-class ResumoDiaPrevisao(_message.Message):
-    """Resumo diário pré-calculado de consenso multimodelo para um pico (limiar >= 1,0 mm/dia).
-    Campos contínuos usam NaN IEEE-754 quando `total_modelos == 0` ou a variável está indisponível.
-    """
+class SeloProvenienciaChuvaPassada(_message.Message):
+    """Origem predominante da estimativa observacional de chuva passada de 6 h (PMA-0068)."""
 
     DESCRIPTOR: _descriptor.Descriptor
 
-    DATA_LOCAL_FIELD_NUMBER: _builtins.int
-    MODELOS_COM_CHUVA_FIELD_NUMBER: _builtins.int
-    TOTAL_MODELOS_FIELD_NUMBER: _builtins.int
-    CHUVA_MIN_MM_FIELD_NUMBER: _builtins.int
-    CHUVA_MEDIANA_MM_FIELD_NUMBER: _builtins.int
-    CHUVA_MAX_MM_FIELD_NUMBER: _builtins.int
-    TEMP_MIN_C_FIELD_NUMBER: _builtins.int
-    TEMP_MAX_C_FIELD_NUMBER: _builtins.int
-    data_local: _builtins.str
-    modelos_com_chuva: _builtins.int
-    total_modelos: _builtins.int
-    chuva_min_mm: _builtins.float
-    chuva_mediana_mm: _builtins.float
-    chuva_max_mm: _builtins.float
-    temp_min_c: _builtins.float
-    temp_max_c: _builtins.float
+    class _Enum:
+        ValueType = _typing.NewType("ValueType", _builtins.int)
+        V: _TypeAlias = ValueType  # noqa: Y015
+
+    class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[SeloProvenienciaChuvaPassada._Enum.ValueType], _builtins.type):
+        DESCRIPTOR: _descriptor.EnumDescriptor
+        INDEFINIDO: SeloProvenienciaChuvaPassada._Enum.ValueType  # 0
+        HIBRIDO_CEMADEN: SeloProvenienciaChuvaPassada._Enum.ValueType  # 1
+        SATELITE_COMPLETO: SeloProvenienciaChuvaPassada._Enum.ValueType  # 2
+        SATELITE_MERGE_PARDIG: SeloProvenienciaChuvaPassada._Enum.ValueType  # 3
+        SATELITE_MERGE_RECENTE: SeloProvenienciaChuvaPassada._Enum.ValueType  # 4
+        INDISPONIVEL: SeloProvenienciaChuvaPassada._Enum.ValueType  # 5
+
+    class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
+    INDEFINIDO: SeloProvenienciaChuvaPassada.Enum.ValueType  # 0
+    HIBRIDO_CEMADEN: SeloProvenienciaChuvaPassada.Enum.ValueType  # 1
+    SATELITE_COMPLETO: SeloProvenienciaChuvaPassada.Enum.ValueType  # 2
+    SATELITE_MERGE_PARDIG: SeloProvenienciaChuvaPassada.Enum.ValueType  # 3
+    SATELITE_MERGE_RECENTE: SeloProvenienciaChuvaPassada.Enum.ValueType  # 4
+    INDISPONIVEL: SeloProvenienciaChuvaPassada.Enum.ValueType  # 5
+
     def __init__(
         self,
-        *,
-        data_local: _builtins.str = ...,
-        modelos_com_chuva: _builtins.int = ...,
-        total_modelos: _builtins.int = ...,
-        chuva_min_mm: _builtins.float = ...,
-        chuva_mediana_mm: _builtins.float = ...,
-        chuva_max_mm: _builtins.float = ...,
-        temp_min_c: _builtins.float = ...,
-        temp_max_c: _builtins.float = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["chuva_max_mm", b"chuva_max_mm", "chuva_mediana_mm", b"chuva_mediana_mm", "chuva_min_mm", b"chuva_min_mm", "data_local", b"data_local", "modelos_com_chuva", b"modelos_com_chuva", "temp_max_c", b"temp_max_c", "temp_min_c", b"temp_min_c", "total_modelos", b"total_modelos"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___ResumoDiaPrevisao: _TypeAlias = ResumoDiaPrevisao  # noqa: Y015
+Global___SeloProvenienciaChuvaPassada: _TypeAlias = SeloProvenienciaChuvaPassada  # noqa: Y015
 
 @_typing.final
 class TipoArtefatoDinamico(_message.Message):
@@ -433,12 +427,10 @@ class TipoArtefatoDinamico(_message.Message):
     class _EnumEnumTypeWrapper(_enum_type_wrapper._EnumTypeWrapper[TipoArtefatoDinamico._Enum.ValueType], _builtins.type):
         DESCRIPTOR: _descriptor.EnumDescriptor
         INDEFINIDO: TipoArtefatoDinamico._Enum.ValueType  # 0
-        PREVISAO: TipoArtefatoDinamico._Enum.ValueType  # 1
         COMUNIDADE: TipoArtefatoDinamico._Enum.ValueType  # 2
 
     class Enum(_Enum, metaclass=_EnumEnumTypeWrapper): ...
     INDEFINIDO: TipoArtefatoDinamico.Enum.ValueType  # 0
-    PREVISAO: TipoArtefatoDinamico.Enum.ValueType  # 1
     COMUNIDADE: TipoArtefatoDinamico.Enum.ValueType  # 2
 
     def __init__(
@@ -535,7 +527,7 @@ class ArtefatoDinamicoPico(_message.Message):
     CHECKSUM_SHA256_FIELD_NUMBER: _builtins.int
     tipo: Global___TipoArtefatoDinamico.Enum.ValueType
     caminho_relativo: _builtins.str
-    """Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/previsao.binarypb")."""
+    """Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/comunidade.binarypb")."""
     checksum_sha256: _builtins.str
     """Checksum SHA-256 hexadecimal do binário publicado."""
     def __init__(
@@ -552,88 +544,6 @@ class ArtefatoDinamicoPico(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___ArtefatoDinamicoPico: _TypeAlias = ArtefatoDinamicoPico  # noqa: Y015
-
-@_typing.final
-class ResumoDinamicoPico(_message.Message):
-    """Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`)."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    PICO_ID_FIELD_NUMBER: _builtins.int
-    ATUALIZADO_EM_FIELD_NUMBER: _builtins.int
-    ALERTA_INMET_MAXIMO_FIELD_NUMBER: _builtins.int
-    DIAS_PREVISAO_FIELD_NUMBER: _builtins.int
-    ARQUIVOS_FIELD_NUMBER: _builtins.int
-    pico_id: _builtins.str
-    atualizado_em: _builtins.str
-    alerta_inmet_maximo: Global___NivelAlertaInmet.Enum.ValueType
-    @_builtins.property
-    def dias_previsao(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoDiaPrevisao]: ...
-    @_builtins.property
-    def arquivos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ArtefatoDinamicoPico]:
-        """Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (espelhando `arquivos_externos`)."""
-
-    def __init__(
-        self,
-        *,
-        pico_id: _builtins.str = ...,
-        atualizado_em: _builtins.str = ...,
-        alerta_inmet_maximo: Global___NivelAlertaInmet.Enum.ValueType = ...,
-        dias_previsao: _abc.Iterable[Global___ResumoDiaPrevisao] = ...,
-        arquivos: _abc.Iterable[Global___ArtefatoDinamicoPico] = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["alerta_inmet_maximo", b"alerta_inmet_maximo", "arquivos", b"arquivos", "atualizado_em", b"atualizado_em", "dias_previsao", b"dias_previsao", "pico_id", b"pico_id"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___ResumoDinamicoPico: _TypeAlias = ResumoDinamicoPico  # noqa: Y015
-
-@_typing.final
-class IndiceDinamico(_message.Message):
-    """Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`)."""
-
-    DESCRIPTOR: _descriptor.Descriptor
-
-    GERADO_EM_FIELD_NUMBER: _builtins.int
-    BOLHAS_CHUVA_FIELD_NUMBER: _builtins.int
-    BOLHAS_INCENDIO_FIELD_NUMBER: _builtins.int
-    CHUVA_24H_POR_PICO_FIELD_NUMBER: _builtins.int
-    PICOS_SOB_RADAR_FIELD_NUMBER: _builtins.int
-    SAUDE_FONTES_FIELD_NUMBER: _builtins.int
-    RESUMOS_PICOS_FIELD_NUMBER: _builtins.int
-    gerado_em: _builtins.str
-    @_builtins.property
-    def bolhas_chuva(self) -> _containers.RepeatedCompositeFieldContainer[Global___BolhaChuvaDinamica]: ...
-    @_builtins.property
-    def bolhas_incendio(self) -> _containers.RepeatedCompositeFieldContainer[Global___BolhaIncendioDinamica]: ...
-    @_builtins.property
-    def chuva_24h_por_pico(self) -> _containers.RepeatedCompositeFieldContainer[Global___Chuva24hPicoDinamico]: ...
-    @_builtins.property
-    def picos_sob_radar(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]: ...
-    @_builtins.property
-    def saude_fontes(self) -> _containers.RepeatedCompositeFieldContainer[Global___SaudeFonteDinamica]: ...
-    @_builtins.property
-    def resumos_picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoDinamicoPico]: ...
-    def __init__(
-        self,
-        *,
-        gerado_em: _builtins.str = ...,
-        bolhas_chuva: _abc.Iterable[Global___BolhaChuvaDinamica] = ...,
-        bolhas_incendio: _abc.Iterable[Global___BolhaIncendioDinamica] = ...,
-        chuva_24h_por_pico: _abc.Iterable[Global___Chuva24hPicoDinamico] = ...,
-        picos_sob_radar: _abc.Iterable[_builtins.str] = ...,
-        saude_fontes: _abc.Iterable[Global___SaudeFonteDinamica] = ...,
-        resumos_picos: _abc.Iterable[Global___ResumoDinamicoPico] = ...,
-    ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
-    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["bolhas_chuva", b"bolhas_chuva", "bolhas_incendio", b"bolhas_incendio", "chuva_24h_por_pico", b"chuva_24h_por_pico", "gerado_em", b"gerado_em", "picos_sob_radar", b"picos_sob_radar", "resumos_picos", b"resumos_picos", "saude_fontes", b"saude_fontes"]  # noqa: Y015
-    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
-    def WhichOneof(self, oneof_group: _Never) -> None: ...
-
-Global___IndiceDinamico: _TypeAlias = IndiceDinamico  # noqa: Y015
 
 @_typing.final
 class AlertaOficialInmet(_message.Message):
@@ -676,44 +586,203 @@ class AlertaOficialInmet(_message.Message):
 Global___AlertaOficialInmet: _TypeAlias = AlertaOficialInmet  # noqa: Y015
 
 @_typing.final
-class SeriePrevisaoFonte(_message.Message):
-    """Série horária colunar bruta em UTC de uma única fonte/modelo meteorológico.
-    Vetores vazios indicam que a fonte não fornece a variável (proibido fabricar zeros).
-    Ausências pontuais dentro de uma série usam NaN IEEE-754 em `float` e `-1` em `codigo_wmo`
-    (códigos WMO válidos pertencem estritamente ao intervalo 0..99).
+class ResumoDinamicoPico(_message.Message):
+    """Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`),
+    mantendo camada comunitária ODbL 1.0 e avisos oficiais INMET em cadência de 10 min.
     """
 
     DESCRIPTOR: _descriptor.Descriptor
 
-    FONTE_ID_FIELD_NUMBER: _builtins.int
-    NOME_FONTE_FIELD_NUMBER: _builtins.int
-    COLETADO_EM_FIELD_NUMBER: _builtins.int
-    RODADA_MODELO_UTC_FIELD_NUMBER: _builtins.int
-    INICIO_UTC_FIELD_NUMBER: _builtins.int
-    PASSO_HORAS_FIELD_NUMBER: _builtins.int
-    HORIZONTE_HORAS_FIELD_NUMBER: _builtins.int
-    RESOLUCAO_NATIVA_HORAS_FIELD_NUMBER: _builtins.int
+    PICO_ID_FIELD_NUMBER: _builtins.int
+    ATUALIZADO_EM_FIELD_NUMBER: _builtins.int
+    ALERTA_INMET_MAXIMO_FIELD_NUMBER: _builtins.int
+    ARQUIVOS_FIELD_NUMBER: _builtins.int
+    ALERTAS_INMET_FIELD_NUMBER: _builtins.int
+    pico_id: _builtins.str
+    atualizado_em: _builtins.str
+    alerta_inmet_maximo: Global___NivelAlertaInmet.Enum.ValueType
+    @_builtins.property
+    def arquivos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ArtefatoDinamicoPico]:
+        """Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (ex.: `COMUNIDADE`)."""
+
+    @_builtins.property
+    def alertas_inmet(self) -> _containers.RepeatedCompositeFieldContainer[Global___AlertaOficialInmet]:
+        """Avisos meteorológicos oficiais ativos do INMET intersectando o pico (cadência 10 min)."""
+
+    def __init__(
+        self,
+        *,
+        pico_id: _builtins.str = ...,
+        atualizado_em: _builtins.str = ...,
+        alerta_inmet_maximo: Global___NivelAlertaInmet.Enum.ValueType = ...,
+        arquivos: _abc.Iterable[Global___ArtefatoDinamicoPico] = ...,
+        alertas_inmet: _abc.Iterable[Global___AlertaOficialInmet] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["alerta_inmet_maximo", b"alerta_inmet_maximo", "alertas_inmet", b"alertas_inmet", "arquivos", b"arquivos", "atualizado_em", b"atualizado_em", "pico_id", b"pico_id"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ResumoDinamicoPico: _TypeAlias = ResumoDinamicoPico  # noqa: Y015
+
+@_typing.final
+class MetadadoShardConsenso(_message.Message):
+    """Ponteiro versionado para um shard espacial equilibrado de consenso ONNX (PMA-0068).
+    `caminho_relativo_versionado` já inclui `?v=<sha256_64hex>` para integridade e cache-bust na CDN.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    SHARD_ID_FIELD_NUMBER: _builtins.int
+    CAMINHO_RELATIVO_VERSIONADO_FIELD_NUMBER: _builtins.int
+    shard_id: _builtins.int
+    caminho_relativo_versionado: _builtins.str
+    def __init__(
+        self,
+        *,
+        shard_id: _builtins.int = ...,
+        caminho_relativo_versionado: _builtins.str = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["caminho_relativo_versionado", b"caminho_relativo_versionado", "shard_id", b"shard_id"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___MetadadoShardConsenso: _TypeAlias = MetadadoShardConsenso  # noqa: Y015
+
+@_typing.final
+class BlocoChuvaObservada6h(_message.Message):
+    """Bloco de 6 h de chuva observada calibrada (Golden Set v2 / combinado_hibrido_v2).
+    Ausências reais utilizam NaN IEEE-754 em `float` (nunca valores fabricados).
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    INICIO_UTC_S_FIELD_NUMBER: _builtins.int
+    MM_FIELD_NUMBER: _builtins.int
+    PROB_0P2MM_FIELD_NUMBER: _builtins.int
+    PROB_2MM_FIELD_NUMBER: _builtins.int
+    PROB_10MM_FIELD_NUMBER: _builtins.int
+    PROVENIENCIA_FIELD_NUMBER: _builtins.int
+    inicio_utc_s: _builtins.int
+    mm: _builtins.float
+    prob_0p2mm: _builtins.float
+    prob_2mm: _builtins.float
+    prob_10mm: _builtins.float
+    proveniencia: Global___SeloProvenienciaChuvaPassada.Enum.ValueType
+    def __init__(
+        self,
+        *,
+        inicio_utc_s: _builtins.int = ...,
+        mm: _builtins.float = ...,
+        prob_0p2mm: _builtins.float = ...,
+        prob_2mm: _builtins.float = ...,
+        prob_10mm: _builtins.float = ...,
+        proveniencia: Global___SeloProvenienciaChuvaPassada.Enum.ValueType = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["inicio_utc_s", b"inicio_utc_s", "mm", b"mm", "prob_0p2mm", b"prob_0p2mm", "prob_10mm", b"prob_10mm", "prob_2mm", b"prob_2mm", "proveniencia", b"proveniencia"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___BlocoChuvaObservada6h: _TypeAlias = BlocoChuvaObservada6h  # noqa: Y015
+
+@_typing.final
+class BlocoChuvaConsenso6h(_message.Message):
+    """Bloco de 6 h de previsão calibrada de chuva (consenso ONNX)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    INICIO_UTC_S_FIELD_NUMBER: _builtins.int
+    MM_ESPERADO_FIELD_NUMBER: _builtins.int
+    MM_P90_FIELD_NUMBER: _builtins.int
+    PROB_0P2MM_FIELD_NUMBER: _builtins.int
+    PROB_2MM_FIELD_NUMBER: _builtins.int
+    PROB_10MM_FIELD_NUMBER: _builtins.int
+    inicio_utc_s: _builtins.int
+    mm_esperado: _builtins.float
+    mm_p90: _builtins.float
+    prob_0p2mm: _builtins.float
+    prob_2mm: _builtins.float
+    prob_10mm: _builtins.float
+    def __init__(
+        self,
+        *,
+        inicio_utc_s: _builtins.int = ...,
+        mm_esperado: _builtins.float = ...,
+        mm_p90: _builtins.float = ...,
+        prob_0p2mm: _builtins.float = ...,
+        prob_2mm: _builtins.float = ...,
+        prob_10mm: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["inicio_utc_s", b"inicio_utc_s", "mm_esperado", b"mm_esperado", "mm_p90", b"mm_p90", "prob_0p2mm", b"prob_0p2mm", "prob_10mm", b"prob_10mm", "prob_2mm", b"prob_2mm"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___BlocoChuvaConsenso6h: _TypeAlias = BlocoChuvaConsenso6h  # noqa: Y015
+
+@_typing.final
+class DiaChuvaConsenso24h(_message.Message):
+    """Bloco diário (24 h BRT) de previsão calibrada de chuva (consenso ONNX)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    DATA_LOCAL_FIELD_NUMBER: _builtins.int
+    MM_ESPERADO_FIELD_NUMBER: _builtins.int
+    MM_P90_FIELD_NUMBER: _builtins.int
+    PROB_0P2MM_FIELD_NUMBER: _builtins.int
+    PROB_2MM_FIELD_NUMBER: _builtins.int
+    PROB_10MM_FIELD_NUMBER: _builtins.int
+    data_local: _builtins.str
+    mm_esperado: _builtins.float
+    mm_p90: _builtins.float
+    prob_0p2mm: _builtins.float
+    prob_2mm: _builtins.float
+    prob_10mm: _builtins.float
+    def __init__(
+        self,
+        *,
+        data_local: _builtins.str = ...,
+        mm_esperado: _builtins.float = ...,
+        mm_p90: _builtins.float = ...,
+        prob_0p2mm: _builtins.float = ...,
+        prob_2mm: _builtins.float = ...,
+        prob_10mm: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["data_local", b"data_local", "mm_esperado", b"mm_esperado", "mm_p90", b"mm_p90", "prob_0p2mm", b"prob_0p2mm", "prob_10mm", b"prob_10mm", "prob_2mm", b"prob_2mm"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___DiaChuvaConsenso24h: _TypeAlias = DiaChuvaConsenso24h  # noqa: Y015
+
+@_typing.final
+class SerieAtmosferaSecagem(_message.Message):
+    """Série colunar de variáveis físicas calibradas de secagem/atmosfera com timestamps explícitos.
+    Usada tanto no passado (`40 × 3 h` = `120 h`) quanto no futuro (`48 × 1 h` + `40 × 3 h` = `168 h`).
+    Ausências reais utilizam NaN IEEE-754 em `float` (ex.: `transmissividade_solar` à noite).
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    TIMESTAMP_UTC_S_FIELD_NUMBER: _builtins.int
     TEMP_C_FIELD_NUMBER: _builtins.int
     PONTO_ORVALHO_C_FIELD_NUMBER: _builtins.int
     UMIDADE_PCT_FIELD_NUMBER: _builtins.int
-    CHUVA_MM_FIELD_NUMBER: _builtins.int
-    PROB_CHUVA_PCT_FIELD_NUMBER: _builtins.int
+    VPD_KPA_FIELD_NUMBER: _builtins.int
     VENTO_KMH_FIELD_NUMBER: _builtins.int
-    RAJADA_KMH_FIELD_NUMBER: _builtins.int
-    VENTO_DIR_GRAUS_FIELD_NUMBER: _builtins.int
+    DIRECAO_VENTO_GRAUS_FIELD_NUMBER: _builtins.int
     RADIACAO_SOLAR_WM2_FIELD_NUMBER: _builtins.int
-    CODIGO_WMO_FIELD_NUMBER: _builtins.int
-    INDICE_UV_FIELD_NUMBER: _builtins.int
-    INDICE_UV_CEU_LIMPO_FIELD_NUMBER: _builtins.int
-    NEBLINA_PCT_FIELD_NUMBER: _builtins.int
-    fonte_id: _builtins.str
-    nome_fonte: _builtins.str
-    coletado_em: _builtins.str
-    rodada_modelo_utc: _builtins.str
-    inicio_utc: _builtins.str
-    passo_horas: _builtins.int
-    horizonte_horas: _builtins.int
-    resolucao_nativa_horas: _builtins.int
+    TRANSMISSIVIDADE_SOLAR_FIELD_NUMBER: _builtins.int
+    EVAPORACAO_POTENCIAL_MM_H_FIELD_NUMBER: _builtins.int
+    @_builtins.property
+    def timestamp_utc_s(self) -> _containers.RepeatedScalarFieldContainer[_builtins.int]: ...
     @_builtins.property
     def temp_c(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
@@ -721,91 +790,383 @@ class SeriePrevisaoFonte(_message.Message):
     @_builtins.property
     def umidade_pct(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
-    def chuva_mm(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
-    @_builtins.property
-    def prob_chuva_pct(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
+    def vpd_kpa(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
     def vento_kmh(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
-    def rajada_kmh(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
-    @_builtins.property
-    def vento_dir_graus(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
+    def direcao_vento_graus(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
     def radiacao_solar_wm2(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
-    def codigo_wmo(self) -> _containers.RepeatedScalarFieldContainer[_builtins.int]: ...
+    def transmissividade_solar(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     @_builtins.property
-    def indice_uv(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
-    @_builtins.property
-    def indice_uv_ceu_limpo(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
-    @_builtins.property
-    def neblina_pct(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
+    def evaporacao_potencial_mm_h(self) -> _containers.RepeatedScalarFieldContainer[_builtins.float]: ...
     def __init__(
         self,
         *,
-        fonte_id: _builtins.str = ...,
-        nome_fonte: _builtins.str = ...,
-        coletado_em: _builtins.str = ...,
-        rodada_modelo_utc: _builtins.str = ...,
-        inicio_utc: _builtins.str = ...,
-        passo_horas: _builtins.int = ...,
-        horizonte_horas: _builtins.int = ...,
-        resolucao_nativa_horas: _builtins.int = ...,
+        timestamp_utc_s: _abc.Iterable[_builtins.int] = ...,
         temp_c: _abc.Iterable[_builtins.float] = ...,
         ponto_orvalho_c: _abc.Iterable[_builtins.float] = ...,
         umidade_pct: _abc.Iterable[_builtins.float] = ...,
-        chuva_mm: _abc.Iterable[_builtins.float] = ...,
-        prob_chuva_pct: _abc.Iterable[_builtins.float] = ...,
+        vpd_kpa: _abc.Iterable[_builtins.float] = ...,
         vento_kmh: _abc.Iterable[_builtins.float] = ...,
-        rajada_kmh: _abc.Iterable[_builtins.float] = ...,
-        vento_dir_graus: _abc.Iterable[_builtins.float] = ...,
+        direcao_vento_graus: _abc.Iterable[_builtins.float] = ...,
         radiacao_solar_wm2: _abc.Iterable[_builtins.float] = ...,
-        codigo_wmo: _abc.Iterable[_builtins.int] = ...,
-        indice_uv: _abc.Iterable[_builtins.float] = ...,
-        indice_uv_ceu_limpo: _abc.Iterable[_builtins.float] = ...,
-        neblina_pct: _abc.Iterable[_builtins.float] = ...,
+        transmissividade_solar: _abc.Iterable[_builtins.float] = ...,
+        evaporacao_potencial_mm_h: _abc.Iterable[_builtins.float] = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["chuva_mm", b"chuva_mm", "codigo_wmo", b"codigo_wmo", "coletado_em", b"coletado_em", "fonte_id", b"fonte_id", "horizonte_horas", b"horizonte_horas", "indice_uv", b"indice_uv", "indice_uv_ceu_limpo", b"indice_uv_ceu_limpo", "inicio_utc", b"inicio_utc", "neblina_pct", b"neblina_pct", "nome_fonte", b"nome_fonte", "passo_horas", b"passo_horas", "ponto_orvalho_c", b"ponto_orvalho_c", "prob_chuva_pct", b"prob_chuva_pct", "radiacao_solar_wm2", b"radiacao_solar_wm2", "rajada_kmh", b"rajada_kmh", "resolucao_nativa_horas", b"resolucao_nativa_horas", "rodada_modelo_utc", b"rodada_modelo_utc", "temp_c", b"temp_c", "umidade_pct", b"umidade_pct", "vento_dir_graus", b"vento_dir_graus", "vento_kmh", b"vento_kmh"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["direcao_vento_graus", b"direcao_vento_graus", "evaporacao_potencial_mm_h", b"evaporacao_potencial_mm_h", "ponto_orvalho_c", b"ponto_orvalho_c", "radiacao_solar_wm2", b"radiacao_solar_wm2", "temp_c", b"temp_c", "timestamp_utc_s", b"timestamp_utc_s", "transmissividade_solar", b"transmissividade_solar", "umidade_pct", b"umidade_pct", "vento_kmh", b"vento_kmh", "vpd_kpa", b"vpd_kpa"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___SeriePrevisaoFonte: _TypeAlias = SeriePrevisaoFonte  # noqa: Y015
+Global___SerieAtmosferaSecagem: _TypeAlias = SerieAtmosferaSecagem  # noqa: Y015
 
 @_typing.final
-class PrevisaoPicoDetalhada(_message.Message):
-    """Previsão multimodelo detalhada por pico (`https://dinamico.arestaclimb.com/v1/picos/{pico_id}/previsao.binarypb`).
-    Não contém consenso horário pré-calculado para permitir ocultação dinâmica de modelos na UI.
+class BlocoRaiosConsenso6h(_message.Message):
+    """Bloco de 6 h de probabilidade calibrada de raios (previsão ONNX)."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    INICIO_UTC_S_FIELD_NUMBER: _builtins.int
+    PROB_RAIO_25KM_N2_FIELD_NUMBER: _builtins.int
+    PROB_RAIO_15KM_N2_FIELD_NUMBER: _builtins.int
+    PROB_TEMPESTADE_25KM_N10_FIELD_NUMBER: _builtins.int
+    inicio_utc_s: _builtins.int
+    prob_raio_25km_n2: _builtins.float
+    prob_raio_15km_n2: _builtins.float
+    prob_tempestade_25km_n10: _builtins.float
+    def __init__(
+        self,
+        *,
+        inicio_utc_s: _builtins.int = ...,
+        prob_raio_25km_n2: _builtins.float = ...,
+        prob_raio_15km_n2: _builtins.float = ...,
+        prob_tempestade_25km_n10: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["inicio_utc_s", b"inicio_utc_s", "prob_raio_15km_n2", b"prob_raio_15km_n2", "prob_raio_25km_n2", b"prob_raio_25km_n2", "prob_tempestade_25km_n10", b"prob_tempestade_25km_n10"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___BlocoRaiosConsenso6h: _TypeAlias = BlocoRaiosConsenso6h  # noqa: Y015
+
+@_typing.final
+class ResumoRaiosDiurno(_message.Message):
+    """Resumo diurno (`06:00–18:00 BRT`) de probabilidade calibrada de raios."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    DATA_LOCAL_FIELD_NUMBER: _builtins.int
+    PROB_RAIO_25KM_N2_FIELD_NUMBER: _builtins.int
+    PROB_RAIO_15KM_N2_FIELD_NUMBER: _builtins.int
+    PROB_TEMPESTADE_25KM_N10_FIELD_NUMBER: _builtins.int
+    data_local: _builtins.str
+    prob_raio_25km_n2: _builtins.float
+    prob_raio_15km_n2: _builtins.float
+    prob_tempestade_25km_n10: _builtins.float
+    def __init__(
+        self,
+        *,
+        data_local: _builtins.str = ...,
+        prob_raio_25km_n2: _builtins.float = ...,
+        prob_raio_15km_n2: _builtins.float = ...,
+        prob_tempestade_25km_n10: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["data_local", b"data_local", "prob_raio_15km_n2", b"prob_raio_15km_n2", "prob_raio_25km_n2", b"prob_raio_25km_n2", "prob_tempestade_25km_n10", b"prob_tempestade_25km_n10"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ResumoRaiosDiurno: _TypeAlias = ResumoRaiosDiurno  # noqa: Y015
+
+@_typing.final
+class ConsensoClimaPico(_message.Message):
+    """Consenso climático unificado (5 dias passados + 7 dias futuros) de um pico identificado por `croqui_uid`."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CROQUI_UID_FIELD_NUMBER: _builtins.int
+    GERADO_EM_FIELD_NUMBER: _builtins.int
+    DEGRADADO_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_24H_MM_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_48H_MM_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_72H_MM_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_120H_MM_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_6H_FIELD_NUMBER: _builtins.int
+    ATMOSFERA_PASSADA_3H_FIELD_NUMBER: _builtins.int
+    CHUVA_FUTURA_6H_FIELD_NUMBER: _builtins.int
+    CHUVA_FUTURA_24H_FIELD_NUMBER: _builtins.int
+    ATMOSFERA_FUTURA_FIELD_NUMBER: _builtins.int
+    RAIOS_FUTUROS_6H_FIELD_NUMBER: _builtins.int
+    RAIOS_DIURNOS_FIELD_NUMBER: _builtins.int
+    croqui_uid: _builtins.str
+    gerado_em: _builtins.str
+    degradado: _builtins.bool
+    chuva_passada_24h_mm: _builtins.float
+    chuva_passada_48h_mm: _builtins.float
+    chuva_passada_72h_mm: _builtins.float
+    chuva_passada_120h_mm: _builtins.float
+    @_builtins.property
+    def chuva_passada_6h(self) -> _containers.RepeatedCompositeFieldContainer[Global___BlocoChuvaObservada6h]: ...
+    @_builtins.property
+    def atmosfera_passada_3h(self) -> Global___SerieAtmosferaSecagem: ...
+    @_builtins.property
+    def chuva_futura_6h(self) -> _containers.RepeatedCompositeFieldContainer[Global___BlocoChuvaConsenso6h]: ...
+    @_builtins.property
+    def chuva_futura_24h(self) -> _containers.RepeatedCompositeFieldContainer[Global___DiaChuvaConsenso24h]: ...
+    @_builtins.property
+    def atmosfera_futura(self) -> Global___SerieAtmosferaSecagem: ...
+    @_builtins.property
+    def raios_futuros_6h(self) -> _containers.RepeatedCompositeFieldContainer[Global___BlocoRaiosConsenso6h]: ...
+    @_builtins.property
+    def raios_diurnos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoRaiosDiurno]: ...
+    def __init__(
+        self,
+        *,
+        croqui_uid: _builtins.str = ...,
+        gerado_em: _builtins.str = ...,
+        degradado: _builtins.bool = ...,
+        chuva_passada_24h_mm: _builtins.float = ...,
+        chuva_passada_48h_mm: _builtins.float = ...,
+        chuva_passada_72h_mm: _builtins.float = ...,
+        chuva_passada_120h_mm: _builtins.float = ...,
+        chuva_passada_6h: _abc.Iterable[Global___BlocoChuvaObservada6h] = ...,
+        atmosfera_passada_3h: Global___SerieAtmosferaSecagem = ...,
+        chuva_futura_6h: _abc.Iterable[Global___BlocoChuvaConsenso6h] = ...,
+        chuva_futura_24h: _abc.Iterable[Global___DiaChuvaConsenso24h] = ...,
+        atmosfera_futura: Global___SerieAtmosferaSecagem = ...,
+        raios_futuros_6h: _abc.Iterable[Global___BlocoRaiosConsenso6h] = ...,
+        raios_diurnos: _abc.Iterable[Global___ResumoRaiosDiurno] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["atmosfera_futura", b"atmosfera_futura", "atmosfera_passada_3h", b"atmosfera_passada_3h"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["atmosfera_futura", b"atmosfera_futura", "atmosfera_passada_3h", b"atmosfera_passada_3h", "chuva_futura_24h", b"chuva_futura_24h", "chuva_futura_6h", b"chuva_futura_6h", "chuva_passada_120h_mm", b"chuva_passada_120h_mm", "chuva_passada_24h_mm", b"chuva_passada_24h_mm", "chuva_passada_48h_mm", b"chuva_passada_48h_mm", "chuva_passada_6h", b"chuva_passada_6h", "chuva_passada_72h_mm", b"chuva_passada_72h_mm", "croqui_uid", b"croqui_uid", "degradado", b"degradado", "gerado_em", b"gerado_em", "raios_diurnos", b"raios_diurnos", "raios_futuros_6h", b"raios_futuros_6h"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ConsensoClimaPico: _TypeAlias = ConsensoClimaPico  # noqa: Y015
+
+@_typing.final
+class ShardConsensoClima(_message.Message):
+    """Pacote regional equilibrado (`<= 50` picos ordenados por `croqui_uid`) servido na borda R2
+    (`v2/consenso/shards/sXX.binarypb` e espelho `v2/consenso/sem_wn3/shards/sXX.binarypb`).
     """
 
     DESCRIPTOR: _descriptor.Descriptor
 
-    PICO_ID_FIELD_NUMBER: _builtins.int
+    SHARD_ID_FIELD_NUMBER: _builtins.int
     GERADO_EM_FIELD_NUMBER: _builtins.int
-    ALERTAS_INMET_FIELD_NUMBER: _builtins.int
-    SERIES_FIELD_NUMBER: _builtins.int
-    pico_id: _builtins.str
+    INCLUI_WEATHERNEXT_3_FIELD_NUMBER: _builtins.int
+    VERSAO_MODELOS_FIELD_NUMBER: _builtins.int
+    PICOS_FIELD_NUMBER: _builtins.int
+    shard_id: _builtins.int
     gerado_em: _builtins.str
+    inclui_weathernext_3: _builtins.bool
+    versao_modelos: _builtins.str
     @_builtins.property
-    def alertas_inmet(self) -> _containers.RepeatedCompositeFieldContainer[Global___AlertaOficialInmet]: ...
-    @_builtins.property
-    def series(self) -> _containers.RepeatedCompositeFieldContainer[Global___SeriePrevisaoFonte]: ...
+    def picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ConsensoClimaPico]: ...
     def __init__(
         self,
         *,
-        pico_id: _builtins.str = ...,
+        shard_id: _builtins.int = ...,
         gerado_em: _builtins.str = ...,
-        alertas_inmet: _abc.Iterable[Global___AlertaOficialInmet] = ...,
-        series: _abc.Iterable[Global___SeriePrevisaoFonte] = ...,
+        inclui_weathernext_3: _builtins.bool = ...,
+        versao_modelos: _builtins.str = ...,
+        picos: _abc.Iterable[Global___ConsensoClimaPico] = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["alertas_inmet", b"alertas_inmet", "gerado_em", b"gerado_em", "pico_id", b"pico_id", "series", b"series"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["gerado_em", b"gerado_em", "inclui_weathernext_3", b"inclui_weathernext_3", "picos", b"picos", "shard_id", b"shard_id", "versao_modelos", b"versao_modelos"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
-Global___PrevisaoPicoDetalhada: _TypeAlias = PrevisaoPicoDetalhada  # noqa: Y015
+Global___ShardConsensoClima: _TypeAlias = ShardConsensoClima  # noqa: Y015
+
+@_typing.final
+class ResumoDiaConsensoMapa(_message.Message):
+    """Resumo diário compacto para visualização de mapa, indexado a partir de `data_inicial_local` na raiz."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    PROB_CHUVA_2MM_FIELD_NUMBER: _builtins.int
+    CHUVA_MM_FIELD_NUMBER: _builtins.int
+    PROB_RAIO_25KM_N2_FIELD_NUMBER: _builtins.int
+    TEMP_MIN_C_FIELD_NUMBER: _builtins.int
+    TEMP_MAX_C_FIELD_NUMBER: _builtins.int
+    prob_chuva_2mm: _builtins.float
+    chuva_mm: _builtins.float
+    prob_raio_25km_n2: _builtins.float
+    temp_min_c: _builtins.float
+    temp_max_c: _builtins.float
+    def __init__(
+        self,
+        *,
+        prob_chuva_2mm: _builtins.float = ...,
+        chuva_mm: _builtins.float = ...,
+        prob_raio_25km_n2: _builtins.float = ...,
+        temp_min_c: _builtins.float = ...,
+        temp_max_c: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["chuva_mm", b"chuva_mm", "prob_chuva_2mm", b"prob_chuva_2mm", "prob_raio_25km_n2", b"prob_raio_25km_n2", "temp_max_c", b"temp_max_c", "temp_min_c", b"temp_min_c"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ResumoDiaConsensoMapa: _TypeAlias = ResumoDiaConsensoMapa  # noqa: Y015
+
+@_typing.final
+class ResumoConsensoPicoMapa(_message.Message):
+    """Resumo de consenso no mapa para um pico (`croqui_uid` NanoID 14c) e ponteiro `shard_id`."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    CROQUI_UID_FIELD_NUMBER: _builtins.int
+    SHARD_ID_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_24H_MM_FIELD_NUMBER: _builtins.int
+    CHUVA_PASSADA_72H_MM_FIELD_NUMBER: _builtins.int
+    DIAS_FIELD_NUMBER: _builtins.int
+    croqui_uid: _builtins.str
+    shard_id: _builtins.int
+    chuva_passada_24h_mm: _builtins.float
+    chuva_passada_72h_mm: _builtins.float
+    @_builtins.property
+    def dias(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoDiaConsensoMapa]: ...
+    def __init__(
+        self,
+        *,
+        croqui_uid: _builtins.str = ...,
+        shard_id: _builtins.int = ...,
+        chuva_passada_24h_mm: _builtins.float = ...,
+        chuva_passada_72h_mm: _builtins.float = ...,
+        dias: _abc.Iterable[Global___ResumoDiaConsensoMapa] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["chuva_passada_24h_mm", b"chuva_passada_24h_mm", "chuva_passada_72h_mm", b"chuva_passada_72h_mm", "croqui_uid", b"croqui_uid", "dias", b"dias", "shard_id", b"shard_id"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ResumoConsensoPicoMapa: _TypeAlias = ResumoConsensoPicoMapa  # noqa: Y015
+
+@_typing.final
+class EstadoConsensoClima(_message.Message):
+    """Manifesto interno Single-Writer gravado pelo `aresta_pipelines` em `v2/meta/estado_consenso*.binarypb`
+    e incorporado pelo `aresta_backend` ao compor `v1/indice.binarypb` e `v1/sem_wn3/indice.binarypb`.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    GERADO_EM_FIELD_NUMBER: _builtins.int
+    DATA_INICIAL_LOCAL_FIELD_NUMBER: _builtins.int
+    INCLUI_WEATHERNEXT_3_FIELD_NUMBER: _builtins.int
+    DEGRADADO_FIELD_NUMBER: _builtins.int
+    TOTAL_PILARES_ATIVOS_FIELD_NUMBER: _builtins.int
+    FONTES_AUSENTES_FIELD_NUMBER: _builtins.int
+    SAUDE_FONTES_FIELD_NUMBER: _builtins.int
+    SHARDS_FIELD_NUMBER: _builtins.int
+    RESUMOS_PICOS_FIELD_NUMBER: _builtins.int
+    gerado_em: _builtins.str
+    data_inicial_local: _builtins.str
+    inclui_weathernext_3: _builtins.bool
+    degradado: _builtins.bool
+    total_pilares_ativos: _builtins.int
+    @_builtins.property
+    def fontes_ausentes(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]: ...
+    @_builtins.property
+    def saude_fontes(self) -> _containers.RepeatedCompositeFieldContainer[Global___SaudeFonteDinamica]: ...
+    @_builtins.property
+    def shards(self) -> _containers.RepeatedCompositeFieldContainer[Global___MetadadoShardConsenso]: ...
+    @_builtins.property
+    def resumos_picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoConsensoPicoMapa]: ...
+    def __init__(
+        self,
+        *,
+        gerado_em: _builtins.str = ...,
+        data_inicial_local: _builtins.str = ...,
+        inclui_weathernext_3: _builtins.bool = ...,
+        degradado: _builtins.bool = ...,
+        total_pilares_ativos: _builtins.int = ...,
+        fontes_ausentes: _abc.Iterable[_builtins.str] = ...,
+        saude_fontes: _abc.Iterable[Global___SaudeFonteDinamica] = ...,
+        shards: _abc.Iterable[Global___MetadadoShardConsenso] = ...,
+        resumos_picos: _abc.Iterable[Global___ResumoConsensoPicoMapa] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["data_inicial_local", b"data_inicial_local", "degradado", b"degradado", "fontes_ausentes", b"fontes_ausentes", "gerado_em", b"gerado_em", "inclui_weathernext_3", b"inclui_weathernext_3", "resumos_picos", b"resumos_picos", "saude_fontes", b"saude_fontes", "shards", b"shards", "total_pilares_ativos", b"total_pilares_ativos"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___EstadoConsensoClima: _TypeAlias = EstadoConsensoClima  # noqa: Y015
+
+@_typing.final
+class IndiceDinamico(_message.Message):
+    """Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`
+    e espelho territorial `https://dinamico.arestaclimb.com/v1/sem_wn3/indice.binarypb`).
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    GERADO_EM_FIELD_NUMBER: _builtins.int
+    BOLHAS_CHUVA_FIELD_NUMBER: _builtins.int
+    BOLHAS_INCENDIO_FIELD_NUMBER: _builtins.int
+    CHUVA_24H_POR_PICO_FIELD_NUMBER: _builtins.int
+    PICOS_SOB_RADAR_FIELD_NUMBER: _builtins.int
+    SAUDE_FONTES_FIELD_NUMBER: _builtins.int
+    RESUMOS_PICOS_FIELD_NUMBER: _builtins.int
+    CONSENSO_GERADO_EM_FIELD_NUMBER: _builtins.int
+    CONSENSO_DATA_INICIAL_LOCAL_FIELD_NUMBER: _builtins.int
+    CONSENSO_DEGRADADO_FIELD_NUMBER: _builtins.int
+    SHARDS_CONSENSO_FIELD_NUMBER: _builtins.int
+    CONSENSOS_PICOS_FIELD_NUMBER: _builtins.int
+    gerado_em: _builtins.str
+    consenso_gerado_em: _builtins.str
+    consenso_data_inicial_local: _builtins.str
+    consenso_degradado: _builtins.bool
+    @_builtins.property
+    def bolhas_chuva(self) -> _containers.RepeatedCompositeFieldContainer[Global___BolhaChuvaDinamica]: ...
+    @_builtins.property
+    def bolhas_incendio(self) -> _containers.RepeatedCompositeFieldContainer[Global___BolhaIncendioDinamica]: ...
+    @_builtins.property
+    def chuva_24h_por_pico(self) -> _containers.RepeatedCompositeFieldContainer[Global___Chuva24hPicoDinamico]: ...
+    @_builtins.property
+    def picos_sob_radar(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]: ...
+    @_builtins.property
+    def saude_fontes(self) -> _containers.RepeatedCompositeFieldContainer[Global___SaudeFonteDinamica]: ...
+    @_builtins.property
+    def resumos_picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoDinamicoPico]: ...
+    @_builtins.property
+    def shards_consenso(self) -> _containers.RepeatedCompositeFieldContainer[Global___MetadadoShardConsenso]: ...
+    @_builtins.property
+    def consensos_picos(self) -> _containers.RepeatedCompositeFieldContainer[Global___ResumoConsensoPicoMapa]: ...
+    def __init__(
+        self,
+        *,
+        gerado_em: _builtins.str = ...,
+        bolhas_chuva: _abc.Iterable[Global___BolhaChuvaDinamica] = ...,
+        bolhas_incendio: _abc.Iterable[Global___BolhaIncendioDinamica] = ...,
+        chuva_24h_por_pico: _abc.Iterable[Global___Chuva24hPicoDinamico] = ...,
+        picos_sob_radar: _abc.Iterable[_builtins.str] = ...,
+        saude_fontes: _abc.Iterable[Global___SaudeFonteDinamica] = ...,
+        resumos_picos: _abc.Iterable[Global___ResumoDinamicoPico] = ...,
+        consenso_gerado_em: _builtins.str = ...,
+        consenso_data_inicial_local: _builtins.str = ...,
+        consenso_degradado: _builtins.bool = ...,
+        shards_consenso: _abc.Iterable[Global___MetadadoShardConsenso] = ...,
+        consensos_picos: _abc.Iterable[Global___ResumoConsensoPicoMapa] = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["bolhas_chuva", b"bolhas_chuva", "bolhas_incendio", b"bolhas_incendio", "chuva_24h_por_pico", b"chuva_24h_por_pico", "consenso_data_inicial_local", b"consenso_data_inicial_local", "consenso_degradado", b"consenso_degradado", "consenso_gerado_em", b"consenso_gerado_em", "consensos_picos", b"consensos_picos", "gerado_em", b"gerado_em", "picos_sob_radar", b"picos_sob_radar", "resumos_picos", b"resumos_picos", "saude_fontes", b"saude_fontes", "shards_consenso", b"shards_consenso"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___IndiceDinamico: _TypeAlias = IndiceDinamico  # noqa: Y015
 
 @_typing.final
 class VotoGrauComunidade(_message.Message):
