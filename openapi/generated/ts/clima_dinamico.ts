@@ -5,7 +5,15 @@
 export const URL_SERVIDOR_PADRAO = "https://dinamico.arestaclimb.com";
 export const ROTA_OBTER_LICENCA_DINAMICO = "/LICENCA.txt";
 export const ROTA_OBTER_INDICE_DINAMICO = "/v1/indice.binarypb";
-export const ROTA_OBTER_PREVISAO_PICO = "/v1/picos/{pico_id}/previsao.binarypb";
+export const ROTA_OBTER_INDICE_DINAMICO_SEM_WN3 = "/v1/sem_wn3/indice.binarypb";
+export const ROTA_OBTER_INDICE_CONSENSO_JSON = "/v2/consenso/indice.json";
+export const ROTA_OBTER_INDICE_CONSENSO_SEM_WN3_JSON = "/v2/consenso/sem_wn3/indice.json";
+export const ROTA_OBTER_SHARD_CONSENSO_BINARYPB = "/v2/consenso/shards/{shard_id}.binarypb";
+export const ROTA_OBTER_SHARD_CONSENSO_SEM_WN3_BINARYPB = "/v2/consenso/sem_wn3/shards/{shard_id}.binarypb";
+export const ROTA_OBTER_SHARD_CONSENSO_JSON = "/v2/consenso/shards/{shard_id}.json";
+export const ROTA_OBTER_SHARD_CONSENSO_SEM_WN3_JSON = "/v2/consenso/sem_wn3/shards/{shard_id}.json";
+export const ROTA_OBTER_ESTADO_CONSENSO_META = "/v2/meta/estado_consenso.binarypb";
+export const ROTA_OBTER_ESTADO_CONSENSO_SEM_WN3_META = "/v2/meta/estado_consenso_sem_wn3.binarypb";
 export const ROTA_OBTER_COMUNIDADE_PICO = "/v1/picos/{pico_id}/comunidade.binarypb";
 export const ROTA_OBTER_COMUNIDADE_PICO_YAML = "/v1/picos/{pico_id}/comunidade.yaml";
 
@@ -328,4 +336,113 @@ export interface EstadoArquivamentoFrioR2 {
   ultima_data_arquivada_drive_utc: string | null;
   datas_arquivadas_drive?: string[];
   inmet_por_ano: Record<string, EstadoSincronizacaoInmetAnoR2>;
+}
+
+export interface MetadadoShardConsensoJson {
+  url: string;
+}
+
+export interface ResumoDiaConsensoMapaJson {
+  p_chuva_2mm: number | null;
+  chuva_mm: number | null;
+  p_raio_25km: number | null;
+  t_min_c: number | null;
+  t_max_c: number | null;
+}
+
+export interface ResumoConsensoPicoMapaJson {
+  shard_id: number;
+  chuva_passada_24h_mm: number | null;
+  chuva_passada_72h_mm: number | null;
+  dias: ResumoDiaConsensoMapaJson[];
+}
+
+export interface IndiceConsensoClimaJson {
+  versao_schema: number;
+  gerado_em: string;
+  data_inicial_local: string;
+  inclui_weathernext_3: boolean;
+  degradado: boolean;
+  licenca_url: string;
+  shards: Record<string, MetadadoShardConsensoJson>;
+  picos: Record<string, ResumoConsensoPicoMapaJson>;
+}
+
+export interface BlocoChuvaObservada6hJson {
+  inicio_utc_s: number;
+  mm: number | null;
+  prob_0p2mm: number | null;
+  prob_2mm: number | null;
+  prob_10mm: number | null;
+  proveniencia: "hibrido_cemaden" | "satelite_completo" | "satelite_merge_pardig" | "satelite_merge_recente" | "indisponivel";
+}
+
+export interface BlocoChuvaConsenso6hJson {
+  inicio_utc_s: number;
+  mm_esperado: number | null;
+  mm_p90: number | null;
+  prob_0p2mm: number | null;
+  prob_2mm: number | null;
+  prob_10mm: number | null;
+}
+
+export interface DiaChuvaConsenso24hJson {
+  data_local: string;
+  mm_esperado: number | null;
+  mm_p90: number | null;
+  prob_0p2mm: number | null;
+  prob_2mm: number | null;
+  prob_10mm: number | null;
+}
+
+export interface SerieAtmosferaSecagemJson {
+  timestamp_utc_s: number[];
+  temp_c: (number | null)[];
+  ponto_orvalho_c: (number | null)[];
+  umidade_pct: (number | null)[];
+  vpd_kpa: (number | null)[];
+  vento_kmh: (number | null)[];
+  direcao_vento_graus: (number | null)[];
+  radiacao_solar_wm2: (number | null)[];
+  transmissividade_solar: (number | null)[];
+  evaporacao_potencial_mm_h: (number | null)[];
+}
+
+export interface BlocoRaiosConsenso6hJson {
+  inicio_utc_s: number;
+  prob_raio_25km_n2: number | null;
+  prob_raio_15km_n2: number | null;
+  prob_tempestade_25km_n10: number | null;
+}
+
+export interface ResumoRaiosDiurnoJson {
+  data_local: string;
+  prob_raio_25km_n2: number | null;
+  prob_raio_15km_n2: number | null;
+  prob_tempestade_25km_n10: number | null;
+}
+
+export interface ConsensoClimaPicoJson {
+  gerado_em: string;
+  degradado: boolean;
+  chuva_passada_24h_mm: number | null;
+  chuva_passada_48h_mm: number | null;
+  chuva_passada_72h_mm: number | null;
+  chuva_passada_120h_mm: number | null;
+  chuva_passada_6h: BlocoChuvaObservada6hJson[];
+  atmosfera_passada_3h: SerieAtmosferaSecagemJson;
+  chuva_futura_6h: BlocoChuvaConsenso6hJson[];
+  chuva_futura_24h: DiaChuvaConsenso24hJson[];
+  atmosfera_futura: SerieAtmosferaSecagemJson;
+  raios_futuros_6h: BlocoRaiosConsenso6hJson[];
+  raios_diurnos: ResumoRaiosDiurnoJson[];
+}
+
+export interface ShardConsensoClimaJson {
+  versao_schema: number;
+  shard_id: number;
+  gerado_em: string;
+  inclui_weathernext_3: boolean;
+  versao_modelos: string;
+  picos: Record<string, ConsensoClimaPicoJson>;
 }

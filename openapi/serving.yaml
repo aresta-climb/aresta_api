@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+openapi: 3.1.0
+info:
+  title: API de Catálogos Binários Estáticos no Cloudflare R2 (aresta-serving, PMA-0068)
+  version: 1.0.0
+  description: |
+    Contrato canônico das rotas públicas binárias de catálogo servidas diretamente pelo Custom Domain
+    do bucket Cloudflare R2 `aresta-serving` (`https://serving.arestaclimb.com`).
+
+    O segmento `{versao_serving}` (`^v[1-9][0-9]*$`) acompanha a versão vigente calculada por
+    `get_db_version()` no `aresta_db` e espelhada em `VERSAO_SERVING_ATUAL` (`src/versao_serving.py`).
+servers:
+  - url: https://serving.arestaclimb.com
+    description: Domínio canônico CDN/R2 público para artefatos compilados do catálogo (`aresta-serving`).
+paths:
+  /{versao_serving}/indice.binarypb:
+    get:
+      operationId: obter_indice_serving
+      summary: Obtém o índice oficial de croquis compilados (`Indice` em `proto/indice.proto`).
+      parameters:
+        - name: versao_serving
+          in: path
+          required: true
+          description: "Prefixo de versão vigente do serving derivado de `get_db_version()` no `aresta_db` (ex.: `v4`)."
+          schema:
+            type: string
+            pattern: "^v[1-9][0-9]*$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último snapshot local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `Indice` (`proto/indice.proto`).
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+  /{versao_serving}/picos_parceiros.binarypb:
+    get:
+      operationId: obter_catalogo_picos_parceiros
+      summary: Obtém o catálogo compilado de picos parceiros (`CatalogoPicosParceiros` em `proto/picos_parceiros.proto`).
+      parameters:
+        - name: versao_serving
+          in: path
+          required: true
+          description: "Prefixo de versão vigente do serving derivado de `get_db_version()` no `aresta_db` (ex.: `v4`)."
+          schema:
+            type: string
+            pattern: "^v[1-9][0-9]*$"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: ETag do último snapshot local para validação condicional (`HTTP 304`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payload binário `CatalogoPicosParceiros` (`proto/picos_parceiros.proto`).
+          content:
+            application/x-protobuf:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Conteúdo inalterado desde o último ETag conhecido pelo cliente.
+        "404":
+          description: Catálogo de picos parceiros ainda não publicado para esta versão.

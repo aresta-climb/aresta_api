@@ -106,17 +106,16 @@ message SaudeFonteDinamica {
   string detalhe = 5;
 }
 
-// Resumo diário pré-calculado de consenso multimodelo para um pico (limiar >= 1,0 mm/dia).
-// Campos contínuos usam NaN IEEE-754 quando `total_modelos == 0` ou a variável está indisponível.
-message ResumoDiaPrevisao {
-  string data_local = 1;
-  int32 modelos_com_chuva = 2;
-  int32 total_modelos = 3;
-  float chuva_min_mm = 4;
-  float chuva_mediana_mm = 5;
-  float chuva_max_mm = 6;
-  float temp_min_c = 7;
-  float temp_max_c = 8;
+// Origem predominante da estimativa observacional de chuva passada de 6 h (PMA-0068).
+message SeloProvenienciaChuvaPassada {
+  enum Enum {
+    INDEFINIDO = 0;
+    HIBRIDO_CEMADEN = 1;
+    SATELITE_COMPLETO = 2;
+    SATELITE_MERGE_PARDIG = 3;
+    SATELITE_MERGE_RECENTE = 4;
+    INDISPONIVEL = 5;
+  }
 }
 
 // Tipo semântico de um sub-arquivo dinâmico versionado publicado por pico em `dinamico.arestaclimb.com`.
@@ -125,8 +124,10 @@ message ResumoDiaPrevisao {
 message TipoArtefatoDinamico {
   enum Enum {
     INDEFINIDO = 0;
-    PREVISAO = 1;
     COMUNIDADE = 2;
+
+    reserved 1;
+    reserved PREVISAO;
   }
 }
 
@@ -155,34 +156,10 @@ message CategoriaAlertaComunidade {
 // Referência versionada por SHA-256 a um sub-arquivo dinâmico de um pico servido na borda R2.
 message ArtefatoDinamicoPico {
   TipoArtefatoDinamico.Enum tipo = 1;
-  // Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/previsao.binarypb").
+  // Caminho relativo à raiz do servidor dinâmico (ex.: "v1/picos/<pico_id>/comunidade.binarypb").
   string caminho_relativo = 2;
   // Checksum SHA-256 hexadecimal do binário publicado.
   string checksum_sha256 = 3;
-}
-
-// Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`).
-message ResumoDinamicoPico {
-  string pico_id = 1;
-  string atualizado_em = 3;
-  NivelAlertaInmet.Enum alerta_inmet_maximo = 4;
-  repeated ResumoDiaPrevisao dias_previsao = 5;
-  // Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (espelhando `arquivos_externos`).
-  repeated ArtefatoDinamicoPico arquivos = 6;
-
-  reserved 2;
-  reserved checksum_sha256_previsao;
-}
-
-// Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`).
-message IndiceDinamico {
-  string gerado_em = 1;
-  repeated BolhaChuvaDinamica bolhas_chuva = 2;
-  repeated BolhaIncendioDinamica bolhas_incendio = 3;
-  repeated Chuva24hPicoDinamico chuva_24h_por_pico = 4;
-  repeated string picos_sob_radar = 5;
-  repeated SaudeFonteDinamica saude_fontes = 6;
-  repeated ResumoDinamicoPico resumos_picos = 7;
 }
 
 // Aviso meteorológico oficial ativo do INMET cujo polígono intersecta o pico.
@@ -196,41 +173,166 @@ message AlertaOficialInmet {
   repeated string riscos = 7;
 }
 
-// Série horária colunar bruta em UTC de uma única fonte/modelo meteorológico.
-// Vetores vazios indicam que a fonte não fornece a variável (proibido fabricar zeros).
-// Ausências pontuais dentro de uma série usam NaN IEEE-754 em `float` e `-1` em `codigo_wmo`
-// (códigos WMO válidos pertencem estritamente ao intervalo 0..99).
-message SeriePrevisaoFonte {
-  string fonte_id = 1;
-  string nome_fonte = 2;
-  string coletado_em = 3;
-  string rodada_modelo_utc = 4;
-  string inicio_utc = 5;
-  int32 passo_horas = 6;
-  int32 horizonte_horas = 7;
-  int32 resolucao_nativa_horas = 8;
-  repeated float temp_c = 9;
-  repeated float ponto_orvalho_c = 10;
-  repeated float umidade_pct = 11;
-  repeated float chuva_mm = 12;
-  repeated float prob_chuva_pct = 13;
-  repeated float vento_kmh = 14;
-  repeated float rajada_kmh = 15;
-  repeated float vento_dir_graus = 16;
-  repeated float radiacao_solar_wm2 = 17;
-  repeated sint32 codigo_wmo = 18;
-  repeated float indice_uv = 19;
-  repeated float indice_uv_ceu_limpo = 20;
-  repeated float neblina_pct = 21;
+// Resumo dinâmico leve de um pico publicado no índice global (`v1/indice.binarypb`),
+// mantendo camada comunitária ODbL 1.0 e avisos oficiais INMET em cadência de 10 min.
+message ResumoDinamicoPico {
+  string pico_id = 1;
+  string atualizado_em = 3;
+  NivelAlertaInmet.Enum alerta_inmet_maximo = 4;
+  // Lista tipada de sub-arquivos dinâmicos disponíveis para este pico (ex.: `COMUNIDADE`).
+  repeated ArtefatoDinamicoPico arquivos = 6;
+  // Avisos meteorológicos oficiais ativos do INMET intersectando o pico (cadência 10 min).
+  repeated AlertaOficialInmet alertas_inmet = 7;
+
+  reserved 2, 5;
+  reserved checksum_sha256_previsao, dias_previsao;
 }
 
-// Previsão multimodelo detalhada por pico (`https://dinamico.arestaclimb.com/v1/picos/{pico_id}/previsao.binarypb`).
-// Não contém consenso horário pré-calculado para permitir ocultação dinâmica de modelos na UI.
-message PrevisaoPicoDetalhada {
-  string pico_id = 1;
+// Ponteiro versionado para um shard espacial equilibrado de consenso ONNX (PMA-0068).
+// `caminho_relativo_versionado` já inclui `?v=<sha256_64hex>` para integridade e cache-bust na CDN.
+message MetadadoShardConsenso {
+  uint32 shard_id = 1;
+  string caminho_relativo_versionado = 2;
+}
+
+// Bloco de 6 h de chuva observada calibrada (Golden Set v2 / combinado_hibrido_v2).
+// Ausências reais utilizam NaN IEEE-754 em `float` (nunca valores fabricados).
+message BlocoChuvaObservada6h {
+  int64 inicio_utc_s = 1;
+  float mm = 2;
+  float prob_0p2mm = 3;
+  float prob_2mm = 4;
+  float prob_10mm = 5;
+  SeloProvenienciaChuvaPassada.Enum proveniencia = 6;
+}
+
+// Bloco de 6 h de previsão calibrada de chuva (consenso ONNX).
+message BlocoChuvaConsenso6h {
+  int64 inicio_utc_s = 1;
+  float mm_esperado = 2;
+  float mm_p90 = 3;
+  float prob_0p2mm = 4;
+  float prob_2mm = 5;
+  float prob_10mm = 6;
+}
+
+// Bloco diário (24 h BRT) de previsão calibrada de chuva (consenso ONNX).
+message DiaChuvaConsenso24h {
+  string data_local = 1;
+  float mm_esperado = 2;
+  float mm_p90 = 3;
+  float prob_0p2mm = 4;
+  float prob_2mm = 5;
+  float prob_10mm = 6;
+}
+
+// Série colunar de variáveis físicas calibradas de secagem/atmosfera com timestamps explícitos.
+// Usada tanto no passado (`40 × 3 h` = `120 h`) quanto no futuro (`48 × 1 h` + `40 × 3 h` = `168 h`).
+// Ausências reais utilizam NaN IEEE-754 em `float` (ex.: `transmissividade_solar` à noite).
+message SerieAtmosferaSecagem {
+  repeated int64 timestamp_utc_s = 1;
+  repeated float temp_c = 2;
+  repeated float ponto_orvalho_c = 3;
+  repeated float umidade_pct = 4;
+  repeated float vpd_kpa = 5;
+  repeated float vento_kmh = 6;
+  repeated float direcao_vento_graus = 7;
+  repeated float radiacao_solar_wm2 = 8;
+  repeated float transmissividade_solar = 9;
+  repeated float evaporacao_potencial_mm_h = 10;
+}
+
+// Bloco de 6 h de probabilidade calibrada de raios (previsão ONNX).
+message BlocoRaiosConsenso6h {
+  int64 inicio_utc_s = 1;
+  float prob_raio_25km_n2 = 2;
+  float prob_raio_15km_n2 = 3;
+  float prob_tempestade_25km_n10 = 4;
+}
+
+// Resumo diurno (`06:00–18:00 BRT`) de probabilidade calibrada de raios.
+message ResumoRaiosDiurno {
+  string data_local = 1;
+  float prob_raio_25km_n2 = 2;
+  float prob_raio_15km_n2 = 3;
+  float prob_tempestade_25km_n10 = 4;
+}
+
+// Consenso climático unificado (5 dias passados + 7 dias futuros) de um pico identificado por `croqui_uid`.
+message ConsensoClimaPico {
+  string croqui_uid = 1;
   string gerado_em = 2;
-  repeated AlertaOficialInmet alertas_inmet = 3;
-  repeated SeriePrevisaoFonte series = 4;
+  bool degradado = 3;
+  float chuva_passada_24h_mm = 4;
+  float chuva_passada_48h_mm = 5;
+  float chuva_passada_72h_mm = 6;
+  float chuva_passada_120h_mm = 7;
+  repeated BlocoChuvaObservada6h chuva_passada_6h = 8;
+  SerieAtmosferaSecagem atmosfera_passada_3h = 9;
+  repeated BlocoChuvaConsenso6h chuva_futura_6h = 10;
+  repeated DiaChuvaConsenso24h chuva_futura_24h = 11;
+  SerieAtmosferaSecagem atmosfera_futura = 12;
+  repeated BlocoRaiosConsenso6h raios_futuros_6h = 13;
+  repeated ResumoRaiosDiurno raios_diurnos = 14;
+}
+
+// Pacote regional equilibrado (`<= 50` picos ordenados por `croqui_uid`) servido na borda R2
+// (`v2/consenso/shards/sXX.binarypb` e espelho `v2/consenso/sem_wn3/shards/sXX.binarypb`).
+message ShardConsensoClima {
+  uint32 shard_id = 1;
+  string gerado_em = 2;
+  bool inclui_weathernext_3 = 3;
+  string versao_modelos = 4;
+  repeated ConsensoClimaPico picos = 5;
+}
+
+// Resumo diário compacto para visualização de mapa, indexado a partir de `data_inicial_local` na raiz.
+message ResumoDiaConsensoMapa {
+  float prob_chuva_2mm = 1;
+  float chuva_mm = 2;
+  float prob_raio_25km_n2 = 3;
+  float temp_min_c = 4;
+  float temp_max_c = 5;
+}
+
+// Resumo de consenso no mapa para um pico (`croqui_uid` NanoID 14c) e ponteiro `shard_id`.
+message ResumoConsensoPicoMapa {
+  string croqui_uid = 1;
+  uint32 shard_id = 2;
+  float chuva_passada_24h_mm = 3;
+  float chuva_passada_72h_mm = 4;
+  repeated ResumoDiaConsensoMapa dias = 5;
+}
+
+// Manifesto interno Single-Writer gravado pelo `aresta_pipelines` em `v2/meta/estado_consenso*.binarypb`
+// e incorporado pelo `aresta_backend` ao compor `v1/indice.binarypb` e `v1/sem_wn3/indice.binarypb`.
+message EstadoConsensoClima {
+  string gerado_em = 1;
+  string data_inicial_local = 2;
+  bool inclui_weathernext_3 = 3;
+  bool degradado = 4;
+  int32 total_pilares_ativos = 5;
+  repeated string fontes_ausentes = 6;
+  repeated SaudeFonteDinamica saude_fontes = 7;
+  repeated MetadadoShardConsenso shards = 8;
+  repeated ResumoConsensoPicoMapa resumos_picos = 9;
+}
+
+// Índice dinâmico global servido em borda (`https://dinamico.arestaclimb.com/v1/indice.binarypb`
+// e espelho territorial `https://dinamico.arestaclimb.com/v1/sem_wn3/indice.binarypb`).
+message IndiceDinamico {
+  string gerado_em = 1;
+  repeated BolhaChuvaDinamica bolhas_chuva = 2;
+  repeated BolhaIncendioDinamica bolhas_incendio = 3;
+  repeated Chuva24hPicoDinamico chuva_24h_por_pico = 4;
+  repeated string picos_sob_radar = 5;
+  repeated SaudeFonteDinamica saude_fontes = 6;
+  repeated ResumoDinamicoPico resumos_picos = 7;
+  string consenso_gerado_em = 8;
+  string consenso_data_inicial_local = 9;
+  bool consenso_degradado = 10;
+  repeated MetadadoShardConsenso shards_consenso = 11;
+  repeated ResumoConsensoPicoMapa consensos_picos = 12;
 }
 
 // Voto de percepção de grau de um escalador em uma via (1 entrada mais recente por `autor_id_publico`).

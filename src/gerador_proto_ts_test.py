@@ -546,85 +546,193 @@ console.log(JSON.stringify({{
     assert msg_py.SerializeToString() == bytes_ts
 
 
-def test_dinamico_proto_round_trip_paridade_binaria_ts_python_e_dart(tmp_path: Path) -> None:
+def test_dinamico_e_picos_parceiros_paridade_binaria_tripla_ts_python_e_dart(
+    tmp_path: Path,
+) -> None:
     """
-    Valida paridade binária real (incluindo SHA-256) entre TypeScript (Deno), Python e Dart
-    para `IndiceDinamico` e `PrevisaoPicoDetalhada` definidos em `proto/dinamico.proto`.
+    Valida paridade binária real (incluindo SHA-256 e `float32 NaN`) entre TypeScript (Deno),
+    Python e Dart para `IndiceDinamico`, `ShardConsensoClima`, `EstadoConsensoClima`
+    (`proto/dinamico.proto`) e `CatalogoPicosParceiros` (`proto/picos_parceiros.proto`).
     """
     import hashlib
     import math
+    import os
 
-    from aresta_api.proto.generated import dinamico_pb2
+    from aresta_api.proto.generated import dinamico_pb2, picos_parceiros_pb2
 
     raiz_api = Path(__file__).resolve().parent.parent
     dir_ts = tmp_path / "ts"
     compilar_protos_para_ts(raiz_api / "proto", dir_ts)
 
+    # Garante que os tipos legados foram removidos do módulo TypeScript gerado
+    conteudo_din_ts = (dir_ts / "dinamico.ts").read_text(encoding="utf-8")
+    assert "PrevisaoPicoDetalhada" not in conteudo_din_ts
+    assert "SeriePrevisaoFonte" not in conteudo_din_ts
+    assert "ResumoDiaPrevisao" not in conteudo_din_ts
+
+    arq_shard_ts = tmp_path / "shard_consenso_ts.binarypb"
+    arq_estado_ts = tmp_path / "estado_consenso_ts.binarypb"
     arq_indice_ts = tmp_path / "indice_dinamico_ts.binarypb"
-    arq_prev_ts = tmp_path / "previsao_pico_ts.binarypb"
-    script_ts = tmp_path / "emitir_dinamico.ts"
+    arq_parceiros_ts = tmp_path / "picos_parceiros_ts.binarypb"
+    script_ts = tmp_path / "emitir_dinamico_v2.ts"
     script_ts.write_text(
         f"""
 import {{
+  codificarEstadoConsensoClima,
   codificarIndiceDinamico,
-  codificarPrevisaoPicoDetalhada,
+  codificarShardConsensoClima,
+  decodificarEstadoConsensoClima,
   decodificarIndiceDinamico,
-  decodificarPrevisaoPicoDetalhada,
+  decodificarShardConsensoClima,
   FonteDeslocamentoChuva_Enum,
   NivelAlertaInmet_Enum,
+  SeloProvenienciaChuvaPassada_Enum,
   StatusMedicaoChuvaDinamico_Enum,
   StatusSaudeFonteDinamica_Enum,
   TipoArtefatoDinamico_Enum,
 }} from "./ts/dinamico.ts";
+import {{
+  codificarCatalogoPicosParceiros,
+  decodificarCatalogoPicosParceiros,
+}} from "./ts/picos_parceiros.ts";
 
-const bytesPrev = codificarPrevisaoPicoDetalhada({{
-  pico_id: "br_mg_serra_do_cipo",
-  gerado_em: "2026-12-19T12:00:00Z",
-  alertas_inmet: [
+const bytesShard = codificarShardConsensoClima({{
+  shard_id: 2,
+  gerado_em: "2026-12-31T14:08:12Z",
+  inclui_weathernext_3: true,
+  versao_modelos: "a1b2c3d4",
+  picos: [
     {{
-      id_aviso: "INMET-001",
-      nivel: NivelAlertaInmet_Enum.PERIGO_POTENCIAL,
-      evento: "Chuvas Intensas",
-      inicio_utc: "2026-12-19T15:00:00Z",
-      fim_utc: "2026-12-20T13:00:00Z",
-      descricao: "Chuva entre 20 e 30 mm/h.",
-      riscos: ["Corte de energia", "Alagamentos"],
-    }},
-  ],
-  series: [
-    {{
-      fonte_id: "open_meteo_gfs",
-      nome_fonte: "GFS",
-      coletado_em: "2026-12-19T12:03:00Z",
-      rodada_modelo_utc: "2026-12-19T06:00:00Z",
-      inicio_utc: "2026-12-19T12:00:00Z",
-      passo_horas: 1,
-      horizonte_horas: 3,
-      resolucao_nativa_horas: 1,
-      temp_c: [24.5, Number.NaN, 21.0],
-      ponto_orvalho_c: [16.0, 15.5, 15.0],
-      umidade_pct: [60, 65, 70],
-      chuva_mm: [0.0, 2.5, 0.0],
-      prob_chuva_pct: [10, 80, 20],
-      vento_kmh: [8.0, 12.5, 6.0],
-      rajada_kmh: [15.0, 24.0, 11.0],
-      vento_dir_graus: [90, 120, 110],
-      radiacao_solar_wm2: [650, 320, 0],
-      codigo_wmo: [0, -1, 61],
-      indice_uv: [8.5, 4.0, 0.0],
-      indice_uv_ceu_limpo: [],
-      neblina_pct: [],
+      croqui_uid: "V1StGXR8_Z5jdH",
+      gerado_em: "2026-12-31T14:08:12Z",
+      degradado: false,
+      chuva_passada_24h_mm: 1.5,
+      chuva_passada_48h_mm: 4.0,
+      chuva_passada_72h_mm: 12.5,
+      chuva_passada_120h_mm: Number.NaN,
+      chuva_passada_6h: [
+        {{
+          inicio_utc_s: 1798704000,
+          mm: 1.5,
+          prob_0p2mm: 0.75,
+          prob_2mm: 0.25,
+          prob_10mm: 0.0,
+          proveniencia: SeloProvenienciaChuvaPassada_Enum.HIBRIDO_CEMADEN,
+        }},
+      ],
+      atmosfera_passada_3h: {{
+        timestamp_utc_s: [1798704000, 1798714800],
+        temp_c: [22.5, Number.NaN],
+        ponto_orvalho_c: [15.0, Number.NaN],
+        umidade_pct: [62.5, Number.NaN],
+        vpd_kpa: [1.0, Number.NaN],
+        vento_kmh: [10.0, Number.NaN],
+        direcao_vento_graus: [90.0, Number.NaN],
+        radiacao_solar_wm2: [500.0, 0.0],
+        transmissividade_solar: [0.625, Number.NaN],
+        evaporacao_potencial_mm_h: [0.375, 0.0],
+      }},
+      chuva_futura_6h: [
+        {{
+          inicio_utc_s: 1798725600,
+          mm_esperado: 0.5,
+          mm_p90: 2.0,
+          prob_0p2mm: 0.5,
+          prob_2mm: 0.125,
+          prob_10mm: 0.0,
+        }},
+      ],
+      chuva_futura_24h: [
+        {{
+          data_local: "2026-12-31",
+          mm_esperado: 1.0,
+          mm_p90: 4.0,
+          prob_0p2mm: 0.5,
+          prob_2mm: 0.25,
+          prob_10mm: 0.0,
+        }},
+      ],
+      atmosfera_futura: {{
+        timestamp_utc_s: [1798725600, 1798729200],
+        temp_c: [25.0, 26.5],
+        ponto_orvalho_c: [14.0, 13.5],
+        umidade_pct: [50.0, 45.0],
+        vpd_kpa: [1.5, 1.75],
+        vento_kmh: [12.0, 14.0],
+        direcao_vento_graus: [90.0, 95.0],
+        radiacao_solar_wm2: [700.0, 800.0],
+        transmissividade_solar: [0.75, 0.75],
+        evaporacao_potencial_mm_h: [0.5, 0.625],
+      }},
+      raios_futuros_6h: [
+        {{
+          inicio_utc_s: 1798725600,
+          prob_raio_25km_n2: 0.25,
+          prob_raio_15km_n2: 0.125,
+          prob_tempestade_25km_n10: 0.0625,
+        }},
+      ],
+      raios_diurnos: [
+        {{
+          data_local: "2026-12-31",
+          prob_raio_25km_n2: 0.25,
+          prob_raio_15km_n2: 0.125,
+          prob_tempestade_25km_n10: 0.0625,
+        }},
+      ],
     }},
   ],
 }});
 
-const digestBuf = await crypto.subtle.digest("SHA-256", bytesPrev);
+const digestBuf = await crypto.subtle.digest("SHA-256", bytesShard);
 const shaHex = Array.from(new Uint8Array(digestBuf))
   .map((b) => b.toString(16).padStart(2, "0"))
   .join("");
 
+const estadoObj = {{
+  gerado_em: "2026-12-31T14:08:12Z",
+  data_inicial_local: "2026-12-31",
+  inclui_weathernext_3: true,
+  degradado: false,
+  total_pilares_ativos: 12,
+  fontes_ausentes: [],
+  saude_fontes: [
+    {{
+      fonte_id: "weathernext_3",
+      status: StatusSaudeFonteDinamica_Enum.OK,
+      verificado_em: "2026-12-31T14:08:00Z",
+      ultima_coleta_valida_em: "2026-12-31T14:00:00Z",
+      detalhe: "gcs zarr v3 ok",
+    }},
+  ],
+  shards: [
+    {{
+      shard_id: 2,
+      caminho_relativo_versionado: `v2/consenso/shards/s02.binarypb?v=${{shaHex}}`,
+    }},
+  ],
+  resumos_picos: [
+    {{
+      croqui_uid: "V1StGXR8_Z5jdH",
+      shard_id: 2,
+      chuva_passada_24h_mm: 1.5,
+      chuva_passada_72h_mm: 12.5,
+      dias: [
+        {{
+          prob_chuva_2mm: 0.125,
+          chuva_mm: 1.0,
+          prob_raio_25km_n2: 0.25,
+          temp_min_c: 16.0,
+          temp_max_c: 27.5,
+        }},
+      ],
+    }},
+  ],
+}};
+const bytesEstado = codificarEstadoConsensoClima(estadoObj);
+
 const bytesIndice = codificarIndiceDinamico({{
-  gerado_em: "2026-12-19T12:03:00Z",
+  gerado_em: "2026-12-31T14:10:00Z",
   bolhas_chuva: [
     {{
       id: "chuva-1",
@@ -647,92 +755,120 @@ const bytesIndice = codificarIndiceDinamico({{
       mm: 0.0,
       estacao_nome: "Santana do Riacho",
       distancia_km: 7.2,
-      leitura_em: "2026-12-19T12:00:00Z",
+      leitura_em: "2026-12-31T14:00:00Z",
     }},
   ],
   picos_sob_radar: ["br_mg_serra_do_cipo"],
-  saude_fontes: [
-    {{
-      fonte_id: "radar_rainviewer",
-      status: StatusSaudeFonteDinamica_Enum.OK,
-      verificado_em: "2026-12-19T12:03:00Z",
-      ultima_coleta_valida_em: "2026-12-19T12:03:00Z",
-      detalhe: "ok",
-    }},
-  ],
+  saude_fontes: estadoObj.saude_fontes,
   resumos_picos: [
     {{
       pico_id: "br_mg_serra_do_cipo",
-      atualizado_em: "2026-12-19T12:03:00Z",
+      atualizado_em: "2026-12-31T14:10:00Z",
       alerta_inmet_maximo: NivelAlertaInmet_Enum.PERIGO_POTENCIAL,
-      dias_previsao: [
-        {{
-          data_local: "2026-12-19",
-          modelos_com_chuva: 0,
-          total_modelos: 7,
-          chuva_min_mm: 0.0,
-          chuva_mediana_mm: 0.2,
-          chuva_max_mm: 0.8,
-          temp_min_c: 16.0,
-          temp_max_c: 28.5,
-        }},
-      ],
       arquivos: [
         {{
-          tipo: TipoArtefatoDinamico_Enum.PREVISAO,
-          caminho_relativo: "v1/picos/br_mg_serra_do_cipo/previsao.binarypb",
+          tipo: TipoArtefatoDinamico_Enum.COMUNIDADE,
+          caminho_relativo: "v1/picos/br_mg_serra_do_cipo/comunidade.binarypb",
           checksum_sha256: shaHex,
         }},
       ],
+      alertas_inmet: [
+        {{
+          id_aviso: "INMET-001",
+          nivel: NivelAlertaInmet_Enum.PERIGO_POTENCIAL,
+          evento: "Chuvas Intensas",
+          inicio_utc: "2026-12-31T15:00:00Z",
+          fim_utc: "2027-01-01T13:00:00Z",
+          descricao: "Chuva entre 20 e 30 mm/h.",
+          riscos: ["Corte de energia", "Alagamentos"],
+        }},
+      ],
+    }},
+  ],
+  consenso_gerado_em: estadoObj.gerado_em,
+  consenso_data_inicial_local: estadoObj.data_inicial_local,
+  consenso_degradado: false,
+  shards_consenso: estadoObj.shards,
+  consensos_picos: estadoObj.resumos_picos,
+}});
+
+const bytesParceiros = codificarCatalogoPicosParceiros({{
+  gerado_em: "2026-12-31T14:00:00Z",
+  picos: [
+    {{
+      uid: "PrcUid12345678",
+      nome: "Pedra do Baú",
+      cidade: "São Bento do Sapucaí",
+      estado: "SP",
+      pais_iso2: "BR",
+      latitude: -22.6889,
+      longitude: -45.6594,
+      altitude_m: 1950.5,
+      origem: "dapraescalar",
     }},
   ],
 }});
 
-await Deno.writeFile({json.dumps(arq_prev_ts.as_posix())}, bytesPrev);
+await Deno.writeFile({json.dumps(arq_shard_ts.as_posix())}, bytesShard);
+await Deno.writeFile({json.dumps(arq_estado_ts.as_posix())}, bytesEstado);
 await Deno.writeFile({json.dumps(arq_indice_ts.as_posix())}, bytesIndice);
-const recPrev = decodificarPrevisaoPicoDetalhada(bytesPrev);
+await Deno.writeFile({json.dumps(arq_parceiros_ts.as_posix())}, bytesParceiros);
+const recShard = decodificarShardConsensoClima(bytesShard);
+const recEstado = decodificarEstadoConsensoClima(bytesEstado);
 const recIndice = decodificarIndiceDinamico(bytesIndice);
+const recParceiros = decodificarCatalogoPicosParceiros(bytesParceiros);
 console.log(JSON.stringify({{
   shaHex,
-  uvVazioLimpo: recPrev.series[0].indice_uv_ceu_limpo.length,
-  wmo: recPrev.series[0].codigo_wmo,
-  chuvaZeroMedida: recIndice.chuva_24h_por_pico[0].mm,
+  nanPreservado: Number.isNaN(recShard.picos[0].chuva_passada_120h_mm) && Number.isNaN(recShard.picos[0].atmosfera_passada_3h?.temp_c[1]),
+  shardIdEstado: recEstado.shards[0].shard_id,
+  alertaInmet: recIndice.resumos_picos[0].alertas_inmet[0].id_aviso,
+  parceiroUid: recParceiros.picos[0].uid,
 }}));
 """,
         encoding="utf-8",
     )
     saida_ts = json.loads(_executar_deno(["run", "--allow-write", str(script_ts)]))
-    assert saida_ts["uvVazioLimpo"] == 0
-    assert saida_ts["wmo"] == [0, -1, 61]
-    assert saida_ts["chuvaZeroMedida"] == 0
+    assert saida_ts["nanPreservado"] is True
+    assert saida_ts["shardIdEstado"] == 2
+    assert saida_ts["alertaInmet"] == "INMET-001"
+    assert saida_ts["parceiroUid"] == "PrcUid12345678"
 
-    bytes_prev_ts = arq_prev_ts.read_bytes()
+    bytes_shard_ts = arq_shard_ts.read_bytes()
+    bytes_estado_ts = arq_estado_ts.read_bytes()
     bytes_ind_ts = arq_indice_ts.read_bytes()
+    bytes_parc_ts = arq_parceiros_ts.read_bytes()
 
-    # 1. Validação em Python: paridade byte-a-byte e SHA-256 idêntico!
-    prev_py = dinamico_pb2.PrevisaoPicoDetalhada()
-    prev_py.ParseFromString(bytes_prev_ts)
-    assert prev_py.pico_id == "br_mg_serra_do_cipo"
-    assert math.isnan(prev_py.series[0].temp_c[1])
-    assert list(prev_py.series[0].codigo_wmo) == [0, -1, 61]
-    assert len(prev_py.series[0].indice_uv_ceu_limpo) == 0
-    assert prev_py.SerializeToString() == bytes_prev_ts
-    assert hashlib.sha256(prev_py.SerializeToString()).hexdigest() == saida_ts["shaHex"]
+    # 1. Paridade binária TS -> Python
+    shard_py = dinamico_pb2.ShardConsensoClima()
+    shard_py.ParseFromString(bytes_shard_ts)
+    assert shard_py.shard_id == 2
+    assert math.isnan(shard_py.picos[0].chuva_passada_120h_mm)
+    assert math.isnan(shard_py.picos[0].atmosfera_passada_3h.temp_c[1])
+    assert list(shard_py.picos[0].atmosfera_futura.timestamp_utc_s) == [1798725600, 1798729200]
+    assert shard_py.SerializeToString() == bytes_shard_ts
+    assert hashlib.sha256(shard_py.SerializeToString()).hexdigest() == saida_ts["shaHex"]
+
+    estado_py = dinamico_pb2.EstadoConsensoClima()
+    estado_py.ParseFromString(bytes_estado_ts)
+    assert estado_py.total_pilares_ativos == 12
+    assert estado_py.SerializeToString() == bytes_estado_ts
 
     ind_py = dinamico_pb2.IndiceDinamico()
     ind_py.ParseFromString(bytes_ind_ts)
-    assert ind_py.chuva_24h_por_pico[0].status == dinamico_pb2.StatusMedicaoChuvaDinamico.MEDIDO
-    assert ind_py.chuva_24h_por_pico[0].mm == 0.0
-    assert len(ind_py.resumos_picos[0].arquivos) == 1
-    arq_py = ind_py.resumos_picos[0].arquivos[0]
-    assert arq_py.tipo == dinamico_pb2.TipoArtefatoDinamico.PREVISAO
-    assert arq_py.caminho_relativo == "v1/picos/br_mg_serra_do_cipo/previsao.binarypb"
-    assert arq_py.checksum_sha256 == saida_ts["shaHex"]
+    assert ind_py.consenso_data_inicial_local == "2026-12-31"
+    assert ind_py.shards_consenso[0].caminho_relativo_versionado == (
+        f"v2/consenso/shards/s02.binarypb?v={saida_ts['shaHex']}"
+    )
+    assert ind_py.resumos_picos[0].alertas_inmet[0].id_aviso == "INMET-001"
     assert ind_py.SerializeToString() == bytes_ind_ts
 
-    # 2. Validação real em Dart (TS -> Dart -> bytes idênticos byte-a-byte aos bytes TS/Python!)
-    import os
+    parc_py = picos_parceiros_pb2.CatalogoPicosParceiros()
+    parc_py.ParseFromString(bytes_parc_ts)
+    assert parc_py.picos[0].uid == "PrcUid12345678"
+    assert parc_py.picos[0].latitude == -22.6889
+    assert parc_py.SerializeToString() == bytes_parc_ts
 
+    # 2. Paridade binária TS/Python -> Dart (round-trip byte-a-byte)
     binario_dart = shutil.which("dart")
     assert binario_dart is not None, "Executável 'dart' não encontrado no PATH"
     candidatos_pkg = [
@@ -752,31 +888,45 @@ console.log(JSON.stringify({{
         f"package_config.json com package:protobuf não encontrado em: {candidatos_pkg}"
     )
 
+    arq_shard_dart = tmp_path / "shard_consenso_dart.binarypb"
+    arq_estado_dart = tmp_path / "estado_consenso_dart.binarypb"
     arq_ind_dart = tmp_path / "indice_dinamico_dart.binarypb"
-    arq_prev_dart = tmp_path / "previsao_pico_dart.binarypb"
-    arq_dart = tmp_path / "validar_dinamico.dart"
+    arq_parc_dart = tmp_path / "picos_parceiros_dart.binarypb"
+    arq_dart = tmp_path / "validar_dinamico_v2.dart"
     arq_dart.write_text(
         f"""
 import 'dart:io';
 import '{(raiz_api / "proto" / "generated" / "dinamico.pb.dart").as_uri()}';
+import '{(raiz_api / "proto" / "generated" / "picos_parceiros.pb.dart").as_uri()}';
 
 void main() {{
+  final shard = ShardConsensoClima.fromBuffer(File({json.dumps(arq_shard_ts.as_posix())}).readAsBytesSync());
+  final estado = EstadoConsensoClima.fromBuffer(File({json.dumps(arq_estado_ts.as_posix())}).readAsBytesSync());
   final ind = IndiceDinamico.fromBuffer(File({json.dumps(arq_indice_ts.as_posix())}).readAsBytesSync());
-  final prev = PrevisaoPicoDetalhada.fromBuffer(File({json.dumps(arq_prev_ts.as_posix())}).readAsBytesSync());
-  final arq = ind.resumosPicos.first.arquivos.first;
-  if (arq.tipo != TipoArtefatoDinamico_Enum.PREVISAO ||
-      arq.caminhoRelativo != 'v1/picos/br_mg_serra_do_cipo/previsao.binarypb' ||
-      arq.checksumSha256 != {json.dumps(saida_ts["shaHex"])}) {{
-    throw StateError('Artefato dinamico divergente no Dart');
-  }}
-  if (!prev.series.first.tempC[1].isNaN) {{
+  final parc = CatalogoPicosParceiros.fromBuffer(File({json.dumps(arq_parceiros_ts.as_posix())}).readAsBytesSync());
+
+  if (!shard.picos.first.chuvaPassada120hMm.isNaN ||
+      !shard.picos.first.atmosferaPassada3h.tempC[1].isNaN) {{
     throw StateError('NaN nao preservado no Dart');
   }}
-  if (prev.series.first.codigoWmo[1] != -1) {{
-    throw StateError('codigoWmo -1 nao preservado no Dart');
+  if (shard.picos.first.chuvaPassada6h.first.proveniencia !=
+      SeloProvenienciaChuvaPassada_Enum.HIBRIDO_CEMADEN) {{
+    throw StateError('Proveniencia divergente no Dart');
   }}
+  if (ind.shardsConsenso.first.caminhoRelativoVersionado !=
+      'v2/consenso/shards/s02.binarypb?v={saida_ts["shaHex"]}') {{
+    throw StateError('Caminho versionado do shard divergente no Dart');
+  }}
+  if (ind.resumosPicos.first.alertasInmet.first.idAviso != 'INMET-001') {{
+    throw StateError('Alerta INMET ausente no IndiceDinamico Dart');
+  }}
+  if (parc.picos.first.uid != 'PrcUid12345678') {{
+    throw StateError('Pico parceiro divergente no Dart');
+  }}
+  File({json.dumps(arq_shard_dart.as_posix())}).writeAsBytesSync(shard.writeToBuffer());
+  File({json.dumps(arq_estado_dart.as_posix())}).writeAsBytesSync(estado.writeToBuffer());
   File({json.dumps(arq_ind_dart.as_posix())}).writeAsBytesSync(ind.writeToBuffer());
-  File({json.dumps(arq_prev_dart.as_posix())}).writeAsBytesSync(prev.writeToBuffer());
+  File({json.dumps(arq_parc_dart.as_posix())}).writeAsBytesSync(parc.writeToBuffer());
 }}
 """,
         encoding="utf-8",
@@ -788,8 +938,10 @@ void main() {{
         check=False,
     )
     assert proc_dart.returncode == 0, f"Erro Dart: {proc_dart.stderr}\n{proc_dart.stdout}"
+    assert arq_shard_dart.read_bytes() == bytes_shard_ts
+    assert arq_estado_dart.read_bytes() == bytes_estado_ts
     assert arq_ind_dart.read_bytes() == bytes_ind_ts
-    assert arq_prev_dart.read_bytes() == bytes_prev_ts
+    assert arq_parc_dart.read_bytes() == bytes_parc_ts
 
 
 def test_pacote_traducao_croqui_paridade_tripla_ts_python_e_dart(tmp_path: Path) -> None:

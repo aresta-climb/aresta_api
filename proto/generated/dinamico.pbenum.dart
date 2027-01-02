@@ -122,25 +122,59 @@ class NivelAlertaInmet_Enum extends $pb.ProtobufEnum {
   const NivelAlertaInmet_Enum._(super.value, super.name);
 }
 
+class SeloProvenienciaChuvaPassada_Enum extends $pb.ProtobufEnum {
+  static const SeloProvenienciaChuvaPassada_Enum INDEFINIDO =
+      SeloProvenienciaChuvaPassada_Enum._(
+          0, _omitEnumNames ? '' : 'INDEFINIDO');
+  static const SeloProvenienciaChuvaPassada_Enum HIBRIDO_CEMADEN =
+      SeloProvenienciaChuvaPassada_Enum._(
+          1, _omitEnumNames ? '' : 'HIBRIDO_CEMADEN');
+  static const SeloProvenienciaChuvaPassada_Enum SATELITE_COMPLETO =
+      SeloProvenienciaChuvaPassada_Enum._(
+          2, _omitEnumNames ? '' : 'SATELITE_COMPLETO');
+  static const SeloProvenienciaChuvaPassada_Enum SATELITE_MERGE_PARDIG =
+      SeloProvenienciaChuvaPassada_Enum._(
+          3, _omitEnumNames ? '' : 'SATELITE_MERGE_PARDIG');
+  static const SeloProvenienciaChuvaPassada_Enum SATELITE_MERGE_RECENTE =
+      SeloProvenienciaChuvaPassada_Enum._(
+          4, _omitEnumNames ? '' : 'SATELITE_MERGE_RECENTE');
+  static const SeloProvenienciaChuvaPassada_Enum INDISPONIVEL =
+      SeloProvenienciaChuvaPassada_Enum._(
+          5, _omitEnumNames ? '' : 'INDISPONIVEL');
+
+  static const $core.List<SeloProvenienciaChuvaPassada_Enum> values =
+      <SeloProvenienciaChuvaPassada_Enum>[
+    INDEFINIDO,
+    HIBRIDO_CEMADEN,
+    SATELITE_COMPLETO,
+    SATELITE_MERGE_PARDIG,
+    SATELITE_MERGE_RECENTE,
+    INDISPONIVEL,
+  ];
+
+  static final $core.List<SeloProvenienciaChuvaPassada_Enum?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 5);
+  static SeloProvenienciaChuvaPassada_Enum? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const SeloProvenienciaChuvaPassada_Enum._(super.value, super.name);
+}
+
 class TipoArtefatoDinamico_Enum extends $pb.ProtobufEnum {
   static const TipoArtefatoDinamico_Enum INDEFINIDO =
       TipoArtefatoDinamico_Enum._(0, _omitEnumNames ? '' : 'INDEFINIDO');
-  static const TipoArtefatoDinamico_Enum PREVISAO =
-      TipoArtefatoDinamico_Enum._(1, _omitEnumNames ? '' : 'PREVISAO');
   static const TipoArtefatoDinamico_Enum COMUNIDADE =
       TipoArtefatoDinamico_Enum._(2, _omitEnumNames ? '' : 'COMUNIDADE');
 
   static const $core.List<TipoArtefatoDinamico_Enum> values =
       <TipoArtefatoDinamico_Enum>[
     INDEFINIDO,
-    PREVISAO,
     COMUNIDADE,
   ];
 
-  static final $core.List<TipoArtefatoDinamico_Enum?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 2);
-  static TipoArtefatoDinamico_Enum? valueOf($core.int value) =>
-      value < 0 || value >= _byValue.length ? null : _byValue[value];
+  static final $core.Map<$core.int, TipoArtefatoDinamico_Enum> _byValue =
+      $pb.ProtobufEnum.initByValue(values);
+  static TipoArtefatoDinamico_Enum? valueOf($core.int value) => _byValue[value];
 
   const TipoArtefatoDinamico_Enum._(super.value, super.name);
 }
