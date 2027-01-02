@@ -454,7 +454,6 @@ class EstadoFonteClimaLog(TypedDict):
     coletou: bool
     rodada_utc: NotRequired[str | None]
     detalhe: NotRequired[str | None]
-    bytes_mes: NotRequired[int | None]
 
 
 class LinhaLogSaudeClima(TypedDict):
@@ -488,7 +487,6 @@ class ResumoSaudeFonteClima(TypedDict):
     ticks_coleta: int
     ultima_rodada_utc: str | None
     detalhe_atual: str | None
-    bytes_mes: NotRequired[int | None]
 
 
 class RespostaSaudeClimaPainel(TypedDict):
@@ -498,8 +496,6 @@ class RespostaSaudeClimaPainel(TypedDict):
     fim: str
     fontes: list[ResumoSaudeFonteClima]
     logs_saude_clima: list[LinhaLogSaudeClima]
-    cota_mensal_bigquery_bytes: int | None
-    limite_mensal_bigquery_bytes: int | None
     ufs_falhas_cemaden: list[str]
     ultima_execucao_orquestrador: str | None
 

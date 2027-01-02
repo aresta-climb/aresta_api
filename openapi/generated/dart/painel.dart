@@ -1551,14 +1551,12 @@ class EstadoFonteClimaLog {
   final bool coletou;
   final String? rodadaUtc;
   final String? detalhe;
-  final int? bytesMes;
 
   const EstadoFonteClimaLog({
     required this.status,
     required this.coletou,
     this.rodadaUtc,
     this.detalhe,
-    this.bytesMes,
   });
 
   factory EstadoFonteClimaLog.fromJson(Map<String, dynamic> json) {
@@ -1567,7 +1565,6 @@ class EstadoFonteClimaLog {
       coletou: json['coletou'] as bool,
       rodadaUtc: json['rodada_utc'] as String?,
       detalhe: json['detalhe'] as String?,
-      bytesMes: json['bytes_mes'] as int?,
     );
   }
 
@@ -1577,7 +1574,6 @@ class EstadoFonteClimaLog {
       'coletou': coletou,
       if (rodadaUtc != null) 'rodada_utc': rodadaUtc,
       if (detalhe != null) 'detalhe': detalhe,
-      if (bytesMes != null) 'bytes_mes': bytesMes,
     };
   }
 }
@@ -1663,7 +1659,6 @@ class ResumoSaudeFonteClima {
   final int ticksColeta;
   final String? ultimaRodadaUtc;
   final String? detalheAtual;
-  final int? bytesMes;
 
   const ResumoSaudeFonteClima({
     required this.fonteId,
@@ -1674,7 +1669,6 @@ class ResumoSaudeFonteClima {
     required this.ticksColeta,
     this.ultimaRodadaUtc,
     this.detalheAtual,
-    this.bytesMes,
   });
 
   factory ResumoSaudeFonteClima.fromJson(Map<String, dynamic> json) {
@@ -1687,7 +1681,6 @@ class ResumoSaudeFonteClima {
       ticksColeta: json['ticks_coleta'] as int,
       ultimaRodadaUtc: json['ultima_rodada_utc'] as String?,
       detalheAtual: json['detalhe_atual'] as String?,
-      bytesMes: json['bytes_mes'] as int?,
     );
   }
 
@@ -1701,7 +1694,6 @@ class ResumoSaudeFonteClima {
       'ticks_coleta': ticksColeta,
       'ultima_rodada_utc': ultimaRodadaUtc,
       'detalhe_atual': detalheAtual,
-      if (bytesMes != null) 'bytes_mes': bytesMes,
     };
   }
 }
@@ -1711,8 +1703,6 @@ class RespostaSaudeClimaPainel {
   final String fim;
   final List<ResumoSaudeFonteClima> fontes;
   final List<LinhaLogSaudeClima> logsSaudeClima;
-  final int? cotaMensalBigqueryBytes;
-  final int? limiteMensalBigqueryBytes;
   final List<String> ufsFalhasCemaden;
   final String? ultimaExecucaoOrquestrador;
 
@@ -1721,8 +1711,6 @@ class RespostaSaudeClimaPainel {
     required this.fim,
     required this.fontes,
     required this.logsSaudeClima,
-    this.cotaMensalBigqueryBytes,
-    this.limiteMensalBigqueryBytes,
     required this.ufsFalhasCemaden,
     this.ultimaExecucaoOrquestrador,
   });
@@ -1733,8 +1721,6 @@ class RespostaSaudeClimaPainel {
       fim: json['fim'] as String,
       fontes: (json['fontes'] as List<dynamic>).map((e) => ResumoSaudeFonteClima.fromJson(e as Map<String, dynamic>)).toList(),
       logsSaudeClima: (json['logs_saude_clima'] as List<dynamic>).map((e) => LinhaLogSaudeClima.fromJson(e as Map<String, dynamic>)).toList(),
-      cotaMensalBigqueryBytes: json['cota_mensal_bigquery_bytes'] as int?,
-      limiteMensalBigqueryBytes: json['limite_mensal_bigquery_bytes'] as int?,
       ufsFalhasCemaden: (json['ufs_falhas_cemaden'] as List<dynamic>).map((e) => e as String).toList(),
       ultimaExecucaoOrquestrador: json['ultima_execucao_orquestrador'] as String?,
     );
@@ -1746,8 +1732,6 @@ class RespostaSaudeClimaPainel {
       'fim': fim,
       'fontes': fontes.map((e) => e.toJson()).toList(),
       'logs_saude_clima': logsSaudeClima.map((e) => e.toJson()).toList(),
-      'cota_mensal_bigquery_bytes': cotaMensalBigqueryBytes,
-      'limite_mensal_bigquery_bytes': limiteMensalBigqueryBytes,
       'ufs_falhas_cemaden': ufsFalhasCemaden,
       'ultima_execucao_orquestrador': ultimaExecucaoOrquestrador,
     };

@@ -2445,6 +2445,18 @@ def test_contrato_painel_expoe_rotas_schemas_query_params_e_enums_canonicos_pea_
     assert conta_painel["protegido"].obrigatoria is True
     assert conta_painel["protegido"].anulavel is False
 
+    # Corte limpo BigQuery: WeatherNext 3 usa GCS Zarr v3 ($0,00), sem campos de cota BigQuery
+    saude_clima = schemas["RespostaSaudeClimaPainel"]
+    assert "cota_mensal_bigquery_bytes" not in saude_clima
+    assert "limite_mensal_bigquery_bytes" not in saude_clima
+    assert "bytes_mes" not in schemas["ResumoSaudeFonteClima"]
+    assert "bytes_mes" not in schemas["EstadoFonteClimaLog"]
+    raiz_api_check = Path(__file__).resolve().parent.parent
+    assert (
+        "bigquery"
+        not in (raiz_api_check / "openapi" / "painel.yaml").read_text(encoding="utf-8").lower()
+    )
+
     # Artefatos gerados commitados devem coincidir exatamente com o gerador (anti-drift no CI)
     raiz_api = Path(__file__).resolve().parent.parent
     assert (raiz_api / "openapi" / "generated" / "ts" / "painel.ts").read_text(

@@ -351,7 +351,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Disponibilidade das 13 fontes, logs diários e cota BigQuery WeatherNext 3.
+          description: Disponibilidade das 13 fontes climáticas (incluindo WeatherNext 3 via GCS Zarr v3) e logs diários.
           content:
             application/json:
               schema:
@@ -1386,8 +1386,6 @@ components:
           type: [string, "null"]
         detalhe:
           type: [string, "null"]
-        bytes_mes:
-          type: [integer, "null"]
 
     LinhaLogSaudeClima:
       type: object
@@ -1449,8 +1447,6 @@ components:
           type: [string, "null"]
         detalhe_atual:
           type: [string, "null"]
-        bytes_mes:
-          type: [integer, "null"]
 
     RespostaSaudeClimaPainel:
       type: object
@@ -1459,8 +1455,6 @@ components:
         - fim
         - fontes
         - logs_saude_clima
-        - cota_mensal_bigquery_bytes
-        - limite_mensal_bigquery_bytes
         - ufs_falhas_cemaden
         - ultima_execucao_orquestrador
       properties:
@@ -1476,10 +1470,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/LinhaLogSaudeClima"
-        cota_mensal_bigquery_bytes:
-          type: [integer, "null"]
-        limite_mensal_bigquery_bytes:
-          type: [integer, "null"]
         ufs_falhas_cemaden:
           type: array
           items:
