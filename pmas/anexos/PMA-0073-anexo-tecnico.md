@@ -1,6 +1,6 @@
-# PMA-0000 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
+# PMA-0073 — Anexo Técnico (Especificação de Baixo Nível para OpenSpec)
 
-> Este documento complementa a [PMA-0000](../PMA-0000-historico-modelos-onnx-datalake-painel.md) reunindo toda a especificação técnica de baixo nível necessária para a geração dos OpenSpecs, revisão adversarial (Swarm) e implementação em TDD nos quatro repositórios impactados (`aresta_api`, `aresta_pipelines`, `aresta_backend` e `aresta_painel`).
+> Este documento complementa a [PMA-0073](../PMA-0073-historico-modelos-onnx-datalake-painel.md) reunindo toda a especificação técnica de baixo nível necessária para a geração dos OpenSpecs, revisão adversarial (Swarm) e implementação em TDD nos quatro repositórios impactados (`aresta_api`, `aresta_pipelines`, `aresta_backend` e `aresta_painel`).
 
 ---
 

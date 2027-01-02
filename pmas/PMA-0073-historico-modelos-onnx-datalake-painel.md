@@ -1,6 +1,6 @@
-# PMA-0000: Histórico Imutável dos Modelos ONNX no Data Lake, Ensembles 4×/dia e Painel Climático Unificado
+# PMA-0073: Histórico Imutável dos Modelos ONNX no Data Lake, Ensembles 4×/dia e Painel Climático Unificado
 
-- **PMA**: PMA-0000
+- **PMA**: PMA-0073
 - **Autor**: Renato Utsch (@RenatoUtsch)
 - **Data**: 2027-01-01
 - **Repositórios Impactados**: aresta_api, aresta_pipelines, aresta_backend, aresta_painel
@@ -42,7 +42,7 @@ Para **mantenedores e colaboradores que operam o Painel Aresta**, a experiência
 ---
 > **Fim da Camada 1 (Produto):** A partir deste ponto inicia-se o detalhamento técnico de engenharia. Se você está revisando apenas a ideia de produto e a experiência de uso — ou submetendo uma proposta comunitária inicial — pode encerrar sua leitura ou escrita aqui.
 
-> **Anexo Técnico (referência para implementação e OpenSpec):** [anexos/PMA-0000-anexo-tecnico.md](anexos/PMA-0000-anexo-tecnico.md).
+> **Anexo Técnico (referência para implementação e OpenSpec):** [anexos/PMA-0073-anexo-tecnico.md](anexos/PMA-0073-anexo-tecnico.md).
 
 ## 5. Como Funciona por Baixo dos Panos
 
