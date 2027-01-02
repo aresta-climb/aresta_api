@@ -47,7 +47,7 @@ Registrar os contratos formais das novas camadas do Data Lake privado (`aresta-c
    - Garantir catálogo unificado completo de 100% das fontes ativas (tempo real do `aresta_backend` + todas as fontes de `aresta_pipelines` incluindo `dwd_icon_global_eps` e `cmc_gem_geps` via Open Data + os 7 identificadores de modelos/camadas Aresta), removendo `met_norway` das fontes ativas e a sonda `open-meteo-proxy-vm` dos backends monitorados (pós-`PMA-0068`).
 2. **`GET /api/v1/painel/clima/epochs` (`RespostaListarEpochsClima`):**
    - Ampliar `ItemArquivoEpochClima.escopo` para `"publico" | "estacoes_publicas" | "calibracao"`.
-   - Ampliar `ItemArquivoEpochClima.categoria` para incluir: `"previsao" | "tempo_real" | "radar_calibracao" | "pardig" | "pardig_nacional" | "avisos_inmet" | "cemaden_cadastro" | "catalogo" | "goes19_glm" | "goes19_abi" | "inpe_merge" | "imerg_late" | "chirps_prelim" | "modelo_aresta_previsao" | "modelo_aresta_observacao"`.
+   - Ampliar `ItemArquivoEpochClima.categoria` para incluir: `"previsao" | "tempo_real" | "radar_calibracao" | "pardig" | "pardig_nacional" | "avisos_inmet" | "cemaden_cadastro" | "inmet_cadastro" | "catalogo" | "goes19_glm" | "goes19_abi" | "inpe_merge" | "imerg_late" | "chirps_prelim" | "modelo_aresta_previsao" | "modelo_aresta_observacao"`.
    - Adicionar em `ItemArquivoEpochClima`:
      - `formato`: `"json_gz" | "parquet"`
      - `estagio`: `"provisorio" | "consolidado_d1" | "golden_d16" | null`.
@@ -83,7 +83,7 @@ Registrar os contratos formais das novas camadas do Data Lake privado (`aresta-c
 - **Catálogo unificado de `~4.815` pontos e deduplicação por célula nativa (`src/aresta_pipelines/producao/`):**
   - Estender `construtor_malha` / carregador de alvos de produção para operar sobre 3 listas disjuntas com privacidade estrita:
     1. `pontos_publicos` (`~32` picos oficiais hoje; até `2.000` com `PMA-0068`) → `v2/previsoes/` e `v2/observacoes/`;
-    2. `estacoes_publicas` (`~4.583` estações CEMADEN + INMET carregadas do snapshot diário `v2/observacoes/cemaden_cadastro/` + catálogo oficial INMET versionado, deduplicadas por grade nativa de cada modelo: `~2.853` células WN3, `~3.074` IFS 9 km, `~2.639` ICON/AICON, `~2.687` GFS, `~1.804` grades `0,25°`) → `v2/estacoes_publicas/`;
+    2. `estacoes_publicas` (`~4.583+` estações CEMADEN + INMET carregadas dinamicamente dos snapshots diários `v2/observacoes/cemaden_cadastro/` e `v2/observacoes/inmet_cadastro/` — com cache consolidado em `v2/meta/catalogo_estacoes_publicas.json` —, incluindo automaticamente qualquer estação nova ou sem `DT_FIM_OPERACAO` em até `24 h`, deduplicadas por grade nativa de cada modelo: `~2.853` células WN3, `~3.074` IFS 9 km, `~2.639` ICON/AICON, `~2.687` GFS, `~1.804` grades `0,25°`) → `v2/estacoes_publicas/`;
     3. `pontos_calibracao` (`~200` pontos privados, incluindo `residencia_camera`) → `v2/calibracao/`.
   - Helper central de escrita Parquet (`escritor_parquet_ordenado.py` + `_test.py`): garante ordenação por `("celula_id", "hora_utc")` ou `("ponto_id", "hora_utc")`, `row_group_size=32_768`, `statistics=True` e `compression="zstd"` em todos os coletores e modelos Aresta.
 - **100% Open Data — Ensembles `4×/dia` + DWD `ICON-EPS` + ECCC `GEM-GEPS` + Aposentadoria de `ensemble-api` e `MET Norway` (`src/aresta_pipelines/producao/`):**
@@ -116,7 +116,9 @@ Registrar os contratos formais das novas camadas do Data Lake privado (`aresta-c
   - Adicionar grupo de pacote diário **`estacoes_publicas`** (`estacoes_publicas_AAAA-MM-DD.tar`) em `classificarChaveV2` para o prefixo `v2/estacoes_publicas/`, mantendo `previsoes`, `observacoes` e `calibracao` isolados e protegendo `v2/meta/` contra empacotamento/expurgo.
 - **Descomissionamento do `open-meteo-proxy` e do `met_norway` (pós-merge da `PMA-0068`):**
   - `gcp/vm-servicos/`: remover o serviço `open-meteo-proxy` de `docker-compose.yml`, apagar `Caddyfile`, remover `"open-meteo-proxy"` de `monitor_saude.ts` e `.env.example`, remover `OPEN_METEO_PROXY_TOKEN` do `.env` da VM e remover o hostname público `open-meteo-proxy.arestaclimb.com` do Cloudflare Tunnel (recuperando **`64 MiB` de RAM** na VM GCP de `1 GB`).
-  - `supabase/functions/atualizar-dados-dinamicos/`: confirmar remoção definitiva de `coletor_previsao_met_norway.ts`, referências a `met_norway` em `registro_fontes_clima.ts`, `saude_fontes.ts`, `emissor_saude_clima_painel.ts` e `cliente_estado_orquestrador.ts` (com migration SQL opcional/limpa removendo a coluna `cache_met_norway_por_pico` se ainda presente após a `PMA-0068`), sem alterar pacotes frios antigos no Drive.
+  - `supabase/functions/atualizar-dados-dinamicos/`:
+    - No mesmo ciclo diário (`24 h`) que já grava `v2/observacoes/cemaden_cadastro/.../cadastro_AAAA-MM-DD.json.gz`, consultar `GET https://apitempo.inmet.gov.br/estacoes/T` (endpoint público sem token, `~258 KB`, `User-Agent` explícito, timeout curto) e gravar o snapshot completo das estações automáticas INMET em `v2/observacoes/inmet_cadastro/ano=AAAA/mes=MM/dia=DD/cadastro_AAAA-MM-DD.json.gz` (preservando o último snapshot válido em caso de falha transitória com reporte imediato ao Sentry).
+    - Confirmar remoção definitiva de `coletor_previsao_met_norway.ts`, referências a `met_norway` em `registro_fontes_clima.ts`, `saude_fontes.ts`, `emissor_saude_clima_painel.ts` e `cliente_estado_orquestrador.ts` (com migration SQL opcional/limpa removendo a coluna `cache_met_norway_por_pico` se ainda presente após a `PMA-0068`), sem alterar pacotes frios antigos no Drive.
   - `cloudflare/painel-api/`: remover a sonda `open-meteo-proxy-vm` de `src/sonda_uptime_backends.ts` e `src/roteador_painel.ts` (e os segredos `OPEN_METEO_PROXY_CF_ACCESS_CLIENT_*` no Cloudflare Workers), e remover `"met_norway"` da lista de fontes ativas em `src/cliente_clima_epochs.ts`.
 - **`cloudflare/painel-api/` — Leitura parcial Parquet via `hyparquet` `AsyncBuffer` Byte-Range:**
   - `src/leitor_parquet_worker.ts` (+ `_test.ts`):
@@ -149,6 +151,8 @@ Registrar os contratos formais das novas camadas do Data Lake privado (`aresta-c
 | `v2/calibracao/{previsoes,observacoes}/.../ano=.../*.parquet` | Privado (calibração + `residencia_camera`) | Parquet `zstd` ordenado | Por rodada / `30 min` + `golden_d16` | `calibracao` |
 | `v2/observacoes/modelos_aresta/ano=.../{modelo_id}_{AAAAMMDDTHHMMZ}_{estagio}.parquet` | Público (`zero residencia_camera`) | Parquet `zstd` ordenado | `provisorio` (`6 h`), `consolidado_d1` (`D+1`), `golden_d16` (`D+16` append `.tar`) | `observacoes` |
 | `v2/observacoes/pardig_nrt/ano=.../pardig_{AAAAMMDDTHHMMSSZ}.parquet` + `pardig_quadros_{...}.parquet` | Público (grade Brasil `0,10°` esparsa) | Parquet `zstd` ordenado | `30 min` (quadros `15 min` novos) | `observacoes` |
+| `v2/observacoes/inmet_cadastro/ano=.../cadastro_AAAA-MM-DD.json.gz` | Público (cadastro completo automático INMET `/estacoes/T`, `24 h`) | JSON gzip | `24 h` (mesmo ciclo do `cemaden_cadastro`) | `observacoes` |
+| `v2/meta/catalogo_estacoes_publicas.json` | Público (cache consolidado CEMADEN + INMET) | JSON | `24 h` (quando cadastro muda) | Nunca empacotado/expurgado |
 | `v2/meta/estado_modelos_aresta.json` | Metadado operacional | JSON | `30 min` + diário (`golden_d16`) | Nunca empacotado/expurgado |
 | `v2/meta/qc_causal_estacoes.json` | Público (IDs CEMADEN/INMET) | JSON | `6 h` / diário | Nunca empacotado/expurgado |
 
