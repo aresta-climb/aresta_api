@@ -89,6 +89,7 @@ export interface ContaPainel {
   user_id: string | null;
   papel: "admin" | "dev" | "autor_croqui";
   ativo: boolean;
+  protegido: boolean;
   croquis_permitidos: string[];
   criado_em: string;
   atualizado_em: string;

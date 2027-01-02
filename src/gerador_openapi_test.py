@@ -2440,6 +2440,11 @@ def test_contrato_painel_expoe_rotas_schemas_query_params_e_enums_canonicos_pea_
     assert panorama["umami_aresta_cc_erro"].anulavel is True
     assert panorama["umami_aresta_cc_erro"].obrigatoria is True
 
+    # ContaPainel deve expor flag de admin protegido (bloqueio contra remoção/rebaixamento)
+    conta_painel = schemas["ContaPainel"]
+    assert conta_painel["protegido"].obrigatoria is True
+    assert conta_painel["protegido"].anulavel is False
+
     # Artefatos gerados commitados devem coincidir exatamente com o gerador (anti-drift no CI)
     raiz_api = Path(__file__).resolve().parent.parent
     assert (raiz_api / "openapi" / "generated" / "ts" / "painel.ts").read_text(
