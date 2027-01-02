@@ -15,19 +15,42 @@ const String rotaUpsertPerfil = '/rest/v1/perfis';
 const String rotaAgendarExclusaoMinhaConta = '/rest/v1/rpc/agendar_exclusao_minha_conta';
 const String rotaCancelarExclusaoMinhaConta = '/rest/v1/rpc/cancelar_exclusao_minha_conta';
 
+class DadosOtpEmailAuth {
+  final String? idiomaPreferido;
+
+  const DadosOtpEmailAuth({
+    this.idiomaPreferido,
+  });
+
+  factory DadosOtpEmailAuth.fromJson(Map<String, dynamic> json) {
+    return DadosOtpEmailAuth(
+      idiomaPreferido: json['idioma_preferido'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (idiomaPreferido != null) 'idioma_preferido': idiomaPreferido,
+    };
+  }
+}
+
 class RequisicaoOtpEmailAuth {
   final String email;
   final bool createUser;
+  final DadosOtpEmailAuth? data;
 
   const RequisicaoOtpEmailAuth({
     required this.email,
     required this.createUser,
+    this.data,
   });
 
   factory RequisicaoOtpEmailAuth.fromJson(Map<String, dynamic> json) {
     return RequisicaoOtpEmailAuth(
       email: json['email'] as String,
       createUser: json['create_user'] as bool,
+      data: json['data'] != null ? DadosOtpEmailAuth.fromJson(json['data'] as Map<String, dynamic>) : null,
     );
   }
 
@@ -35,6 +58,7 @@ class RequisicaoOtpEmailAuth {
     return <String, dynamic>{
       'email': email,
       'create_user': createUser,
+      if (data != null) 'data': data!.toJson(),
     };
   }
 }
@@ -124,6 +148,7 @@ class MetadadosUsuarioAuth {
   final String? avatarUrl;
   final String? fotoUrl;
   final String? picture;
+  final String? idiomaPreferido;
 
   const MetadadosUsuarioAuth({
     this.autorIdPublico,
@@ -134,6 +159,7 @@ class MetadadosUsuarioAuth {
     this.avatarUrl,
     this.fotoUrl,
     this.picture,
+    this.idiomaPreferido,
   });
 
   factory MetadadosUsuarioAuth.fromJson(Map<String, dynamic> json) {
@@ -146,6 +172,7 @@ class MetadadosUsuarioAuth {
       avatarUrl: json['avatar_url'] as String?,
       fotoUrl: json['foto_url'] as String?,
       picture: json['picture'] as String?,
+      idiomaPreferido: json['idioma_preferido'] as String?,
     );
   }
 
@@ -159,6 +186,7 @@ class MetadadosUsuarioAuth {
       if (avatarUrl != null) 'avatar_url': avatarUrl,
       if (fotoUrl != null) 'foto_url': fotoUrl,
       if (picture != null) 'picture': picture,
+      if (idiomaPreferido != null) 'idioma_preferido': idiomaPreferido,
     };
   }
 }

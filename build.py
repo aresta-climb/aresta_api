@@ -8,12 +8,13 @@ import glob
 import hashlib
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from grpc_tools import protoc
 
 _ESTE_DIRETORIO = os.path.dirname(os.path.abspath(__file__))
-if _ESTE_DIRETORIO not in sys.path:
+if _ESTE_DIRETORIO not in sys.path:  # pragma: no cover
     sys.path.insert(0, _ESTE_DIRETORIO)
 
 try:
@@ -49,9 +50,16 @@ except ImportError:  # pragma: no cover
         validar_paridade_esquemas,
     )
 
+_GERADORES_AUXILIARES_OPENAPI: tuple[str, ...] = (
+    "gerador_openapi.py",
+    "identidade_perfil.py",
+    "idiomas_oficiais.py",
+    "ufs_brasil.py",
+)
+
 
 def get_protos_hash(proto_files: list[str]) -> str:
-    """Calcula um hash único de todos os arquivos .proto para detectar mudanças."""
+    """Calcula um hash único de todos os arquivos informados para detectar mudanças."""
     hasher = hashlib.sha256()
     for f in sorted(proto_files):
         with open(f, "rb") as fp:
@@ -59,7 +67,12 @@ def get_protos_hash(proto_files: list[str]) -> str:
     return hasher.hexdigest()
 
 
-def generate_protos(argv: list[str] | None = None) -> None:
+def generate_protos(
+    argv: list[str] | None = None,
+    *,
+    diretorio_raiz: Path | str | None = None,
+    executar_protoc: Callable[[list[str]], int] | None = None,
+) -> None:
     """
     Gera arquivos do Protobuf para Python e Dart.
     argv: Lista de argumentos (ex: ['-f']). Se None, usa sys.argv[1:].
@@ -73,7 +86,11 @@ def generate_protos(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    root_dir = os.path.dirname(os.path.abspath(__file__))
+    root_dir = (
+        str(Path(diretorio_raiz))
+        if diretorio_raiz is not None
+        else os.path.dirname(os.path.abspath(__file__))
+    )
     proto_dir = os.path.join(root_dir, "proto")
     generated_dir = os.path.join(proto_dir, "generated")
     hash_file = os.path.join(generated_dir, ".protos_hash")
@@ -127,7 +144,8 @@ def generate_protos(argv: list[str] | None = None) -> None:
     ]
 
     print("Executando o protoc para Python e Dart...")
-    exit_code = protoc.main(protoc_args)
+    executor = executar_protoc if executar_protoc is not None else protoc.main
+    exit_code = executor(protoc_args)
     if exit_code != 0:
         print("Erro ao gerar os arquivos do Protobuf.", file=sys.stderr)
         sys.exit(exit_code)
@@ -236,11 +254,17 @@ def compilar_contratos_sql_e_openapi(
         compilar_arquivos_sql(dir_sql, dir_sql_gerados)
         arq_hash_sql.write_text(hash_sql_atual, encoding="utf-8")
 
-    # Compilação OpenAPI com cache de hash
+    # Compilação OpenAPI com cache de hash incluindo os geradores auxiliares em `src/`
     dir_openapi_gerados = dir_openapi / "generated"
     dir_openapi_gerados.mkdir(parents=True, exist_ok=True)
     arq_hash_openapi = dir_openapi_gerados / ".openapi_hash"
-    hash_openapi_atual = get_protos_hash([str(p) for p in arquivos_yaml])
+    dir_src = (raiz / "src") if (raiz / "src").exists() else (Path(_ESTE_DIRETORIO) / "src")
+    arquivos_geradores_src = [
+        dir_src / nome for nome in _GERADORES_AUXILIARES_OPENAPI if (dir_src / nome).exists()
+    ]
+    hash_openapi_atual = get_protos_hash(
+        [str(p) for p in [*arquivos_yaml, *arquivos_geradores_src]]
+    )
 
     precisa_openapi = (
         forcar
@@ -252,13 +276,22 @@ def compilar_contratos_sql_e_openapi(
         arq_hash_openapi.write_text(hash_openapi_atual, encoding="utf-8")
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(
+    argv: list[str] | None = None,
+    *,
+    diretorio_raiz: Path | str | None = None,
+    executar_protoc: Callable[[list[str]], int] | None = None,
+) -> None:
     argumentos = argv if argv is not None else sys.argv[1:]
     forcar = "-f" in argumentos or "--force" in argumentos
-    generate_protos(argumentos)
-    compilar_contratos_proto_ts(forcar=forcar)
-    compilar_contratos_sql_e_openapi(forcar=forcar)
+    generate_protos(
+        argumentos,
+        diretorio_raiz=diretorio_raiz,
+        executar_protoc=executar_protoc,
+    )
+    compilar_contratos_proto_ts(diretorio_raiz=diretorio_raiz, forcar=forcar)
+    compilar_contratos_sql_e_openapi(diretorio_raiz=diretorio_raiz, forcar=forcar)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     main()

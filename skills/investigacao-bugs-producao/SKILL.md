@@ -23,6 +23,9 @@ Esta skill é executada pela Scheduled Automation remota **`investigacao-bugs-pr
    - **NUNCA** abra PR de código para sugestões de novas funcionalidades ou mudanças de produto (`feedback:sugestao` ou pedido de feature em `feedback:app`).
    - **NUNCA** abra PR que altere contratos compartilhados no submódulo `aresta_api` (`.proto`, `openapi/`, `sql/`).
    - **NUNCA** abra PR sem executar e aprovar os testes TDD locais no container Linux remoto. Se o bug exigir hardware físico ou compilação nativa iOS/macOS indisponível no Linux, publique apenas a pré-investigação completa na Issue.
+5. **Honestidade de Relato (Sem Inferir Sucesso de Dados Parciais)**:
+   - Seja estritamente honesto em toda PR, comentário ou diagnóstico: distinga explicitamente o que foi **reproduzido e verificado em execução/teste** do que foi **apenas inferido por leitura estática** (e liste o que não pôde ser compilado ou testado no container Linux, como código nativo iOS/macOS).
+   - Nunca trate uma consulta pendente, truncada ou com erro (MCP do Sentry, GitHub Actions ou CLI) como prova de ausência de erro ou recorrência.
 
 ---
 
@@ -88,7 +91,7 @@ Aplique somente se o bug **não** exigir alteração em `aresta_api` nem compila
    - Faça commit assinado com DCO (`git commit -s -m "fix(<escopo>): <resumo>"`).
    - Faça push na branch `ai-fix/issue-<NUMERO>` usando `TOKEN_REPO`.
    - Abra (ou atualize) uma **Draft Pull Request** (`draft: true`) contra a branch padrão (`main`, ou `master` no `umami`) contendo no corpo:
-     - Resumo da causa-raiz e dos testes adicionados;
+     - Resumo da causa-raiz e dos testes adicionados (distinguindo claramente o que foi validado em execução do que não pôde ser testado neste ambiente);
      - `Fixes #<NUMERO>`;
      - Seção **`## Governança PMA`** com o checkbox exato do template do repositório: `- [x] **Dispensa PMA** — correção de bug de produção sem alteração de produto ou contrato.` (no Windows PowerShell, passe a descrição via `--body-file` para evitar truncamento por escape de crases).
    - Comente o link da Draft PR na Issue e aplique `ia:pr-aberta` via `marcar-estado`.
@@ -115,6 +118,7 @@ Aplique **somente** quando houver prova objetiva de que a causa-raiz já foi cor
    - **Issues de feedback de usuários (`feedback:*`) ou manuais:**
      - Comprovar no código atual da branch padrão o commit/PR exato que corrigiu o defeito reportado, sem relato de persistência em versão posterior à correção.
 2. **Proibições estritas (NUNCA fechar automaticamente):**
+   - **Consultas falhas, pendentes ou com escopo parcial:** se qualquer chamada ao MCP do Sentry (`get_issue_details`, eventos) ou ao GitHub Actions falhar, sofrer timeout ou retornar dados parciais/anteriores, **é proibido** inferir ausência de recorrência a partir de resultados incompletos — siga obrigatoriamente pelo Caminho C (`ia:investigado`) registrando a lacuna.
    - **Issues recorrentes ou sem correção publicada:** falhas transitórias que voltam a ocorrer ou permanecem sem mitigação no código (ex.: `HTTP 429` em cascata, timeouts repetidos de cron sem correção em `main` ou bugs ainda presentes no código) **NUNCA** devem ser fechadas só porque o último evento parou temporariamente — siga pelo Caminho B ou C.
    - **Sugestões / evoluções de produto (`feedback:sugestao` ou pedidos de feature):** sempre seguem pelo Caminho A (`ia:investigado`).
    - **Issues com comando `/ai-fix` pendente:** não feche automaticamente, salvo instrução explícita do mantenedor no próprio `/ai-fix`.

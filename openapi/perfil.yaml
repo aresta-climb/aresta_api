@@ -29,6 +29,13 @@ paths:
     post:
       operationId: solicitar_otp_auth
       summary: Solicita envio de código OTP numérico de 6 a 8 dígitos por e-mail sem senha.
+      parameters:
+        - name: redirect_to
+          in: query
+          required: false
+          description: URL canônica autorizada na allowlist do Supabase usada para distinguir a origem do cliente (`URL_REDIRECT_OTP_APP` ou `URL_REDIRECT_OTP_EDITOR`) no Send Email Hook.
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -162,6 +169,13 @@ paths:
           description: Perfil do usuário autenticado não encontrado ou já purgado (`PT404`).
 components:
   schemas:
+    DadosOtpEmailAuth:
+      type: object
+      description: Metadados iniciais opcionais gravados em `user_metadata` no primeiro cadastro via código OTP (PMA-0055).
+      properties:
+        idioma_preferido:
+          type: string
+          description: Código base ou tag BCP 47 do idioma ativo na tela do cliente (ex. `pt-BR`, `en`, `ja`, `ar`).
     RequisicaoOtpEmailAuth:
       type: object
       required:
@@ -172,6 +186,8 @@ components:
           type: string
         create_user:
           type: boolean
+        data:
+          $ref: "#/components/schemas/DadosOtpEmailAuth"
     RequisicaoVerificarOtpEmailAuth:
       type: object
       required:
@@ -229,6 +245,11 @@ components:
           type: string
         picture:
           type: string
+        idioma_preferido:
+          type:
+            - string
+            - "null"
+          description: Código base ou tag BCP 47 do idioma inicial gravado em `user_metadata` no cadastro via OTP (PMA-0055).
     RequisicaoAtualizarUsuarioAuth:
       type: object
       required:

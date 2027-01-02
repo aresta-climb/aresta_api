@@ -7,6 +7,8 @@ const String rotaObterUsuarioAdminAuth = '/auth/v1/admin/users/{user_id}';
 const String rotaObterSchemaOpenapiPostgrest = '/rest/v1/';
 const String rotaPurgarContaAgendada = '/rest/v1/rpc/purgar_conta_agendada';
 const String rotaProcessarExclusoesAgendadas = '/functions/v1/processar-exclusoes-agendadas';
+const String rotaVerificarSaudeEnviarEmailAuth = '/functions/v1/enviar-email-auth';
+const String rotaEnviarEmailAuthHook = '/functions/v1/enviar-email-auth';
 
 class UsuarioAdminAuth {
   final String id;
@@ -140,6 +142,206 @@ class ErroProcessarExclusoesAgendadas {
     return <String, dynamic>{
       'erro': erro,
       'mensagem': mensagem,
+    };
+  }
+}
+
+class MetadadosUsuarioHookAuth {
+  final String? idiomaPreferido;
+
+  const MetadadosUsuarioHookAuth({
+    this.idiomaPreferido,
+  });
+
+  factory MetadadosUsuarioHookAuth.fromJson(Map<String, dynamic> json) {
+    return MetadadosUsuarioHookAuth(
+      idiomaPreferido: json['idioma_preferido'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (idiomaPreferido != null) 'idioma_preferido': idiomaPreferido,
+    };
+  }
+}
+
+class UsuarioHookEnviarEmailAuth {
+  final String id;
+  final String? email;
+  final String? newEmail;
+  final MetadadosUsuarioHookAuth? userMetadata;
+
+  const UsuarioHookEnviarEmailAuth({
+    required this.id,
+    this.email,
+    this.newEmail,
+    this.userMetadata,
+  });
+
+  factory UsuarioHookEnviarEmailAuth.fromJson(Map<String, dynamic> json) {
+    return UsuarioHookEnviarEmailAuth(
+      id: json['id'] as String,
+      email: json['email'] as String?,
+      newEmail: json['new_email'] as String?,
+      userMetadata: json['user_metadata'] != null ? MetadadosUsuarioHookAuth.fromJson(json['user_metadata'] as Map<String, dynamic>) : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      if (email != null) 'email': email,
+      if (newEmail != null) 'new_email': newEmail,
+      if (userMetadata != null) 'user_metadata': userMetadata!.toJson(),
+    };
+  }
+}
+
+class DadosEmailHookEnviarEmailAuth {
+  final String emailActionType;
+  final String? token;
+  final String? tokenHash;
+  final String? tokenNew;
+  final String? tokenHashNew;
+  final String? redirectTo;
+  final String? siteUrl;
+  final String? oldEmail;
+
+  const DadosEmailHookEnviarEmailAuth({
+    required this.emailActionType,
+    this.token,
+    this.tokenHash,
+    this.tokenNew,
+    this.tokenHashNew,
+    this.redirectTo,
+    this.siteUrl,
+    this.oldEmail,
+  });
+
+  factory DadosEmailHookEnviarEmailAuth.fromJson(Map<String, dynamic> json) {
+    return DadosEmailHookEnviarEmailAuth(
+      emailActionType: json['email_action_type'] as String,
+      token: json['token'] as String?,
+      tokenHash: json['token_hash'] as String?,
+      tokenNew: json['token_new'] as String?,
+      tokenHashNew: json['token_hash_new'] as String?,
+      redirectTo: json['redirect_to'] as String?,
+      siteUrl: json['site_url'] as String?,
+      oldEmail: json['old_email'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'email_action_type': emailActionType,
+      if (token != null) 'token': token,
+      if (tokenHash != null) 'token_hash': tokenHash,
+      if (tokenNew != null) 'token_new': tokenNew,
+      if (tokenHashNew != null) 'token_hash_new': tokenHashNew,
+      if (redirectTo != null) 'redirect_to': redirectTo,
+      if (siteUrl != null) 'site_url': siteUrl,
+      if (oldEmail != null) 'old_email': oldEmail,
+    };
+  }
+}
+
+class EventoHookEnviarEmailAuth {
+  final UsuarioHookEnviarEmailAuth user;
+  final DadosEmailHookEnviarEmailAuth emailData;
+
+  const EventoHookEnviarEmailAuth({
+    required this.user,
+    required this.emailData,
+  });
+
+  factory EventoHookEnviarEmailAuth.fromJson(Map<String, dynamic> json) {
+    return EventoHookEnviarEmailAuth(
+      user: UsuarioHookEnviarEmailAuth.fromJson(json['user'] as Map<String, dynamic>),
+      emailData: DadosEmailHookEnviarEmailAuth.fromJson(json['email_data'] as Map<String, dynamic>),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'user': user.toJson(),
+      'email_data': emailData.toJson(),
+    };
+  }
+}
+
+class RespostaHookEnviarEmailAuth {
+  final bool? enviado;
+
+  const RespostaHookEnviarEmailAuth({
+    this.enviado,
+  });
+
+  factory RespostaHookEnviarEmailAuth.fromJson(Map<String, dynamic> json) {
+    return RespostaHookEnviarEmailAuth(
+      enviado: json['enviado'] as bool?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      if (enviado != null) 'enviado': enviado,
+    };
+  }
+}
+
+class RespostaSaudeEnviarEmailAuth {
+  final String modo;
+  final String verificadoEm;
+  final bool resendConfigurado;
+  final bool hookSecretConfigurado;
+
+  const RespostaSaudeEnviarEmailAuth({
+    required this.modo,
+    required this.verificadoEm,
+    required this.resendConfigurado,
+    required this.hookSecretConfigurado,
+  });
+
+  factory RespostaSaudeEnviarEmailAuth.fromJson(Map<String, dynamic> json) {
+    return RespostaSaudeEnviarEmailAuth(
+      modo: json['modo'] as String,
+      verificadoEm: json['verificado_em'] as String,
+      resendConfigurado: json['resend_configurado'] as bool,
+      hookSecretConfigurado: json['hook_secret_configurado'] as bool,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'modo': modo,
+      'verificado_em': verificadoEm,
+      'resend_configurado': resendConfigurado,
+      'hook_secret_configurado': hookSecretConfigurado,
+    };
+  }
+}
+
+class ErroEnviarEmailAuth {
+  final String erro;
+  final String? codigo;
+
+  const ErroEnviarEmailAuth({
+    required this.erro,
+    this.codigo,
+  });
+
+  factory ErroEnviarEmailAuth.fromJson(Map<String, dynamic> json) {
+    return ErroEnviarEmailAuth(
+      erro: json['erro'] as String,
+      codigo: json['codigo'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'erro': erro,
+      if (codigo != null) 'codigo': codigo,
     };
   }
 }

@@ -89,6 +89,7 @@ export interface ContaPainel {
   user_id: string | null;
   papel: "admin" | "dev" | "autor_croqui";
   ativo: boolean;
+  protegido: boolean;
   croquis_permitidos: string[];
   criado_em: string;
   atualizado_em: string;
@@ -307,6 +308,8 @@ export interface RespostaAnalyticsPanorama {
   fonte_ga4_indisponivel: string | null;
   umami_web: ResumoUmamiWebPainel | null;
   umami_erro: string | null;
+  umami_aresta_cc: ResumoUmamiWebPainel | null;
+  umami_aresta_cc_erro: string | null;
   escaladores_ativos: ScorecardMetricaPainel;
   tempo_sessao_segundos: ScorecardMetricaPainel;
   eventos_por_sessao: ScorecardMetricaPainel;

@@ -20,11 +20,18 @@ ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA: str = "/rest/v1/rpc/agendar_exclusao_minha_co
 ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA: str = "/rest/v1/rpc/cancelar_exclusao_minha_conta"
 
 
+class DadosOtpEmailAuth(TypedDict):
+    """Schema OpenAPI `DadosOtpEmailAuth`."""
+
+    idioma_preferido: NotRequired[str]
+
+
 class RequisicaoOtpEmailAuth(TypedDict):
     """Schema OpenAPI `RequisicaoOtpEmailAuth`."""
 
     email: str
     create_user: bool
+    data: NotRequired[DadosOtpEmailAuth]
 
 
 class RequisicaoVerificarOtpEmailAuth(TypedDict):
@@ -60,6 +67,7 @@ class MetadadosUsuarioAuth(TypedDict):
     avatar_url: NotRequired[str | None]
     foto_url: NotRequired[str]
     picture: NotRequired[str]
+    idioma_preferido: NotRequired[str | None]
 
 
 class RequisicaoAtualizarUsuarioAuth(TypedDict):

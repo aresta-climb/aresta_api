@@ -308,6 +308,7 @@ class ContaPainel {
   final String? userId;
   final String papel;
   final bool ativo;
+  final bool protegido;
   final List<String> croquisPermitidos;
   final String criadoEm;
   final String atualizadoEm;
@@ -318,6 +319,7 @@ class ContaPainel {
     this.userId,
     required this.papel,
     required this.ativo,
+    required this.protegido,
     required this.croquisPermitidos,
     required this.criadoEm,
     required this.atualizadoEm,
@@ -330,6 +332,7 @@ class ContaPainel {
       userId: json['user_id'] as String?,
       papel: json['papel'] as String,
       ativo: json['ativo'] as bool,
+      protegido: json['protegido'] as bool,
       croquisPermitidos: (json['croquis_permitidos'] as List<dynamic>).map((e) => e as String).toList(),
       criadoEm: json['criado_em'] as String,
       atualizadoEm: json['atualizado_em'] as String,
@@ -343,6 +346,7 @@ class ContaPainel {
       'user_id': userId,
       'papel': papel,
       'ativo': ativo,
+      'protegido': protegido,
       'croquis_permitidos': croquisPermitidos,
       'criado_em': criadoEm,
       'atualizado_em': atualizadoEm,
@@ -1278,6 +1282,8 @@ class RespostaAnalyticsPanorama {
   final String? fonteGa4Indisponivel;
   final ResumoUmamiWebPainel? umamiWeb;
   final String? umamiErro;
+  final ResumoUmamiWebPainel? umamiArestaCc;
+  final String? umamiArestaCcErro;
   final ScorecardMetricaPainel escaladoresAtivos;
   final ScorecardMetricaPainel tempoSessaoSegundos;
   final ScorecardMetricaPainel eventosPorSessao;
@@ -1302,6 +1308,8 @@ class RespostaAnalyticsPanorama {
     this.fonteGa4Indisponivel,
     this.umamiWeb,
     this.umamiErro,
+    this.umamiArestaCc,
+    this.umamiArestaCcErro,
     required this.escaladoresAtivos,
     required this.tempoSessaoSegundos,
     required this.eventosPorSessao,
@@ -1328,6 +1336,8 @@ class RespostaAnalyticsPanorama {
       fonteGa4Indisponivel: json['fonte_ga4_indisponivel'] as String?,
       umamiWeb: json['umami_web'] != null ? ResumoUmamiWebPainel.fromJson(json['umami_web'] as Map<String, dynamic>) : null,
       umamiErro: json['umami_erro'] as String?,
+      umamiArestaCc: json['umami_aresta_cc'] != null ? ResumoUmamiWebPainel.fromJson(json['umami_aresta_cc'] as Map<String, dynamic>) : null,
+      umamiArestaCcErro: json['umami_aresta_cc_erro'] as String?,
       escaladoresAtivos: ScorecardMetricaPainel.fromJson(json['escaladores_ativos'] as Map<String, dynamic>),
       tempoSessaoSegundos: ScorecardMetricaPainel.fromJson(json['tempo_sessao_segundos'] as Map<String, dynamic>),
       eventosPorSessao: ScorecardMetricaPainel.fromJson(json['eventos_por_sessao'] as Map<String, dynamic>),
@@ -1355,6 +1365,8 @@ class RespostaAnalyticsPanorama {
       'fonte_ga4_indisponivel': fonteGa4Indisponivel,
       'umami_web': umamiWeb?.toJson(),
       'umami_erro': umamiErro,
+      'umami_aresta_cc': umamiArestaCc?.toJson(),
+      'umami_aresta_cc_erro': umamiArestaCcErro,
       'escaladores_ativos': escaladoresAtivos.toJson(),
       'tempo_sessao_segundos': tempoSessaoSegundos.toJson(),
       'eventos_por_sessao': eventosPorSessao.toJson(),

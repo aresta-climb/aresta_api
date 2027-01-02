@@ -15,11 +15,14 @@ ROTA_OBTER_FAVICON_ICO: str = "/favicon.ico"
 ROTA_OBTER_FAVICON_SVG: str = "/favicon.svg"
 ROTA_OBTER_THUMBNAIL_OG: str = "/og/{id_slug}.webp"
 ROTA_LISTAR_VITRINE_CROQUIS: str = "/croquis"
+ROTA_LISTAR_VITRINE_CROQUIS_IDIOMA: str = "/{idioma}/croquis"
 ROTA_OBTER_INDICE_BUSCA_VITRINE: str = "/croquis/busca.json"
 ROTA_OBTER_SITEMAP_VITRINE: str = "/croquis/sitemap.xml"
 ROTA_PURGAR_CACHE_VITRINE: str = "/croquis/purgar-cache"
 ROTA_REDIRECIONAR_VITRINE_UID: str = "/croquis/{uid}"
+ROTA_REDIRECIONAR_VITRINE_UID_IDIOMA: str = "/{idioma}/croquis/{uid}"
 ROTA_EXIBIR_ENTIDADE_VITRINE: str = "/croquis/{uid}/{slug}"
+ROTA_EXIBIR_ENTIDADE_VITRINE_IDIOMA: str = "/{idioma}/croquis/{uid}/{slug}"
 ROTA_RESOLVER_LINK_UID: str = "/{uid}"
 ROTA_RESOLVER_LINK_PREFIXADO_UID: str = "/{prefixo}/{uid}"
 
@@ -98,6 +101,7 @@ class MetadadosRotaLink(TypedDict):
     origem_link: Literal["compartilhamento", "qrcode"] | None
     utm_source: str | None
     utm_medium: str | None
+    idioma: NotRequired[str | None]
 
 
 class RequisicaoPurgarCacheVitrine(TypedDict):

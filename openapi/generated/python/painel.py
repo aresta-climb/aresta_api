@@ -114,6 +114,7 @@ class ContaPainel(TypedDict):
     user_id: str | None
     papel: Literal["admin", "dev", "autor_croqui"]
     ativo: bool
+    protegido: bool
     croquis_permitidos: list[str]
     criado_em: str
     atualizado_em: str
@@ -384,6 +385,8 @@ class RespostaAnalyticsPanorama(TypedDict):
     fonte_ga4_indisponivel: str | None
     umami_web: ResumoUmamiWebPainel | None
     umami_erro: str | None
+    umami_aresta_cc: ResumoUmamiWebPainel | None
+    umami_aresta_cc_erro: str | None
     escaladores_ativos: ScorecardMetricaPainel
     tempo_sessao_segundos: ScorecardMetricaPainel
     eventos_por_sessao: ScorecardMetricaPainel

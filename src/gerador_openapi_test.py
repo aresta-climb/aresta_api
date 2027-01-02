@@ -652,10 +652,12 @@ def test_especificacoes_reais_openapi_do_ecossistema_possuem_servidores_canonico
     dir_openapi = raiz_api / "openapi"
 
     servidores_esperados = {
+        "app_links": "https://arestaclimb.com",
         "catalogo": "https://catalogo.arestaclimb.com",
         "previa": "https://previa.arestaclimb.com",
         "colaboracao": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "feedback": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
+        "fixalog": "https://fixalog.app",
         "clima": "https://yzkhiaoqtxvvcyyuwmqg.supabase.co",
         "clima_dinamico": "https://dinamico.arestaclimb.com",
         "cemaden_proxy": "https://cemaden-proxy.arestaclimb.com",
@@ -2427,6 +2429,22 @@ def test_contrato_painel_expoe_rotas_schemas_query_params_e_enums_canonicos_pea_
     assert schemas["DiaEpochsClima"]["camada"].valores_enum == ("atual", "hot", "cold")
     assert schemas["IssueAbertaSentry"]["servico"].anulavel is True
 
+    # Panorama deve expor telemetria independente dos dois sites Umami (arestaclimb.com e aresta.cc)
+    panorama = schemas["RespostaAnalyticsPanorama"]
+    assert panorama["umami_web"].ref_schema == "ResumoUmamiWebPainel"
+    assert panorama["umami_web"].anulavel is True
+    assert panorama["umami_erro"].anulavel is True
+    assert panorama["umami_aresta_cc"].ref_schema == "ResumoUmamiWebPainel"
+    assert panorama["umami_aresta_cc"].anulavel is True
+    assert panorama["umami_aresta_cc"].obrigatoria is True
+    assert panorama["umami_aresta_cc_erro"].anulavel is True
+    assert panorama["umami_aresta_cc_erro"].obrigatoria is True
+
+    # ContaPainel deve expor flag de admin protegido (bloqueio contra remoção/rebaixamento)
+    conta_painel = schemas["ContaPainel"]
+    assert conta_painel["protegido"].obrigatoria is True
+    assert conta_painel["protegido"].anulavel is False
+
     # Artefatos gerados commitados devem coincidir exatamente com o gerador (anti-drift no CI)
     raiz_api = Path(__file__).resolve().parent.parent
     assert (raiz_api / "openapi" / "generated" / "ts" / "painel.ts").read_text(
@@ -2572,6 +2590,8 @@ const panorama: RespostaAnalyticsPanorama = {
   fonte_ga4_indisponivel: null,
   umami_web: null,
   umami_erro: "timeout",
+  umami_aresta_cc: null,
+  umami_aresta_cc_erro: null,
   escaladores_ativos: { valor_atual: 120, valor_anterior: 100, variacao_pct: 20 },
   tempo_sessao_segundos: { valor_atual: 185.5, valor_anterior: 170.0, variacao_pct: 9.1 },
   eventos_por_sessao: { valor_atual: 6.4, valor_anterior: 6.0, variacao_pct: 6.7 },
@@ -2698,3 +2718,280 @@ void main() {
         check=False,
     )
     assert res_dart.returncode == 0, f"Erro no Dart: {res_dart.stderr}\n{res_dart.stdout}"
+
+
+def test_contratos_pma_0055_otp_hook_app_links_e_fixalog_com_roundtrip_multilinguagem(
+    tmp_path: Path,
+) -> None:
+    import shutil
+    import subprocess
+
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_openapi = raiz_api / "openapi"
+
+    # 1. perfil.yaml: DadosOtpEmailAuth, RequisicaoOtpEmailAuth.data e MetadadosUsuarioAuth.idioma_preferido
+    spec_perfil = inspecionar_especificacao_openapi(
+        (dir_openapi / "perfil.yaml").read_text(encoding="utf-8"),
+        nome_modulo="perfil",
+    )
+    schemas_perfil = {s.nome: {p.nome: p for p in s.propriedades} for s in spec_perfil.schemas}
+    assert "DadosOtpEmailAuth" in schemas_perfil
+    assert schemas_perfil["DadosOtpEmailAuth"]["idioma_preferido"].obrigatoria is False
+    assert schemas_perfil["RequisicaoOtpEmailAuth"]["data"].obrigatoria is False
+    assert schemas_perfil["RequisicaoOtpEmailAuth"]["data"].ref_schema == "DadosOtpEmailAuth"
+    assert schemas_perfil["MetadadosUsuarioAuth"]["idioma_preferido"].obrigatoria is False
+    assert schemas_perfil["MetadadosUsuarioAuth"]["idioma_preferido"].anulavel is True
+
+    # 2. perfil_admin.yaml: /functions/v1/enviar-email-auth (POST hook + GET saude)
+    raw_admin = yaml.safe_load((dir_openapi / "perfil_admin.yaml").read_text(encoding="utf-8"))
+    rota_hook = raw_admin["paths"]["/functions/v1/enviar-email-auth"]
+    assert rota_hook["post"]["operationId"] == "enviar_email_auth_hook"
+    assert set(rota_hook["post"]["responses"].keys()) >= {"200", "400", "401", "500"}
+    assert rota_hook["get"]["operationId"] == "verificar_saude_enviar_email_auth"
+    assert set(rota_hook["get"]["responses"].keys()) >= {"200", "401", "500", "503"}
+
+    spec_admin = inspecionar_especificacao_openapi(
+        (dir_openapi / "perfil_admin.yaml").read_text(encoding="utf-8"),
+        nome_modulo="perfil_admin",
+    )
+    schemas_admin = {s.nome: {p.nome: p for p in s.propriedades} for s in spec_admin.schemas}
+    assert schemas_admin["UsuarioHookEnviarEmailAuth"]["id"].obrigatoria is True
+    assert schemas_admin["UsuarioHookEnviarEmailAuth"]["email"].anulavel is True
+    assert schemas_admin["UsuarioHookEnviarEmailAuth"]["new_email"].anulavel is True
+    assert schemas_admin["UsuarioHookEnviarEmailAuth"]["user_metadata"].obrigatoria is False
+    assert schemas_admin["UsuarioHookEnviarEmailAuth"]["user_metadata"].anulavel is True
+    assert (
+        schemas_admin["UsuarioHookEnviarEmailAuth"]["user_metadata"].ref_schema
+        == "MetadadosUsuarioHookAuth"
+    )
+    assert schemas_admin["DadosEmailHookEnviarEmailAuth"]["email_action_type"].obrigatoria is True
+    assert schemas_admin["DadosEmailHookEnviarEmailAuth"]["email_action_type"].valores_enum == ()
+    for campo_opt in (
+        "token",
+        "token_hash",
+        "token_new",
+        "token_hash_new",
+        "redirect_to",
+        "site_url",
+        "old_email",
+    ):
+        assert schemas_admin["DadosEmailHookEnviarEmailAuth"][campo_opt].obrigatoria is False
+        assert schemas_admin["DadosEmailHookEnviarEmailAuth"][campo_opt].anulavel is True
+    assert "RespostaHookEnviarEmailAuth" in schemas_admin
+    assert "RespostaSaudeEnviarEmailAuth" in schemas_admin
+    assert "ErroEnviarEmailAuth" in schemas_admin
+
+    # 3. app_links.yaml: servidor app.arestaclimb.com, 3 rotas /{idioma}/croquis*, ?lang= e MetadadosRotaLink.idioma
+    raw_links = yaml.safe_load((dir_openapi / "app_links.yaml").read_text(encoding="utf-8"))
+    urls_servidores = [s["url"] for s in raw_links["servers"]]
+    assert urls_servidores == [
+        "https://arestaclimb.com",
+        "https://aresta.cc",
+        "https://app.arestaclimb.com",
+    ]
+    prefixos_esperados = ["en", "es", "fr", "de", "it", "nl", "ja", "ar"]
+    for caminho_loc, op_esperada in (
+        ("/{idioma}/croquis", "listar_vitrine_croquis_idioma"),
+        ("/{idioma}/croquis/{uid}", "redirecionar_vitrine_uid_idioma"),
+        ("/{idioma}/croquis/{uid}/{slug}", "exibir_entidade_vitrine_idioma"),
+    ):
+        op = raw_links["paths"][caminho_loc]["get"]
+        assert op["operationId"] == op_esperada
+        param_idioma = next(p for p in op["parameters"] if p["name"] == "idioma")
+        assert param_idioma["in"] == "path"
+        assert param_idioma["schema"]["enum"] == prefixos_esperados
+
+    for caminho_sem_prefixo in (
+        "/croquis",
+        "/croquis/{uid}",
+        "/croquis/{uid}/{slug}",
+        "/{uid}",
+        "/{prefixo}/{uid}",
+    ):
+        params = raw_links["paths"][caminho_sem_prefixo]["get"].get("parameters", [])
+        param_lang = next((p for p in params if p["name"] == "lang"), None)
+        assert param_lang is not None, f"Query param 'lang' ausente em {caminho_sem_prefixo}"
+        assert param_lang["in"] == "query"
+        assert param_lang["required"] is False
+
+    spec_links = inspecionar_especificacao_openapi(
+        (dir_openapi / "app_links.yaml").read_text(encoding="utf-8"),
+        nome_modulo="app_links",
+    )
+    schemas_links = {s.nome: {p.nome: p for p in s.propriedades} for s in spec_links.schemas}
+    assert schemas_links["MetadadosRotaLink"]["idioma"].obrigatoria is False
+    assert schemas_links["MetadadosRotaLink"]["idioma"].anulavel is True
+
+    # 4. fixalog.yaml: ?lang= e 202/451 em /v/{id}; ?v=, ?lang= e 302 em /v/{id}/pdf
+    raw_fix = yaml.safe_load((dir_openapi / "fixalog.yaml").read_text(encoding="utf-8"))
+    op_v = raw_fix["paths"]["/v/{id}"]["get"]
+    assert any(p["name"] == "lang" and p["in"] == "query" for p in op_v["parameters"])
+    assert {"200", "202", "404", "451"}.issubset(set(op_v["responses"].keys()))
+    op_pdf = raw_fix["paths"]["/v/{id}/pdf"]["get"]
+    assert any(p["name"] == "v" and p["in"] == "query" for p in op_pdf["parameters"])
+    assert any(p["name"] == "lang" and p["in"] == "query" for p in op_pdf["parameters"])
+    assert "302" in op_pdf["responses"]
+
+    # 5. Execução real de round-trip em Dart e TypeScript para perfil e perfil_admin
+    (tmp_path / "perfil.dart").write_text(gerar_codigo_dart_openapi(spec_perfil), encoding="utf-8")
+    (tmp_path / "perfil_admin.dart").write_text(
+        gerar_codigo_dart_openapi(spec_admin), encoding="utf-8"
+    )
+    arq_dart = tmp_path / "teste_pma_0055.dart"
+    arq_dart.write_text(
+        """
+import 'perfil.dart';
+import 'perfil_admin.dart';
+
+void main() {
+  final reqSemDados = RequisicaoOtpEmailAuth(email: 'a@b.com', createUser: true);
+  if (reqSemDados.toJson().containsKey('data')) {
+    throw StateError('data opcional ausente deve ser omitido em toJson');
+  }
+  final reqComIdioma = RequisicaoOtpEmailAuth(
+    email: 'a@b.com',
+    createUser: true,
+    data: DadosOtpEmailAuth(idiomaPreferido: 'ja'),
+  );
+  final recOtp = RequisicaoOtpEmailAuth.fromJson(reqComIdioma.toJson());
+  if (recOtp.data?.idiomaPreferido != 'ja') {
+    throw StateError('Round-trip de DadosOtpEmailAuth falhou');
+  }
+
+  // Payload real de login OTP (user_metadata null e campos *_new ausentes)
+  final eventoOtp = EventoHookEnviarEmailAuth.fromJson(<String, dynamic>{
+    'user': <String, dynamic>{'id': 'u-1', 'email': 'u@a.com', 'user_metadata': null},
+    'email_data': <String, dynamic>{'email_action_type': 'magiclink', 'token': '123456'},
+  });
+  if (eventoOtp.user.userMetadata != null || eventoOtp.emailData.token != '123456') {
+    throw StateError('Falha ao desserializar EventoHookEnviarEmailAuth para OTP');
+  }
+
+  // Payload real de email_change duplo
+  final eventoTroca = EventoHookEnviarEmailAuth.fromJson(<String, dynamic>{
+    'user': <String, dynamic>{
+      'id': 'u-2',
+      'email': 'atual@a.com',
+      'new_email': 'novo@a.com',
+      'user_metadata': <String, dynamic>{'idioma_preferido': 'ar'},
+    },
+    'email_data': <String, dynamic>{
+      'email_action_type': 'email_change',
+      'token': '111111',
+      'token_hash_new': 'hash-atual',
+      'token_new': '222222',
+      'token_hash': 'hash-novo',
+    },
+  });
+  if (eventoTroca.user.newEmail != 'novo@a.com' ||
+      eventoTroca.user.userMetadata?.idiomaPreferido != 'ar' ||
+      eventoTroca.emailData.tokenHashNew != 'hash-atual' ||
+      eventoTroca.emailData.tokenNew != '222222') {
+    throw StateError('Falha no round-trip de email_change duplo');
+  }
+
+  final respVazia = RespostaHookEnviarEmailAuth.fromJson(<String, dynamic>{});
+  if (respVazia.toJson().isNotEmpty) {
+    throw StateError('RespostaHookEnviarEmailAuth vazia deve serializar {}');
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    binario_dart = shutil.which("dart")
+    assert binario_dart is not None
+    res_dart = subprocess.run([binario_dart, "run", str(arq_dart)], capture_output=True, text=True)
+    assert res_dart.returncode == 0, f"Erro Dart PMA-0055: {res_dart.stderr}\n{res_dart.stdout}"
+
+    (tmp_path / "perfil.ts").write_text(gerar_codigo_ts_openapi(spec_perfil), encoding="utf-8")
+    (tmp_path / "perfil_admin.ts").write_text(gerar_codigo_ts_openapi(spec_admin), encoding="utf-8")
+    (tmp_path / "app_links.ts").write_text(gerar_codigo_ts_openapi(spec_links), encoding="utf-8")
+    arq_ts = tmp_path / "teste_pma_0055.ts"
+    arq_ts.write_text(
+        """
+import { type RequisicaoOtpEmailAuth } from "./perfil.ts";
+import {
+  ROTA_ENVIAR_EMAIL_AUTH_HOOK,
+  ROTA_VERIFICAR_SAUDE_ENVIAR_EMAIL_AUTH,
+  type EventoHookEnviarEmailAuth,
+  type RespostaHookEnviarEmailAuth,
+  type RespostaSaudeEnviarEmailAuth,
+  type ErroEnviarEmailAuth,
+} from "./perfil_admin.ts";
+import {
+  ROTA_LISTAR_VITRINE_CROQUIS_IDIOMA,
+  ROTA_REDIRECIONAR_VITRINE_UID_IDIOMA,
+  ROTA_EXIBIR_ENTIDADE_VITRINE_IDIOMA,
+  type MetadadosRotaLink,
+} from "./app_links.ts";
+
+const req: RequisicaoOtpEmailAuth = {
+  email: "escalador@arestaclimb.com",
+  create_user: true,
+  data: { idioma_preferido: "de" },
+};
+const evento: EventoHookEnviarEmailAuth = {
+  user: { id: "u-1", email: "a@b.com", user_metadata: null },
+  email_data: { email_action_type: "email_change", token: "123456", token_new: "654321" },
+};
+const resp: RespostaHookEnviarEmailAuth = {};
+const saude: RespostaSaudeEnviarEmailAuth = {
+  modo: "saude",
+  verificado_em: "2026-12-28T00:00:00Z",
+  resend_configurado: true,
+  hook_secret_configurado: true,
+};
+const erro: ErroEnviarEmailAuth = { erro: "assinatura_invalida", codigo: "401" };
+const meta: MetadadosRotaLink = {
+  uid: "abc",
+  prefixo: null,
+  abrir_mapa: false,
+  origem_link: null,
+  utm_source: null,
+  utm_medium: null,
+  idioma: "ja",
+};
+if (
+  ROTA_ENVIAR_EMAIL_AUTH_HOOK !== "/functions/v1/enviar-email-auth" ||
+  ROTA_VERIFICAR_SAUDE_ENVIAR_EMAIL_AUTH !== "/functions/v1/enviar-email-auth" ||
+  ROTA_LISTAR_VITRINE_CROQUIS_IDIOMA !== "/{idioma}/croquis" ||
+  ROTA_REDIRECIONAR_VITRINE_UID_IDIOMA !== "/{idioma}/croquis/{uid}" ||
+  ROTA_EXIBIR_ENTIDADE_VITRINE_IDIOMA !== "/{idioma}/croquis/{uid}/{slug}" ||
+  !req.data ||
+  !evento.user.id ||
+  Object.keys(resp).length !== 0 ||
+  !saude.resend_configurado ||
+  !erro.erro ||
+  meta.idioma !== "ja"
+) {
+  throw new Error("Contrato TS PMA-0055 divergente");
+}
+""",
+        encoding="utf-8",
+    )
+    binario_deno = shutil.which("deno")
+    assert binario_deno is not None
+    res_deno = subprocess.run(
+        [binario_deno, "run", "--check", str(arq_ts)], capture_output=True, text=True
+    )
+    assert res_deno.returncode == 0, f"Erro Deno PMA-0055: {res_deno.stderr}\n{res_deno.stdout}"
+
+
+def test_todos_artefatos_openapi_versionados_sincronizados_com_gerador(tmp_path: Path) -> None:
+    raiz_api = Path(__file__).resolve().parent.parent
+    dir_openapi = raiz_api / "openapi"
+    dir_versionado = dir_openapi / "generated"
+
+    compilar_arquivos_openapi(dir_openapi, tmp_path)
+
+    for subpasta in ("python", "dart", "ts"):
+        esperados = sorted((tmp_path / subpasta).glob("*"))
+        versionados = sorted((dir_versionado / subpasta).glob("*"))
+        assert [p.name for p in versionados] == [p.name for p in esperados], (
+            f"Conjunto de arquivos divergente em openapi/generated/{subpasta}"
+        )
+        for arq_esperado in esperados:
+            arq_atual = dir_versionado / subpasta / arq_esperado.name
+            assert arq_atual.read_text(encoding="utf-8") == arq_esperado.read_text(
+                encoding="utf-8"
+            ), f"Artefato desatualizado: openapi/generated/{subpasta}/{arq_esperado.name}"

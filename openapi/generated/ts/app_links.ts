@@ -11,11 +11,14 @@ export const ROTA_OBTER_FAVICON_ICO = "/favicon.ico";
 export const ROTA_OBTER_FAVICON_SVG = "/favicon.svg";
 export const ROTA_OBTER_THUMBNAIL_OG = "/og/{id_slug}.webp";
 export const ROTA_LISTAR_VITRINE_CROQUIS = "/croquis";
+export const ROTA_LISTAR_VITRINE_CROQUIS_IDIOMA = "/{idioma}/croquis";
 export const ROTA_OBTER_INDICE_BUSCA_VITRINE = "/croquis/busca.json";
 export const ROTA_OBTER_SITEMAP_VITRINE = "/croquis/sitemap.xml";
 export const ROTA_PURGAR_CACHE_VITRINE = "/croquis/purgar-cache";
 export const ROTA_REDIRECIONAR_VITRINE_UID = "/croquis/{uid}";
+export const ROTA_REDIRECIONAR_VITRINE_UID_IDIOMA = "/{idioma}/croquis/{uid}";
 export const ROTA_EXIBIR_ENTIDADE_VITRINE = "/croquis/{uid}/{slug}";
+export const ROTA_EXIBIR_ENTIDADE_VITRINE_IDIOMA = "/{idioma}/croquis/{uid}/{slug}";
 export const ROTA_RESOLVER_LINK_UID = "/{uid}";
 export const ROTA_RESOLVER_LINK_PREFIXADO_UID = "/{prefixo}/{uid}";
 
@@ -83,6 +86,7 @@ export interface MetadadosRotaLink {
   origem_link: "compartilhamento" | "qrcode" | null;
   utm_source: string | null;
   utm_medium: string | null;
+  idioma?: string | null;
 }
 
 export interface RequisicaoPurgarCacheVitrine {

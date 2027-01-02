@@ -15,6 +15,16 @@ export const OPCAO_OUTRO_CLUBE = "Outro";
 export const CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA = "CONTA_EXCLUSAO_AGENDADA";
 export const AUTOR_ID_SISTEMA_DESVINCULADO = "00000000000000";
 export const AUTOR_NOME_SISTEMA_DESVINCULADO = "Sistema";
+export const URL_REDIRECT_OTP_APP = "aresta://app.arestaclimb.com/auth-callback";
+export const URL_REDIRECT_OTP_EDITOR = "http://127.0.0.1:54321/callback";
+export const ORIGEM_EMAIL_AUTH_APP = "app" as const;
+export const ORIGEM_EMAIL_AUTH_EDITOR = "editor" as const;
+export const ORIGEM_EMAIL_AUTH_GENERICO = "generico" as const;
+
+export type OrigemEmailAuth =
+  | typeof ORIGEM_EMAIL_AUTH_APP
+  | typeof ORIGEM_EMAIL_AUTH_EDITOR
+  | typeof ORIGEM_EMAIL_AUTH_GENERICO;
 
 export const CATALOGO_CLUBES_ASSOCIACOES_BRASIL: readonly string[] = [
   "CBME — Confederação Brasileira de Montanhismo e Escalada",
@@ -212,4 +222,35 @@ export function normalizarIdiomaPreferido(valor: string | null | undefined): str
     );
   }
   return candidato;
+}
+
+export function classificarOrigemEmailAuth(
+  redirectTo: string | null | undefined,
+): OrigemEmailAuth {
+  const limpo = (redirectTo ?? "").trim();
+  if (!limpo) return ORIGEM_EMAIL_AUTH_GENERICO;
+  let analisada: URL;
+  try {
+    analisada = new URL(limpo);
+  } catch {
+    return ORIGEM_EMAIL_AUTH_GENERICO;
+  }
+  const esquema = analisada.protocol.toLowerCase();
+  const host = analisada.hostname.toLowerCase();
+  const caminho = analisada.pathname.replace(/\/+$/, "");
+  if (
+    esquema === "aresta:" &&
+    host === "app.arestaclimb.com" &&
+    caminho === "/auth-callback"
+  ) {
+    return ORIGEM_EMAIL_AUTH_APP;
+  }
+  if (
+    esquema === "http:" &&
+    (host === "127.0.0.1" || host === "localhost") &&
+    caminho === "/callback"
+  ) {
+    return ORIGEM_EMAIL_AUTH_EDITOR;
+  }
+  return ORIGEM_EMAIL_AUTH_GENERICO;
 }

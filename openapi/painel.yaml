@@ -707,7 +707,7 @@ components:
     ContaPainel:
       type: object
       required:
-        [id, email_normalizado, user_id, papel, ativo, croquis_permitidos, criado_em, atualizado_em]
+        [id, email_normalizado, user_id, papel, ativo, protegido, croquis_permitidos, criado_em, atualizado_em]
       properties:
         id:
           type: string
@@ -720,6 +720,9 @@ components:
           enum: [admin, dev, autor_croqui]
         ativo:
           type: boolean
+        protegido:
+          type: boolean
+          description: Indica conta administradora protegida contra remoção, desativação ou rebaixamento de papel.
         croquis_permitidos:
           type: array
           items:
@@ -1176,6 +1179,8 @@ components:
         - fonte_ga4_indisponivel
         - umami_web
         - umami_erro
+        - umami_aresta_cc
+        - umami_aresta_cc_erro
         - escaladores_ativos
         - tempo_sessao_segundos
         - eventos_por_sessao
@@ -1207,6 +1212,12 @@ components:
             - $ref: "#/components/schemas/ResumoUmamiWebPainel"
             - type: "null"
         umami_erro:
+          type: [string, "null"]
+        umami_aresta_cc:
+          anyOf:
+            - $ref: "#/components/schemas/ResumoUmamiWebPainel"
+            - type: "null"
+        umami_aresta_cc_erro:
           type: [string, "null"]
         escaladores_ativos:
           $ref: "#/components/schemas/ScorecardMetricaPainel"

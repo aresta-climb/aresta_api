@@ -15,9 +15,14 @@ export const ROTA_UPSERT_PERFIL = "/rest/v1/perfis";
 export const ROTA_AGENDAR_EXCLUSAO_MINHA_CONTA = "/rest/v1/rpc/agendar_exclusao_minha_conta";
 export const ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA = "/rest/v1/rpc/cancelar_exclusao_minha_conta";
 
+export interface DadosOtpEmailAuth {
+  idioma_preferido?: string;
+}
+
 export interface RequisicaoOtpEmailAuth {
   email: string;
   create_user: boolean;
+  data?: DadosOtpEmailAuth;
 }
 
 export interface RequisicaoVerificarOtpEmailAuth {
@@ -45,6 +50,7 @@ export interface MetadadosUsuarioAuth {
   avatar_url?: string | null;
   foto_url?: string;
   picture?: string;
+  idioma_preferido?: string | null;
 }
 
 export interface RequisicaoAtualizarUsuarioAuth {

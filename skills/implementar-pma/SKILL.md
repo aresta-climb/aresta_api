@@ -117,10 +117,11 @@ Antes de iniciar qualquer edição em um repositório, **leia obrigatoriamente o
 1. Inicie o worker `revisor-<repo-curto>` no Swarm passando:
    - Diretório exato do repositório/worktree;
    - Caminhos absolutos da `PMA-NNNN`, do **Anexo Técnico** (`pmas/anexos/PMA-NNNN-anexo-tecnico.md`), do `AGENTS.md` local e dos artefatos do OpenSpec criados na Fase A (ou o plano técnico da fatia).
-2. Peça uma auditoria focada cobrindo:
+2. Peça uma auditoria focada e **estritamente honesta** (ancorada em evidência concreta `arquivo:linha`, sem ressalvas genéricas vagas) cobrindo:
    - Aderência fiel à PMA/Anexo Técnico e respeito às fronteiras de repositório e ao `AGENTS.md`;
    - **Completude da Matriz de Integração Transversal**: o revisor deve inspecionar ativamente o repositório existente para caçar pontos de integração esquecidos pelo plano (fábricas de criação, listas de artefatos, fluxos de salvamento/compilação/teardown, consolidadores de edição, UX inconsistente com o resto do app e harnesses de caos/smoke);
-   - Casos de borda críticos, ordem segura de migração e qualidade do plano de testes (jornada ponta a ponta + fixture fixa anti-flaky + harnesses).
+   - Casos de borda críticos, ordem segura de migração e qualidade do plano de testes (jornada ponta a ponta + fixture fixa anti-flaky + harnesses);
+   - **Verificação obrigatória por perguntas diretas**: antes de emitir `PLANO_APROVADO`, o revisor DEVE responder explicitamente (Sim/Não + evidência) se: (1) algum requisito da PMA/Anexo ou ponto de integração em código não modificado ficou ausente; (2) há risco de efeito colateral em módulos/workflows compartilhados; (3) alguma premissa do plano depende de dado não verificado ou checagem pendente; (4) há falha metodológica no plano de testes/Fakes/fixtures.
 3. Ajuste o OpenSpec/plano para todo `BLOQUEANTE` válido (ou contra-argumente com evidência) e devolva ao `@revisor-<repo-curto>` até obter **`PLANO_APROVADO`** (máximo de **2 rodadas**).
 4. **Mantenha o worker vivo** (em estado `waiting`, custo zero) para reaproveitar o contexto no Portão 2.
 
@@ -141,13 +142,19 @@ Antes de iniciar qualquer edição em um repositório, **leia obrigatoriamente o
 
 ### Fase D — Portão 2: Auditoria Adversarial do Código e *Back-and-Forth* (Swarm)
 
-1. Acorde o worker `@revisor-<repo-curto>` informando o diretório/worktree, a lista de arquivos alterados, o comando `git diff` contra a base da branch e o resumo das validações executadas.
-2. Instrua o revisor a realizar **caça ativa de defeitos — proibindo visão de túnel restrita ao `git diff`**, lendo tanto o código modificado quanto o **restante não modificado do repositório** (e rodando testes/linters se suspeitar de falhas):
+1. Acorde o worker `@revisor-<repo-curto>` informando **apenas fatos brutos** — diretório/worktree, lista de arquivos alterados, comando `git diff` contra a base da branch, comandos de validação exatos executados com seus códigos de saída/trechos reais e lista explícita do que **não** pôde ser testado (é **proibido** enviar prosa persuasiva do tipo *"tudo pronto e validado"* para não contaminar o julgamento do revisor).
+2. Instrua o revisor a ser **estritamente honesto** e realizar **caça ativa de defeitos — proibindo visão de túnel restrita ao `git diff`**, lendo tanto o código modificado quanto o **restante não modificado do repositório** (e rodando testes/linters se suspeitar de falhas):
    - **Integração com o restante não modificado do repositório**: procure no repositório onde entidades, artefatos, abas, comandos ou fluxos irmãos já são criados, carregados, salvos, compilados, sincronizados, limpos/encerrados ou auditados, e verifique se a mudança deixou qualquer um desses pontos dessincronizado ou esquecido;
    - **Fidelidade e ergonomia**: aderência total à `PMA-NNNN`, Anexo Técnico e OpenSpec (nada omitido ou simplificado silenciosamente) e coerência de UX com o padrão do produto (sem perda silenciosa de digitação/rascunho, atalhos globais funcionando, Unicode/RTL tratados);
    - **Adesão estrita ao `AGENTS.md`**: anti-mocking, zero *change-detector tests*, zero fallbacks silenciosos, Sentry com `StackTrace`, orçamento de meio frame (sem I/O síncrono na thread de UI), zero URLs/DTOs duplicados fora de `aresta_api` e PT-BR;
    - **Qualidade real dos testes**: verifique se há teste de **jornada ponta a ponta** exercitando exatamente o caminho de produção (não apenas testes-ilha), se a validação de escala usa **fixture sintética fixa** sem risco de flakiness, e se a feature foi integrada aos **harnesses de caos/fuzzing e smoke test** do repositório (quando aplicável);
-   - **Bugs reais**: *edge cases*, concorrência, UTC vs. fuso local, serialização binária, descompressão/limites de RAM e CPU, segurança, vazamento de recursos e ordem de migração.
+   - **Bugs reais**: *edge cases*, concorrência, UTC vs. fuso local, serialização binária, descompressão/limites de RAM e CPU, segurança, vazamento de recursos e ordem de migração;
+   - **Checklist obrigatório de 5 perguntas diretas**: antes de emitir `CODIGO_APROVADO`, o revisor DEVE responder explicitamente (Sim/Não + `arquivo:linha`, evitando ressalvas genéricas sem evidência) a:
+     1. *Existe bug sutil ou caso de borda não exercitado pelos testes que passaram?*
+     2. *Algum requisito da PMA/Anexo/OpenSpec ou integração com código não modificado ficou incompleto?*
+     3. *A mudança gera efeito colateral ou risco de quebra em outro módulo, workflow ou ambiente compartilhado?*
+     4. *Alguma afirmação do resumo/PR depende de comando não executado, ferramenta pendente ou dado não verificado?*
+     5. *Existe falha metodológica nos testes, Fakes ou fixtures de escala que invalide a conclusão de qualidade/performance?*
 3. Conduza o *back-and-forth* (corrigindo em TDD e re-rodando testes a cada rodada) até receber **`CODIGO_APROVADO`** (teto máximo de **3 rodadas**).
    - Se após 3 rodadas persistir divergência em item `BLOQUEANTE`, interrompa esse repositório/fatia, apresente os dois lados com evidências e peça decisão humana.
 4. Assim que obtiver **`CODIGO_APROVADO`**, encerre o worker com `swarm(action="kill", name="revisor-<repo-curto>")`.
@@ -167,6 +174,7 @@ Execute **somente após** `CODIGO_APROVADO` no Portão 2:
 3. Abra **1 Pull Request** (por fatia/repositório) seguindo `.github/pull_request_template.md` do repositório (no Windows PowerShell, sempre passe a descrição via `--body-file` em UTF-8 sem BOM para evitar truncamento por escape de crases):
    - Preencha corretamente a seção **`## Governança PMA`** (`- [x] **Funcionalidade nova / mudança de contrato** — PMA aprovada: \`PMA-NNNN\``, `- [x] **Alteração de Contrato Compartilhado** — PMA-NNNN` no `aresta_api`, ou `- [x] **Dispensa PMA**` em bugfixes);
    - Inclua uma seção **`## Revisão Adversarial (Swarm)`** contendo modelo(s) utilizado(s) em cada portão (incluindo eventuais trocas por cota), número de rodadas e principais defeitos encontrados e corrigidos;
+   - Inclua obrigatoriamente a seção **`## Limitações, Riscos Residuais e Verificações Não Executadas`** listando com honestidade qualquer lacuna conhecida, plataforma/teste não executado ou pendência (ou declarando explicitamente *"Nenhuma lacuna verificada após auditoria das 5 perguntas diretas"* somente quando todos os checks tiverem sido executados integralmente);
    - Use `--draft` se o PR depender do merge prévio do PR de `aresta_api` ou de uma fatia predecessora no mesmo repositório.
 4. Monitore os checks remotos (`gh pr checks <numero> --repo aresta-climb/<repo> --watch`). Se precisar editar o corpo da PR via `gh pr edit` para revalidar `pr-code-validator.yml`, **feche e reabra a PR** (ou envie novo push) — nunca confie em `gh run rerun`, pois ele reutiliza a descrição antiga do payload. Se qualquer check falhar no GitHub Actions, investigue, corrija em TDD na mesma branch, faça push e aguarde ficar **100% verde**.
 5. **Nunca execute `gh pr merge` sem confirmação explícita do usuário.**
@@ -180,7 +188,8 @@ Ao concluir todos os repositórios/fatias da leva:
 1. Remova todas as worktrees temporárias criadas em `$env:TEMP` / `/tmp` e confirme `git status` limpo nos repositórios principais.
 2. Entregue ao usuário uma **tabela Markdown (GFM)** consolidada:
    - **Repositório / Fatia** | **Pull Request** | **Revisão Swarm (Modelo / Rodadas)** | **CI** | **Ordem de Merge**
-3. Liste explicitamente:
+3. Liste explicitamente (com honestidade rigorosa, sem omitir ressalvas por concisão):
+   - **`Limitações, Riscos Residuais e Verificações Não Executadas`**: qualquer bug residual conhecido, validação pulada/pendente, ferramenta que não retornou ou plataforma não testada localmente;
    - Quaisquer **etapas diferidas pós-release** (que não devem ser executadas antes da adoção em produção);
    - Quaisquer **passos manuais de infraestrutura** necessários antes/depois do deploy (ex.: criar buckets R2, DNS, Rulesets ou secrets).
 4. **Peça confirmação explícita para realizar o merge**: informe que, assim que o usuário der o "ok", você pode executar os merges na ordem topológica (e atualizar automaticamente o ponteiro do submódulo `aresta_api` ou re-basear fatias dependentes após cada merge, removendo o status de *Draft* e revalidando o CI antes de cada merge seguinte).

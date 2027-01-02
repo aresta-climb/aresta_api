@@ -21,6 +21,11 @@ OPCAO_OUTRO_CLUBE: str = "Outro"
 CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA: str = "CONTA_EXCLUSAO_AGENDADA"
 AUTOR_ID_SISTEMA_DESVINCULADO: str = "00000000000000"
 AUTOR_NOME_SISTEMA_DESVINCULADO: str = "Sistema"
+URL_REDIRECT_OTP_APP: str = "aresta://app.arestaclimb.com/auth-callback"
+URL_REDIRECT_OTP_EDITOR: str = "http://127.0.0.1:54321/callback"
+ORIGEM_EMAIL_AUTH_APP: str = "app"
+ORIGEM_EMAIL_AUTH_EDITOR: str = "editor"
+ORIGEM_EMAIL_AUTH_GENERICO: str = "generico"
 
 CATALOGO_CLUBES_ASSOCIACOES_BRASIL: tuple[str, ...] = (
     "CBME — Confederação Brasileira de Montanhismo e Escalada",
@@ -200,3 +205,21 @@ def normalizar_idioma_preferido(valor: str | None) -> str | None:
             f"idioma_preferido inválido (esperado BCP-47 curto ex. 'pt' ou 'pt-BR'): {valor!r}"
         )
     return candidato
+
+
+def classificar_origem_email_auth(redirect_to: str | None) -> str:
+    limpo = (redirect_to or "").strip()
+    if not limpo:
+        return ORIGEM_EMAIL_AUTH_GENERICO
+    try:
+        analisada = urlparse(limpo)
+        esquema = (analisada.scheme or "").lower()
+        host = (analisada.hostname or "").lower()
+        caminho = analisada.path.rstrip("/")
+    except ValueError:
+        return ORIGEM_EMAIL_AUTH_GENERICO
+    if esquema == "aresta" and host == "app.arestaclimb.com" and caminho == "/auth-callback":
+        return ORIGEM_EMAIL_AUTH_APP
+    if esquema == "http" and host in ("127.0.0.1", "localhost") and caminho == "/callback":
+        return ORIGEM_EMAIL_AUTH_EDITOR
+    return ORIGEM_EMAIL_AUTH_GENERICO
