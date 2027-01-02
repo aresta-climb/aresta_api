@@ -369,7 +369,6 @@ export interface EstadoFonteClimaLog {
   coletou: boolean;
   rodada_utc?: string | null;
   detalhe?: string | null;
-  bytes_mes?: number | null;
 }
 
 export interface LinhaLogSaudeClima {
@@ -397,7 +396,6 @@ export interface ResumoSaudeFonteClima {
   ticks_coleta: number;
   ultima_rodada_utc: string | null;
   detalhe_atual: string | null;
-  bytes_mes?: number | null;
 }
 
 export interface RespostaSaudeClimaPainel {
@@ -405,8 +403,6 @@ export interface RespostaSaudeClimaPainel {
   fim: string;
   fontes: ResumoSaudeFonteClima[];
   logs_saude_clima: LinhaLogSaudeClima[];
-  cota_mensal_bigquery_bytes: number | null;
-  limite_mensal_bigquery_bytes: number | null;
   ufs_falhas_cemaden: string[];
   ultima_execucao_orquestrador: string | null;
 }
